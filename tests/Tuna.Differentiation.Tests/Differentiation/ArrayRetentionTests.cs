@@ -55,6 +55,42 @@ public class ArrayRetentionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public void DifferentiablePointsReuseTapeStorageAfterReset(bool pointwise)
+    {
+        CheckAliasedPointsReuse<float>(pointwise);
+        CheckAliasedPointsReuse<double>(pointwise);
+    }
+
+    private static void CheckAliasedPointsReuse<T>(bool pointwise) where T : unmanaged, System.Numerics.IFloatingPointIeee754<T>
+    {
+        var parameter = Parameter<T>.Vector(64);
+        var weights = Vector<T>.Generate(63, static i => T.CreateChecked(i % 3 - 1));
+        var tape = new Tape();
+        for (int i = 0; i < 64; i++)
+        {
+            Iterate();
+        }
+
+        AssertNoAllocation(() =>
+        {
+            for (int i = 0; i < 32; i++)
+            {
+                Iterate();
+            }
+        });
+
+        void Iterate()
+        {
+            tape.Reset();
+            var leaf = tape.UseVector(parameter);
+            var upstream = pointwise ? tape.Constant(weights) : (VectorNode<T>?)null;
+            tape.Backward(PointwiseOperationTests.RecordAliasedPoints(tape, leaf[1..], tape.Leaf(1), upstream));
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void FailedPointwiseOperationsKeepStorageBoundedBeforeReset(bool pointwise)
     {
         var data = RandomVector(pointwise ? 192 : 16_384);
@@ -238,6 +274,44 @@ public class ArrayRetentionTests
             tape.Backward(XMath.Sum(XMath.ColumnSums(XMath.Hadamard(wedge, tape.Constant(weights)))));
             _ = tape.GetGradient(x);
             _ = tape.GetGradient(y);
+        }
+    }
+
+    [Fact]
+    public void GatherReusesTapeStorageAfterReset()
+    {
+        CheckGatherAllocation<double>();
+        CheckGatherAllocation<float>();
+    }
+
+    private static void CheckGatherAllocation<T>() where T : unmanaged, System.Numerics.IFloatingPointIeee754<T>
+    {
+        var values = Vector<T>.Generate(41, i => T.CreateChecked(i - 20));
+        int[] indices = [.. Enumerable.Range(0, 97).Select(i => i * 7 % 41)];
+        var weights = Vector<T>.Generate(indices.Length, i => T.CreateChecked(i % 5 - 2));
+        var parameter = Parameter<T>.Vector(44);
+        var tape = new Tape();
+        for (int i = 0; i < 64; i++)
+        {
+            Iterate();
+        }
+
+        AssertNoAllocation(() =>
+        {
+            for (int i = 0; i < 32; i++)
+            {
+                Iterate();
+            }
+        });
+
+        void Iterate()
+        {
+            tape.Reset();
+            var x = tape.Leaf(values);
+            var theta = tape.UseVector(parameter);
+            var gathered = XMath.Gather(x, indices);
+            tape.Backward(XMath.Dot(gathered, tape.Constant(weights)) + XMath.Sum(XMath.Gather(theta[3..], indices.AsSpan(0, 40))));
+            _ = tape.GetGradient(x);
         }
     }
 
@@ -888,15 +962,27 @@ public class ArrayRetentionTests
 
     private static long RetainedBytes(Action<Tape> action)
     {
-        // 計測の間に共有プールが配列を解放すると差分が大きくなるため、3回の最小値を使う。
+        // 1回の計測の間にテープ以外の生存オブジェクトの量が変わると（共有プールが配列を解放したり、別スレッドが確保したりすると）、差分がその分ずれる。
+        // テープを作る前と回収した後でその量が 1 KB 以内で一致した回だけを採用し、そのうち3回の最小値を使う。
+        const int Samples = 3, MaxAttempts = 12;
+        const long Tolerance = 1024;
         long minimum = long.MaxValue;
-        for (int sample = 0; sample < 3; sample++)
+        int accepted = 0;
+        long before = SettledHeapBytes();
+        for (int attempt = 0; attempt < MaxAttempts && accepted < Samples; attempt++)
         {
             long withTape = MeasureWithLiveTape(action);
             long withoutTape = SettledHeapBytes();
-            minimum = Math.Min(minimum, withTape - withoutTape);
+            if (Math.Abs(withoutTape - before) <= Tolerance)
+            {
+                minimum = Math.Min(minimum, withTape - withoutTape);
+                accepted++;
+            }
+
+            before = withoutTape;
         }
 
+        Assert.True(accepted > 0, $"the heap outside the tape changed in all {MaxAttempts} measurements");
         return minimum;
     }
 
@@ -932,8 +1018,9 @@ public class ArrayRetentionTests
             GC.WaitForPendingFinalizers();
         }
 
+        // GC.GetTotalMemory は GC の後に別スレッドが受け取った割り当て領域（8 KB 単位）も数えるため、GC が生存と判定したバイト数を使う。
         GC.Collect();
-        return GC.GetTotalMemory(forceFullCollection: false);
+        return GC.GetGCMemoryInfo(GCKind.FullBlocking).PromotedBytes;
     }
 
     // 計画 3.7 の測り方：数える直前に gen0 の GC を入れ、窓を3回まで測って、どれかが 0 なら確保しないとみなす。

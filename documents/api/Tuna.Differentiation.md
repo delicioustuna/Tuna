@@ -401,6 +401,7 @@ Provides `XMath` extension methods for building differentiable scalar, vector, m
 | `static VectorNode<T> Expm1<T>(VectorNode<T> x)` | Computes `eˣ - 1` elementwise, preserving accuracy near zero. / 0 の近傍でも精度を保って各要素の `eˣ - 1` を計算します。 |
 | `static MatrixNode<T> Expm1<T>(MatrixNode<T> x)` | Computes `eˣ - 1` elementwise, preserving accuracy near zero. / 0 の近傍でも精度を保って各要素の `eˣ - 1` を計算します。 |
 | `static ScalarNode Expm1(ScalarNode x)` | Computes `eˣ - 1` accurately near zero. / 0 の近傍でも精度を保って `eˣ - 1` を計算します。 |
+| `static VectorNode<T> Gather<T>(VectorNode<T> x, ReadOnlySpan<int> indices)` | Gathers the elements of a vector node at the specified indices and records their gradients. / ベクトルノードから指定したインデックスの要素を集め、その勾配を記録します。 |
 | `static VectorNode<T> Gelu<T>(VectorNode<T> x)` | Applies the exact GELU activation function `x·Φ(x)` elementwise. / 各要素に厳密な GELU 活性化関数 `x·Φ(x)` を適用します。 |
 | `static MatrixNode<T> Gelu<T>(MatrixNode<T> x)` | Applies the exact GELU activation function `x·Φ(x)` elementwise. / 各要素に厳密な GELU 活性化関数 `x·Φ(x)` を適用します。 |
 | `static VectorNode<T> Gelu<T>(VectorNode<T> x, bool approximate)` | Applies the GELU activation function elementwise, optionally using the `tanh` approximation. / 各要素に GELU 活性化関数を適用します（オプションで `tanh` 近似式を使用できます）。 |

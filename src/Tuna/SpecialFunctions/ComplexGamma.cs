@@ -284,7 +284,7 @@ public static partial class XMath
             Complex reflected = Complex.Conjugate(ComplexLogGammaUpper(1 - x, y));
 
             // iπz = -πy + iπx
-            double re = LnTau - Math.PI * y - logModulus - reflected.Real;
+            double re = LnTwoPi - Math.PI * y - logModulus - reflected.Real;
             double im = Math.PI * x - 0.5 * Math.PI - logArgument - reflected.Imaginary;
             return new Complex(re, im);
         }

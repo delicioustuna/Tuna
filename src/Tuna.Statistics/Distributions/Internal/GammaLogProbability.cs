@@ -14,18 +14,27 @@ internal static class GammaLogProbability
 {
     internal static LikelihoodEvaluation Density<TDistribution>(TDistribution distribution, double shape, double scale,
         double observation, LikelihoodGradients gradients, bool inverse, bool halfShape = false)
-        where TDistribution : struct, IContinuousDistribution
+        where TDistribution : struct, IContinuousDistribution =>
+        Point(distribution.LogPdf(observation), shape, scale, observation, gradients, LogProbability.Density, inverse, halfShape);
+
+    internal static LikelihoodEvaluation Tail<TDistribution>(TDistribution distribution, double shape, double scale,
+        double observation, LikelihoodGradients gradients, LogProbability kind, bool inverse, bool halfShape = false)
+        where TDistribution : struct, IContinuousDistribution =>
+        Point(kind == LogProbability.LowerTail ? distribution.LogCdf(observation) : distribution.LogSf(observation),
+            shape, scale, observation, gradients, kind, inverse, halfShape);
+
+    private static LikelihoodEvaluation Point(double value, double shape, double scale, double observation,
+        LikelihoodGradients gradients, LogProbability kind, bool inverse, bool halfShape)
     {
-        double value = distribution.LogPdf(observation);
         if (gradients == LikelihoodGradients.None)
         {
             return new(value);
         }
 
         double factor = halfShape ? 0.5 : 1;
-        var (dShape, dScale, _) = Derivatives(shape * factor, scale, observation, value, LogProbability.Density, inverse,
+        var (dShape, dScale, dX) = Derivatives(shape * factor, scale, observation, value, kind, inverse,
             (gradients & LikelihoodGradients.First) != 0);
-        return new(value, new(factor * dShape), new(dScale));
+        return new(value, new(factor * dShape), new(dScale), X: new(dX));
     }
 
     internal static ScalarNode Record<TDistribution>(

@@ -64,7 +64,7 @@ internal struct ScaledDerivativeSum
         }
     }
 
-    private static ScaledDerivative Merge(ScaledDerivative left, ScaledDerivative right)
+    internal static ScaledDerivative Merge(ScaledDerivative left, ScaledDerivative right)
     {
         if (left.Mantissa == 0)
         {

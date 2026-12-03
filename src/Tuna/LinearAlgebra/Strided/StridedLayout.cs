@@ -83,7 +83,9 @@ internal static class StridedLayout
 
         if (byteOffset % size != 0)
         {
-            return true;
+            return OverlapsAcrossTypes(
+                in source, rows, columns, rowStride, columnStride,
+                in destination, destinationRows, destinationColumns, destinationRowStride, destinationColumnStride);
         }
 
         long offset = byteOffset / size;
@@ -109,7 +111,7 @@ internal static class StridedLayout
         return false;
     }
 
-    // 異型ビュー間のバイト重複を判定する（要素サイズが整数倍かつ境界整列時は要素単位、それ以外は範囲重複で保守的に判定）。
+    // 異型ビュー間で、入力の要素と出力先の要素が 1 バイトでも共有されるかを判定する。
     internal static bool OverlapsAcrossTypes<TSource, TDestination>(
         ref readonly TSource source, int rows, int columns, int rowStride, int columnStride,
         ref readonly TDestination destination, int destinationRows, int destinationColumns, int destinationRowStride, int destinationColumnStride)
@@ -131,21 +133,22 @@ internal static class StridedLayout
             return false;
         }
 
-        if (sourceSize % destinationSize != 0 || byteOffset % destinationSize != 0)
-        {
-            return true;
-        }
-
-        long offset = byteOffset / destinationSize;
-        int parts = sourceSize / destinationSize;
+        // 出力先の基点からのバイト位置 β は出力先の要素サイズ単位の区画 ⌊β / destinationSize⌋ に属するため、
+        // 入力の各要素が占めるバイト範囲にかかる区画のどれかが出力先の要素なら重なる（要素サイズや整列によらない）。
         for (int j = 0; j < columns; j++)
         {
             for (int i = 0; i < rows; i++)
             {
-                long position = offset + ((long)i * rowStride + (long)j * columnStride) * parts;
-                for (int p = 0; p < parts; p++)
+                long first = byteOffset + ((long)i * rowStride + (long)j * columnStride) * sourceSize;
+                long last = first + sourceSize - 1;
+                if (last < 0)
                 {
-                    if (Contains(position + p, destinationRows, destinationColumns, destinationRowStride, destinationColumnStride))
+                    continue;
+                }
+
+                for (long slot = Math.Max(first, 0) / destinationSize; slot <= last / destinationSize; slot++)
+                {
+                    if (Contains(slot, destinationRows, destinationColumns, destinationRowStride, destinationColumnStride))
                     {
                         return true;
                     }

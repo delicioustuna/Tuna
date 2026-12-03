@@ -87,7 +87,7 @@ Matrix<double> scaled = Hadamard(X, scale.BroadcastRows(X.Rows));
 - **初等関数・数値安定関数**: `Exp`, `Log`, `Sqrt`, `Pow`, `Log1p`, `Expm1`, `Log1mExp`, `LogAddExp`, `Hypot` など
 - **活性化関数・Softmax**: `Relu`, `LeakyRelu`, `Elu`, `Selu`, `Silu`, `Gelu`, `Logistic`, `Tanh`, `Softplus`, `Softmax`, `LogSoftmax`, `ColumnSoftmax`, `ColumnLogSoftmax`
 - **縮約・統計量**: `Sum`, `Mean`, `Variance`, `StandardDeviation`, `Min`, `Max`, `Norm`, `Norm1`, `NormInfinity`, `LogSumExp`, `Trace`, `ColumnSums`, `RowMeans` など（`ignoreNaN: true` オプション付きオーバーロードあり）
-- **ソート・順序統計量**: `Sort`, `ArgSort`, `Median`, `Quantile`, `IndexOfMax`, `IndexOfMin`
+- **ソート・順序統計量・要素収集**: `Sort`, `ArgSort`, `Gather`, `Median`, `Quantile`, `IndexOfMax`, `IndexOfMin`
 - **積・距離**: `Dot`, `Cross`, `Wedge`, `Multiply`, `Hadamard`, `Outer`, `Transpose`, `Distance`, `SquaredDistance`
 - **複素数**: `Real`, `Imaginary`, `Magnitude`, `Phase`
 - **連立一次方程式・対数行列式**: `Solve`, `Inverse`, `SolveLowerTriangular`, `SolveUpperTriangular`, `CholeskyLogDeterminant`
@@ -255,4 +255,4 @@ readonly struct Sine : IDifferentiableOperation<double>
 ## 入力と出力先の重なり（エイリアシング）
 
 - **要素別演算**: 出力先が入力と完全に同一の位置を指す場合（例: `Exp(x, x)`）はインプレース更新として許容されます。部分的に重なるスライス（例: `Negate(x[0..3], x[1..4])`）は暗黙の一時コピーを行わず `ArgumentException` をスローします。
-- **積・転置・縮約**: 出力先と入力が一部でも重なる場合はすべて `ArgumentException` になります。
+- **積・転置・縮約・収集（`Gather`）**: 出力先と入力が一部でも重なる場合はすべて `ArgumentException` になります（`Gather` では `indices` スパンとのバイト単位の重なりも含みます）。

@@ -6,8 +6,8 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Tuna.Probabilistic</RootNamespace>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
-    <Description>Probabilistic inference (HMC, NUTS, slice sampling, ensemble and parallel tempering MCMC) and convergence diagnostics for Tuna.</Description>
-    <PackageTags>numerics;probabilistic;mcmc;hmc;nuts;bayesian;tuna;dotnet</PackageTags>
+    <Description>Probabilistic inference (HMC, NUTS, slice sampling, ensemble and parallel tempering MCMC), convergence diagnostics, and model evaluation (PSIS-LOO, WAIC) for Tuna.</Description>
+    <PackageTags>numerics;probabilistic;mcmc;hmc;nuts;bayesian;loo;waic;tuna;dotnet</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

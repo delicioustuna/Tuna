@@ -405,7 +405,7 @@ public static partial class XMath
 
             // erfc(t)/2 = e^(-t²) erfcx(t)/2（t = |η|√(a/2)、t² = aη²/2）として、小さい方の裾を e^(-aη²/2) でくくる
             double t = Math.Abs(eta) * Math.Sqrt(0.5 * a);
-            double remainder = sum / Math.Sqrt(2 * Math.PI) / Math.Sqrt(a);
+            double remainder = sum / SqrtTwoPi / Math.Sqrt(a);
             upper = eta >= 0;
             return upper ? 0.5 * Erfcx(t) + remainder : 0.5 * Erfcx(t) - remainder;
         }

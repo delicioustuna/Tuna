@@ -120,7 +120,7 @@ public class ContinuousWaveletTests
         Assert.Equal(4 * Math.PI / 9, ContinuousWavelet.Paul().FourierFactor, 1e-15);
         Assert.Equal(2 * Math.PI / Math.Sqrt(2.5), ContinuousWavelet.MexicanHat.FourierFactor, 1e-15);
         Assert.Equal(Math.Sqrt(2), ContinuousWavelet.Morlet().EFoldingTime, 1e-15);
-        Assert.Equal(1 / Math.Sqrt(2), ContinuousWavelet.Paul().EFoldingTime, 1e-15);
+        Assert.Equal(XMath.Constants.OneOverSqrt2, ContinuousWavelet.Paul().EFoldingTime);
         Assert.Equal(Math.Sqrt(2), ContinuousWavelet.DerivativeOfGaussian(6).EFoldingTime, 1e-15);
 
         // ψ₀(0): Morlet π^(−1/4) = 0.751、Paul(4) 1.079、DOG(2) 0.867、DOG(6) 0.884

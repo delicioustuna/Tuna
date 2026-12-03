@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Numerics;
+using Tuna.LinearAlgebra;
 
 namespace Tuna.Differentiation;
 
@@ -154,6 +155,14 @@ internal readonly struct PointwiseInput
         return node.RequiresGradient ? new(kind, node.View) : default;
     }
 
+    internal static BoundPoints<T> BindPoints<T>(VectorNode<T> points, scoped ref Tape? tape)
+        where T : unmanaged, IFloatingPointIeee754<T>
+    {
+        TapeElementTypes.Require<T>();
+        var input = Bind(points, PointwiseInputKind.PointVector, ref tape);
+        return new(points.Value, input);
+    }
+
     internal static PointwiseInput Bind<T>(MatrixNode<T> node, PointwiseInputKind kind, scoped ref Tape? tape)
         where T : unmanaged, IFloatingPointIeee754<T>
     {
@@ -170,6 +179,14 @@ internal readonly struct PointwiseInput
 
         tape = owner;
     }
+}
+
+internal readonly ref struct BoundPoints<T>(ReadOnlyVectorSpan<T> values, PointwiseInput input)
+    where T : unmanaged, IFloatingPointIeee754<T>
+{
+    internal ReadOnlyVectorSpan<T> Values { get; } = values;
+    internal PointwiseInput Input { get; } = input;
+    internal int Length => Values.Length;
 }
 
 internal interface IPointwiseOperation<T> where T : unmanaged, IFloatingPointIeee754<T>

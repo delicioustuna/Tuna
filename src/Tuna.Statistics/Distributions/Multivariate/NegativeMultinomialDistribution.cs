@@ -175,6 +175,7 @@ public sealed class NegativeMultinomialDistribution : IMultivariateDiscreteDistr
         // Group S(r) + (1/2) ln(total / r) via StirlingRemainderShifted to prevent overflow for subnormal r.
         double stirling = DistributionMath.StirlingRemainder(total) - DistributionMath.StirlingRemainderShifted(_r, failures);
         double logs = 0;
+        int bins = 0;
         double deviance = DistributionMath.Bd0(_r, total * _p0);
         for (int i = 0; i < x.Length; i++)
         {
@@ -187,11 +188,13 @@ public sealed class NegativeMultinomialDistribution : IMultivariateDiscreteDistr
 
             double count = x[i];
             stirling -= DistributionMath.StirlingRemainder(count);
-            logs -= 0.5 * (NumericConstants.LnTau + Math.Log(count));
+            logs -= 0.5 * Math.Log(count);
+            bins++;
             deviance += DistributionMath.Bd0(count, m);
         }
 
-        return stirling + logs - deviance;
+        // As in MultinomialDistribution, ln √(2π) is kept out of the log sum.
+        return stirling - bins * XMath.Constants.LnSqrtTwoPi + logs - deviance;
     }
 
     /// <inheritdoc/>

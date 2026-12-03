@@ -1,8 +1,8 @@
 # 設計文書（`documents/design/`）
 
-このディレクトリには、ソースコードのコメントに散在していた**複数ファイルにまたがる設計上の理由（Why）**、API 設計の背景、SIMD・BLAS・並列化・数値安定性の方針をまとめています。
+このディレクトリには、Tuna の API 設計の背景や、SIMD・BLAS・並列化・数値安定性など複数ファイルにまたがる設計方針（Why）をまとめています。
 
-ソースコード内の `//` コメントは、その箇所でしか分からない局所的な不変条件・数式出典・エッジケース回避だけに留め、アーキテクチャレベルの意図はこの設計文書で一元管理します。
+各機能の使い方や API の一覧は [取扱説明書](../README.md) および [API リファレンス一覧](../api/README.md) を参照してください。
 
 ## 目次
 
@@ -13,4 +13,4 @@
 - [自動微分の設計](differentiation.md) — リバースモード Wengert テープと世代検証、`ArrayStore` のプーリングと LRU 保持上限、ビット一致逆伝播、行列分解の解析微分
 - [信号処理・統計分布の設計](signal-processing-and-statistics.md) — 決定的な FFT / Stockham / Bluestein・DCT/DST・ウェーブレット設計、統計分布の対数裾・Loader 鞍点展開・DE 積分・Genz 矩形確率・Ziggurat サンプリング
 - [数値積分・最適化の設計](integration-and-optimization.md) — Gauss–Kronrod / Genz–Malik / RQMC 適応求積、L-BFGS-B / Moré–Thuente・FISTA / ADMM・McCormick 分枝限定・混合ゲノム GA
-- [確率的推論・ニューラルネットワークの設計](probabilistic-and-neural-network.md) — 構造体ジェネリクス MCMC・決定論的ストリーム・Stan 準拠適応スケジュール、`Convolution2D` / `MambaBlock` のレイアウトとビット一致並列化・SafeTensors 検証
+- [確率的推論・ニューラルネットワークの設計](probabilistic-and-neural-network.md) — 構造体ジェネリクス MCMC・決定論的ストリーム・Stan 準拠適応スケジュール・PSIS-LOO / WAIC モデル評価、`Convolution2D` / `MambaBlock` のレイアウトとビット一致並列化・SafeTensors 検証

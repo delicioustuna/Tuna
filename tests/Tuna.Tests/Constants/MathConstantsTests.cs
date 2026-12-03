@@ -152,14 +152,6 @@ public class MathConstantsTests
         Assert.False(double.IsNormal(Math.BitDecrement(Internal("MinNormal"))));
     }
 
-    [Fact]
-    public void LnTau_IsLogarithmOfDoubleTauAndOneUlpBelowLnTwoPi()
-    {
-        double lnTau = Internal("LnTau");
-        Assert.Equal(double.Parse(MathConstantReferences.LnTau, CultureInfo.InvariantCulture), lnTau);
-        Assert.Equal(Math.BitDecrement(XMath.Constants.LnTwoPi), lnTau);
-    }
-
     private static T Generic<T>(string name)
         where T : IFloatingPointIeee754<T> =>
         (T)typeof(XMath.Constants<T>).GetField(name, PublicStatic)!.GetValue(null)!;

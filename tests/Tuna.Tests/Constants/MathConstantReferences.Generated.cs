@@ -44,9 +44,6 @@ internal static class MathConstantReferences
         ("Zeta3", "1.20205690315959428539973816151144999076498629234049888179227"),
     ];
 
-    // ln(XMath.Constants.Tau)（double の 2π の自然対数）
-    public const string LnTau = "1.83787706640934544457894114761748005429197397880346689991496";
-
     public static readonly IReadOnlyList<string> DoubleDoubleNames =
     [
         "Pi",

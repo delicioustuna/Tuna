@@ -191,7 +191,7 @@ public static partial class XMath
                 // b^(b-1/2) = bⁿ b^f（b - 1/2 は丸められない）、e^(-b) = e^(-(b - 512c)) (e^(-512))ᶜ
                 double h = b - 0.5;
                 double n = Math.Floor(h);
-                mantissa = ScaledPower(b, (long)n, out exponent) * Math.Pow(b, h - n) * Math.Sqrt(2 * Math.PI) * Math.Exp(StirlingCorrection(b));
+                mantissa = ScaledPower(b, (long)n, out exponent) * Math.Pow(b, h - n) * SqrtTwoPi * Math.Exp(StirlingCorrection(b));
                 double chunks = Math.Floor(b / 512);
                 mantissa *= Math.Exp(-(b - 512 * chunks));
                 if (chunks > 0)

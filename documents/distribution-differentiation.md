@@ -4,15 +4,15 @@
 
 ## 対応メソッド
 
-| 分布 | 単一の観測 | 微分の対象 | 観測ベクトルの対数尤度 |
+| 分布 | 単一の観測 | 微分の対象 | 一括評価（対数尤度・対数密度） |
 |---|---|---|---|
-| 正規 | `LogPdf(μ, σ, x)`、`LogCdf(μ, σ, x)`、`LogSf(μ, σ, x)` | 平均 `μ`、標準偏差 `σ`、評価点 `x` | `LogPdf(μ, σ, observations)`。観測値は `ReadOnlyVectorSpan<double>` |
+| 正規 | `LogPdf(μ, σ, x)`、`LogCdf(μ, σ, x)`、`LogSf(μ, σ, x)` | 平均 `μ`、標準偏差 `σ`、評価点 `x` | `LogPdf(μ, σ, x)`。評価点は `ReadOnlyVectorSpan<double>` または `VectorNode<double>` |
 | ベルヌーイ | `LogPmf(p, k)`、`LogCdf(p, k)`、`LogSf(p, k)` | 成功確率 `p`。評価点 `k` は `long` | `LogPmf(p, observations)`。観測値は `ReadOnlyVectorSpan<long>` |
-| スチューデントの t | `LogPdf(ν, μ, σ, x)` | 自由度 `ν`、位置 `μ`、尺度 `σ`、評価点 `x` | `LogPdf(ν, μ, σ, observations)`。観測値は `ReadOnlyVectorSpan<double>` |
-| コーシー | `LogPdf(x₀, γ, x)` | 位置 `x₀`、尺度 `γ`、評価点 `x` | `LogPdf(x₀, γ, observations)`。観測値は `ReadOnlyVectorSpan<double>` |
-| ガンマ・逆ガンマ | `LogPdf(a, s, x)`、`LogCdf(a, s, x)`、`LogSf(a, s, x)` | 形状 `a`、尺度 `s`、評価点 `x` | `LogPdf(a, s, observations)` |
-| カイ二乗 | `LogPdf(ν, x)`、`LogCdf(ν, x)`、`LogSf(ν, x)` | 自由度 `ν`、評価点 `x` | `LogPdf(ν, observations)` |
-| ベータ | `LogPdf(a, b, x)`、`LogCdf(a, b, x)`、`LogSf(a, b, x)` | 対数密度は形状 `a`、`b` と評価点 `x`。対数累積・生存確率は評価点 `x` | `LogPdf(a, b, observations)` |
+| スチューデントの t | `LogPdf(ν, μ, σ, x)`、`LogCdf(ν, μ, σ, x)`、`LogSf(ν, μ, σ, x)` | 対数密度は自由度 `ν`、位置 `μ`、尺度 `σ`、評価点 `x`。対数累積・生存確率は位置、尺度、評価点 | `LogPdf(ν, μ, σ, x)`。評価点は `ReadOnlyVectorSpan<double>` または `VectorNode<double>` |
+| コーシー | `LogPdf(x₀, γ, x)`、`LogCdf(x₀, γ, x)`、`LogSf(x₀, γ, x)` | 位置 `x₀`、尺度 `γ`、評価点 `x` | `LogPdf(x₀, γ, x)`。評価点は `ReadOnlyVectorSpan<double>` または `VectorNode<double>` |
+| ガンマ・逆ガンマ | `LogPdf(a, s, x)`、`LogCdf(a, s, x)`、`LogSf(a, s, x)` | 形状 `a`、尺度 `s`、評価点 `x` | `LogPdf(a, s, x)` |
+| カイ二乗 | `LogPdf(ν, x)`、`LogCdf(ν, x)`、`LogSf(ν, x)` | 自由度 `ν`、評価点 `x` | `LogPdf(ν, x)` |
+| ベータ | `LogPdf(a, b, x)`、`LogCdf(a, b, x)`、`LogSf(a, b, x)` | 対数密度は形状 `a`、`b` と評価点 `x`。対数累積・生存確率は評価点 `x` | `LogPdf(a, b, x)` |
 | 指数 | `LogPdf`、`LogCdf`、`LogSf` | 率、評価点 | `LogPdf` |
 | ロジスティック・ラプラス・ガンベル | `LogPdf`、`LogCdf`、`LogSf` | 位置、尺度、評価点 | `LogPdf` |
 | ワイブル | `LogPdf`、`LogCdf`、`LogSf` | 形状、尺度、評価点 | `LogPdf` |
@@ -24,13 +24,15 @@
 | 負の二項 | `LogPmf`、`LogCdf`、`LogSf` | 対数質量は成功回数と成功確率。対数累積・生存確率は成功確率 | `LogPmf` |
 | カテゴリカル | `LogPmf`、`LogCdf`、`LogSf` | 各カテゴリの重み | `LogPmf`。`ReadOnlySpan<ScalarNode>` または `VectorSetNode<double>` で重みを指定 |
 
-計算値は、同じパラメータを持つ分布インスタンスで評価した値とビット単位で一致します。観測ベクトルと共通のスカラーパラメータを渡す `LogPdf` / `LogPmf` は、独立同一分布（i.i.d.）の対数尤度を入力順に合計し、パラメータごとの偏微分の合計をテープに保存します。
+計算値は、同じパラメータを持つ分布インスタンスで評価した値とビット単位で一致します。表の一括評価は対数密度・対数確率質量の API です。累積確率・生存確率・区間確率の一括 API は [打ち切りデータと区間確率](#打ち切りデータと区間確率) を参照してください。観測ベクトルと共通のスカラーパラメータを渡す `LogPdf` / `LogPmf` は、独立同一分布（i.i.d.）の対数尤度を入力順に合計し、パラメータごとの偏微分の合計をテープに保存します。
 
-観測ごとに異なる分布パラメータには、観測数と同じ長さの `VectorNode<double>` を渡します。`ScalarSetNode<double>` への暗黙変換により、共通の `ScalarNode` や `double` と組み合わせられます。既知のベクトル値は `Tape.Constant` でノードにできます。`LogPdf` / `LogPmf` は対数尤度の合計、`LogPdfPointwise` / `LogPmfPointwise` は観測順の対数密度または対数確率質量を返します。いずれもバッチ全体を 1 回の演算として扱います。合計はモデルの学習に、観測ごとの値は重み付き尤度や WAIC、LOO-CV に使えます。
+点ごとに異なる分布パラメータには、評価点の数と同じ長さの `VectorNode<double>` を渡します。`ScalarSetNode<double>` への暗黙変換により、共通の `ScalarNode` や `double` と組み合わせられます。既知のベクトル値は `Tape.Constant` でノードにできます。`LogPdf` / `LogPmf` は対数尤度・対数密度の合計、`LogPdfPointwise` / `LogPmfPointwise` は入力順の点ごとの対数密度または対数確率質量を返します。いずれもバッチ全体を 1 回の演算として扱います。合計はモデルの学習に、点ごとの値は重み付き尤度や WAIC、LOO-CV に使えます。
 
-ノードは同じテープから作成します。パラメータがすべてスカラー定数のときは、観測ごとの値を返すメソッドに `tape` を指定します。二項分布の試行回数は共通の `long` または観測数と同じ長さの `ReadOnlyVectorSpan<long>` で指定できます。カテゴリカル分布の `VectorSetNode<double>` には、共通の重みを `VectorNode<double>` で、観測ごとの重みを `MatrixNode<double>` で渡せます。重み行列の行はカテゴリ、列は観測に対応します。
+連続分布 15 種の一括対数密度 API（`LogPdf` / `LogPdfPointwise`）では、評価点の用途に応じてオーバーロードを使い分けます。定数の観測値には `ReadOnlyVectorSpan<double>` を、階層モデルの群ごとの効果やランダムウォークの増分など評価点そのものを推定対象とする場合には `VectorNode<double>` を渡してください。`VectorNode<double>` を渡すオーバーロードでは、テープが評価点ノードから決まるため `LogPdfPointwise` に `tape` 引数はありません。評価点に `Tape.Constant` のノードを渡した場合は観測値を受け取るオーバーロードと同じ値・勾配になり、同じビューを評価点とパラメータの両方に渡した場合もそれぞれの勾配が同じ領域に加算されます。
 
-観測値が空でも、共通のスカラーパラメータやカテゴリの重みは定義域を検証します。一様分布では上下限がともに共通の場合、その大小関係と幅も検証します。入力が有効なら、合計と勾配は 0 になり、観測ごとの結果は空ベクトルになります。
+ノードは同じテープから作成します。観測値を受け取る点ごとの API（`LogPdfPointwise`・`LogPmfPointwise`・`LogCdfPointwise`・`LogSfPointwise`・`LogIntervalProbabilityPointwise`）でパラメータがすべてスカラー定数のときは `tape` を指定します。`tape` を指定しない場合は、勾配を記録しない同名の静的メソッドが選ばれ、`Vector<double>` を返します（[勾配を記録しない一括評価](#勾配を記録しない一括評価)）。二項分布の試行回数は共通の `long` または観測数と同じ長さの `ReadOnlyVectorSpan<long>` で指定できます。カテゴリカル分布の `VectorSetNode<double>` には、共通の重みを `VectorNode<double>` で、観測ごとの重みを `MatrixNode<double>` で渡せます。重み行列の行はカテゴリ、列は観測に対応します。
+
+観測値や評価点が空でも、共通のスカラーパラメータやカテゴリの重みは定義域を検証します。一様分布では上下限がともに共通の場合、その大小関係と幅も検証します。入力が有効なら、合計と勾配は 0 になり、点ごとの結果は空ベクトルになります。なお、連続分布の一括対数密度 API で空の観測値として型なしの `default` を渡す場合、C# 13 以降では従来どおり `ReadOnlyVectorSpan<double>` のオーバーロードに解決されますが、C# 12 以前（言語バージョンを 12.0 以下に固定した環境）では `default(ReadOnlyVectorSpan<double>)` のように型を明示してください。
 
 パラメータの有効範囲はコンストラクタと同じです。境界や特殊な入力では次のように振る舞います。
 
@@ -47,9 +49,9 @@ t 分布（有限の自由度）とコーシー分布では、評価点が有限
 
 両分布の `x = NaN` では値と偏微分がいずれも `NaN` です（t 分布の自由度が `+∞` の場合は上記の正規分布の極限に従います）。
 
-ガンマ系分布とベータ分布では、評価点が台の端点に等しい場合、台の内側からの片側極限を微分値として用います。台の外側にある有限な評価点の勾配は 0 です。ベータ分布の `LogCdf` と `LogSf` に勾配を必要とする形状ノードを渡すと `NotSupportedException` が発生します。
+ガンマ系分布とベータ分布では、評価点が台の端点に等しい場合、台の内側からの片側極限を微分値として用います。台の外側にある有限な評価点の勾配は 0 です。
 
-F 分布の自由度および負の二項分布の成功回数に関する裾確率の微分には不完全ベータ関数の形状微分が必要なため、裾確率の計算ではこれらの引数を定数として渡してください。微分対象のノードを渡すと `NotSupportedException` が発生します。なお、離散一様分布はパラメータ・評価点ともに整数のため、自動微分の対象外です。
+ベータ分布の形状、t 分布・F 分布の自由度、負の二項分布の成功回数に関する裾確率の微分には不完全ベータ関数の形状微分が必要なため、裾確率・区間確率（単点・一括を含む）ではこれらの引数を定数として渡してください。微分対象のノードを渡すと `NotSupportedException` が発生します。なお、離散一様分布はパラメータ・評価点ともに整数のため、自動微分の対象外です。
 
 ## 観測ベクトルの使用例
 
@@ -70,6 +72,22 @@ Span<double> gradient = stackalloc double[2];
 double value = tape.Gradient(likelihood, new VectorSpan<double>(gradient));
 // gradient[0] は平均、gradient[1] は標準偏差に関する勾配
 ```
+
+階層モデルなどで群ごとのパラメータ `theta` を観測ごとのパラメータへ展開する場合は、`XMath.Gather(theta, groupIndices)` を組み合わせて一括 API に渡せます。重複したインデックスの勾配は指定順に加算されるため、並列度によらずビット単位で一致します。呼び出し後にインデックスのスパンを書き換えても逆伝播には影響しません（`Tuna.Differentiation` の `XMath` 拡張のため、`XMath.Gather(...)` と修飾して呼び出します）。
+
+## 打ち切りデータと区間確率
+
+- **一括 `LogCdf` / `LogSf`（1 変量分布 21 種）**: 合計を返す `LogCdf` / `LogSf` と観測ごとの `LogCdfPointwise` / `LogSfPointwise` を提供します。パラメータの指定方法は `LogPdf` / `LogPmf` の一括 API と同じ（`ScalarSetNode<double>`、カテゴリカル分布は `VectorSetNode<double>`）で、打ち切り点は定数の `ReadOnlyVectorSpan<double>`（離散分布は `ReadOnlyVectorSpan<long>`）で渡します。
+- **区間確率の対数 `LogIntervalProbability`（連続分布 15 種）**: `ln(F(u) − F(l))` を評価します。自動微分では両端点も微分する単点オーバーロードと、定数端点の一括合計・区間ごと（`LogIntervalProbabilityPointwise`）オーバーロードがあります。非微分では分布インスタンスの単点・一括オーバーロードおよび点ごとパラメータ用の静的 `LogIntervalProbabilityPointwise` を利用できます。
+- **端点と極限の扱い**: 無限大の端点に対応し、`(−∞, u)` は `LogCdf(u)`、`(l, +∞)` は `LogSf(l)`、`(−∞, +∞)` は `0` と一致します。`l = u` や台と重ならない区間は `−∞`（勾配 `0`）、`l > u` や `NaN` は `NaN`（勾配も `NaN`）を返します。端点が無効でも分布パラメータは検証します。
+- **数値精度の注意点**: 遠い裾で `F` や `S` がアンダーフローする区間でも同じ裾の対数確率差から有限の値と勾配を保ちますが、2 つの裾確率が丸め誤差の範囲で近づく極めて狭い区間では相対誤差が幅にほぼ反比例して増大します（丸めで一致すると `−∞`）。密度変化に対して十分狭い区間では `LogPdf` に `ln(u − l)` を加える近似も検討してください。
+
+## 勾配を記録しない一括評価
+
+勾配が不要な場面（PSIS-LOO / WAIC の入力、EM、グリッド評価など）では、1 変量分布 22 種（`DiscreteUniformDistribution` を含む）の非微分一括評価を利用できます。`destination` を受け取るオーバーロードはアロケーションしません。
+
+- **使い分け**: 全点で共通のパラメータは分布インスタンスの `LogPdf`・`LogPmf`・`LogCdf`・`LogSf`（連続分布は `LogIntervalProbability` も含む）にベクトルを渡します。点ごとに異なるパラメータは静的メソッド `Log*Pointwise` に `ScalarSet<T>`（共通スカラーとベクトルの混在可）で渡し、カテゴリカル分布は列が観測に対応する重み行列を渡します。
+- **既存単点呼び出しへの影響**: 単点メソッドと同名のベクトル版オーバーロードが加わるため、型のない `default` は CS0121、メソッドグループの `var` 推論は CS8917 になります。`default(double)`（離散分布は `default(long)`）や `Func<double, double> logPdf = d.LogPdf;` のように型を明示してください。
 
 ## 多変量分布
 

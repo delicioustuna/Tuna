@@ -173,7 +173,7 @@ internal static class Sampling
             }
 
             if (Math.Log(v) + logInverseAlpha - Math.Log(a / (us * us) + b)
-                <= DistributionMath.LogPoissonProbability(kd, rate))
+                <= PoissonAcceptanceLogProbability(kd, rate))
             {
                 return (long)kd;
             }
@@ -302,7 +302,7 @@ internal static class Sampling
         double vr = 0.92 - 4.2 / b;
         double alpha = (2.83 + 5.1 / b) * spq;
         double mode = Math.Floor((n + 1) * p);
-        double logModeProbability = DistributionMath.LogBinomialProbability(mode, n, p, q);
+        double logModeProbability = BinomialAcceptanceLogProbability(mode, n, p, q);
         while (true)
         {
             double u = random.NextDoubleOpen() - 0.5;
@@ -320,10 +320,31 @@ internal static class Sampling
             }
 
             if (Math.Log(v * alpha / (a / (us * us) + b))
-                <= DistributionMath.LogBinomialProbability(kd, n, p, q) - logModeProbability)
+                <= BinomialAcceptanceLogProbability(kd, n, p, q) - logModeProbability)
             {
                 return (long)kd;
             }
         }
+    }
+
+    // PTRS・BTRS の受理判定は LogPmf と独立に固定した式で評価する。LogPmf の加算順序や定数が最下位ビットで変わるだけでも、
+    // 受理境界上の候補の判定と以降の乱数消費が変わり、シード固定時の乱数系列が変わるため。
+    // ln(2π) には double の 2π の対数を正しく丸めた値（XMath.Constants.LnTwoPi より 1 ulp 小さい）を使う
+    private const double LnDoubleTau = 1.8378770664093453;
+
+    private static double PoissonAcceptanceLogProbability(double x, double rate) =>
+        x == 0 ? -rate : -DistributionMath.StirlingRemainder(x) - DistributionMath.Bd0(x, rate) - 0.5 * (LnDoubleTau + Math.Log(x));
+
+    private static double BinomialAcceptanceLogProbability(double x, double n, double p, double q)
+    {
+        if (x == 0 || x == n)
+        {
+            return DistributionMath.LogBinomialProbability(x, n, p, q);
+        }
+
+        double y = n - x;
+        double lc = DistributionMath.StirlingRemainder(n) - DistributionMath.StirlingRemainder(x) - DistributionMath.StirlingRemainder(y)
+            - DistributionMath.Bd0(x, n * p) - DistributionMath.Bd0(y, n * q);
+        return lc - 0.5 * (LnDoubleTau + Math.Log(x) + Math.Log(y) - Math.Log(n));
     }
 }

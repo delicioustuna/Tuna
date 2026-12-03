@@ -46,7 +46,7 @@ dotnet add package Tuna.NeuralNetwork
 | [`Tuna.Optimization`](src/Tuna.Optimization) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Optimization)](https://www.nuget.org/packages/Tuna.Optimization) | L-BFGS / L-BFGS-B, SGD / Adam / AdamW, proximal methods (FISTA/ADMM), global optimization, genetic algorithms |
 | [`Tuna.Integration`](src/Tuna.Integration) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Integration)](https://www.nuget.org/packages/Tuna.Integration) | 1D adaptive quadrature, multidimensional cubature, and quasi-Monte Carlo integration |
 | [`Tuna.Differentiation`](src/Tuna.Differentiation) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Differentiation)](https://www.nuget.org/packages/Tuna.Differentiation) | Tape-based reverse-mode automatic differentiation for scalars, vectors, matrices, tensors, and decompositions |
-| [`Tuna.Probabilistic`](src/Tuna.Probabilistic) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Probabilistic)](https://www.nuget.org/packages/Tuna.Probabilistic) | MCMC samplers (HMC, NUTS, slice, ensemble, parallel tempering) and convergence diagnostics ($\hat{R}$, ESS, MCSE) |
+| [`Tuna.Probabilistic`](src/Tuna.Probabilistic) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Probabilistic)](https://www.nuget.org/packages/Tuna.Probabilistic) | MCMC samplers (HMC, NUTS, slice, ensemble, parallel tempering), convergence diagnostics ($\hat{R}$, ESS, MCSE), and model evaluation (PSIS-LOO, WAIC) |
 | [`Tuna.NeuralNetwork`](src/Tuna.NeuralNetwork) | [![NuGet](https://img.shields.io/nuget/v/Tuna.NeuralNetwork)](https://www.nuget.org/packages/Tuna.NeuralNetwork) | 2D convolution, Mamba blocks, normalization layers, and SafeTensors reader |
 
 ## Quick Start
@@ -137,6 +137,7 @@ Detailed guides, design notes, and generated API references are available in [`d
 - [Special Functions (`XMath.Special`)](documents/special-functions.md)
 - [Random & Quasi-Random Generators](documents/random.md)
 - [Extension Packages Overview](documents/extensions.md)
+- [Automatic Differentiation of Probability Distributions](documents/distribution-differentiation.md)
 - [Performance & Memory Optimization](documents/appendix/performance-and-memory.md)
 - [Design Notes](documents/design/README.md)
 - [API Reference](documents/api/README.md)

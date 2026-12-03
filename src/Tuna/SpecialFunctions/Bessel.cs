@@ -782,8 +782,9 @@ public static partial class XMath
             double eightX = 8 * x;
             double term = 1;
             double previous = double.MaxValue;
-            p = 1;
-            q = alternating ? 0 : 1;
+            // alternating = false（I・K）では先頭の 1 を最後に加え、小さい項を 1 に逐次加える丸め（各 ulp(1)/2）の累積を避ける
+            p = alternating ? 1 : 0;
+            q = 0;
             for (int k = 1; k < 1000; k++)
             {
                 double odd = 2.0 * k - 1;
@@ -818,6 +819,12 @@ public static partial class XMath
 
                 previous = magnitude;
             }
+
+            if (!alternating)
+            {
+                p += 1;
+                q += 1;
+            }
         }
 
         // e⁻ˣ I_ν(x) と eˣ K_ν(x) (ν ≥ 0, x > 0)。Temme 法・Steed 法 (Numerical Recipes の bessik) に大引数の漸近展開を組み合わせる
@@ -839,8 +846,8 @@ public static partial class XMath
                 // 2πx は x が大きいとオーバーフローするため、定数と √x に分離する
                 BesselAsymptoticSeries(nu, x, alternating: false, out double alternatingSum, out double sum);
                 double rootX = Math.Sqrt(x);
-                iScaled = alternatingSum / Math.Sqrt(2 * Math.PI) / rootX;
-                kScaled = Math.Sqrt(Math.PI / 2) / rootX * sum;
+                iScaled = alternatingSum / (SqrtTwoPi * rootX);
+                kScaled = SqrtPiOver2 / rootX * sum;
                 return;
             }
 

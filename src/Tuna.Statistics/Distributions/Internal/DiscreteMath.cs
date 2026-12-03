@@ -127,13 +127,13 @@ internal static class DiscreteMath
     {
         double s2 = skewness * skewness;
         double negentropy = s2 / 12 + excessKurtosis * excessKurtosis / 48 + 7 * s2 * s2 / 48 - s2 * excessKurtosis / 8;
-        return 0.5 * (NumericConstants.LnTau + 1 + logVariance) - negentropy;
+        return 0.5 * (XMath.Constants.LnTwoPi + 1 + logVariance) - negentropy;
     }
 
     // Threshold on max(γ₁², |γ₂|) below which omitted Edgeworth terms fall under double rounding error.
     internal const double EntropyExpansionLimit = 1e-5;
 
-    // Sums -p_k ln p_k outward from the mode with Neumaier compensation, stopping each tail once the geometric tail bound <= ε/4 * |sum|.
+    // Sums -p_k ln p_k outward from the mode with Neumaier compensation, stopping each tail once the geometric tail bound <= ε/128 * |sum|.
     internal static double EntropySum(Func<long, double> logProbability, long mode, long minimum, long maximum)
     {
         double sum = 0;
@@ -194,6 +194,7 @@ internal static class DiscreteMath
         }
 
         // Geometric series tail bound assuming non-increasing ratio.
-        return term * ratio / (1 - ratio) <= 0.25 * NumericConstants.MachineEpsilon * Math.Abs(sum);
+        // Dropping the tail always biases the sum low, so continue until that bias is well below rounding error.
+        return term * ratio / (1 - ratio) <= 0.0078125 * NumericConstants.MachineEpsilon * Math.Abs(sum);
     }
 }

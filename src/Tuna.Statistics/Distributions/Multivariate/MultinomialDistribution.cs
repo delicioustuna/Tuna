@@ -127,10 +127,12 @@ public sealed class MultinomialDistribution : IMultivariateDiscreteDistribution
             return 0;
         }
 
-        // Accumulate Stirling remainders, log(2π*count)/2, and Loader deviance bd0 separately so single-bin outcomes cancel to exact 0.
+        // Accumulate Stirling remainders, log(count)/2, and Loader deviance bd0 separately so single-bin outcomes cancel to exact 0.
+        // ln √(2π) is kept out of the log sum (where it would round to a coarse grid in a fixed direction) and added as (1 - nonzero bins) · ln √(2π).
         double n = _trials;
         double stirling = DistributionMath.StirlingRemainder(n);
-        double logs = 0.5 * (NumericConstants.LnTau + Math.Log(n));
+        double logs = 0.5 * Math.Log(n);
+        int bins = 0;
         double deviance = 0;
         for (int i = 0; i < x.Length; i++)
         {
@@ -148,11 +150,12 @@ public sealed class MultinomialDistribution : IMultivariateDiscreteDistribution
 
             double count = x[i];
             stirling -= DistributionMath.StirlingRemainder(count);
-            logs -= 0.5 * (NumericConstants.LnTau + Math.Log(count));
+            logs -= 0.5 * Math.Log(count);
+            bins++;
             deviance += DistributionMath.Bd0(count, m);
         }
 
-        return stirling + logs - deviance;
+        return stirling + (1 - bins) * XMath.Constants.LnSqrtTwoPi + logs - deviance;
     }
 
     /// <inheritdoc/>

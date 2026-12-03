@@ -4,7 +4,7 @@
 
 ## 公開型一覧
 
-- `Tuna.Probabilistic.Inference` (43 型): [`BoxBijector`](#class-boxbijector), [`CompositeBijector`](#class-compositebijector), [`ConvergenceDiagnostics`](#static-class-convergencediagnostics), [`EllipticalSliceSampler`](#class-ellipticalslicesampler), [`EllipticalSliceSamplerOptions`](#class-ellipticalslicesampleroptions), [`EllipticalSliceSamplingResult`](#class-ellipticalslicesamplingresult), [`EnsembleSampler`](#class-ensemblesampler), [`EnsembleSamplerOptions`](#class-ensemblesampleroptions), [`EnsembleSamplingResult`](#class-ensemblesamplingresult), [`HamiltonianMetric`](#enum-hamiltonianmetric), [`HamiltonianMonteCarlo`](#class-hamiltonianmontecarlo), [`HamiltonianMonteCarloOptions`](#class-hamiltonianmontecarlooptions), [`HamiltonianSamplerOptions`](#abstract-class-hamiltoniansampleroptions), [`HamiltonianSamplingResult`](#class-hamiltoniansamplingresult), [`IBijector`](#interface-ibijector), [`IDifferentiableLogDensity`](#interface-idifferentiablelogdensity), [`ILogDensity`](#interface-ilogdensity), [`LogDensities`](#static-class-logdensities), [`MatrixBijectors`](#static-class-matrixbijectors), [`MultiChainSamplerOptions`](#abstract-class-multichainsampleroptions), [`NegativeDifferentiableLogDensity<TDensity>`](#readonly-struct-negativedifferentiablelogdensitytdensity), [`NegativeLogDensity<TDensity>`](#readonly-struct-negativelogdensitytdensity), [`NoUTurnSampler`](#class-nouturnsampler), [`NoUTurnSamplerOptions`](#class-nouturnsampleroptions), [`OrderedBijector`](#class-orderedbijector), [`ParallelTempering`](#class-paralleltempering), [`ParallelTemperingOptions`](#class-paralleltemperingoptions), [`ParallelTemperingResult`](#class-paralleltemperingresult), [`ParameterSummary`](#class-parametersummary), [`PosteriorSummary`](#class-posteriorsummary), [`PotentialLogDensity<TObjective>`](#readonly-struct-potentiallogdensitytobjective), [`RandomWalkMetropolis`](#class-randomwalkmetropolis), [`RandomWalkMetropolisOptions`](#class-randomwalkmetropolisoptions), [`RandomWalkMetropolisResult`](#class-randomwalkmetropolisresult), [`SamplerOptions`](#abstract-class-sampleroptions), [`SamplingResult`](#class-samplingresult), [`SimplexBijector`](#class-simplexbijector), [`SliceSampler`](#class-slicesampler), [`SliceSamplerOptions`](#class-slicesampleroptions), [`SliceSamplingResult`](#class-slicesamplingresult), [`TransformedDifferentiableLogDensity<TDensity, TBijector>`](#readonly-struct-transformeddifferentiablelogdensitytdensity-tbijector), [`TransformedLogDensity<TDensity, TBijector>`](#readonly-struct-transformedlogdensitytdensity-tbijector), [`WarmupWindowOptions`](#class-warmupwindowoptions)
+- `Tuna.Probabilistic.Inference` (49 型): [`BoxBijector`](#class-boxbijector), [`CompositeBijector`](#class-compositebijector), [`ConvergenceDiagnostics`](#static-class-convergencediagnostics), [`EllipticalSliceSampler`](#class-ellipticalslicesampler), [`EllipticalSliceSamplerOptions`](#class-ellipticalslicesampleroptions), [`EllipticalSliceSamplingResult`](#class-ellipticalslicesamplingresult), [`EnsembleSampler`](#class-ensemblesampler), [`EnsembleSamplerOptions`](#class-ensemblesampleroptions), [`EnsembleSamplingResult`](#class-ensemblesamplingresult), [`HamiltonianMetric`](#enum-hamiltonianmetric), [`HamiltonianMonteCarlo`](#class-hamiltonianmontecarlo), [`HamiltonianMonteCarloOptions`](#class-hamiltonianmontecarlooptions), [`HamiltonianSamplerOptions`](#abstract-class-hamiltoniansampleroptions), [`HamiltonianSamplingResult`](#class-hamiltoniansamplingresult), [`IBijector`](#interface-ibijector), [`IDifferentiableLogDensity`](#interface-idifferentiablelogdensity), [`ILogDensity`](#interface-ilogdensity), [`LeaveOneOutResult`](#class-leaveoneoutresult), [`LogDensities`](#static-class-logdensities), [`MatrixBijectors`](#static-class-matrixbijectors), [`ModelComparison`](#readonly-struct-modelcomparison), [`ModelEvaluation`](#static-class-modelevaluation), [`MultiChainSamplerOptions`](#abstract-class-multichainsampleroptions), [`NegativeDifferentiableLogDensity<TDensity>`](#readonly-struct-negativedifferentiablelogdensitytdensity), [`NegativeLogDensity<TDensity>`](#readonly-struct-negativelogdensitytdensity), [`NoUTurnSampler`](#class-nouturnsampler), [`NoUTurnSamplerOptions`](#class-nouturnsampleroptions), [`OrderedBijector`](#class-orderedbijector), [`ParallelTempering`](#class-paralleltempering), [`ParallelTemperingOptions`](#class-paralleltemperingoptions), [`ParallelTemperingResult`](#class-paralleltemperingresult), [`ParameterSummary`](#class-parametersummary), [`ParetoSmoothedImportanceSampling`](#static-class-paretosmoothedimportancesampling), [`PosteriorSummary`](#class-posteriorsummary), [`PotentialLogDensity<TObjective>`](#readonly-struct-potentiallogdensitytobjective), [`PredictiveAccuracyResult`](#abstract-class-predictiveaccuracyresult), [`RandomWalkMetropolis`](#class-randomwalkmetropolis), [`RandomWalkMetropolisOptions`](#class-randomwalkmetropolisoptions), [`RandomWalkMetropolisResult`](#class-randomwalkmetropolisresult), [`SamplerOptions`](#abstract-class-sampleroptions), [`SamplingResult`](#class-samplingresult), [`SimplexBijector`](#class-simplexbijector), [`SliceSampler`](#class-slicesampler), [`SliceSamplerOptions`](#class-slicesampleroptions), [`SliceSamplingResult`](#class-slicesamplingresult), [`TransformedDifferentiableLogDensity<TDensity, TBijector>`](#readonly-struct-transformeddifferentiablelogdensitytdensity-tbijector), [`TransformedLogDensity<TDensity, TBijector>`](#readonly-struct-transformedlogdensitytdensity-tbijector), [`WaicResult`](#class-waicresult), [`WarmupWindowOptions`](#class-warmupwindowoptions)
 
 ## Tuna.Probabilistic.Inference
 
@@ -335,6 +335,22 @@ Represents an unnormalized log-density function on an unconstrained real vector 
 | --- | --- |
 | `double LogDensity(ReadOnlyVectorSpan<double> theta)` | Evaluates the log-density at the specified point. / 指定した点の対数密度を評価します。 |
 
+### `class LeaveOneOutResult`
+
+Represents the result of Pareto smoothed importance sampling leave-one-out cross-validation (PSIS-LOO). / パレート平滑化重要度サンプリングによる一個抜き交差検証（PSIS-LOO）の結果を表します。
+
+- 継承・実装: `PredictiveAccuracyResult`
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `IReadOnlyList<int> HighParetoShapeObservations { get; }` | Gets the indices of observations whose Pareto shape exceeds `ParetoShapeThreshold` or could not be estimated. / パレート形状が `ParetoShapeThreshold` を超える観測、または推定できなかった観測の添字を取得します。 |
+| `double ParetoShapeThreshold { get; }` | Gets the threshold `min(1 − 1 / log₁₀ S, 0.7)` above which the Pareto shape indicates an unreliable estimate. / パレート形状がこれを超えると推定値が信頼できないと判断するしきい値 `min(1 − 1 / log₁₀ S, 0.7)` を取得します。 |
+| `ReadOnlyVectorSpan<double> ParetoShapes { get; }` | Gets the estimated Pareto shape `k̂` of the importance ratios of each observation. / 観測ごとの重要度比のパレート形状の推定値 `k̂` を取得します。 |
+| `ReadOnlyVectorSpan<double> RelativeEffectiveSampleSizes { get; }` | Gets the relative effective sample size `R_eff` used for the importance ratios of each observation. / 観測ごとの重要度比に使った相対有効標本数 `R_eff` を取得します。 |
+| `int SampleCount { get; }` | Gets the total number of posterior draws `S` (draws per chain times chains). / 事後標本の総数 `S`（チェーンごとの標本数とチェーン数の積）を取得します。 |
+
 ### `static class LogDensities`
 
 Provides helpers for creating log-densities from delegates, converting between log-densities and optimization objectives, and checking analytic gradients. / デリゲートからの対数密度の生成、対数密度と最適化目的関数の相互変換、および勾配の検証を行うユーティリティを提供します。
@@ -364,6 +380,39 @@ Creates constraints for covariance matrices and Cholesky factors. / 共分散行
 | `static IBijector CorrelationCholesky(int order)` | Creates a transform to a correlation matrix's Cholesky factor. / 相関行列の Cholesky 因子への変換を作成します。 |
 | `static IBijector Covariance(int order)` | Creates a positive-definite covariance matrix transform. / 正定値の共分散行列への変換を作成します。 |
 | `static IBijector CovarianceCholesky(int order)` | Creates a transform to a lower-triangular factor with positive diagonal. / 正の対角を持つ下三角の Cholesky 因子への変換を作成します。 |
+
+### `readonly struct ModelComparison`
+
+Represents the difference in expected log pointwise predictive density between two models and its standard error. / 2 つのモデルの期待対数点毎予測密度の差とその標準誤差を表します。
+
+- 継承・実装: `IEquatable<ModelComparison>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `ModelComparison(double Difference, double StandardError)` | Represents the difference in expected log pointwise predictive density between two models and its standard error. / 2 つのモデルの期待対数点毎予測密度の差とその標準誤差を表します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Difference { get; set; }` | The sum of the pointwise elpd differences (`first − second`); positive values favor the first model. / 観測ごとの elpd の差（`first − second`）の合計。正なら 1 つ目のモデルの予測性能が高いことを示します。 |
+| `double StandardError { get; set; }` | The standard error `√(n · V)` of the difference, where `V` is the unbiased sample variance of the pointwise differences. / 差の標準誤差 `√(n · V)`（`V` は観測ごとの差の不偏標本分散）。 |
+
+### `static class ModelEvaluation`
+
+Estimates and compares the out-of-sample predictive accuracy of models from pointwise log-likelihood values evaluated at posterior draws. / 事後標本で評価した点毎の対数尤度から、モデルの未知データに対する予測性能を推定・比較します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static ModelComparison Compare(LeaveOneOutResult first, LeaveOneOutResult second)` | Compares the PSIS-LOO estimates of two models fitted to the same observations. / 同じ観測に当てはめた 2 つのモデルの PSIS-LOO の推定値を比較します。 |
+| `static ModelComparison Compare(WaicResult first, WaicResult second)` | Compares the WAIC estimates of two models fitted to the same observations. / 同じ観測に当てはめた 2 つのモデルの WAIC の推定値を比較します。 |
+| `static LeaveOneOutResult LeaveOneOut(ReadOnlyTensorSpan<double> logLikelihood)` | Estimates the expected log pointwise predictive density by Pareto smoothed importance sampling leave-one-out cross-validation (PSIS-LOO). / パレート平滑化重要度サンプリングによる一個抜き交差検証（PSIS-LOO）で、期待対数点毎予測密度を推定します。 |
+| `static LeaveOneOutResult LeaveOneOut(ReadOnlyTensorSpan<double> logLikelihood, ReadOnlyVectorSpan<double> relativeEffectiveSampleSizes)` | Estimates the expected log pointwise predictive density by PSIS-LOO using the specified relative effective sample sizes. / 指定した相対有効標本数を使い、PSIS-LOO で期待対数点毎予測密度を推定します。 |
+| `static WaicResult Waic(ReadOnlyTensorSpan<double> logLikelihood)` | Computes the widely applicable information criterion (WAIC) on the elpd scale. / 広く使える情報量規準（WAIC）を elpd の尺度で計算します。 |
 
 ### `abstract class MultiChainSamplerOptions`
 
@@ -571,6 +620,18 @@ Represents posterior summary statistics and convergence diagnostics for a single
 | `double StandardDeviation { get; set; }` | The unbiased sample standard deviation pooled across all chains (divisor `N − 1`). / 全チェーンを統合した不偏標本標準偏差（分母 `N − 1`）。 |
 | `double TailEffectiveSampleSize { get; set; }` | The tail effective sample size (`TailEffectiveSampleSize`). / 裾の有効標本数（`TailEffectiveSampleSize`）。 |
 
+### `static class ParetoSmoothedImportanceSampling`
+
+Provides Pareto smoothed importance sampling (PSIS), which stabilizes importance weights and diagnoses their reliability with the estimated Pareto shape `k̂`. / 重要度の重みを安定化し、推定したパレート形状 `k̂` で信頼性を診断する、パレート平滑化重要度サンプリング（PSIS）を提供します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static double ParetoShapeThreshold(int sampleCount)` | Gets the sample-size-dependent threshold above which the estimated Pareto shape indicates an unreliable importance sampling estimate. / 推定したパレート形状がこれを超えると重要度サンプリングの推定値が信頼できないと判断する、標本数に応じたしきい値を取得します。 |
+| `static double Smooth(ReadOnlyVectorSpan<double> logRatios, VectorSpan<double> destination, double relativeEffectiveSampleSize = 1)` | Smooths the specified log importance ratios and writes the normalized log weights to the destination. / 指定した対数重要度比を平滑化し、正規化した対数重みを出力先に書き込みます。 |
+| `static Vector<double> Smooth(ReadOnlyVectorSpan<double> logRatios, out double paretoShape, double relativeEffectiveSampleSize = 1)` | Smooths the specified log importance ratios and returns the normalized log weights in a new vector. / 指定した対数重要度比を平滑化し、正規化した対数重みを新しいベクトルで返します。 |
+
 ### `class PosteriorSummary`
 
 Represents a table of per-parameter posterior summary statistics and convergence diagnostics. / パラメータごとの事後分布要約統計量と収束診断の表を表します。
@@ -606,6 +667,21 @@ Wraps a potential objective `U(θ) = −ln π(θ)` as an `IDifferentiableLogDens
 | --- | --- |
 | `double LogDensity(ReadOnlyVectorSpan<double> theta)` | Evaluates the log-density at the specified point. / 指定した点の対数密度を評価します。 |
 | `double LogDensity(ReadOnlyVectorSpan<double> theta, VectorSpan<double> gradient)` | Evaluates the log-density and its gradient at the specified point. / 指定した点の対数密度と勾配を評価します。 |
+
+### `abstract class PredictiveAccuracyResult`
+
+Represents an estimate of the expected log pointwise predictive density (elpd) of a model for new data. / モデルの新しいデータに対する期待対数点毎予測密度（elpd）の推定値を表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double EffectiveParameterCount { get; }` | Gets the estimated effective number of parameters, summed over observations. / 観測について合計した有効パラメータ数の推定値を取得します。 |
+| `double ExpectedLogPredictiveDensity { get; }` | Gets the estimated expected log pointwise predictive density, summed over observations. / 観測について合計した期待対数点毎予測密度の推定値を取得します。 |
+| `int ObservationCount { get; }` | Gets the number of observations. / 観測数を取得します。 |
+| `ReadOnlyVectorSpan<double> PointwiseEffectiveParameterCount { get; }` | Gets the estimated effective number of parameters of each observation. / 観測ごとの有効パラメータ数の推定値を取得します。 |
+| `ReadOnlyVectorSpan<double> PointwiseExpectedLogPredictiveDensity { get; }` | Gets the estimated expected log predictive density of each observation. / 観測ごとの期待対数予測密度の推定値を取得します。 |
+| `double StandardError { get; }` | Gets the standard error of `ExpectedLogPredictiveDensity`, `√(n · V)` where `V` is the unbiased sample variance of the pointwise values. / `ExpectedLogPredictiveDensity` の標準誤差 `√(n · V)`（`V` は観測ごとの値の不偏標本分散）を取得します。 |
 
 ### `class RandomWalkMetropolis`
 
@@ -835,6 +911,12 @@ Wraps a constrained-space log-density with an `IBijector` to form the unconstrai
 | メソッド | 説明 |
 | --- | --- |
 | `double LogDensity(ReadOnlyVectorSpan<double> theta)` | Evaluates the log-density at the specified point. / 指定した点の対数密度を評価します。 |
+
+### `class WaicResult`
+
+Represents the result of the widely applicable information criterion (WAIC) on the elpd scale. / elpd の尺度で表した広く使える情報量規準（WAIC）の結果を表します。
+
+- 継承・実装: `PredictiveAccuracyResult`
 
 ### `class WarmupWindowOptions`
 

@@ -278,7 +278,7 @@ internal static class TridiagonalDivideConquer
             Level1Kernels.Scale(-1.0, z[n1..]);
         }
 
-        // ‖z‖ = √2 なので正規化して ρ に繰り込む
+        // ‖z‖ = √2 なので正規化して ρ に繰り込む（LAPACK の dlaed2 と同じく 1/√2 は倍精度の式で求める）
         Level1Kernels.Scale(1.0 / Math.Sqrt(2.0), z);
         rho = Math.Abs(2 * rho);
 

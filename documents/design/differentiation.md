@@ -5,16 +5,17 @@
 - **リバースモード Wengert テープ（`Tape`）**: スカラー演算は CSR 形式の辺配列（`edgeEnds`, `inputIndices`, `derivatives`, `adjoints`）に、配列演算は要素型別の `ArrayStore<float>` / `ArrayStore<double>` に記録します。各 `ArrayRecord` は記録時点のスカラー `nodeCount` を `Position` として保持しており、`Tape.Backward` はスカラーノード `Position - 1` を処理する直前に該当する配列の逆伝播を挟み込むことで、独立したトポロジカルソートなしにスカラーと配列の混在グラフを処理します。
 - **世代番号による無効化**: `Tape` は `Reset()` ごとにインクリメントされる 32-bit の `generation` を持ち、すべてのノード（`ScalarNode`, `VectorNode<T>`, `MatrixNode<T>`, 分解ノード）に記録します。演算時およびビュー参照時に世代番号を検証し、`Reset()` 後の古いノードの誤用を防ぎます。
 - **単一パス・非スレッドセーフ設計**: 1 回の記録に対して `Backward` を高々 1 回呼び出してから `Reset()` する前提です。順伝播と逆伝播が重ならないため、損失関数や逆二次形式の順伝播で逆伝播用スクラッチバッファを安全に再利用できます。
+- **添字を伴う演算（`Embedding` / `Gather`）**: 添字は記録時にテープが所有する勾配不要のスロットへ `Int32` のビットのまま複製するため、呼び出し後に利用者が添字のスパンを書き換えても逆伝播に影響しません。逆伝播は出力の要素（列）を添字の指定順に 1 つずつ入力の勾配へ加算するだけで並列化しないため、重複した添字の勾配も並列度によらずビット単位で一致します。
 - **ゼロコピー `ArrayView` と演算ディスパッチ**: `ArrayView` は連続配列・部分行列・転置・ベクトルブロードキャスト（`Repeat`）をコピーなしで表現します。`ArrayStore.ElementwiseBackward` は `ArrayOperation` 列挙型の連続配置（単項 → 活性化 → 二項 → スカラー演算 → 縮約・Softmax → 損失 → 線形代数）を前提にディスパッチします。
 - **`XMath` / `XMath.Special` 拡張としての公開**: スカラー・ベクトル・行列・テンソルノードの演算は単一の `partial class XMathExtensions`（`extension(XMath)`）に集約し、スカラー特殊関数は `XMathSpecialExtensions`（`extension(XMath.Special)`）に配置しています。いずれも `[EditorBrowsable(EditorBrowsableState.Never)]` を付与し、コア演算と同じ `XMath.*` / `XMath.Special.*` の入口から統一的に呼び出せる構成としています。
 
 ### 点ごとの一括記録
 
-`ScalarSetNode<T>` は共通スカラーまたは点ごとのスカラーを持つベクトルを表します。`VectorSetNode<T>` は共通ベクトルまたは点ごとのベクトルを列に並べた行列を表します。`Tuna.Differentiation` がテープ所有権、世代番号、点数と入力形状の一致を検証します。
+`ScalarSetNode<T>` は共通スカラーまたは点ごとのスカラーを持つベクトルを、`VectorSetNode<T>` は共通ベクトルまたは点ごとのベクトルを列に並べた行列を表します。評価点そのものを微分対象とする場合は、`PointwiseInput.BindPoints`（`BoundPoints<T>`）で評価点の `VectorNode<T>` を点ごとの入力（`PointVector`）としてバインドし、点数の決定を行います。`Tuna.Differentiation` がこれらすべての入力について、未初期化ノード、テープ所有権、世代番号、点数と入力形状の一致を検証します。
 
-合計を返す `PointwiseSum` は共通入力の局所偏微分を順伝播で集約し、入力と同じ大きさのバッファに保存します。点ごとの値を返す `PointwiseVector` は局所偏微分を各点について保持し、逆伝播で各点の随伴を掛けて共通入力への寄与を集約します。共通行列を含む配列の勾配は、元のビューや `Parameter<T>` の勾配領域に加算します。順伝播で例外が発生した場合は、確保したスロットを再利用可能な状態に戻します。
+合計を返す `PointwiseSum` は共通入力の局所偏微分を順伝播で集約し、入力と同じ大きさのバッファに保存します。点ごとの値を返す `PointwiseVector` は局所偏微分を各点について保持し、逆伝播で各点の随伴を掛けて共通入力への寄与を集約します。共通行列や点ごとの評価点を含む配列の勾配は、元のビューや `Parameter<T>` の勾配領域に加算するため、評価点とパラメータに同じビューを渡した場合も双方の寄与が正しく合算されます。順伝播で例外が発生した場合は、確保したスロットを再利用可能な状態に戻します。
 
-`InternalsVisibleTo` で `Tuna.Statistics` に入力のバインドと一括記録の入口を公開します。分布実装は評価値と局所偏微分を計算し、テープのノードやビューの内部表現は `Tuna.Differentiation` が管理します。
+`InternalsVisibleTo` で `Tuna.Statistics` に入力・評価点のバインドと一括記録の入口を公開します。分布実装は評価値と局所偏微分を計算し、テープのノードやビューの内部表現は `Tuna.Differentiation` が管理します。
 
 ## 2. メモリプーリングと保持上限
 

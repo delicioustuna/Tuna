@@ -66,6 +66,84 @@ public class PointwiseOperationTests
         });
     }
 
+    [Fact]
+    public void PointsBindingDefinesTheLengthAndFollowsTapeOwnership()
+    {
+        var tape = new Tape();
+        var leaf = tape.Leaf(new LinearAlgebra.Vector<double>([1, 2, 4, 8]));
+        Tape? owner = null;
+        var points = PointwiseInput.BindPoints(leaf[1..], ref owner);
+        Assert.Same(tape, owner);
+        Assert.Equal(3, points.Length);
+        Assert.Equal(8, points.Values[2]);
+        Assert.Equal(PointwiseInputKind.PointVector, points.Input.Kind);
+        Assert.Equal(3, points.Input.DerivativeLength(points.Length, sum: true));
+        Assert.Equal(3, points.Input.DerivativeLength(points.Length, sum: false));
+
+        var constant = PointwiseInput.BindPoints(tape.Constant(new LinearAlgebra.Vector<float>([1, 2])), ref owner);
+        Assert.False(constant.Input.RequiresGradient);
+        Assert.Equal(2f, constant.Values[1]);
+        var empty = PointwiseInput.BindPoints(tape.Leaf(new LinearAlgebra.Vector<double>(0)), ref owner);
+        Assert.Equal(0, empty.Length);
+        Assert.True(empty.Input.RequiresGradient);
+
+        Assert.Throws<InvalidOperationException>(() =>
+        {
+            _ = PointwiseInput.BindPoints(default(VectorNode<double>), ref owner);
+        });
+        var foreign = new Tape().Leaf(new LinearAlgebra.Vector<double>([1]));
+        Assert.Throws<InvalidOperationException>(() =>
+        {
+            _ = PointwiseInput.BindPoints(foreign, ref owner);
+        });
+        tape.Reset();
+        Tape? fresh = null;
+        Assert.Throws<InvalidOperationException>(() =>
+        {
+            _ = PointwiseInput.BindPoints(leaf, ref fresh);
+        });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DifferentiablePointsAccumulateWithAliasedPerPointInputs(bool pointwise)
+    {
+        CheckAliasedPoints<float>(pointwise);
+        CheckAliasedPoints<double>(pointwise);
+    }
+
+    private static void CheckAliasedPoints<T>(bool pointwise) where T : unmanaged, IFloatingPointIeee754<T>
+    {
+        var tape = new Tape();
+        var parameter = Parameter<T>.Vector(5);
+        for (int i = 0; i < parameter.Value.Length; i++)
+        {
+            parameter.Value[i] = T.CreateChecked(i + 1);
+        }
+
+        parameter.Gradient.Fill(T.CreateChecked(10));
+        var leaf = tape.UseVector(parameter);
+        var scale = tape.Leaf(3);
+        int[] upstream = pointwise ? [2, 0, -3] : [2, 2, 2];
+        var weights = tape.Constant(new LinearAlgebra.Vector<T>(upstream.Select(T.CreateChecked).ToArray()));
+        var result = RecordAliasedPoints(tape, leaf[1..4], scale, pointwise ? weights : null);
+        Assert.Equal(pointwise ? 2 * 10 - 3 * 28 : 2 * 56, result.Value);
+        tape.Backward(result);
+
+        double scaleGradient = 0;
+        for (int i = 0; i < upstream.Length; i++)
+        {
+            int x = i + 2;
+            scaleGradient += upstream[i] * x;
+            Assert.Equal(T.CreateChecked(10 + upstream[i] * (3 + 2 * x)), parameter.Gradient[i + 1]);
+        }
+
+        Assert.Equal(T.CreateChecked(10), parameter.Gradient[0]);
+        Assert.Equal(T.CreateChecked(10), parameter.Gradient[4]);
+        Assert.Equal(scaleGradient, tape.GetGradient(scale));
+    }
+
     [Theory]
     [InlineData(false, 1)]
     [InlineData(false, 2)]
@@ -239,6 +317,55 @@ public class PointwiseOperationTests
         return pointwise
             ? XMath.Sum(tape.RecordPointwiseVector<T, RetainedModel<T>>(count, inputs, operation))
             : tape.RecordPointwiseSum<T, RetainedModel<T>>(count, inputs, operation);
+    }
+
+    // 評価点 x を点ごとのパラメータ p としても渡し、f = s·x + p·x の勾配が同じビューへ加算されることを確かめる。
+    internal static ScalarNode RecordAliasedPoints<T>(Tape tape, VectorNode<T> x, ScalarNode scale, VectorNode<T>? weights)
+        where T : unmanaged, IFloatingPointIeee754<T>
+    {
+        Tape? owner = null;
+        var points = PointwiseInput.BindPoints(x, ref owner);
+        var s = ((ScalarSetNode<T>)scale).Bind(points.Length, ref owner, nameof(scale));
+        var p = ((ScalarSetNode<T>)x).Bind(points.Length, ref owner, nameof(x));
+        var operation = new AliasedPoints<T>(points, s, p);
+        ReadOnlySpan<PointwiseInput> inputs = [s.Input, p.Input, points.Input];
+        return weights is { } w
+            ? XMath.Dot(tape.RecordPointwiseVector<T, AliasedPoints<T>>(points.Length, inputs, operation), w)
+            : 2 * tape.RecordPointwiseSum<T, AliasedPoints<T>>(points.Length, inputs, operation);
+    }
+
+    private readonly ref struct AliasedPoints<T>(BoundPoints<T> points, BoundScalarSet<T> scale, BoundScalarSet<T> parameters)
+        : IPointwiseOperation<T> where T : unmanaged, IFloatingPointIeee754<T>
+    {
+        private readonly BoundPoints<T> x = points;
+        private readonly BoundScalarSet<T> s = scale;
+        private readonly BoundScalarSet<T> p = parameters;
+
+        public double Forward(scoped PointwiseOutput<T> output)
+        {
+            Span<T> ds = output.Derivatives(0), dp = output.Derivatives(1), dx = output.Derivatives(2);
+            ds.Clear();
+            double sum = 0;
+            for (int i = 0; i < x.Length; i++)
+            {
+                T point = x.Values[i];
+                T value = s[i] * point + p[i] * point;
+                if (output.Sum)
+                {
+                    sum += double.CreateTruncating(value);
+                }
+                else
+                {
+                    output.Values[i] = value;
+                }
+
+                ds[output.Sum ? 0 : i] += point;
+                dp[i] = point;
+                dx[i] = s[i] + p[i];
+            }
+
+            return sum;
+        }
     }
 
     private readonly ref struct RetainedModel<T>(BoundScalarSet<T> scalar, BoundScalarSet<T> points, BoundVectorSet<T> shared, int count, bool fail)

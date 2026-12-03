@@ -463,9 +463,21 @@ public static partial class XMath
                 return BernoulliEven[k];
             }
 
-            // B₂ₖ = (-1)^(k+1) 2 (2k)! ζ(2k) / (2π)^(2k)
+            // B₂ₖ = (-1)^(k+1) 2 (2k)! ζ(2k) / (2π)^(2k)。|B₂ₖ| は n ≥ 260 で double の範囲を超え、ζ(2k) - 1 < 2⁻⁶¹ は丸めに効かない。
+            // ln を経由すると Exp の引数の丸め誤差が n に比例して相対誤差に拡大するため、Π j/(2π) を double-double で累積する
             double sign = k % 2 == 1 ? 1 : -1;
-            return sign * Math.Exp(Ln2 + LogGamma(n + 1.0) + Math.Log(Zeta(n)) - n * LnTau);
+            if (n >= 260)
+            {
+                return sign * double.PositiveInfinity;
+            }
+
+            (double Hi, double Lo) product = (2, 0);
+            for (int j = 1; j <= n; j++)
+            {
+                product = DoubleDoubleDivide(DoubleDoubleMultiply(product, (j, 0)), (Tau, TauLo));
+            }
+
+            return sign * product.Hi;
         }
 
         /// <summary>

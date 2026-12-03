@@ -89,6 +89,21 @@ public class CombinatoricsTests
         SpecialFunctionAssert.Close(expected, XMath.Special.BernoulliNumber(n), 2e-12, 0);
     }
 
+    // テーブルの外（n > 60）も正しく丸めた値になり、|Bₙ| が double の範囲を超える n = 260 から ±∞ になる。https://dlmf.nist.gov/25.6.E2
+    [Theory]
+    [InlineData(62, 2.0500975723478097e+36)]
+    [InlineData(100, -2.8382249570693707e+78)]
+    [InlineData(170, 2.9596092064642052e+171)]
+    [InlineData(172, -2.2049522565189457e+174)]
+    [InlineData(238, 1.5310200895969188e+274)]
+    [InlineData(258, 1.3352784187354634e+306)]
+    [InlineData(260, double.NegativeInfinity)]
+    [InlineData(262, double.PositiveInfinity)]
+    public void BernoulliNumber_BeyondTableIsCorrectlyRounded(int n, double expected)
+    {
+        Assert.Equal(expected, XMath.Special.BernoulliNumber(n));
+    }
+
     // https://dlmf.nist.gov/5.4; https://dlmf.nist.gov/26.3; https://dlmf.nist.gov/24.2
     [Theory]
     // 整数で厳密な組合せ。

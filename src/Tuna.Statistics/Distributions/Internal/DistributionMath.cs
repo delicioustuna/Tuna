@@ -14,6 +14,10 @@ internal static class DistributionMath
         return double.IsInfinity(z) && double.IsFinite(x) ? (0.5 * x - 0.5 * location) / scale * 2 : z;
     }
 
+    // ln(|x - location|/scale)。標準化した値だけがオーバーフローする有限の評価点で、裾の漸近形に渡す
+    internal static double LogAbsStandardized(double x, double location, double scale) =>
+        Math.Log(Math.Abs(0.5 * x - 0.5 * location)) + XMath.Constants.Ln2 - Math.Log(scale);
+
     internal static double StandardizeCorrection(double x, double location, double scale, double z)
     {
         double difference = x - location;
@@ -173,7 +177,7 @@ internal static class DistributionMath
 
     // a < 1 での StirlingRemainderShifted + ln a。呼び出し側が -ln a を他項の対数と組み合わせて桁落ちを防ぐために使う
     internal static double StirlingRemainderShiftedWithoutLog(double a, double x) =>
-        XMath.Special.LogGamma(1 + a) - a * Math.Log(a) + a - 0.5 * NumericConstants.LnTau + 0.5 * Math.Log(a + x);
+        XMath.Special.LogGamma(1 + a) - a * Math.Log(a) + a - XMath.Constants.LnSqrtTwoPi + 0.5 * Math.Log(a + x);
 
     // ディガンマ漸近残差 R(x) = ln x - 1/(2x) - ψ(x)。
     // x < 10 は漸化差 R(y) - R(y+1) = 2 Σ 2k t^(2k+1)/(2k+1)（t = 1/(2y+1)）を正項級数で加算する（y < 1 は直接式）。
@@ -342,8 +346,9 @@ internal static class DistributionMath
     {
         double lc = StirlingRemainder(n) - StirlingRemainder(x) - StirlingRemainder(y)
             - Bd0(x, n * p) - Bd0(y, n * q);
-        double lf = NumericConstants.LnTau + Math.Log(x) + Math.Log(y) - Math.Log(n);
-        return lc - 0.5 * lf;
+        // ln √(2π) を ln x などの大きい項に加えると粗い刻みへ常に同じ向きに丸められ、エントロピーの総和で偏りが積み上がる。
+        // 点ごとに値が変わる lc に先に加え、double-double の下位部分も含めて偏りを除く
+        return (lc - NumericConstants.LnSqrtTwoPiLo - XMath.Constants.LnSqrtTwoPi) - 0.5 * (Math.Log(x) + Math.Log(y) - Math.Log(n));
     }
 
     // Loader (2000) の鞍点展開による ln(e^(-λ) λ^x / x!)
@@ -369,7 +374,8 @@ internal static class DistributionMath
             return double.NegativeInfinity;
         }
 
-        return -StirlingRemainder(x) - Bd0(x, lambda) - 0.5 * (NumericConstants.LnTau + Math.Log(x));
+        // ln √(2π) は LogBinomialProbabilityCore と同じく小さい項に先に加える
+        return -((StirlingRemainder(x) + NumericConstants.LnSqrtTwoPiLo) + XMath.Constants.LnSqrtTwoPi) - Bd0(x, lambda) - 0.5 * Math.Log(x);
     }
 
     // ln x から ln I_x(a, b) を求める。x < NumericConstants.MinNormal の極裾は先頭項 x^a / (a B(a, b)) で近似する

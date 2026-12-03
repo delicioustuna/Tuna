@@ -46,7 +46,7 @@ dotnet add package Tuna.NeuralNetwork
 | [`Tuna.Optimization`](src/Tuna.Optimization) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Optimization)](https://www.nuget.org/packages/Tuna.Optimization) | L-BFGS / L-BFGS-B、SGD / Adam / AdamW、近接勾配法（FISTA / ADMM）、大域最適化、遺伝的アルゴリズム |
 | [`Tuna.Integration`](src/Tuna.Integration) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Integration)](https://www.nuget.org/packages/Tuna.Integration) | 1 次元適応数値積分、多次元適応積分、準モンテカルロ積分 |
 | [`Tuna.Differentiation`](src/Tuna.Differentiation) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Differentiation)](https://www.nuget.org/packages/Tuna.Differentiation) | テープベースの逆モード自動微分（スカラー・ベクトル・行列・テンソル・行列分解） |
-| [`Tuna.Probabilistic`](src/Tuna.Probabilistic) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Probabilistic)](https://www.nuget.org/packages/Tuna.Probabilistic) | MCMC サンプラー（HMC / NUTS / スライス / アンサンブル / レプリカ交換）と収束診断（$\hat{R}$, ESS, MCSE） |
+| [`Tuna.Probabilistic`](src/Tuna.Probabilistic) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Probabilistic)](https://www.nuget.org/packages/Tuna.Probabilistic) | MCMC サンプラー（HMC / NUTS / スライス / アンサンブル / レプリカ交換）、収束診断（$\hat{R}$, ESS, MCSE）、モデル評価（PSIS-LOO, WAIC） |
 | [`Tuna.NeuralNetwork`](src/Tuna.NeuralNetwork) | [![NuGet](https://img.shields.io/nuget/v/Tuna.NeuralNetwork)](https://www.nuget.org/packages/Tuna.NeuralNetwork) | 2D 畳み込み、Mamba ブロック、正規化層、SafeTensors 読み取り |
 
 ## クイックスタート
@@ -137,6 +137,7 @@ double dydx = tape.GetGradient(x); // cos(2) + 4
 - [`XMath.Special` の使い方](documents/special-functions.md)
 - [疑似乱数と準乱数](documents/random.md)
 - [拡張パッケージの概要](documents/extensions.md)
+- [確率分布の自動微分](documents/distribution-differentiation.md)
 - [付録: メモリ割り当ての回避とパフォーマンス](documents/appendix/performance-and-memory.md)
 - [設計文書](documents/design/README.md)
 - [API リファレンス一覧](documents/api/README.md)

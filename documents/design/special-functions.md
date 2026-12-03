@@ -9,7 +9,7 @@
 ## 2. `XMath.Special` の配置と静的初期化順
 
 - **入れ子クラスへの配置**: 特殊関数は 200 種を超えるスカラー専用 API であるため、入口を `XMath` に統一しつつ配列対応演算が並ぶ `XMath` 直下の IntelliSense を圧迫しないよう、`XMath.InPlace` / `XMath.Operators` と揃えたネスト静的クラス `XMath.Special` に配置しています。`Tuna.Differentiation` のスカラーノード向け特殊関数も `[EditorBrowsable(EditorBrowsableState.Never)]` 付きの `XMathSpecialExtensions`（`extension(XMath.Special)`）から同じ入口へ拡張しています。
-- **ファイル配置と静的初期化順**: 実装ファイルは `tools/SpecialFunctionTests` の関数群ごとの依存解析マッピングを維持するため、`src/Tuna/SpecialFunctions/<関数群>.cs` の `partial class` 構成を保っています。C# の仕様上、複数ファイルにまたがる静的フィールド初期化子の実行順序は規定されないため、他の係数表に依存して構築される係数表（`LogGamma1pCoefficients`, `EulerMaclaurinCoefficients`, 倍々精度 Stirling 係数など）は、すべてのフィールド初期化子の後に実行される静的コンストラクタ `static Special()` 内で初期化しています。
+- **ファイル分割と静的初期化順**: 実装は関数群ごとの `partial class` に分割しています。C# の仕様上、複数ファイルにまたがる静的フィールド初期化子の実行順序は規定されないため、他の係数表に依存して構築される係数表（`LogGamma1pCoefficients`, `EulerMaclaurinCoefficients`, 倍々精度 Stirling 係数など）は、すべてのフィールド初期化子の後に実行される静的コンストラクタ `static Special()` 内で初期化しています。
 
 ## 3. 数値精度の確保手法
 
@@ -23,4 +23,4 @@
   - ベッセル関数: 次数・引数に応じて級数展開、修正 Lentz 法による連分数、Debye 展開（DLMF 10.19.3）、Airy 型一様漸近展開（DLMF 10.20.4–10.20.5、$z = 1$ 近傍の $0/0$ を回避する変換付き）を切り替えます。
   - Faddeeva 関数: 虚部 $y$ の大きさに応じて極補正項を省略した正項和へ切り替え、桁落ちを回避します。
   - クーロン波動関数: Barnett の COULFG と同様に修正 Lentz 法で連分数比 $F'/F$ を求め、分母符号の反転回数から符号を決定します。
-- **自動生成テーブル**: 誤差関数の有理近似係数（`ErrorFunction.Generated.cs`）や対数ガンマの負の零点近傍展開係数（`LogGammaNegativeZeroExpansions.Generated.cs`）は専用ツールで高精度計算してソース生成しています。
+- **自動生成テーブル**: 誤差関数の有理近似係数（`ErrorFunction.Generated.cs`）や対数ガンマの負の零点近傍展開係数（`LogGammaNegativeZeroExpansions.Generated.cs`）は、任意精度演算で事前に計算してソース生成しています。

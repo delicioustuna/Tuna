@@ -34,6 +34,68 @@ public readonly partial struct BernoulliDistribution
         ReadOnlyVectorSpan<long> observations, Tape? tape = null) =>
         PointwiseLogLikelihood.RecordVector(observations, EvaluateLikelihoodPoint, ValidateSharedLikelihoodParameters, probability, tape: tape);
 
+    /// <summary>
+    /// Records the sum of Bernoulli log cumulative probabilities with shared or per-observation parameters as a single operation.
+    /// <para>共通または観測ごとのパラメータを用いて、ベルヌーイ分布の対数累積確率の合計を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="probability">Success probability. / 成功確率。</param>
+    /// <param name="observations">The integer observations. / 整数の観測値。</param>
+    /// <returns>The sum of log cumulative probabilities in observation order (zero for empty observations). / 入力順に集計した対数累積確率の合計。観測値が空の場合は 0。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static ScalarNode LogCdf(ScalarSetNode<double> probability,
+        ReadOnlyVectorSpan<long> observations) =>
+        PointwiseLogLikelihood.RecordTailSum(observations, LogProbability.LowerTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            probability);
+
+    /// <summary>
+    /// Records the Bernoulli log cumulative probability for each observation as a single operation.
+    /// <para>ベルヌーイ分布の観測ごとの対数累積確率を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="probability">Success probability. / 成功確率。</param>
+    /// <param name="observations">The integer observations. / 整数の観測値。</param>
+    /// <param name="tape">The tape, required when all parameters are scalar constants. / テープ。すべてのパラメータがスカラー定数の場合は必須です。</param>
+    /// <returns>The log cumulative probabilities in observation order. / 入力順に並べた観測ごとの対数累積確率。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from the observations, or no tape is available. / パラメータベクトルの長さが観測数と一致しない場合、またはテープが未指定の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> probability,
+        ReadOnlyVectorSpan<long> observations, Tape? tape = null) =>
+        PointwiseLogLikelihood.RecordTailVector(observations, LogProbability.LowerTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            probability, tape: tape);
+
+    /// <summary>
+    /// Records the sum of Bernoulli log survival probabilities with shared or per-observation parameters as a single operation.
+    /// <para>共通または観測ごとのパラメータを用いて、ベルヌーイ分布の対数生存確率の合計を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="probability">Success probability. / 成功確率。</param>
+    /// <param name="observations">The integer observations. / 整数の観測値。</param>
+    /// <returns>The sum of log survival probabilities in observation order (zero for empty observations). / 入力順に集計した対数生存確率の合計。観測値が空の場合は 0。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static ScalarNode LogSf(ScalarSetNode<double> probability,
+        ReadOnlyVectorSpan<long> observations) =>
+        PointwiseLogLikelihood.RecordTailSum(observations, LogProbability.UpperTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            probability);
+
+    /// <summary>
+    /// Records the Bernoulli log survival probability for each observation as a single operation.
+    /// <para>ベルヌーイ分布の観測ごとの対数生存確率を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="probability">Success probability. / 成功確率。</param>
+    /// <param name="observations">The integer observations. / 整数の観測値。</param>
+    /// <param name="tape">The tape, required when all parameters are scalar constants. / テープ。すべてのパラメータがスカラー定数の場合は必須です。</param>
+    /// <returns>The log survival probabilities in observation order. / 入力順に並べた観測ごとの対数生存確率。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from the observations, or no tape is available. / パラメータベクトルの長さが観測数と一致しない場合、またはテープが未指定の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static VectorNode<double> LogSfPointwise(ScalarSetNode<double> probability,
+        ReadOnlyVectorSpan<long> observations, Tape? tape = null) =>
+        PointwiseLogLikelihood.RecordTailVector(observations, LogProbability.UpperTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            probability, tape: tape);
+
     private static void ValidateSharedLikelihoodParameters(double? probability, double? unusedSecond, double? unusedThird) =>
         _ = new BernoulliDistribution(probability ?? 0, forDifferentiation: true);
 
@@ -42,6 +104,18 @@ public readonly partial struct BernoulliDistribution
         var distribution = new BernoulliDistribution(probability, forDifferentiation: true);
         return new(distribution.LogPmf(observation),
             new((gradients & LikelihoodGradients.First) != 0 ? distribution.LogPmfProbabilityDerivative(observation) : 0));
+    }
+
+    private static LikelihoodEvaluation EvaluateTailPoint(long observation, double probability, double _, double __,
+        LikelihoodGradients gradients, LogProbability kind)
+    {
+        if (observation == 0)
+        {
+            return EvaluateLikelihoodPoint(kind == LogProbability.LowerTail ? 0 : 1, probability, 0, 0, gradients);
+        }
+
+        var distribution = new BernoulliDistribution(probability, forDifferentiation: true);
+        return new(kind == LogProbability.LowerTail ? distribution.LogCdf(observation) : distribution.LogSf(observation));
     }
 
     /// <summary>

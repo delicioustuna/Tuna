@@ -47,7 +47,7 @@ public static partial class XMathExtensions
 
                 if (requiresGradient)
                 {
-                    int saved = store.SaveEmbeddingIndices(indices);
+                    int saved = store.SaveIndices(indices);
                     tape.AppendArrayRecord<T>(ArrayOperation.Embedding, slot, table.View, default, 0, saved);
                 }
             }

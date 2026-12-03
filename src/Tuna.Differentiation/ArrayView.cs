@@ -162,8 +162,9 @@ internal enum ArrayOperation : byte
     // ScalarInput is the index of the user operation in ArrayStore.
     UserOperation,
 
-    // ScalarInput holds the slot containing the copied embedding indices.
+    // ScalarInput holds the slot containing the copied indices.
     Embedding,
+    Gather,
 
     PointwiseSum,
     PointwiseVector,

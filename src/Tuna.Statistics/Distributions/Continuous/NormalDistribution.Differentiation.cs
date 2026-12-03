@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Tuna.Differentiation;
 using Tuna.LinearAlgebra;
 
@@ -36,12 +37,174 @@ public readonly partial struct NormalDistribution
         ReadOnlyVectorSpan<double> observations, Tape? tape = null) =>
         PointwiseLogLikelihood.RecordVector(observations, EvaluateLikelihoodPoint, ValidateSharedLikelihoodParameters, mean, standardDeviation, tape: tape);
 
+    /// <summary>
+    /// Records the sum of normal log densities at differentiable variates with shared or per-point parameters as a single operation.
+    /// <para>共通または点ごとのパラメータを用いて、微分対象の評価点における正規分布の対数密度の合計を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="mean">Mean. / 平均。</param>
+    /// <param name="standardDeviation">Standard deviation. / 標準偏差。</param>
+    /// <param name="x">The variates. / 評価点のベクトル。</param>
+    /// <returns>The sum of log densities in input order (zero for an empty vector). / 入力順に合計した対数密度。評価点が空の場合は 0。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from <paramref name="x"/>. / パラメータベクトルの長さが評価点の数と一致しない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    [OverloadResolutionPriority(-1)]
+    public static ScalarNode LogPdf(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation, VectorNode<double> x) =>
+        PointwiseLogLikelihood.RecordSum(x, EvaluateLikelihoodPoint, ValidateSharedLikelihoodParameters, mean, standardDeviation);
+
+    /// <summary>
+    /// Records the normal log density at each differentiable variate as a single operation.
+    /// <para>微分対象の各評価点における正規分布の対数密度を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="mean">Mean. / 平均。</param>
+    /// <param name="standardDeviation">Standard deviation. / 標準偏差。</param>
+    /// <param name="x">The variates. / 評価点のベクトル。</param>
+    /// <returns>The log densities in input order. / 入力順に並べた評価点ごとの対数密度。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from <paramref name="x"/>. / パラメータベクトルの長さが評価点の数と一致しない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    [OverloadResolutionPriority(-1)]
+    public static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation, VectorNode<double> x) =>
+        PointwiseLogLikelihood.RecordVector(x, EvaluateLikelihoodPoint, ValidateSharedLikelihoodParameters, mean, standardDeviation);
+
+    /// <summary>
+    /// Records the sum of normal log cumulative probabilities with shared or per-observation parameters as a single operation.
+    /// <para>共通または観測ごとのパラメータを用いて、正規分布の対数累積確率の合計を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="mean">Mean. / 平均。</param>
+    /// <param name="standardDeviation">Standard deviation. / 標準偏差。</param>
+    /// <param name="observations">The observations. / 観測値のベクトル。</param>
+    /// <returns>The sum of log cumulative probabilities in observation order (zero for empty observations). / 入力順に集計した対数累積確率の合計。観測値が空の場合は 0。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static ScalarNode LogCdf(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation,
+        ReadOnlyVectorSpan<double> observations) =>
+        PointwiseLogLikelihood.RecordTailSum(observations, LogProbability.LowerTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            mean, standardDeviation);
+
+    /// <summary>
+    /// Records the normal log cumulative probability for each observation as a single operation.
+    /// <para>正規分布の観測ごとの対数累積確率を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="mean">Mean. / 平均。</param>
+    /// <param name="standardDeviation">Standard deviation. / 標準偏差。</param>
+    /// <param name="observations">The observations. / 観測値のベクトル。</param>
+    /// <param name="tape">The tape, required when all parameters are scalar constants. / テープ。すべてのパラメータがスカラー定数の場合は必須です。</param>
+    /// <returns>The log cumulative probabilities in observation order. / 入力順に並べた観測ごとの対数累積確率。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from the observations, or no tape is available. / パラメータベクトルの長さが観測数と一致しない場合、またはテープが未指定の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation,
+        ReadOnlyVectorSpan<double> observations, Tape? tape = null) =>
+        PointwiseLogLikelihood.RecordTailVector(observations, LogProbability.LowerTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            mean, standardDeviation, tape: tape);
+
+    /// <summary>
+    /// Records the sum of normal log survival probabilities with shared or per-observation parameters as a single operation.
+    /// <para>共通または観測ごとのパラメータを用いて、正規分布の対数生存確率の合計を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="mean">Mean. / 平均。</param>
+    /// <param name="standardDeviation">Standard deviation. / 標準偏差。</param>
+    /// <param name="observations">The observations. / 観測値のベクトル。</param>
+    /// <returns>The sum of log survival probabilities in observation order (zero for empty observations). / 入力順に集計した対数生存確率の合計。観測値が空の場合は 0。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static ScalarNode LogSf(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation,
+        ReadOnlyVectorSpan<double> observations) =>
+        PointwiseLogLikelihood.RecordTailSum(observations, LogProbability.UpperTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            mean, standardDeviation);
+
+    /// <summary>
+    /// Records the normal log survival probability for each observation as a single operation.
+    /// <para>正規分布の観測ごとの対数生存確率を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="mean">Mean. / 平均。</param>
+    /// <param name="standardDeviation">Standard deviation. / 標準偏差。</param>
+    /// <param name="observations">The observations. / 観測値のベクトル。</param>
+    /// <param name="tape">The tape, required when all parameters are scalar constants. / テープ。すべてのパラメータがスカラー定数の場合は必須です。</param>
+    /// <returns>The log survival probabilities in observation order. / 入力順に並べた観測ごとの対数生存確率。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from the observations, or no tape is available. / パラメータベクトルの長さが観測数と一致しない場合、またはテープが未指定の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static VectorNode<double> LogSfPointwise(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation,
+        ReadOnlyVectorSpan<double> observations, Tape? tape = null) =>
+        PointwiseLogLikelihood.RecordTailVector(observations, LogProbability.UpperTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            mean, standardDeviation, tape: tape);
+
+    /// <summary>
+    /// Records the sum of normal log interval probabilities <c>ln(F(u) - F(l))</c> with shared or per-interval parameters as a single operation.
+    /// <para>共通または区間ごとのパラメータを用いて、正規分布の区間確率の対数 <c>ln(F(u) - F(l))</c> の合計を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="mean">Mean. / 平均。</param>
+    /// <param name="standardDeviation">Standard deviation. / 標準偏差。</param>
+    /// <param name="lowerLimits">The lower limits <c>l</c>. / 区間の下限 <c>l</c> のベクトル。</param>
+    /// <param name="upperLimits">The upper limits <c>u</c>, with the same length as <paramref name="lowerLimits"/>. / 区間の上限 <c>u</c> のベクトル。<paramref name="lowerLimits"/> と同じ長さ。</param>
+    /// <returns>The sum of log interval probabilities in input order (zero when no intervals are supplied). / 入力順に集計した区間確率の対数の合計。区間の数が 0 の場合は 0。</returns>
+    /// <remarks>
+    /// <para>An interval with <c>l &gt; u</c> or a <see cref="double.NaN"/> limit gives <see cref="double.NaN"/>, and <c>l = u</c> gives <see cref="double.NegativeInfinity"/>. Infinite limits are allowed.</para>
+    /// <para><c>l &gt; u</c> または端点が <see cref="double.NaN"/> の区間は <see cref="double.NaN"/>、<c>l = u</c> の区間は <see cref="double.NegativeInfinity"/> になります。端点には無限大も指定できます。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentException">A vector parameter or <paramref name="upperLimits"/> has a different length from <paramref name="lowerLimits"/>. / パラメータベクトルまたは <paramref name="upperLimits"/> の長さが <paramref name="lowerLimits"/> と一致しない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static ScalarNode LogIntervalProbability(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation,
+        ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits) =>
+        PointwiseLogLikelihood.RecordIntervalSum(lowerLimits, upperLimits, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            mean, standardDeviation);
+
+    /// <summary>
+    /// Records the normal log interval probability <c>ln(F(u) - F(l))</c> for each interval as a single operation.
+    /// <para>正規分布の区間ごとの区間確率の対数 <c>ln(F(u) - F(l))</c> を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="mean">Mean. / 平均。</param>
+    /// <param name="standardDeviation">Standard deviation. / 標準偏差。</param>
+    /// <param name="lowerLimits">The lower limits <c>l</c>. / 区間の下限 <c>l</c> のベクトル。</param>
+    /// <param name="upperLimits">The upper limits <c>u</c>, with the same length as <paramref name="lowerLimits"/>. / 区間の上限 <c>u</c> のベクトル。<paramref name="lowerLimits"/> と同じ長さ。</param>
+    /// <param name="tape">The tape, required when all parameters are scalar constants. / テープ。すべてのパラメータがスカラー定数の場合は必須です。</param>
+    /// <returns>The log interval probabilities in input order. / 入力順に並べた区間ごとの区間確率の対数。</returns>
+    /// <remarks>
+    /// <para>An interval with <c>l &gt; u</c> or a <see cref="double.NaN"/> limit gives <see cref="double.NaN"/>, and <c>l = u</c> gives <see cref="double.NegativeInfinity"/>. Infinite limits are allowed.</para>
+    /// <para><c>l &gt; u</c> または端点が <see cref="double.NaN"/> の区間は <see cref="double.NaN"/>、<c>l = u</c> の区間は <see cref="double.NegativeInfinity"/> になります。端点には無限大も指定できます。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentException">A vector parameter or <paramref name="upperLimits"/> has a different length from <paramref name="lowerLimits"/>, or no tape is available. / パラメータベクトルまたは <paramref name="upperLimits"/> の長さが <paramref name="lowerLimits"/> と一致しない場合、またはテープが未指定の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation,
+        ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape? tape = null) =>
+        PointwiseLogLikelihood.RecordIntervalVector(lowerLimits, upperLimits, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            mean, standardDeviation, tape: tape);
+
     private static void ValidateSharedLikelihoodParameters(double? mean, double? standardDeviation, double? unusedThird) =>
         _ = new NormalDistribution(mean ?? 0, standardDeviation ?? 1, forDifferentiation: true);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(double observation, double mean, double standardDeviation, double _, LikelihoodGradients gradients) =>
         new NormalDistribution(mean, standardDeviation, forDifferentiation: true).DensityPoint(observation,
-            (gradients & LikelihoodGradients.First) != 0, (gradients & LikelihoodGradients.Second) != 0);
+            (gradients & (LikelihoodGradients.First | LikelihoodGradients.X)) != 0, (gradients & LikelihoodGradients.Second) != 0);
+
+    private static LikelihoodEvaluation EvaluateTailPoint(double observation, double mean, double standardDeviation, double third,
+        LikelihoodGradients gradients, LogProbability kind) =>
+        PointwiseLogLikelihood.LocationScaleTail(TailPoint, observation, mean, standardDeviation, third, gradients, kind);
+
+    private static LikelihoodEvaluation TailPoint(double observation, double mean, double standardDeviation, double _,
+        LikelihoodGradients gradients, LogProbability kind)
+    {
+        var distribution = new NormalDistribution(mean, standardDeviation, forDifferentiation: true);
+        bool upper = kind == LogProbability.UpperTail;
+        double z = distribution.Standardize(observation);
+        double value = upper ? XMath.Special.NormalLogSf(z) : XMath.Special.NormalLogCdf(z);
+        bool requiresScale = (gradients & LikelihoodGradients.Second) != 0;
+        if ((gradients & (LikelihoodGradients.First | LikelihoodGradients.X)) == 0 && !requiresScale)
+        {
+            return new(value);
+        }
+
+        var (location, scale) = distribution.LogTailDerivatives(observation, z, upper, requiresScale);
+        return upper
+            ? new(value, new(location), new(scale), X: new(-location))
+            : new(value, new(-location), new(-scale), X: new(location));
+    }
 
     /// <summary>
     /// Records the normal log density and its derivatives with respect to the mean, standard deviation, and variate.
@@ -61,7 +224,7 @@ public readonly partial struct NormalDistribution
         bool requiresScale = standardDeviation.RequiresGradient;
         var point = distribution.DensityPoint(observation, requiresLocation, requiresScale);
         return requiresLocation || requiresScale
-            ? ScalarNode.Record(point.Value, [(mean, point.First.Value), (standardDeviation, point.Second.Value), (x, -point.First.Value)])
+            ? ScalarNode.Record(point.Value, [(mean, point.First.Value), (standardDeviation, point.Second.Value), (x, point.X.Value)])
             : point.Value;
     }
 
@@ -71,7 +234,7 @@ public readonly partial struct NormalDistribution
         double value = LogPdfValue(z, Math.Log(_standardDeviation));
         double dMean = requiresLocation ? LogPdfMeanDerivative(observation, z) : 0;
         double dScale = requiresScale ? LogPdfScaleDerivative(observation, z) : 0;
-        return new(value, new(dMean), new(dScale));
+        return new(value, new(dMean), new(dScale), X: new(-dMean));
     }
 
     /// <summary>
@@ -409,4 +572,22 @@ public readonly partial struct NormalDistribution
         return DistributionMath.ScaledRatio([sum.Value], [scale, scale, _standardDeviation])
             + DistributionMath.ScaledRatio([remainderSquares, remainderScale, remainderScale], [scale, scale, _standardDeviation]);
     }
+
+    /// <summary>
+    /// Records the normal log interval probability <c>ln(F(u) - F(l))</c> and its derivatives.
+    /// <para>正規分布の区間確率の対数 <c>ln(F(u) - F(l))</c> とその微分を記録します。</para>
+    /// </summary>
+    /// <param name="mean">The finite mean <c>μ</c>. / 有限の平均 <c>μ</c>。</param>
+    /// <param name="standardDeviation">The positive finite standard deviation <c>σ</c>. / 正で有限の標準偏差 <c>σ</c>。</param>
+    /// <param name="lowerLimit">The lower limit <c>l</c>. / 区間の下限 <c>l</c>。</param>
+    /// <param name="upperLimit">The upper limit <c>u</c>. / 区間の上限 <c>u</c>。</param>
+    /// <returns>The log interval probability node. / 区間確率の対数を表すノード。</returns>
+    /// <remarks>
+    /// <para>Returns <see cref="double.NaN"/> when <c>l &gt; u</c> or either limit is <see cref="double.NaN"/>, and <see cref="double.NegativeInfinity"/> with zero derivatives when <c>l = u</c>. Infinite limits are allowed.</para>
+    /// <para><c>l &gt; u</c> またはいずれかの端点が <see cref="double.NaN"/> の場合は <see cref="double.NaN"/>、<c>l = u</c> の場合は微分が 0 の <see cref="double.NegativeInfinity"/> を返します。端点には無限大も指定できます。</para>
+    /// </remarks>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが範囲外の場合。</exception>
+    /// <exception cref="InvalidOperationException">An input node is stale, the input nodes belong to different tapes, or the tape has already run backward. / 失効したノードがある場合、ノードのテープが異なる場合、またはテープが逆伝播済みの場合。</exception>
+    public static ScalarNode LogIntervalProbability(ScalarNode mean, ScalarNode standardDeviation, ScalarNode lowerLimit, ScalarNode upperLimit) =>
+        IntervalLogProbability.Record(mean, standardDeviation, default, lowerLimit, upperLimit, EvaluateTailPoint);
 }

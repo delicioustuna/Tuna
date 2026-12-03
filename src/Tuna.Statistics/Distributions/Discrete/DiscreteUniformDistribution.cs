@@ -6,7 +6,7 @@ namespace Tuna.Statistics.Distributions;
 /// Represents the discrete uniform distribution over the closed integer range <c>[a, b]</c>.
 /// <para>閉区間 <c>[a, b]</c> 上の整数を等確率でとる離散一様分布を表します。</para>
 /// </summary>
-public readonly struct DiscreteUniformDistribution : IDiscreteDistribution
+public readonly partial struct DiscreteUniformDistribution : IDiscreteDistribution
 {
     private readonly long _lower;
     private readonly long _upper;
@@ -93,7 +93,9 @@ public readonly struct DiscreteUniformDistribution : IDiscreteDistribution
     public double Pmf(long k) => k >= _lower && k <= _upper ? 1 / Count : 0;
 
     /// <inheritdoc/>
-    public double LogPmf(long k) => k >= _lower && k <= _upper ? -Math.Log(Count) : double.NegativeInfinity;
+    public double LogPmf(long k) => LogPmfValue(k, -Math.Log(Count));
+
+    private double LogPmfValue(long k, double logMass) => k >= _lower && k <= _upper ? logMass : double.NegativeInfinity;
 
     /// <summary>
     /// Evaluates the cumulative distribution function (CDF), <c>P(X ≤ k)</c>.

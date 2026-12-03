@@ -7,6 +7,8 @@ namespace Tuna.Tests.Statistics;
 // (1) 自前の累積分布関数に対する適合度（連続は Kolmogorov–Smirnov、離散は χ²）を有意水準 1e-4 で、
 // (2) 平均を標準誤差の5倍以内で、(3) 一括生成が単発生成の繰り返しと一致することを確かめる。
 // 生成法を変えて同じシードの列が変わっても (1)(2) は成り立つ。
+// (4) 正規分布の Ziggurat 法と、ポアソン分布・二項分布の棄却法（受理判定に対数確率を使う）は、受理境界上の判定も含めてシード固定時の列そのものを固定する
+// （受理境界上の判定は Linux だけで確かめる）。
 public class SamplingTests
 {
     private const int Count = 200_000;
@@ -226,6 +228,103 @@ public class SamplingTests
             Assert.Equal(gamma.Sample(first), gamma.Sample(second));
             Assert.Equal(poisson.Sample(first), poisson.Sample(second));
         }
+    }
+
+    // 数学定数や対数確率の式の組み方を見直しても、Ziggurat の表と棄却法の受理判定が変わらないことを列の指紋（FNV-1a）で確かめる。
+    // Ziggurat の表は定数で持ち、Math.Exp・Math.Log（OS の C ライブラリ）は受理判定にだけ使う。1 ulp の違いで判定が入れ替わる候補は
+    // この列にはまず現れないので、どの OS でも同じ指紋になる。生成法を意図して変えた場合は期待値を更新する
+    [Theory]
+    [InlineData("Normal", 0xC356E1565A7BBA0BUL)]
+    [InlineData("Poisson", 0x35CEEB8EEDB51EEFUL)]
+    [InlineData("Binomial", 0x5E112860813428CCUL)]
+    public void SeededSequencesOfZigguratAndRejectionSamplersAreFixed(string name, ulong expected)
+    {
+        var random = new Pcg64DxsmRandom(20261201, StableStream(name));
+        ulong hash = 14695981039346656037;
+        void Add(ulong value) => hash = (hash ^ value) * 1099511628211;
+        switch (name)
+        {
+            case "Normal":
+                var normal = new NormalDistribution(0, 1);
+                for (int i = 0; i < 1_000_000; i++)
+                {
+                    Add((ulong)BitConverter.DoubleToInt64Bits(normal.Sample(random)));
+                }
+
+                break;
+            case "Poisson":
+                foreach (double rate in new[] { 12.5, 37, 150, 1e3, 6937.7, 1e5, 3.3e6 })
+                {
+                    var poisson = new PoissonDistribution(rate);
+                    for (int i = 0; i < 150_000; i++)
+                    {
+                        Add((ulong)poisson.Sample(random));
+                    }
+                }
+
+                break;
+            default:
+                foreach (var (trials, probability) in new[] { (50L, 0.3), (400L, 0.5), (10_000L, 0.02), (1_000_000L, 0.7), (123_456_789L, 0.001), (1L << 40, 0.25) })
+                {
+                    var binomial = new BinomialDistribution(trials, probability);
+                    for (int i = 0; i < 150_000; i++)
+                    {
+                        Add((ulong)binomial.Sample(random));
+                    }
+                }
+
+                break;
+        }
+
+        Assert.Equal(expected, hash);
+    }
+
+    private sealed class LinuxTheoryAttribute : TheoryAttribute
+    {
+        public LinuxTheoryAttribute()
+        {
+            if (!OperatingSystem.IsLinux())
+            {
+                Skip = "The expected values were generated on Linux (glibc). Math.Log calls the C library of the OS.";
+            }
+        }
+    }
+
+    // 受理境界上の候補は対数確率の最下位ビットが変わるだけで受理と棄却が入れ替わり、以降の乱数消費もずれる。
+    // 上の列の指紋ではまず現れないため、先頭の候補が境界上に来るパラメーターを探索して固定する。
+    // 対数確率に使う Math.Log は OS の C ライブラリを呼び、その最下位ビットでも判定が入れ替わるので、期待値を生成した Linux（glibc）でだけ確かめる
+    [LinuxTheory]
+    [InlineData(24.997073199749618, 3UL, new long[] { 32, 31, 21, 20 })]
+    [InlineData(14.183174089051183, 7UL, new long[] { 11, 19, 18, 10 })]
+    public void PoissonRejectionSamplerKeepsDecisionsOnTheAcceptanceBoundary(double rate, ulong seed, long[] expected)
+    {
+        var random = new Pcg64DxsmRandom(seed, 17);
+        var poisson = new PoissonDistribution(rate);
+        long[] actual = new long[expected.Length];
+        for (int i = 0; i < actual.Length; i++)
+        {
+            actual[i] = poisson.Sample(random);
+        }
+
+        Assert.Equal(expected, actual);
+    }
+
+    [LinuxTheory]
+    [InlineData(104L, 0.26878470754943184, 31UL, new long[] { 26, 21, 30, 24 })]
+    [InlineData(262L, 0.1643219021726839, 109UL, new long[] { 36, 36, 43, 38 })]
+    [InlineData(129L, 0.7802427513783765, 192UL, new long[] { 97, 97, 94, 105 })]
+    [InlineData(50L, 0.2193393256249021, 2UL, new long[] { 9, 8, 9, 13 })]
+    public void BinomialRejectionSamplerKeepsDecisionsOnTheAcceptanceBoundary(long trials, double probability, ulong seed, long[] expected)
+    {
+        var random = new Pcg64DxsmRandom(seed, 17);
+        var binomial = new BinomialDistribution(trials, probability);
+        long[] actual = new long[expected.Length];
+        for (int i = 0; i < actual.Length; i++)
+        {
+            actual[i] = binomial.Sample(random);
+        }
+
+        Assert.Equal(expected, actual);
     }
 
     [Fact]

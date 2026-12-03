@@ -8,7 +8,7 @@ Tuna はコアパッケージ `Tuna` の上に、領域別の 7 つの拡張パ�
 連続分布（正規・ガンマ・ベータ・スチューデント t・指数・ワイブル等）、離散分布（ベルヌーイ・二項・ポアソン・カテゴリカル等）、多変量分布（多変量正規・ディリクレ・ウィシャート・LKJ 相関等）、合成分布（位置尺度変換・切断分布）を提供します。
 
 - 統一インターフェース: `IContinuousDistribution`, `IDiscreteDistribution`, `IMultivariateContinuousDistribution`, `IMultivariateDiscreteDistribution`
-- 主な操作: `Pdf`/`Pmf`, `LogPdf`/`LogPmf`, `Cdf`, `Sf`, `LogCdf`, `LogSf`, `InverseCdf`, `InverseSf`, `InverseLogCdf`, `InverseLogSf`, `Sample`
+- 主な操作: `Pdf`/`Pmf`, `LogPdf`/`LogPmf`, `Cdf`, `Sf`, `LogCdf`, `LogSf`, `LogIntervalProbability`, `InverseCdf`, `InverseSf`, `InverseLogCdf`, `InverseLogSf`, `Sample`
 
 ```csharp
 using Tuna.RandomSource;
@@ -20,7 +20,7 @@ double q95 = normal.InverseCdf(0.95);
 double sample = normal.Sample(new Pcg64DxsmRandom(seed: 1));
 ```
 
-単体分布・多変量分布の `LogPdf` / `LogPmf`（および対応する分布の `LogCdf`・`LogSf`）には、自動微分に対応する静的オーバーロードがあります。観測ベクトルの対数尤度は合計（`LogPdf` / `LogPmf`）および観測ごとの値（`LogPdfPointwise` / `LogPmfPointwise`）を共通・観測ごとのパラメータ混在で 1 回の演算としてテープに記録できます。ロバスト回帰でスチューデントの t 分布を尤度に、コーシー分布を尺度の事前分布に用いる例や、MCMC サンプラーとの連携方法については [確率分布の自動微分](distribution-differentiation.md) および [MCMC への接続](distribution-differentiation.md#mcmc-への接続) を参照してください。
+単体分布・多変量分布の `LogPdf` / `LogPmf`（および対応する分布の `LogCdf`・`LogSf`）には、自動微分に対応する静的オーバーロードがあります。観測ベクトルの対数尤度は合計（`LogPdf` / `LogPmf`）および点ごとの値（`LogPdfPointwise` / `LogPmfPointwise`）を共通・点ごとのパラメータ混在で 1 回の演算としてテープに記録でき、連続分布では評価点自体も `VectorNode<double>` として微分対象にできます。打ち切りデータ向けに一括 `LogCdf` / `LogSf` と連続分布の区間対数確率 `LogIntervalProbability` を提供するほか、1 変量分布 22 種では勾配を記録しない一括評価（分布インスタンスおよび静的 `*Pointwise`）も利用できます。ロバスト回帰でスチューデントの t 分布を尤度に、コーシー分布を尺度の事前分布に用いる例や、MCMC サンプラーとの連携方法については [確率分布の自動微分](distribution-differentiation.md) および [MCMC への接続](distribution-differentiation.md#mcmc-への接続) を参照してください。
 
 API 一覧: [Tuna.Statistics.md](api/Tuna.Statistics.md)
 
@@ -68,7 +68,7 @@ API 一覧: [Tuna.Integration.md](api/Tuna.Integration.md)
 
 ## 5. `Tuna.Differentiation` — 自動微分
 
-逆モード自動微分（テープベース）を提供します。スカラー（`ScalarNode`）、ベクトル・行列・3 階テンソル・埋め込み・連立一次方程式・LU / Cholesky / QR / 対称固有値 / SVD 分解（`VectorNode<T>`, `MatrixNode<T>`, `TensorNode<T>`）、共通または点ごとの一括入力（`ScalarSetNode<T>`, `VectorSetNode<T>`）、および `[ElementwiseOperation]` / `IDifferentiableOperation<T>` によるユーザー定義演算に対応しています。演算は `XMath` / `XMath.Special` の拡張メンバーとして提供されるため、`using static Tuna.XMath;` ではなく `XMath.Sin(x)`・`XMath.Sum(v)` のように修飾して呼び出してください。
+逆モード自動微分（テープベース）を提供します。スカラー（`ScalarNode`）、ベクトル・行列・3 階テンソル・要素収集（`XMath.Gather`）・埋め込み・連立一次方程式・LU / Cholesky / QR / 対称固有値 / SVD 分解（`VectorNode<T>`, `MatrixNode<T>`, `TensorNode<T>`）、共通または点ごとの一括入力（`ScalarSetNode<T>`, `VectorSetNode<T>`）、および `[ElementwiseOperation]` / `IDifferentiableOperation<T>` によるユーザー定義演算に対応しています。演算は `XMath` / `XMath.Special` の拡張メンバーとして提供されるため、`using static Tuna.XMath;` ではなく `XMath.Sin(x)`・`XMath.Sum(v)` のように修飾して呼び出してください。
 
 ```csharp
 using Tuna;
@@ -85,7 +85,9 @@ API 一覧: [Tuna.Differentiation.md](api/Tuna.Differentiation.md)
 
 ## 6. `Tuna.Probabilistic` — 確率的推論（MCMC）
 
-HMC・NUTS・楕円スライスサンプリング・アンサンブルサンプラー・レプリカ交換法、制約空間への変換（`BoxBijector` 等）、および収束診断（$\hat{R}$, ESS, MCSE: `ConvergenceDiagnostics` / `SamplingResult.Summarize`）を提供します。
+HMC・NUTS・楕円スライスサンプリング・アンサンブルサンプラー・レプリカ交換法、制約空間への変換（`BoxBijector` 等）、収束診断（$\hat{R}$, ESS, MCSE: `ConvergenceDiagnostics` / `SamplingResult.Summarize`）、およびモデル評価（PSIS-LOO・WAIC・モデル比較: `ModelEvaluation`、重要度の重みの平滑化: `ParetoSmoothedImportanceSampling`）を提供します。
+
+モデル評価は `SamplingResult.Draws` と軸を揃えた `[観測, 反復, チェーン]` の点毎対数尤度テンソルを受け取り、事後標本ごとの対数尤度は[勾配を記録しない一括評価](distribution-differentiation.md#勾配を記録しない一括評価)で書き込めます。
 
 API 一覧: [Tuna.Probabilistic.md](api/Tuna.Probabilistic.md)
 

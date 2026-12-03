@@ -17,7 +17,7 @@
 | **Tuna.Optimization** | 勾配法（L-BFGS 等）・確率的勾配法・近接勾配法・大域最適化・遺伝的アルゴリズム | `Tuna.Optimization.*` |
 | **Tuna.Integration** | 1 次元数値積分・多次元適応積分・準モンテカルロ積分 | `Tuna.Integration` |
 | **Tuna.Differentiation** | 逆モード自動微分（スカラー・ベクトル・行列・分解） | `Tuna.Differentiation` |
-| **Tuna.Probabilistic** | MCMC（HMC / NUTS / スライス / レプリカ交換）と収束診断 | `Tuna.Probabilistic.Inference` |
+| **Tuna.Probabilistic** | MCMC（HMC / NUTS / スライス / レプリカ交換）、収束診断、モデル評価（PSIS-LOO / WAIC） | `Tuna.Probabilistic.Inference` |
 | **Tuna.NeuralNetwork** | 2D 畳み込み・Mamba ブロック・正規化・SafeTensors 読み取り | `Tuna.NeuralNetwork`, `Tuna.NeuralNetwork.IO` |
 
 ## 基本仕様
@@ -26,7 +26,7 @@
 - **暗黙のブロードキャストなし**: ベクトルを行列へ適用するときは `v.Broadcast(cols)` / `v.BroadcastRows(rows)` で明示的にゼロコピービューを作ります。
 - **拡張パッケージの `XMath` 拡張は `XMath.` を付けて呼ぶ**: `Tuna.Differentiation`・`Tuna.SignalProcessing`・`Tuna.NeuralNetwork` が追加する `XMath` メンバー（`XMath.Linear`, `XMath.Convolve`, `VectorNode<T>` 版 `XMath.Sum` 等）は C# の拡張ブロック仕様上 `using static Tuna.XMath;` では解決されません（`CS0103` や `CS0411` が発生します）。拡張パッケージを併用する場合は `XMath.` 修飾を基本にしてください。
 - **`Complex` 併用時の `Vector<T>` 衝突回避**: `System.Numerics.Complex` を使うファイルで `using System.Numerics;` を書くと `System.Numerics.Vector<T>` と衝突します（`CS0104`）。`using Complex = System.Numerics.Complex;` のように型エイリアスを使うと衝突を回避できます。
-- **エイリアシング規則**: 要素別演算は完全一致のみインプレース可（部分重複は `ArgumentException`）。行列積・転置・縮約は入力と出力先の重複を一切許可しません。
+- **エイリアシング規則**: 要素別演算は完全一致のみインプレース可（部分重複は `ArgumentException`）。行列積・転置・縮約・収集（`Gather`）は入力と出力先の重複を一切許可しません。
 
 ## 取扱説明書
 
@@ -41,7 +41,7 @@
 ### 拡張パッケージ・付録・リファレンス
 
 - [拡張パッケージの概要](extensions.md) — 各拡張パッケージの入口と最小コード例
-- [確率分布の自動微分](distribution-differentiation.md) — 正規分布・ベルヌーイ分布の対数確率と観測ベクトルの自動微分、MCMC への接続
+- [確率分布の自動微分](distribution-differentiation.md) — 単変量・多変量分布の対数確率と一括評価（自動微分・勾配なし）、MCMC への接続
 - [付録: メモリ割り当ての回避とパフォーマンス](appendix/performance-and-memory.md) — `destination` オーバーロード、`InPlace`、ビュー、分解の再利用、決定性
 - [設計文書](design/README.md) — API 設計、Source Generator、SIMD・BLAS・特殊関数の設計上の理由（Why）
 - [API リファレンス一覧](api/README.md) — ビルド済みアセンブリと XML ドキュメントから機械生成された公開 API 一覧

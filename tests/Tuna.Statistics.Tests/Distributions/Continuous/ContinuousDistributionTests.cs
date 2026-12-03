@@ -536,6 +536,39 @@ public class ContinuousDistributionTests
             Assert.True(Math.Abs(actual - expected) <= relative * Math.Abs(expected), $"expected {expected:R}, actual {actual:R}");
     }
 
+    // 一様分布の近くのベータ分布の微分エントロピーは O((α - 1)² + (β - 1)²) の負の値になる。
+    // 参照値は mpmath（十進 80 桁）で、誤差は α - 1 などの 1 次の項の丸め程度に収まる
+    [Theory]
+    [InlineData(1.0, 1.0, 0.0)]
+    [InlineData(0.9999999850988388, 0.9999999850988388, -7.884047658645226e-17)]
+    [InlineData(1.0000000149011612, 1.0000000149011612, -7.884047311159408e-17)]
+    [InlineData(0.9999999999990905, 1.0000000000009095, -1.3606575690248589e-24)]
+    [InlineData(1.0, 1.0000009536743164, -4.5474677264592583e-13)]
+    [InlineData(0.8125, 1.1875, -0.05991273891081487)]
+    [InlineData(0.75, 0.75, -0.03383128638468838)]
+    [InlineData(1.25, 1.25, -0.015921456305791185)]
+    public void BetaEntropyNearTheUniformDistributionIsAccurate(double alpha, double beta, double expected)
+    {
+        double actual = new BetaDistribution(alpha, beta).Entropy;
+        double tolerance = Math.ScaleB(32, -52) * Math.Max(Math.Abs(alpha - 1), Math.Abs(beta - 1));
+        Assert.True(Math.Abs(actual - expected) <= tolerance, $"expected {expected:R}, actual {actual:R}");
+    }
+
+    // [0, 1] 上の微分エントロピーは 0 以下で、0 になるのは一様分布だけ
+    [Fact]
+    public void BetaEntropyNeverExceedsZeroAroundTheUniformDistribution()
+    {
+        for (int k = 1; k <= 53; k++)
+        {
+            double e = Math.ScaleB(1, -k);
+            foreach (var (alpha, beta) in new[] { (1 - e, 1 - e), (1 + e, 1 + e), (1 - e, 1 + e), (1.0, 1 - e), (1.0, 1 + e), (1 - e / 2, 1 + e) })
+            {
+                double entropy = new BetaDistribution(alpha, beta).Entropy;
+                Assert.True(entropy <= 0, $"α = {alpha:R}, β = {beta:R}: {entropy:R}");
+            }
+        }
+    }
+
     [Fact]
     public void InfiniteDegreesOfFreedomIsTheNormalDistribution()
     {

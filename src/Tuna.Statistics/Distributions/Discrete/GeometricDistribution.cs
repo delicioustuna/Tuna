@@ -88,7 +88,9 @@ public readonly partial struct GeometricDistribution : IDiscreteDistribution
     public double Pmf(long k) => Math.Exp(LogPmf(k));
 
     /// <inheritdoc/>
-    public double LogPmf(long k) => k < 0 ? double.NegativeInfinity : k == 0 ? Math.Log(_p) : Math.Log(_p) + k * _logQ;
+    public double LogPmf(long k) => LogPmfValue(k, Math.Log(_p));
+
+    private double LogPmfValue(long k, double logP) => k < 0 ? double.NegativeInfinity : k == 0 ? logP : logP + k * _logQ;
 
     /// <summary>
     /// Evaluates the cumulative distribution function (CDF), <c>P(X ≤ k)</c>.

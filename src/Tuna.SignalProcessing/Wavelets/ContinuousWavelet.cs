@@ -212,7 +212,7 @@ public abstract class ContinuousWavelet
 
         public override double FourierFactor { get; }
 
-        public override double EFoldingTime => 1 / Math.Sqrt(2);
+        public override double EFoldingTime => XMath.Constants.OneOverSqrt2;
     }
 
     private sealed class DerivativeOfGaussianWavelet : ContinuousWavelet
@@ -223,7 +223,7 @@ public abstract class ContinuousWavelet
         public DerivativeOfGaussianWavelet(int order) : base($"DOG({order.ToString(CultureInfo.InvariantCulture)})")
         {
             this.order = order;
-            double gamma = Math.Sqrt(Math.PI);
+            double gamma = XMath.Constants.SqrtPi;
             for (int k = 0; k < order; k++)
             {
                 gamma *= k + 0.5;

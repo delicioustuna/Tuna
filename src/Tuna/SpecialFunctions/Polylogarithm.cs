@@ -389,7 +389,7 @@ public static partial class XMath
                     double a = k + 1 - s;
                     if (k > m && a >= 2)
                     {
-                        double envelope = 2 * Math.Exp(LogGamma(a) - a * LnTau) * PolylogZetaBound(a) * Math.Abs(factor);
+                        double envelope = 2 * Math.Exp(LogGamma(a) - a * LnTwoPi) * PolylogZetaBound(a) * Math.Abs(factor);
                         if (envelope <= 0.0625 * MachineEpsilon * Math.Abs(sum))
                         {
                             break;

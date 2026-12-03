@@ -19,7 +19,8 @@ public sealed partial class CategoricalDistribution
     public static ScalarNode LogPmf(VectorSetNode<double> weights, ReadOnlyVectorSpan<long> observations)
     {
         var bound = BindLikelihoodWeights(weights, observations.Length, out Tape tape);
-        return tape.RecordPointwiseSum<double, CategoricalLikelihood>(observations.Length, [bound.Input], new(bound, observations));
+        return tape.RecordPointwiseSum<double, CategoricalLikelihood>(observations.Length, [bound.Input],
+            new(bound, observations, LogProbability.Density));
     }
 
     /// <summary>
@@ -35,7 +36,72 @@ public sealed partial class CategoricalDistribution
     public static VectorNode<double> LogPmfPointwise(VectorSetNode<double> weights, ReadOnlyVectorSpan<long> observations)
     {
         var bound = BindLikelihoodWeights(weights, observations.Length, out Tape tape);
-        return tape.RecordPointwiseVector<double, CategoricalLikelihood>(observations.Length, [bound.Input], new(bound, observations));
+        return tape.RecordPointwiseVector<double, CategoricalLikelihood>(observations.Length, [bound.Input],
+            new(bound, observations, LogProbability.Density));
+    }
+
+    /// <summary>
+    /// Records the sum of categorical log cumulative probabilities with shared or per-observation weights as a single operation.
+    /// <para>共通または観測ごとのカテゴリ重みを用いて、カテゴリカル分布の対数累積確率の合計を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="weights">A shared weight vector or a matrix with one weight column per observation. / 共通の重みベクトル、または観測ごとの重みを列に並べた行列。</param>
+    /// <param name="observations">The observed category indices. / 観測されたカテゴリのインデックス。</param>
+    /// <returns>The sum of log cumulative probabilities in observation order (zero for empty observations). / 入力順に集計した対数累積確率の合計。観測値が空の場合は 0。</returns>
+    /// <exception cref="ArgumentException">The column count differs from the observation count, the shared weights are empty, or observations are supplied with no category rows. / 列数が観測数と一致しない場合、共通の重みが空の場合、または観測値があるのにカテゴリの行がない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A weight is negative or non-finite, or the sum of the shared weights or a weight column is nonpositive or non-finite. / 負または非有限の重みがある場合、または共通の重みや各列の合計が正で有限でない場合。</exception>
+    /// <exception cref="InvalidOperationException">The weight node is invalid or requires a gradient after backpropagation. / 重みのノードが無効、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static ScalarNode LogCdf(VectorSetNode<double> weights, ReadOnlyVectorSpan<long> observations)
+    {
+        var bound = BindLikelihoodWeights(weights, observations.Length, out Tape tape);
+        return tape.RecordPointwiseSum<double, CategoricalLikelihood>(observations.Length, [bound.Input], new(bound, observations, LogProbability.LowerTail));
+    }
+
+    /// <summary>
+    /// Records one categorical log cumulative probability per observation with shared or per-observation weights as a single operation.
+    /// <para>共通または観測ごとのカテゴリ重みを用いて、カテゴリカル分布の観測ごとの対数累積確率を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="weights">A shared weight vector or a matrix with one weight column per observation. / 共通の重みベクトル、または観測ごとの重みを列に並べた行列。</param>
+    /// <param name="observations">The observed category indices. / 観測されたカテゴリのインデックス。</param>
+    /// <returns>The log cumulative probabilities in observation order. / 入力順に並べた観測ごとの対数累積確率。</returns>
+    /// <exception cref="ArgumentException">The column count differs from the observation count, the shared weights are empty, or observations are supplied with no category rows. / 列数が観測数と一致しない場合、共通の重みが空の場合、または観測値があるのにカテゴリの行がない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A weight is negative or non-finite, or the sum of the shared weights or a weight column is nonpositive or non-finite. / 負または非有限の重みがある場合、または共通の重みや各列の合計が正で有限でない場合。</exception>
+    /// <exception cref="InvalidOperationException">The weight node is invalid or requires a gradient after backpropagation. / 重みのノードが無効、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static VectorNode<double> LogCdfPointwise(VectorSetNode<double> weights, ReadOnlyVectorSpan<long> observations)
+    {
+        var bound = BindLikelihoodWeights(weights, observations.Length, out Tape tape);
+        return tape.RecordPointwiseVector<double, CategoricalLikelihood>(observations.Length, [bound.Input], new(bound, observations, LogProbability.LowerTail));
+    }
+
+    /// <summary>
+    /// Records the sum of categorical log survival probabilities with shared or per-observation weights as a single operation.
+    /// <para>共通または観測ごとのカテゴリ重みを用いて、カテゴリカル分布の対数生存確率の合計を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="weights">A shared weight vector or a matrix with one weight column per observation. / 共通の重みベクトル、または観測ごとの重みを列に並べた行列。</param>
+    /// <param name="observations">The observed category indices. / 観測されたカテゴリのインデックス。</param>
+    /// <returns>The sum of log survival probabilities in observation order (zero for empty observations). / 入力順に集計した対数生存確率の合計。観測値が空の場合は 0。</returns>
+    /// <exception cref="ArgumentException">The column count differs from the observation count, the shared weights are empty, or observations are supplied with no category rows. / 列数が観測数と一致しない場合、共通の重みが空の場合、または観測値があるのにカテゴリの行がない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A weight is negative or non-finite, or the sum of the shared weights or a weight column is nonpositive or non-finite. / 負または非有限の重みがある場合、または共通の重みや各列の合計が正で有限でない場合。</exception>
+    /// <exception cref="InvalidOperationException">The weight node is invalid or requires a gradient after backpropagation. / 重みのノードが無効、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static ScalarNode LogSf(VectorSetNode<double> weights, ReadOnlyVectorSpan<long> observations)
+    {
+        var bound = BindLikelihoodWeights(weights, observations.Length, out Tape tape);
+        return tape.RecordPointwiseSum<double, CategoricalLikelihood>(observations.Length, [bound.Input], new(bound, observations, LogProbability.UpperTail));
+    }
+
+    /// <summary>
+    /// Records one categorical log survival probability per observation with shared or per-observation weights as a single operation.
+    /// <para>共通または観測ごとのカテゴリ重みを用いて、カテゴリカル分布の観測ごとの対数生存確率を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="weights">A shared weight vector or a matrix with one weight column per observation. / 共通の重みベクトル、または観測ごとの重みを列に並べた行列。</param>
+    /// <param name="observations">The observed category indices. / 観測されたカテゴリのインデックス。</param>
+    /// <returns>The log survival probabilities in observation order. / 入力順に並べた観測ごとの対数生存確率。</returns>
+    /// <exception cref="ArgumentException">The column count differs from the observation count, the shared weights are empty, or observations are supplied with no category rows. / 列数が観測数と一致しない場合、共通の重みが空の場合、または観測値があるのにカテゴリの行がない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A weight is negative or non-finite, or the sum of the shared weights or a weight column is nonpositive or non-finite. / 負または非有限の重みがある場合、または共通の重みや各列の合計が正で有限でない場合。</exception>
+    /// <exception cref="InvalidOperationException">The weight node is invalid or requires a gradient after backpropagation. / 重みのノードが無効、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static VectorNode<double> LogSfPointwise(VectorSetNode<double> weights, ReadOnlyVectorSpan<long> observations)
+    {
+        var bound = BindLikelihoodWeights(weights, observations.Length, out Tape tape);
+        return tape.RecordPointwiseVector<double, CategoricalLikelihood>(observations.Length, [bound.Input], new(bound, observations, LogProbability.UpperTail));
     }
 
     private static BoundVectorSet<double> BindLikelihoodWeights(VectorSetNode<double> weights, int length, out Tape tape)
@@ -51,7 +117,8 @@ public sealed partial class CategoricalDistribution
         return bound;
     }
 
-    private readonly ref struct CategoricalLikelihood(BoundVectorSet<double> weights, ReadOnlyVectorSpan<long> observations) : IPointwiseOperation<double>
+    private readonly ref struct CategoricalLikelihood(BoundVectorSet<double> weights, ReadOnlyVectorSpan<long> observations,
+        LogProbability kind) : IPointwiseOperation<double>
     {
         private readonly BoundVectorSet<double> weightVectors = weights;
         private readonly ReadOnlyVectorSpan<long> categories = observations;
@@ -66,10 +133,17 @@ public sealed partial class CategoricalDistribution
             {
                 var shared = new WeightValues(weightVectors.SharedValue);
                 sharedTotal = ValidateWeights(shared);
-                if (output.Sum)
+                if (output.Sum && kind == LogProbability.Density)
                 {
                     return SumLogMasses(shared, categories, sharedTotal, derivatives);
                 }
+            }
+
+            // 共通の重みで合計する場合、勾配は観測ごとの勾配を入力順に加算した 1 本のベクトルになる。
+            bool reduce = output.Sum && weightVectors.IsShared;
+            if (reduce)
+            {
+                derivatives.Clear();
             }
 
             double sum = 0;
@@ -77,8 +151,8 @@ public sealed partial class CategoricalDistribution
             {
                 var point = new WeightValues(weightVectors[i]);
                 double total = weightVectors.IsShared ? sharedTotal : ValidateWeights(point);
-                var (start, end) = CategoryRange(rows, categories[i], LogProbability.Density);
-                var (value, selected, rest) = RecordValue(point, total, start, end, LogProbability.Density);
+                var (start, end) = CategoryRange(rows, categories[i], kind);
+                var (value, selected, rest) = RecordValue(point, total, start, end, kind);
                 if (output.Sum)
                 {
                     sum += value;
@@ -88,7 +162,16 @@ public sealed partial class CategoricalDistribution
                     values[i] = value;
                 }
 
-                if (!derivatives.IsEmpty)
+                if (derivatives.IsEmpty)
+                {
+                    continue;
+                }
+
+                if (reduce)
+                {
+                    AddWeightGradient(derivatives, start, end, selected, rest, total);
+                }
+                else
                 {
                     FillWeightGradient(derivatives.Slice(i * rows, rows), start, end, selected, rest, total);
                 }
@@ -284,6 +367,21 @@ public sealed partial class CategoricalDistribution
 
         gradient.Fill(-1 / total);
         gradient[start..end].Fill(selected == 0 ? double.PositiveInfinity : DistributionMath.ScaledRatio([rest], [selected, total]));
+    }
+
+    private static void AddWeightGradient(Span<double> gradient, int start, int end, double selected, double rest, double total)
+    {
+        if (start == end || end - start == gradient.Length)
+        {
+            return;
+        }
+
+        double outside = -1 / total;
+        double inside = selected == 0 ? double.PositiveInfinity : DistributionMath.ScaledRatio([rest], [selected, total]);
+        for (int j = 0; j < gradient.Length; j++)
+        {
+            gradient[j] += j >= start && j < end ? inside : outside;
+        }
     }
 
     private static (double Value, double Selected, double Complement) RecordValue(WeightValues weights, double total,

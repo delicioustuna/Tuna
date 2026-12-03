@@ -36,12 +36,86 @@ public readonly partial struct NegativeBinomialDistribution
         ReadOnlyVectorSpan<long> observations, Tape? tape = null) =>
         PointwiseLogLikelihood.RecordVector(observations, EvaluateLikelihoodPoint, ValidateSharedLikelihoodParameters, successes, probability, tape: tape);
 
+    /// <summary>
+    /// Records the sum of negative binomial log cumulative probabilities with shared or per-observation parameters as a single operation.
+    /// <para>共通または観測ごとのパラメータを用いて、負の二項分布の対数累積確率の合計を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="successes">Number of successes, supplied as a constant. / 定数として渡す成功回数。</param>
+    /// <param name="probability">Success probability. / 成功確率。</param>
+    /// <param name="observations">The integer observations. / 整数の観測値。</param>
+    /// <returns>The sum of log cumulative probabilities in observation order (zero for empty observations). / 入力順に集計した対数累積確率の合計。観測値が空の場合は 0。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="NotSupportedException">The successes node requires a gradient. / 成功回数のノードが勾配を必要とする場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static ScalarNode LogCdf(ScalarSetNode<double> successes, ScalarSetNode<double> probability,
+        ReadOnlyVectorSpan<long> observations) =>
+        PointwiseLogLikelihood.RecordTailSum(observations, LogProbability.LowerTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            successes, probability, constants: LikelihoodGradients.First);
+
+    /// <summary>
+    /// Records the negative binomial log cumulative probability for each observation as a single operation.
+    /// <para>負の二項分布の観測ごとの対数累積確率を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="successes">Number of successes, supplied as a constant. / 定数として渡す成功回数。</param>
+    /// <param name="probability">Success probability. / 成功確率。</param>
+    /// <param name="observations">The integer observations. / 整数の観測値。</param>
+    /// <param name="tape">The tape, required when all parameters are scalar constants. / テープ。すべてのパラメータがスカラー定数の場合は必須です。</param>
+    /// <returns>The log cumulative probabilities in observation order. / 入力順に並べた観測ごとの対数累積確率。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from the observations, or no tape is available. / パラメータベクトルの長さが観測数と一致しない場合、またはテープが未指定の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="NotSupportedException">The successes node requires a gradient. / 成功回数のノードが勾配を必要とする場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> successes, ScalarSetNode<double> probability,
+        ReadOnlyVectorSpan<long> observations, Tape? tape = null) =>
+        PointwiseLogLikelihood.RecordTailVector(observations, LogProbability.LowerTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            successes, probability, tape: tape, constants: LikelihoodGradients.First);
+
+    /// <summary>
+    /// Records the sum of negative binomial log survival probabilities with shared or per-observation parameters as a single operation.
+    /// <para>共通または観測ごとのパラメータを用いて、負の二項分布の対数生存確率の合計を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="successes">Number of successes, supplied as a constant. / 定数として渡す成功回数。</param>
+    /// <param name="probability">Success probability. / 成功確率。</param>
+    /// <param name="observations">The integer observations. / 整数の観測値。</param>
+    /// <returns>The sum of log survival probabilities in observation order (zero for empty observations). / 入力順に集計した対数生存確率の合計。観測値が空の場合は 0。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="NotSupportedException">The successes node requires a gradient. / 成功回数のノードが勾配を必要とする場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static ScalarNode LogSf(ScalarSetNode<double> successes, ScalarSetNode<double> probability,
+        ReadOnlyVectorSpan<long> observations) =>
+        PointwiseLogLikelihood.RecordTailSum(observations, LogProbability.UpperTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            successes, probability, constants: LikelihoodGradients.First);
+
+    /// <summary>
+    /// Records the negative binomial log survival probability for each observation as a single operation.
+    /// <para>負の二項分布の観測ごとの対数生存確率を 1 回の演算として記録します。</para>
+    /// </summary>
+    /// <param name="successes">Number of successes, supplied as a constant. / 定数として渡す成功回数。</param>
+    /// <param name="probability">Success probability. / 成功確率。</param>
+    /// <param name="observations">The integer observations. / 整数の観測値。</param>
+    /// <param name="tape">The tape, required when all parameters are scalar constants. / テープ。すべてのパラメータがスカラー定数の場合は必須です。</param>
+    /// <returns>The log survival probabilities in observation order. / 入力順に並べた観測ごとの対数生存確率。</returns>
+    /// <exception cref="ArgumentException">A vector parameter has a different length from the observations, or no tape is available. / パラメータベクトルの長さが観測数と一致しない場合、またはテープが未指定の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
+    /// <exception cref="NotSupportedException">The successes node requires a gradient. / 成功回数のノードが勾配を必要とする場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
+    public static VectorNode<double> LogSfPointwise(ScalarSetNode<double> successes, ScalarSetNode<double> probability,
+        ReadOnlyVectorSpan<long> observations, Tape? tape = null) =>
+        PointwiseLogLikelihood.RecordTailVector(observations, LogProbability.UpperTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
+            successes, probability, tape: tape, constants: LikelihoodGradients.First);
+
     private static void ValidateSharedLikelihoodParameters(double? successes, double? probability, double? unusedThird) =>
         _ = new NegativeBinomialDistribution(successes ?? 1, probability ?? 1, forDifferentiation: true);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(long observation, double successes, double probability, double _, LikelihoodGradients gradients) =>
         new NegativeBinomialDistribution(successes, probability, forDifferentiation: true).MassPoint(observation,
             (gradients & LikelihoodGradients.First) != 0, (gradients & LikelihoodGradients.Second) != 0);
+
+    private static LikelihoodEvaluation EvaluateTailPoint(long observation, double successes, double probability, double _, LikelihoodGradients gradients,
+        LogProbability kind) =>
+        PointwiseLogLikelihood.Mass(new NegativeBinomialDistribution(successes, probability, forDifferentiation: true), observation, gradients, TailGradient, kind);
 
     /// <summary>
     /// Records the negative binomial log mass and its derivatives.

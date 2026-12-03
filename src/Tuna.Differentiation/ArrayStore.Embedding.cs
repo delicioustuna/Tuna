@@ -6,7 +6,7 @@ namespace Tuna.Differentiation;
 
 internal sealed partial class ArrayStore<T>
 {
-    internal int SaveEmbeddingIndices(ReadOnlySpan<int> indices)
+    internal int SaveIndices(ReadOnlySpan<int> indices)
     {
         // Use tape-owned storage while preserving every bit of an Int32 index for float tensors.
         int perElement = Unsafe.SizeOf<T>() / sizeof(int);

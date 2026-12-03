@@ -219,6 +219,9 @@ internal sealed partial class ArrayStore<T> where T : unmanaged, IFloatingPointI
             case ArrayOperation.Embedding:
                 EmbeddingBackward(record);
                 break;
+            case ArrayOperation.Gather:
+                GatherBackward(record);
+                break;
             case ArrayOperation.PointwiseSum:
             case ArrayOperation.PointwiseVector:
                 PointwiseBackward(record, adjoints);

@@ -427,8 +427,4 @@ internal static class NumericConstants
     internal const double LnSqrtTwoPiLo = -3.8782941580672414e-17;
     internal const double EulerGammaLo = -4.942915152430645e-18;
     internal const double OneOverSqrt2Lo = -4.833646656726457e-17;
-
-    // ln(XMath.Constants.Tau)、すなわち double の 2π の自然対数を正しく丸めた値。
-    // 厳密な ln(2π) を丸めた XMath.Constants.LnTwoPi より 1 ulp 小さい。
-    internal const double LnTau = 1.8378770664093453;
 }
