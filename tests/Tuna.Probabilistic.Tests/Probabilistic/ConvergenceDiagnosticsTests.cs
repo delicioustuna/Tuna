@@ -79,11 +79,29 @@ public class ConvergenceDiagnosticsTests
             "MeanStandardError" => ConvergenceDiagnostics.MeanStandardError(draws),
             "QuantileStandardError" => ConvergenceDiagnostics.QuantileStandardError(draws, probability),
             "Quantile" => ConvergenceDiagnostics.Quantile(draws, probability),
+            "HighestDensityIntervalLower" => ConvergenceDiagnostics.HighestDensityInterval(draws, probability).Lower,
+            "HighestDensityIntervalUpper" => ConvergenceDiagnostics.HighestDensityInterval(draws, probability).Upper,
+            "EqualTailedIntervalLower" => EqualTailedInterval(draws, probability)[0],
+            "EqualTailedIntervalUpper" => EqualTailedInterval(draws, probability)[1],
             _ => throw new ArgumentException(function),
         };
 
+        if (function.StartsWith("HighestDensity", StringComparison.Ordinal))
+        {
+            // HDI の両端は補間しない標本の値なので、ArviZ と同じ値になる
+            Assert.Equal(expected, actual);
+            return;
+        }
+
         Assert.True(Math.Abs(actual - expected) <= DiagnosticsReferences.Tolerance * Math.Abs(expected),
             $"{name} {function}({probability}): expected {expected:R}, actual {actual:R}");
+    }
+
+    // ArviZ の eti と同じく、裾の確率を (1 − mass)/2 と 1 − (1 − mass)/2 とする
+    private static Vector<double> EqualTailedInterval(Matrix<double> draws, double mass)
+    {
+        double tail = (1 - mass) / 2;
+        return ConvergenceDiagnostics.Quantiles(draws, [tail, 1 - tail]);
     }
 
     [Fact]

@@ -28,7 +28,7 @@
 ### `Philox4x32Random`
 - 10 ラウンドの Philox4x32（Salmon et al., SC11 2011）を実装しています（64-bit 鍵 = `seed` の下位・上位 32 bit、128-bit カウンタ = `blockIndex`・`streamId` の各下位・上位 32 bit、32-bit 乗数 `0xD2511F53` / `0xCD9E8D57`、ラウンド鍵増分 `0x9E3779B9` / `0xBB67AE85`）。
 - 出力は `Word0` から順に消費し、`NextUInt64()` は連続 2 語を用いて先取得語を下位 32 bit にします。各ストリームは $2^{64}$ ブロック（1 ブロック = 4 語の `uint`）を生成し、終端を超えると `InvalidOperationException` をスローします（残り 1 語の状態で 64-bit 読み出しに失敗した場合は最後の 1 語を消費しません）。
-- 一括生成では AVX2 の `vpmuludq` を用いて連続 4 ブロックを並列計算し、`FillPairs` では語数オーバーフローを防ぐため `MaxPairs = 1 << 28` 単位に分割して処理します。
+- 一括生成では `vpmuludq`（32×32→64 bit 乗算）を用いて、AVX-512 では連続 8 ブロック、AVX2 では連続 4 ブロックを並列計算し、`FillPairs` では語数オーバーフローを防ぐため `MaxPairs = 1 << 28` 単位に分割して処理します。
 
 ### `BoundedCompositionSampler`
 - 制約付き整数分割 $\{x \in \mathbb{Z}^n : l_i \le x_i \le u_i,\; \sum x_i = s\}$ を、後ろ向き DP の数え上げと前向き条件付きサンプリングで生成します。

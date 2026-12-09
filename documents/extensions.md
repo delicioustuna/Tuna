@@ -85,16 +85,24 @@ API 一覧: [Tuna.Differentiation.md](api/Tuna.Differentiation.md)
 
 ## 6. `Tuna.Probabilistic` — 確率的推論（MCMC）
 
-HMC・NUTS・楕円スライスサンプリング・アンサンブルサンプラー・レプリカ交換法、制約空間への変換（`BoxBijector` 等）、収束診断（$\hat{R}$, ESS, MCSE: `ConvergenceDiagnostics` / `SamplingResult.Summarize`）、およびモデル評価（PSIS-LOO・WAIC・モデル比較: `ModelEvaluation`、重要度の重みの平滑化: `ParetoSmoothedImportanceSampling`）を提供します。
+HMC・NUTS・楕円スライスサンプリング・アンサンブルサンプラー・レプリカ交換法、制約変換（`BoxBijector` 等）とテープへの記録（`LogDensities.RecordTransform`）、収束診断（$\hat{R}$, ESS, MCSE: `ConvergenceDiagnostics` / `SamplingResult.Summarize`）、信用区間（任意の分位点・最高密度区間 HDI: `ConvergenceDiagnostics.Quantiles` / `HighestDensityInterval`）、標本への写像（期待値曲線・事後予測標本・点毎対数尤度: `DrawMapping`）、およびモデル評価（PSIS-LOO・WAIC・モデル比較: `ModelEvaluation`、重要度の重みの平滑化: `ParetoSmoothedImportanceSampling`）を提供します。
 
-モデル評価は `SamplingResult.Draws` と軸を揃えた `[観測, 反復, チェーン]` の点毎対数尤度テンソルを受け取り、事後標本ごとの対数尤度は[勾配を記録しない一括評価](distribution-differentiation.md#勾配を記録しない一括評価)で書き込めます。
+`DrawMapping.Map` は `SamplingResult.Draws` の各標本へ関数を適用し、反復とチェーンの軸を揃えた `[出力次元, 反復, チェーン]` のテンソルを返します。乱数を用いる `DrawMapping.MapRandom` は `(シード, チェーン, 反復)` ごとに独立した乱数ストリームを割り当てるため、事後予測標本も並列度によらず再現できます（並列実行は既定で無効のため、写像がスレッドセーフな場合に `maxDegreeOfParallelism` を指定してください）。
+
+`SamplingResult.Summarize()` の区間は既定で 5%・95% 分位点（90% 等裾区間）です。`Summarize(0.95)` で 95% 等裾区間、`Summarize(0.95, CredibleIntervalKind.HighestDensity)` で 95% HDI を表示でき、各パラメータの区間の値は `Intervals[i]` で取得できます。HDI は 1 つの区間を返すため、多峰性の事後分布では峰の間の低密度領域を含むことがあります。`DrawMapping` の出力テンソルに `ConvergenceDiagnostics.Quantiles(tensor, [0.025, 0.5, 0.975])` を適用すると、期待値曲線や事後予測の信用区間の帯を出力次元ごとに一括計算できます。
+
+モデル評価は `[観測, 反復, チェーン]` の点毎対数尤度テンソルを受け取ります。標本ごとの対数尤度は、`DrawMapping.Map` の写像内で[勾配を記録しない一括評価](distribution-differentiation.md#勾配を記録しない一括評価)を用いて出力先へ直接書き込めます。
 
 API 一覧: [Tuna.Probabilistic.md](api/Tuna.Probabilistic.md)
 
 ## 7. `Tuna.NeuralNetwork` — ニューラルネットワーク層と SafeTensors
 
-2D 畳み込み（`Convolution2D<T>` / `Convolution2DStream<T>`）、Mamba 状態空間モデルブロック（`MambaBlock<T>`）、正規化・補助演算（`XMath` 拡張: `XMathExtensions` / `XMathInPlaceExtensions`）、および HuggingFace 互換の SafeTensors フォーマット**読み取り**（`SafeTensorFile`、学習済み重みの読み込み向け。書き出しは非対応）を提供します。
+2D 畳み込み（`Convolution2D<T>` / `Convolution2DStream<T>`）、2D プーリング（`XMath.MaxPool2D`・`XMath.AveragePool2D`・`XMath.GlobalMaxPool2D`・`XMath.GlobalAveragePool2D`）、Dropout（`XMath.Dropout`・`XMath.InPlace.Dropout`）、Mamba 状態空間モデルブロック（`MambaBlock<T>`）、正規化・補助演算（`XMath` 拡張: `XMathExtensions` / `XMathInPlaceExtensions`）、および HuggingFace 互換の SafeTensors フォーマット**読み取り**（`SafeTensorFile`、学習済み重みの読み込み向け。書き出しは非対応）を提供します。
 
-学習用には、全結合・LayerNorm・RMSNorm・PReLU・2 次元畳み込み・因果畳み込み・選択的走査を `Tuna.Differentiation` のテープに記録する `XMath` 拡張（`XMathDifferentiationExtensions`）を提供します。`MatrixNode<T>`・`VectorNode<T>`・`TensorNode<T>` を受け取る `XMath.Linear`・`XMath.LayerNorm`・`XMath.RmsNorm`・`XMath.Prelu`・`XMath.Convolve2D`・`XMath.CausalDepthwiseConvolve`・`XMath.SelectiveScan` を利用でき、順伝播の出力値は推論用の `XMath` 演算とビット単位で一致します（いずれも `XMath.` を付けて呼び出します）。学習後の `Parameter<T>` は `AsMatrixSpan()` / `AsVectorSpan()` / `AsTensorSpan()` でコピーせずに推論パスへ渡せます。推論のみで利用する場合、`Tuna.Differentiation.dll` は読み込まれません。
+2D の特徴マップは `[channels, width, height]`（列優先でチャネルが連続）で、PyTorch の `[C, H, W]` とは軸順が異なります。プーリングの出力サイズは `Convolution2D<T>.OutputHeight` / `OutputWidth` と同じ式で決まり、最大値プーリングではパディングを −∞ として扱います。すべての窓が入力と重なる必要があり、パディングだけの窓ができる組み合わせは `ArgumentException` になります。
+
+`XMath.Dropout(x, dropProbability, seed, streamId)` は Inverted Dropout です。各要素を確率 `dropProbability` で 0 にし、残す要素を `1 / (1 - dropProbability)` 倍します。マスクは `Philox4x32Random(seed, streamId)` の乱数列と要素の列優先の位置だけで決まるため、並列数やビューのストライドによらずビット単位で一致します。層や反復ごとに異なる `streamId` を指定してください。
+
+学習用には、全結合・LayerNorm・RMSNorm・PReLU・2 次元畳み込み・2 次元プーリング・Dropout・因果畳み込み・選択的走査を `Tuna.Differentiation` のテープに記録する `XMath` 拡張（`XMathDifferentiationExtensions`）を提供します。`MatrixNode<T>`・`VectorNode<T>`・`TensorNode<T>` を受け取る `XMath.Linear`・`XMath.LayerNorm`・`XMath.RmsNorm`・`XMath.Prelu`・`XMath.Convolve2D`・`XMath.MaxPool2D`・`XMath.AveragePool2D`・`XMath.GlobalMaxPool2D`・`XMath.GlobalAveragePool2D`・`XMath.Dropout`・`XMath.CausalDepthwiseConvolve`・`XMath.SelectiveScan` を利用でき、順伝播の出力値は推論用の `XMath` 演算とビット単位で一致します（いずれも `XMath.` を付けて呼び出します）。Dropout の逆伝播はマスクをテープに保存せず、同じ乱数を再生成します。学習後の `Parameter<T>` は `AsMatrixSpan()` / `AsVectorSpan()` / `AsTensorSpan()` でコピーせずに推論パスへ渡せます。推論のみで利用する場合、`Tuna.Differentiation.dll` は読み込まれません。
 
 API 一覧: [Tuna.NeuralNetwork.md](api/Tuna.NeuralNetwork.md)

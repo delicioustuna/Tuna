@@ -201,6 +201,19 @@ public class SamplingResult
     public PosteriorSummary Summarize(IReadOnlyList<string>? names = null) => PosteriorSummary.Compute(Draws, names);
 
     /// <summary>
+    /// Computes per-parameter posterior summary statistics, convergence diagnostics, and credible intervals with the specified mass.
+    /// <para>標本からパラメータごとの事後分布の要約統計量と収束診断、および指定した確率質量の信用区間を計算します。</para>
+    /// </summary>
+    /// <param name="intervalMass">The probability mass of the credible interval in <c>(0, 1)</c>, such as 0.95. / 信用区間に含める確率質量（<c>0 &lt; intervalMass &lt; 1</c>。例: 0.95）。</param>
+    /// <param name="intervalKind">The kind of credible interval (default is <see cref="CredibleIntervalKind.EqualTailed"/>). / 信用区間の種類（既定値 <see cref="CredibleIntervalKind.EqualTailed"/>）。</param>
+    /// <param name="names">Optional parameter names; defaults to <c>theta[0]</c>, <c>theta[1]</c>, etc. / 省略可能なパラメータ名一覧（省略時は <c>theta[0]</c>, <c>theta[1]</c>, ...）。</param>
+    /// <returns>A <see cref="PosteriorSummary"/> table for all parameters. / 全パラメータの要約と収束診断を格納した <see cref="PosteriorSummary"/>。</returns>
+    /// <exception cref="ArgumentException">The number of names does not match <see cref="Dimension"/>. / パラメータ名の数が <see cref="Dimension"/> と一致しない場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="intervalMass"/> is not in <c>(0, 1)</c>, or <paramref name="intervalKind"/> is not a defined value. / <paramref name="intervalMass"/> が <c>(0, 1)</c> の範囲外の場合、または <paramref name="intervalKind"/> が定義済みの値でない場合。</exception>
+    public PosteriorSummary Summarize(double intervalMass, CredibleIntervalKind intervalKind = CredibleIntervalKind.EqualTailed, IReadOnlyList<string>? names = null) =>
+        PosteriorSummary.Compute(Draws, intervalMass, intervalKind, names);
+
+    /// <summary>
     /// Maps all draws into the constrained parameter space using the specified bijector.
     /// <para>指定した制約変換を用いて、すべての標本を制約付きパラメータ空間へ写像します。</para>
     /// </summary>

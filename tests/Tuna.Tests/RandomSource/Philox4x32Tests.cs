@@ -88,10 +88,10 @@ public class Philox4x32Tests
     [InlineData(4)]
     public void BulkFillMatchesOneAtATimeFromEveryWordPosition(int wordIndex)
     {
-        // ブロック番号の下位 32 ビットの桁上がりをまたぐ位置も含める
+        // ブロック番号の下位 32 ビットの桁上がりをまたぐ位置も含める。60 語と 125 語は 8 ブロック単位・4 ブロック単位・1 ブロックずつの生成をすべて通る
         foreach (ulong blockIndex in new[] { 1000UL, (1UL << 32) - 3 })
         {
-            foreach (int length in new[] { 0, 1, 2, 3, 4, 5, 7, 8, 9, 33, 1000 })
+            foreach (int length in new[] { 0, 1, 2, 3, 4, 5, 7, 8, 9, 33, 60, 125, 1000 })
             {
                 var start = new Philox4x32State(11, 5, blockIndex, wordIndex);
                 var bulk = new Philox4x32Random(start);

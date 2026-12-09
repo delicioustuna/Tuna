@@ -171,12 +171,19 @@ Provides neural network layers on automatic differentiation nodes as `XMath` ext
 
 | メソッド | 説明 |
 | --- | --- |
+| `static TensorNode<T> AveragePool2D<T>(TensorNode<T> x, int kernelHeight, int kernelWidth, Padding2D padding, int strideHeight, int strideWidth, bool countIncludePad)` | Records 2D average pooling. / 2 次元の平均値プーリングを記録します。 |
 | `static MatrixNode<T> CausalDepthwiseConvolve<T>(MatrixNode<T> x, MatrixNode<T> kernel, VectorNode<T> bias = default)` | Records causal depthwise convolution with optional bias. / 省略可能なバイアスを持つ因果的な深さ方向の畳み込みを記録します。 |
 | `static TensorNode<T> Convolve2D<T>(TensorNode<T> x, MatrixNode<T> weights, int kernelHeight, int kernelWidth, Padding2D padding, VectorNode<T> bias = default, int strideHeight = 1, int strideWidth = 1, int dilationHeight = 1, int dilationWidth = 1)` | Records a two-dimensional convolution with optional bias. / 省略可能なバイアスを持つ2次元畳み込みを記録します。 |
+| `static VectorNode<T> Dropout<T>(VectorNode<T> x, double dropProbability, ulong seed, ulong streamId)` | Records inverted dropout with a mask determined by a counter-based random stream. / カウンタ方式の乱数ストリームで決まるマスクによる Inverted Dropout を記録します。 |
+| `static MatrixNode<T> Dropout<T>(MatrixNode<T> x, double dropProbability, ulong seed, ulong streamId)` | Records inverted dropout with a mask determined by a counter-based random stream. / カウンタ方式の乱数ストリームで決まるマスクによる Inverted Dropout を記録します。 |
+| `static TensorNode<T> Dropout<T>(TensorNode<T> x, double dropProbability, ulong seed, ulong streamId)` | Records inverted dropout with a mask determined by a counter-based random stream. / カウンタ方式の乱数ストリームで決まるマスクによる Inverted Dropout を記録します。 |
+| `static VectorNode<T> GlobalAveragePool2D<T>(TensorNode<T> x)` | Records the mean over all spatial positions of each channel. / 各チャネルの全空間位置にわたる平均を記録します。 |
+| `static VectorNode<T> GlobalMaxPool2D<T>(TensorNode<T> x)` | Records the maximum over all spatial positions of each channel. / 各チャネルの全空間位置にわたる最大値を記録します。 |
 | `static MatrixNode<T> LayerNorm<T>(MatrixNode<T> x, T epsilon)` | Records unscaled column-wise LayerNorm, `y = (x - μ) / √(σ² + ε)`. / スケール・シフトなしの列ごとの LayerNorm `y = (x - μ) / √(σ² + ε)` を記録します。 |
 | `static MatrixNode<T> LayerNorm<T>(MatrixNode<T> x, VectorNode<T> scale, VectorNode<T> shift, T epsilon)` | Records column-wise LayerNorm, `y = (x - μ) / √(σ² + ε) ⊙ scale + shift`. / 列ごとの LayerNorm `y = (x - μ) / √(σ² + ε) ⊙ scale + shift` を記録します。 |
 | `static MatrixNode<T> Linear<T>(MatrixNode<T> weight, MatrixNode<T> x)` | Records the linear transformation `y = W * x` without bias. / バイアスなしの全結合 `y = W * x` を記録します。 |
 | `static MatrixNode<T> Linear<T>(MatrixNode<T> weight, MatrixNode<T> x, VectorNode<T> bias)` | Records the linear (affine) transformation `y = W * x + b`. / 全結合（アフィン変換）`y = W * x + b` を記録します。 |
+| `static TensorNode<T> MaxPool2D<T>(TensorNode<T> x, int kernelHeight, int kernelWidth, Padding2D padding, int strideHeight, int strideWidth, int dilationHeight = 1, int dilationWidth = 1)` | Records 2D max pooling. / 2 次元の最大値プーリングを記録します。 |
 | `static MatrixNode<T> Prelu<T>(MatrixNode<T> x, VectorNode<T> slopes)` | Records parametric ReLU (PReLU), `y = x` for `x ≥ 0` and `aᵢ * x` for `x < 0`. / PReLU（`x ≥ 0` で `x`、`x < 0` で `aᵢ * x`）を記録します。 |
 | `static MatrixNode<T> RmsNorm<T>(MatrixNode<T> x, T epsilon)` | Records unscaled column-wise RMSNorm, `y = x / √(mean(x²) + ε)`. / スケールなしの列ごとの RMSNorm `y = x / √(mean(x²) + ε)` を記録します。 |
 | `static MatrixNode<T> RmsNorm<T>(MatrixNode<T> x, VectorNode<T> scale, T epsilon)` | Records column-wise RMSNorm, `y = x / √(mean(x²) + ε) ⊙ scale`. / 列ごとの RMSNorm `y = x / √(mean(x²) + ε) ⊙ scale` を記録します。 |
@@ -184,7 +191,7 @@ Provides neural network layers on automatic differentiation nodes as `XMath` ext
 
 ### `static class XMathExtensions`
 
-Provides neural network inference operations such as normalization, activation, linear projection, and state-space operations as `XMath` extensions. / 正規化、活性化関数、全結合、状態空間モデル演算など、ニューラルネットワーク推論向けの演算を `XMath` 拡張として提供します。
+Provides neural network inference operations such as normalization, activation, linear projection, 2D pooling, dropout, and state-space operations as `XMath` extensions. / 正規化、活性化関数、全結合、2 次元プーリング、Dropout、状態空間モデル演算など、ニューラルネットワーク推論向けの演算を `XMath` 拡張として提供します。
 
 - 呼び出し形式: `using Tuna.NeuralNetwork;` のうえで `XMath.<Method>(...)` として呼び出します（`using static` では解決されません）。
 
@@ -192,15 +199,31 @@ Provides neural network inference operations such as normalization, activation, 
 
 | メソッド | 説明 |
 | --- | --- |
+| `static Tensor<T> AveragePool2D<T>(ReadOnlyTensorSpan<T> x, int kernelHeight, int kernelWidth, Padding2D padding, int strideHeight, int strideWidth, bool countIncludePad)  (+2 overloads)` | Applies 2D average pooling to a feature map and returns a new tensor. / 特徴マップに 2 次元の平均値プーリングを適用し、新しいテンソルとして返します。 |
+| `static TensorSpan<T> AveragePool2D<T>(ReadOnlyTensorSpan<T> x, int kernelHeight, int kernelWidth, Padding2D padding, int strideHeight, int strideWidth, bool countIncludePad, TensorSpan<T> destination)  (+2 overloads)` | Applies 2D average pooling to a feature map and writes the result into `destination`. / 特徴マップに 2 次元の平均値プーリングを適用し、結果を `destination` に書き込みます。 |
 | `static Matrix<T> CausalDepthwiseConvolve<T>(ReadOnlyMatrixSpan<T> x, ReadOnlyMatrixSpan<T> kernel)  (+2 overloads)` | Computes channel-wise causal depthwise 1D convolution without bias and returns a new matrix. / バイアスなしのチャネルごとの因果的な depthwise 1次元畳み込みを計算し、新しい行列として返します。 |
 | `static Matrix<T> CausalDepthwiseConvolve<T>(ReadOnlyMatrixSpan<T> x, ReadOnlyMatrixSpan<T> kernel, ReadOnlyVectorSpan<T> bias)  (+2 overloads)` | Computes channel-wise causal depthwise 1D convolution, `y(d, t) = bias_d + Σ_{k=0}^{K-1} w(d, k) * x(d, t - K + 1 + k)`, and returns a new matrix. / チャネルごとの因果的な depthwise 1次元畳み込み `y(d, t) = bias_d + Σ_{k=0}^{K-1} w(d, k) * x(d, t - K + 1 + k)` を計算し、新しい行列として返します。 |
 | `static MatrixSpan<T> CausalDepthwiseConvolve<T>(ReadOnlyMatrixSpan<T> x, ReadOnlyMatrixSpan<T> kernel, ReadOnlyVectorSpan<T> bias, MatrixSpan<T> destination)  (+2 overloads)` | Computes channel-wise causal depthwise 1D convolution, `y(d, t) = bias_d + Σ_{k=0}^{K-1} w(d, k) * x(d, t - K + 1 + k)`, into `destination`. / チャネルごとの因果的な depthwise 1次元畳み込み `y(d, t) = bias_d + Σ_{k=0}^{K-1} w(d, k) * x(d, t - K + 1 + k)` を計算し、`destination` に書き込みます。 |
+| `static Vector<T> Dropout<T>(ReadOnlyVectorSpan<T> x, double dropProbability, ulong seed, ulong streamId)  (+2 overloads)` | Applies inverted dropout with a mask determined by a counter-based random stream and returns a new vector. / カウンタ方式の乱数ストリームで決まるマスクにより Inverted Dropout を適用し、新しいベクトルとして返します。 |
+| `static Matrix<T> Dropout<T>(ReadOnlyMatrixSpan<T> x, double dropProbability, ulong seed, ulong streamId)  (+2 overloads)` | Applies inverted dropout with a mask determined by a counter-based random stream and returns a new matrix. / カウンタ方式の乱数ストリームで決まるマスクにより Inverted Dropout を適用し、新しい行列として返します。 |
+| `static Tensor<T> Dropout<T>(ReadOnlyTensorSpan<T> x, double dropProbability, ulong seed, ulong streamId)  (+2 overloads)` | Applies inverted dropout with a mask determined by a counter-based random stream and returns a new tensor. / カウンタ方式の乱数ストリームで決まるマスクにより Inverted Dropout を適用し、新しいテンソルとして返します。 |
+| `static VectorSpan<T> Dropout<T>(ReadOnlyVectorSpan<T> x, double dropProbability, ulong seed, ulong streamId, VectorSpan<T> destination)  (+2 overloads)` | Applies inverted dropout with a mask determined by a counter-based random stream and writes the result into `destination`. / カウンタ方式の乱数ストリームで決まるマスクにより Inverted Dropout を適用し、結果を `destination` に書き込みます。 |
+| `static MatrixSpan<T> Dropout<T>(ReadOnlyMatrixSpan<T> x, double dropProbability, ulong seed, ulong streamId, MatrixSpan<T> destination)  (+2 overloads)` | Applies inverted dropout with a mask determined by a counter-based random stream and writes the result into `destination`. / カウンタ方式の乱数ストリームで決まるマスクにより Inverted Dropout を適用し、結果を `destination` に書き込みます。 |
+| `static TensorSpan<T> Dropout<T>(ReadOnlyTensorSpan<T> x, double dropProbability, ulong seed, ulong streamId, TensorSpan<T> destination)  (+2 overloads)` | Applies inverted dropout with a mask determined by a counter-based random stream and writes the result into `destination`. / カウンタ方式の乱数ストリームで決まるマスクにより Inverted Dropout を適用し、結果を `destination` に書き込みます。 |
+| `static Vector<T> GlobalAveragePool2D<T>(ReadOnlyTensorSpan<T> x)  (+2 overloads)` | Computes the mean of each channel over all spatial positions and returns a new vector. / 各チャネルの全空間位置にわたる平均を計算し、新しいベクトルとして返します。 |
+| `static VectorSpan<T> GlobalAveragePool2D<T>(ReadOnlyTensorSpan<T> x, VectorSpan<T> destination)  (+2 overloads)` | Computes the mean of each channel over all spatial positions and writes the result into `destination`. / 各チャネルの全空間位置にわたる平均を計算し、`destination` に書き込みます。 |
+| `static Vector<T> GlobalMaxPool2D<T>(ReadOnlyTensorSpan<T> x)  (+2 overloads)` | Computes the maximum of each channel over all spatial positions and returns a new vector. / 各チャネルの全空間位置にわたる最大値を計算し、新しいベクトルとして返します。 |
+| `static VectorSpan<T> GlobalMaxPool2D<T>(ReadOnlyTensorSpan<T> x, VectorSpan<T> destination)  (+2 overloads)` | Computes the maximum of each channel over all spatial positions and writes the result into `destination`. / 各チャネルの全空間位置にわたる最大値を計算し、`destination` に書き込みます。 |
 | `static Matrix<T> LayerNorm<T>(ReadOnlyMatrixSpan<T> x, T epsilon)  (+2 overloads)` | Applies unscaled column-wise LayerNorm, `y = (x - μ) / √(σ² + ε)`, and returns a new matrix. / スケール・シフトなしの列ごとの LayerNorm `y = (x - μ) / √(σ² + ε)` を計算し、新しい行列として返します。 |
 | `static Matrix<T> LayerNorm<T>(ReadOnlyMatrixSpan<T> x, ReadOnlyVectorSpan<T> scale, ReadOnlyVectorSpan<T> shift, T epsilon)  (+2 overloads)` | Applies column-wise LayerNorm, `y = (x - μ) / √(σ² + ε) ⊙ scale + shift`, and returns a new matrix. / 列ごとの LayerNorm `y = (x - μ) / √(σ² + ε) ⊙ scale + shift` を計算し、新しい行列として返します。 |
 | `static MatrixSpan<T> LayerNorm<T>(ReadOnlyMatrixSpan<T> x, ReadOnlyVectorSpan<T> scale, ReadOnlyVectorSpan<T> shift, T epsilon, MatrixSpan<T> destination)  (+2 overloads)` | Applies column-wise LayerNorm, `y = (x - μ) / √(σ² + ε) ⊙ scale + shift`, into `destination`. / 列ごとの LayerNorm `y = (x - μ) / √(σ² + ε) ⊙ scale + shift` を計算し、`destination` に書き込みます。 |
 | `static Matrix<T> Linear<T>(ReadOnlyMatrixSpan<T> weight, ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Computes the linear transformation `y = W * x` without bias and returns a new matrix. / バイアスなしの全結合 `y = W * x` を計算し、新しい行列として返します。 |
 | `static Matrix<T> Linear<T>(ReadOnlyMatrixSpan<T> weight, ReadOnlyMatrixSpan<T> x, ReadOnlyVectorSpan<T> bias)  (+2 overloads)` | Computes the linear (affine) transformation `y = W * x + b` and returns a new matrix. / 全結合（アフィン変換）`y = W * x + b` を計算し、新しい行列として返します。 |
 | `static MatrixSpan<T> Linear<T>(ReadOnlyMatrixSpan<T> weight, ReadOnlyMatrixSpan<T> x, ReadOnlyVectorSpan<T> bias, MatrixSpan<T> destination)  (+2 overloads)` | Computes the linear (affine) transformation `y = W * x + b` into `destination`. / 全結合（アフィン変換）`y = W * x + b` を計算し、`destination` に書き込みます。 |
+| `static Tensor<T> MaxPool2D<T>(ReadOnlyTensorSpan<T> x, int kernelHeight, int kernelWidth, Padding2D padding, int strideHeight, int strideWidth)  (+2 overloads)` | Applies 2D max pooling to a feature map and returns a new tensor. / 特徴マップに 2 次元の最大値プーリングを適用し、新しいテンソルとして返します。 |
+| `static TensorSpan<T> MaxPool2D<T>(ReadOnlyTensorSpan<T> x, int kernelHeight, int kernelWidth, Padding2D padding, int strideHeight, int strideWidth, TensorSpan<T> destination)  (+2 overloads)` | Applies 2D max pooling to a feature map and writes the result into `destination`. / 特徴マップに 2 次元の最大値プーリングを適用し、結果を `destination` に書き込みます。 |
+| `static Tensor<T> MaxPool2D<T>(ReadOnlyTensorSpan<T> x, int kernelHeight, int kernelWidth, Padding2D padding, int strideHeight, int strideWidth, int dilationHeight, int dilationWidth)  (+2 overloads)` | Applies 2D max pooling with dilation to a feature map and returns a new tensor. / 特徴マップにダイレーション付きの 2 次元最大値プーリングを適用し、新しいテンソルとして返します。 |
+| `static TensorSpan<T> MaxPool2D<T>(ReadOnlyTensorSpan<T> x, int kernelHeight, int kernelWidth, Padding2D padding, int strideHeight, int strideWidth, int dilationHeight, int dilationWidth, TensorSpan<T> destination)  (+2 overloads)` | Applies 2D max pooling with dilation to a feature map and writes the result into `destination`. / 特徴マップにダイレーション付きの 2 次元最大値プーリングを適用し、結果を `destination` に書き込みます。 |
 | `static Matrix<T> Prelu<T>(ReadOnlyMatrixSpan<T> x, ReadOnlyVectorSpan<T> slopes)  (+2 overloads)` | Applies parametric ReLU (PReLU), `y = x` for `x ≥ 0` and `aᵢ * x` for `x < 0`, and returns a new matrix. / PReLU（`x ≥ 0` で `x`、`x < 0` で `aᵢ * x`）を適用し、新しい行列として返します。 |
 | `static MatrixSpan<T> Prelu<T>(ReadOnlyMatrixSpan<T> x, ReadOnlyVectorSpan<T> slopes, MatrixSpan<T> destination)  (+2 overloads)` | Applies parametric ReLU (PReLU), `y = x` for `x ≥ 0` and `aᵢ * x` for `x < 0`, into `destination`. / PReLU（`x ≥ 0` で `x`、`x < 0` で `aᵢ * x`）を適用し、`destination` に書き込みます。 |
 | `static Matrix<T> RmsNorm<T>(ReadOnlyMatrixSpan<T> x, T epsilon)  (+2 overloads)` | Applies unscaled column-wise RMSNorm, `y = x / √(mean(x²) + ε)`, and returns a new matrix. / スケールなしの列ごとの RMSNorm `y = x / √(mean(x²) + ε)` を計算し、新しい行列として返します。 |
@@ -212,7 +235,7 @@ Provides neural network inference operations such as normalization, activation, 
 
 ### `static class XMathInPlaceExtensions`
 
-Provides in-place normalization and PReLU operations as `InPlace` extensions. / 特徴量行列をインプレースで更新する正規化および PReLU を `InPlace` 拡張として提供します。
+Provides in-place normalization, PReLU, and dropout operations as `InPlace` extensions. / 特徴量をインプレースで更新する正規化・PReLU・Dropout を `InPlace` 拡張として提供します。
 
 - 呼び出し形式: `using Tuna.NeuralNetwork;` のうえで `XMath.InPlace.<Method>(...)` として呼び出します（`using static` では解決されません）。
 
@@ -220,6 +243,9 @@ Provides in-place normalization and PReLU operations as `InPlace` extensions. / 
 
 | メソッド | 説明 |
 | --- | --- |
+| `static void Dropout<T>(VectorSpan<T> x, double dropProbability, ulong seed, ulong streamId)  (+1 overloads)` | Applies inverted dropout with a mask determined by a counter-based random stream in place. / カウンタ方式の乱数ストリームで決まるマスクにより Inverted Dropout をインプレースで適用します。 |
+| `static void Dropout<T>(MatrixSpan<T> x, double dropProbability, ulong seed, ulong streamId)  (+1 overloads)` | Applies inverted dropout with a mask determined by a counter-based random stream in place. / カウンタ方式の乱数ストリームで決まるマスクにより Inverted Dropout をインプレースで適用します。 |
+| `static void Dropout<T>(TensorSpan<T> x, double dropProbability, ulong seed, ulong streamId)  (+1 overloads)` | Applies inverted dropout with a mask determined by a counter-based random stream in place. / カウンタ方式の乱数ストリームで決まるマスクにより Inverted Dropout をインプレースで適用します。 |
 | `static void LayerNorm<T>(MatrixSpan<T> x, ReadOnlyVectorSpan<T> scale, ReadOnlyVectorSpan<T> shift, T epsilon)  (+2 overloads)` | Applies column-wise LayerNorm, `y = (x - μ) / √(σ² + ε) ⊙ scale + shift`, in place. / 列ごとの LayerNorm `y = (x - μ) / √(σ² + ε) ⊙ scale + shift` をインプレースで適用します。 |
 | `static void Prelu<T>(MatrixSpan<T> x, ReadOnlyVectorSpan<T> slopes)  (+2 overloads)` | Applies parametric ReLU (PReLU), `y = x` for `x ≥ 0` and `aᵢ * x` for `x < 0`, in place. / PReLU（`x ≥ 0` で `x`、`x < 0` で `aᵢ * x`）をインプレースで適用します。 |
 | `static void RmsNorm<T>(MatrixSpan<T> x, ReadOnlyVectorSpan<T> scale, T epsilon)  (+2 overloads)` | Applies column-wise RMSNorm, `y = x / √(mean(x²) + ε) ⊙ scale`, in place. / 列ごとの RMSNorm `y = x / √(mean(x²) + ε) ⊙ scale` をインプレースで適用します。 |

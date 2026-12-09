@@ -8,8 +8,8 @@ using Tuna.LinearAlgebra;
 
 // XMathExtensions の extension(XMath) と同一クラスに配置するとソースジェネレータの生成オーバーロードが衝突するため分離している。
 /// <summary>
-/// Provides in-place normalization and PReLU operations as <see cref="XMath.InPlace"/> extensions.
-/// <para>特徴量行列をインプレースで更新する正規化および PReLU を <see cref="XMath.InPlace"/> 拡張として提供します。</para>
+/// Provides in-place normalization, PReLU, and dropout operations as <see cref="XMath.InPlace"/> extensions.
+/// <para>特徴量をインプレースで更新する正規化・PReLU・Dropout を <see cref="XMath.InPlace"/> 拡張として提供します。</para>
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static partial class XMathInPlaceExtensions
@@ -69,5 +69,76 @@ public static partial class XMathInPlaceExtensions
         public static void Prelu<T>(MatrixSpan<T> x, ReadOnlyVectorSpan<T> slopes)
             where T : unmanaged, IFloatingPointIeee754<T> =>
             XMathExtensions.PreluCore(x, slopes, x);
+
+        /// <summary>
+        /// Applies inverted dropout with a mask determined by a counter-based random stream in place.
+        /// <para>カウンタ方式の乱数ストリームで決まるマスクにより Inverted Dropout をインプレースで適用します。</para>
+        /// </summary>
+        /// <typeparam name="T">The floating-point element type (<see cref="float"/> or <see cref="double"/>). / 浮動小数点の要素型（<see cref="float"/> または <see cref="double"/>）。</typeparam>
+        /// <param name="x">The vector to overwrite in place. / インプレースで更新するベクトル。</param>
+        /// <param name="dropProbability">The probability of setting each element to 0 (at least 0 and less than 1). / 各要素を 0 にする確率（0 以上 1 未満）。</param>
+        /// <param name="seed">The seed of the random stream. / 乱数ストリームのシード。</param>
+        /// <param name="streamId">The identifier of the random stream. Use a different value for each layer and step. / 乱数ストリームの識別子。層や反復ごとに異なる値を指定します。</param>
+        /// <remarks>
+        /// <para>Computes the same values as <see cref="XMathExtensions.Dropout{T}(ReadOnlyVectorSpan{T}, double, ulong, ulong)"/>. If <paramref name="dropProbability"/> is 0, <paramref name="x"/> is left unchanged.</para>
+        /// <para><see cref="XMathExtensions.Dropout{T}(ReadOnlyVectorSpan{T}, double, ulong, ulong)"/> と同じ値を計算します。<paramref name="dropProbability"/> が 0 の場合、<paramref name="x"/> は変更しません。</para>
+        /// </remarks>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="dropProbability"/> is negative, 1 or greater, or <c>NaN</c>. / <paramref name="dropProbability"/> が負、1 以上、または <c>NaN</c> の場合。</exception>
+        /// <exception cref="NotSupportedException"><typeparamref name="T"/> is neither <see cref="float"/> nor <see cref="double"/>. / <typeparamref name="T"/> が <see cref="float"/> でも <see cref="double"/> でもない場合。</exception>
+        [InferenceOverloads]
+        public static void Dropout<T>(VectorSpan<T> x, double dropProbability, ulong seed, ulong streamId)
+            where T : unmanaged, IFloatingPointIeee754<T> =>
+            DropoutInPlace(DropoutKernels.AsTensor(x), dropProbability, seed, streamId);
+
+        /// <summary>
+        /// Applies inverted dropout with a mask determined by a counter-based random stream in place.
+        /// <para>カウンタ方式の乱数ストリームで決まるマスクにより Inverted Dropout をインプレースで適用します。</para>
+        /// </summary>
+        /// <typeparam name="T">The floating-point element type (<see cref="float"/> or <see cref="double"/>). / 浮動小数点の要素型（<see cref="float"/> または <see cref="double"/>）。</typeparam>
+        /// <param name="x">The matrix to overwrite in place. / インプレースで更新する行列。</param>
+        /// <param name="dropProbability">The probability of setting each element to 0 (at least 0 and less than 1). / 各要素を 0 にする確率（0 以上 1 未満）。</param>
+        /// <param name="seed">The seed of the random stream. / 乱数ストリームのシード。</param>
+        /// <param name="streamId">The identifier of the random stream. Use a different value for each layer and step. / 乱数ストリームの識別子。層や反復ごとに異なる値を指定します。</param>
+        /// <remarks>
+        /// <para>Computes the same values as <see cref="XMathExtensions.Dropout{T}(ReadOnlyMatrixSpan{T}, double, ulong, ulong)"/>. If <paramref name="dropProbability"/> is 0, <paramref name="x"/> is left unchanged.</para>
+        /// <para><see cref="XMathExtensions.Dropout{T}(ReadOnlyMatrixSpan{T}, double, ulong, ulong)"/> と同じ値を計算します。<paramref name="dropProbability"/> が 0 の場合、<paramref name="x"/> は変更しません。</para>
+        /// </remarks>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="dropProbability"/> is negative, 1 or greater, or <c>NaN</c>. / <paramref name="dropProbability"/> が負、1 以上、または <c>NaN</c> の場合。</exception>
+        /// <exception cref="NotSupportedException"><typeparamref name="T"/> is neither <see cref="float"/> nor <see cref="double"/>. / <typeparamref name="T"/> が <see cref="float"/> でも <see cref="double"/> でもない場合。</exception>
+        [InferenceOverloads]
+        public static void Dropout<T>(MatrixSpan<T> x, double dropProbability, ulong seed, ulong streamId)
+            where T : unmanaged, IFloatingPointIeee754<T> =>
+            DropoutInPlace(DropoutKernels.AsTensor(x), dropProbability, seed, streamId);
+
+        /// <summary>
+        /// Applies inverted dropout with a mask determined by a counter-based random stream in place.
+        /// <para>カウンタ方式の乱数ストリームで決まるマスクにより Inverted Dropout をインプレースで適用します。</para>
+        /// </summary>
+        /// <typeparam name="T">The floating-point element type (<see cref="float"/> or <see cref="double"/>). / 浮動小数点の要素型（<see cref="float"/> または <see cref="double"/>）。</typeparam>
+        /// <param name="x">The tensor to overwrite in place. / インプレースで更新するテンソル。</param>
+        /// <param name="dropProbability">The probability of setting each element to 0 (at least 0 and less than 1). / 各要素を 0 にする確率（0 以上 1 未満）。</param>
+        /// <param name="seed">The seed of the random stream. / 乱数ストリームのシード。</param>
+        /// <param name="streamId">The identifier of the random stream. Use a different value for each layer and step. / 乱数ストリームの識別子。層や反復ごとに異なる値を指定します。</param>
+        /// <remarks>
+        /// <para>Computes the same values as <see cref="XMathExtensions.Dropout{T}(ReadOnlyTensorSpan{T}, double, ulong, ulong)"/>. If <paramref name="dropProbability"/> is 0, <paramref name="x"/> is left unchanged.</para>
+        /// <para><see cref="XMathExtensions.Dropout{T}(ReadOnlyTensorSpan{T}, double, ulong, ulong)"/> と同じ値を計算します。<paramref name="dropProbability"/> が 0 の場合、<paramref name="x"/> は変更しません。</para>
+        /// </remarks>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="dropProbability"/> is negative, 1 or greater, or <c>NaN</c>. / <paramref name="dropProbability"/> が負、1 以上、または <c>NaN</c> の場合。</exception>
+        /// <exception cref="NotSupportedException"><typeparamref name="T"/> is neither <see cref="float"/> nor <see cref="double"/>. / <typeparamref name="T"/> が <see cref="float"/> でも <see cref="double"/> でもない場合。</exception>
+        [InferenceOverloads]
+        public static void Dropout<T>(TensorSpan<T> x, double dropProbability, ulong seed, ulong streamId)
+            where T : unmanaged, IFloatingPointIeee754<T> =>
+            DropoutInPlace(x, dropProbability, seed, streamId);
+    }
+
+    private static void DropoutInPlace<T>(TensorSpan<T> x, double dropProbability, ulong seed, ulong streamId)
+        where T : unmanaged, IFloatingPointIeee754<T>
+    {
+        Guard.RequireElementType<T>();
+        var mask = DropoutMask.Create(dropProbability, seed, streamId);
+        if (!mask.IsIdentity)
+        {
+            DropoutKernels.Forward(x.AsReadOnly(), x, mask);
+        }
     }
 }

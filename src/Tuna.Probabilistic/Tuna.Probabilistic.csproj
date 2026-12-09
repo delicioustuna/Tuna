@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>Tuna.Probabilistic</RootNamespace>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     <Description>Probabilistic inference (HMC, NUTS, slice sampling, ensemble and parallel tempering MCMC), convergence diagnostics, and model evaluation (PSIS-LOO, WAIC) for Tuna.</Description>

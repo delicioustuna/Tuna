@@ -211,8 +211,8 @@ public static partial class XMath
     /// <param name="x">The input vector. / 入力ベクトル。</param>
     /// <returns>The arithmetic mean, or <c>NaN</c> for an empty floating-point vector. / 算術平均。浮動小数点型で空の場合は <c>NaN</c>。</returns>
     /// <remarks>
-    /// <para>Propagates <c>NaN</c> values; to exclude <c>NaN</c>, use <see cref="Mean{T}(ReadOnlyVectorSpan{T}, bool)"/>. For <see cref="double"/> and <see cref="float"/>, finite inputs whose intermediate sum overflows still yield a finite mean when representable. Integer types use the division operator of <typeparamref name="T"/>.</para>
-    /// <para><c>NaN</c> は伝播します。<c>NaN</c> を除外する場合は <see cref="Mean{T}(ReadOnlyVectorSpan{T}, bool)"/> を使用してください。<see cref="double"/> および <see cref="float"/> では、途中の総和がオーバーフローしても有限な入力の平均が表現可能な限り有限値を返します。整数型では <typeparamref name="T"/> の除算を使用します。</para>
+    /// <para>Propagates <c>NaN</c> values; to exclude <c>NaN</c>, use <see cref="Mean{T}(ReadOnlyVectorSpan{T}, bool)"/>. For <see cref="double"/> and <see cref="float"/>, finite inputs whose intermediate sum overflows still yield a finite mean when representable: the elements are summed again scaled by a power of two, so tiny elements near the subnormal range may then be rounded or become 0. Integer types use the division operator of <typeparamref name="T"/>.</para>
+    /// <para><c>NaN</c> は伝播します。<c>NaN</c> を除外する場合は <see cref="Mean{T}(ReadOnlyVectorSpan{T}, bool)"/> を使用してください。<see cref="double"/> および <see cref="float"/> では、途中の総和がオーバーフローしても有限な入力の平均が表現可能な限り有限値を返します。この場合は要素を 2 のべき乗で縮尺して足し直すため、非正規化数付近の微小な要素が丸められたり 0 になったりすることがあります。整数型では <typeparamref name="T"/> の除算を使用します。</para>
     /// </remarks>
     [InferenceOverloads]
     public static T Mean<T>(ReadOnlyVectorSpan<T> x)

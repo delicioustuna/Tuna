@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using static Tuna.Tests.LinearAlgebra.LinearAlgebraTestUtilities;
 // System.Numerics.Tensors にも同名の TensorSpan・Tensor があるので、名前空間の別名で区別する
 using SystemTensors = System.Numerics.Tensors;
@@ -470,6 +471,31 @@ public class TensorTests
         var expected = XMath.Add(b[.., .., 0..3], other);
         XMath.Add(b[.., .., 0..3], other, b[.., .., 0..3]);
         Assert.Equal(expected.ToArray(), b[.., .., 0..3].ToArray());
+    }
+
+    [Fact]
+    public void MisalignedViewsAreRejectedOnlyIfTheyShareBytes()
+    {
+        // 基点の差が要素サイズの倍数でないビューは、各要素が占めるバイトで重なりを判定する。オフセット 0 のビューはバイト [0, 4)・[12, 16)、
+        // オフセット 5 のビューは [5, 9)・[17, 21) で共有するバイトがなく、オフセット 2 のビュー [2, 6)・[14, 18) はオフセット 0 のビューと重なる
+        var bytes = new byte[24];
+        var words = MemoryMarshal.Cast<byte, float>(bytes.AsSpan(0, 16));
+        words[0] = 3;
+        words[3] = -4;
+        XMath.Add(View(bytes, 0, [2, 1, 1]), View(bytes, 0, [2, 1, 1]), View(bytes, 5, [2, 1, 1]));
+        Assert.Equal([6f, -8f], Values(View(bytes, 5, [2, 1, 1])));
+        XMath.Transpose(View(bytes, 0, [2, 1, 1]), View(bytes, 5, [1, 2, 1]));
+        Assert.Equal([3f, -4f], Values(View(bytes, 5, [1, 2, 1])));
+
+        Assert.Throws<ArgumentException>(() => XMath.Add(View(bytes, 0, [2, 1, 1]), View(bytes, 0, [2, 1, 1]), View(bytes, 2, [2, 1, 1])));
+        Assert.Throws<ArgumentException>(() => XMath.Transpose(View(bytes, 0, [2, 1, 1]), View(bytes, 2, [1, 2, 1])));
+        Assert.Equal([3f, -4f], Values(View(bytes, 0, [2, 1, 1])));
+
+        // 長さ 2 の軸のストライドを 3 にする（長さ 1 の軸のストライドは使われない）
+        static TensorSpan<float> View(byte[] bytes, int offset, nint[] lengths) =>
+            new(MemoryMarshal.Cast<byte, float>(bytes.AsSpan(offset, 16)), lengths, lengths.Select(n => n == 2 ? (nint)3 : 0).ToArray());
+
+        static float[] Values(TensorSpan<float> view) => view.AsReadOnly().ToTensor().AsSpan().ToArray();
     }
 
     [Fact]

@@ -80,7 +80,7 @@ public interface IBijector
 /// インスタンスは不変であり、スレッドセーフです。
 /// </para>
 /// </remarks>
-public sealed class BoxBijector : IBijector
+public sealed class BoxBijector : IBijector, IWeightedPullBack
 {
     private readonly double[] lower;
     private readonly double[] upper;
@@ -222,6 +222,12 @@ public sealed class BoxBijector : IBijector
 
     /// <inheritdoc/>
     public void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, VectorSpan<double> unconstrainedGradient)
+        => PullBack(unconstrained, constrainedGradient, 1, unconstrainedGradient);
+
+    void IWeightedPullBack.PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, double jacobianAdjoint, VectorSpan<double> unconstrainedGradient)
+        => PullBack(unconstrained, constrainedGradient, jacobianAdjoint, unconstrainedGradient);
+
+    private void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, double jacobianAdjoint, VectorSpan<double> unconstrainedGradient)
     {
         Bijection.RequireLengths(this, unconstrained.Length, constrainedGradient.Length);
         Bijection.RequireLengths(this, unconstrainedGradient.Length, constrainedGradient.Length);
@@ -233,15 +239,15 @@ public sealed class BoxBijector : IBijector
             {
                 double p = XMath.Logistic(y), q = XMath.Logistic(-y);
                 // dx/dy = (b − a)σ(y)σ(−y)、d ln|J|/dy = σ(−y) − σ(y)
-                unconstrainedGradient[i] = (b - a) * p * q * g + (q - p);
+                unconstrainedGradient[i] = (b - a) * p * q * g + jacobianAdjoint * (q - p);
             }
             else if (hasLower)
             {
-                unconstrainedGradient[i] = Math.Exp(y) * g + 1;
+                unconstrainedGradient[i] = Bijection.MultiplyExp(g, y) + jacobianAdjoint;
             }
             else if (hasUpper)
             {
-                unconstrainedGradient[i] = -Math.Exp(y) * g + 1;
+                unconstrainedGradient[i] = -Bijection.MultiplyExp(g, y) + jacobianAdjoint;
             }
             else
             {
@@ -260,7 +266,7 @@ public sealed class BoxBijector : IBijector
 /// <para>The unconstrained dimension is <c>K − 1</c> and the constrained dimension is <c>K</c>. The origin <c>y = 0</c> maps to the center of the simplex <c>(1/K, …, 1/K)</c>.</para>
 /// <para>制約のない空間の次元は <c>K − 1</c>、制約付き空間の次元は <c>K</c> です。原点 <c>y = 0</c> は単体の中心 <c>(1/K, …, 1/K)</c> に写像されます。</para>
 /// </remarks>
-public sealed class SimplexBijector : IBijector
+public sealed class SimplexBijector : IBijector, IWeightedPullBack
 {
     private readonly int size;
 
@@ -340,6 +346,12 @@ public sealed class SimplexBijector : IBijector
 
     /// <inheritdoc/>
     public void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, VectorSpan<double> unconstrainedGradient)
+        => PullBack(unconstrained, constrainedGradient, 1, unconstrainedGradient);
+
+    void IWeightedPullBack.PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, double jacobianAdjoint, VectorSpan<double> unconstrainedGradient)
+        => PullBack(unconstrained, constrainedGradient, jacobianAdjoint, unconstrainedGradient);
+
+    private void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, double jacobianAdjoint, VectorSpan<double> unconstrainedGradient)
     {
         Bijection.RequireLengths(this, unconstrained.Length, constrainedGradient.Length);
         if (unconstrainedGradient.Length != size - 1)
@@ -349,26 +361,37 @@ public sealed class SimplexBijector : IBijector
 
         // ∂xₖ/∂yⱼ = xₖ(1 − zₖ)（j = k）、−xₖzⱼ（j < k）。末尾からの和 Tⱼ = Σₖ₍ₖ>ⱼ₎ gₖxₖ を用いる
         double logStick = 0;
-        Span<double> x = size <= 256 ? stackalloc double[size] : new double[size];
-        Span<double> z = size <= 256 ? stackalloc double[size] : new double[size];
-        for (int k = 0; k < size - 1; k++)
+        double[]? rented = size > Bijection.StackLimit ? ArrayPool<double>.Shared.Rent(2 * size) : null;
+        Span<double> buffer = rented is null ? stackalloc double[2 * size] : rented.AsSpan(0, 2 * size);
+        Span<double> x = buffer[..size], z = buffer[size..];
+        try
         {
-            double u = unconstrained[k] - Math.Log(size - 1 - k);
-            z[k] = XMath.Logistic(u);
-            x[k] = Math.Exp(logStick + XMath.LogLogistic(u));
-            logStick += XMath.LogLogistic(-u);
-        }
+            for (int k = 0; k < size - 1; k++)
+            {
+                double u = unconstrained[k] - Math.Log(size - 1 - k);
+                z[k] = XMath.Logistic(u);
+                x[k] = Math.Exp(logStick + XMath.LogLogistic(u));
+                logStick += XMath.LogLogistic(-u);
+            }
 
-        x[size - 1] = Math.Exp(logStick);
-        double tail = constrainedGradient[size - 1] * x[size - 1];
-        for (int j = size - 2; j >= 0; j--)
+            x[size - 1] = Math.Exp(logStick);
+            double tail = constrainedGradient[size - 1] * x[size - 1];
+            for (int j = size - 2; j >= 0; j--)
+            {
+                double oneMinusZ = XMath.Logistic(-(unconstrained[j] - Math.Log(size - 1 - j)));
+                double fromDensity = x[j] * oneMinusZ * constrainedGradient[j] - z[j] * tail;
+                // ln|J| の微分: ln zⱼ + ln(1 − zⱼ) から 1 − 2zⱼ、後続の K − 2 − j 個の ln sₖ から −zⱼ ずつ
+                double fromJacobian = oneMinusZ - z[j] - (size - 2 - j) * z[j];
+                unconstrainedGradient[j] = fromDensity + jacobianAdjoint * fromJacobian;
+                tail += constrainedGradient[j] * x[j];
+            }
+        }
+        finally
         {
-            double oneMinusZ = XMath.Logistic(-(unconstrained[j] - Math.Log(size - 1 - j)));
-            double fromDensity = x[j] * oneMinusZ * constrainedGradient[j] - z[j] * tail;
-            // ln|J| の微分: ln zⱼ + ln(1 − zⱼ) から 1 − 2zⱼ、後続の K − 2 − j 個の ln sₖ から −zⱼ ずつ
-            double fromJacobian = oneMinusZ - z[j] - (size - 2 - j) * z[j];
-            unconstrainedGradient[j] = fromDensity + fromJacobian;
-            tail += constrainedGradient[j] * x[j];
+            if (rented is not null)
+            {
+                ArrayPool<double>.Shared.Return(rented);
+            }
         }
     }
 }
@@ -381,7 +404,7 @@ public sealed class SimplexBijector : IBijector
 /// <para>The log absolute Jacobian determinant is <c>ln|J| = Σₖ₌₂ yₖ</c>. Useful for ordered-logit cutpoints or mixture component means to prevent label switching.</para>
 /// <para>ヤコビアン行列式の絶対値の自然対数は <c>ln|J| = Σₖ₌₂ yₖ</c> です。順序ロジットの閾値や、ラベルスイッチングを防ぐ混合分布の平均パラメータなどに利用できます。</para>
 /// </remarks>
-public sealed class OrderedBijector : IBijector
+public sealed class OrderedBijector : IBijector, IWeightedPullBack
 {
     private readonly int size;
 
@@ -437,6 +460,12 @@ public sealed class OrderedBijector : IBijector
 
     /// <inheritdoc/>
     public void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, VectorSpan<double> unconstrainedGradient)
+        => PullBack(unconstrained, constrainedGradient, 1, unconstrainedGradient);
+
+    void IWeightedPullBack.PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, double jacobianAdjoint, VectorSpan<double> unconstrainedGradient)
+        => PullBack(unconstrained, constrainedGradient, jacobianAdjoint, unconstrainedGradient);
+
+    private void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, double jacobianAdjoint, VectorSpan<double> unconstrainedGradient)
     {
         Bijection.RequireLengths(this, unconstrained.Length, constrainedGradient.Length);
         Bijection.RequireLengths(this, unconstrainedGradient.Length, constrainedGradient.Length);
@@ -445,9 +474,67 @@ public sealed class OrderedBijector : IBijector
         for (int j = size - 1; j >= 0; j--)
         {
             tail += constrainedGradient[j];
-            unconstrainedGradient[j] = j == 0 ? tail : Math.Exp(unconstrained[j]) * tail + 1;
+            unconstrainedGradient[j] = j == 0 ? tail : Bijection.MultiplyExp(tail, unconstrained[j]) + jacobianAdjoint;
         }
     }
+}
+
+/// <summary>
+/// Represents the identity map on <c>ℝⁿ</c>, used for the unconstrained parts of a <see cref="CompositeBijector"/>.
+/// <para><see cref="CompositeBijector"/> の制約なしブロックに用いる <c>ℝⁿ</c> 上の恒等写像です。</para>
+/// </summary>
+/// <remarks>
+/// <para>The log absolute Jacobian determinant is 0. <see cref="LogDensities.RecordTransformParts"/> returns parts of this type as views of the unconstrained node, without copying or recording them. Instances are immutable and thread-safe.</para>
+/// <para>ヤコビアン行列式の絶対値の自然対数は 0 です。<see cref="LogDensities.RecordTransformParts"/> は、この型の構成要素をコピーも記録もせず、制約なしノードのビューとして返します。インスタンスは不変かつスレッドセーフです。</para>
+/// </remarks>
+public sealed class IdentityBijector : IBijector, IWeightedPullBack
+{
+    private readonly int dimension;
+
+    /// <summary>
+    /// Initializes a new instance of <see cref="IdentityBijector"/> for the specified dimension.
+    /// <para>指定した次元の <see cref="IdentityBijector"/> の新しいインスタンスを初期化します。</para>
+    /// </summary>
+    /// <param name="dimension">The dimension (1 or greater). / 次元（1 以上）。</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="dimension"/> is less than 1. / <paramref name="dimension"/> が 1 未満の場合。</exception>
+    public IdentityBijector(int dimension)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(dimension, 1);
+        this.dimension = dimension;
+    }
+
+    /// <inheritdoc/>
+    public int UnconstrainedDimension => dimension;
+
+    /// <inheritdoc/>
+    public int ConstrainedDimension => dimension;
+
+    /// <inheritdoc/>
+    public double Forward(ReadOnlyVectorSpan<double> unconstrained, VectorSpan<double> constrained)
+    {
+        Bijection.RequireLengths(this, unconstrained.Length, constrained.Length);
+        unconstrained.CopyTo(constrained);
+        return 0;
+    }
+
+    /// <inheritdoc/>
+    public void Inverse(ReadOnlyVectorSpan<double> constrained, VectorSpan<double> unconstrained)
+    {
+        Bijection.RequireLengths(this, unconstrained.Length, constrained.Length);
+        constrained.CopyTo(unconstrained);
+    }
+
+    /// <inheritdoc/>
+    public void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, VectorSpan<double> unconstrainedGradient)
+    {
+        Bijection.RequireLengths(this, unconstrained.Length, constrainedGradient.Length);
+        Bijection.RequireLengths(this, unconstrainedGradient.Length, constrainedGradient.Length);
+        constrainedGradient.CopyTo(unconstrainedGradient);
+    }
+
+    // 対数ヤコビアンは 0 なので、随伴によらず勾配をそのまま返す
+    void IWeightedPullBack.PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, double jacobianAdjoint, VectorSpan<double> unconstrainedGradient)
+        => PullBack(unconstrained, constrainedGradient, unconstrainedGradient);
 }
 
 /// <summary>
@@ -457,10 +544,15 @@ public sealed class OrderedBijector : IBijector
 /// <remarks>
 /// <para>For example, <c>new CompositeBijector(BoxBijector.Positive(2), new SimplexBijector(3))</c> constrains the first 2 coordinates to be positive and the next 3 to form a simplex (unconstrained dimension 4, constrained dimension 5).</para>
 /// <para>例: <c>new CompositeBijector(BoxBijector.Positive(2), new SimplexBijector(3))</c> は、先頭 2 成分を正の値、続く 3 成分を確率単体に制約します（制約なし次元 4、制約付き次元 5）。</para>
+/// <para>Each part occupies the ranges returned by <see cref="GetUnconstrainedRange"/> and <see cref="GetConstrainedRange"/>. The same ranges slice unconstrained vector nodes and the first axis of <see cref="SamplingResult.Draws"/>. Use <see cref="IdentityBijector"/> for unconstrained parts.</para>
+/// <para>各構成要素は <see cref="GetUnconstrainedRange"/> と <see cref="GetConstrainedRange"/> が返す範囲を占めます。同じ範囲を使って、制約なしベクトルノードや <see cref="SamplingResult.Draws"/> の第 1 軸を切り出せます。制約なしブロックには <see cref="IdentityBijector"/> を使用します。</para>
 /// </remarks>
-public sealed class CompositeBijector : IBijector
+public sealed class CompositeBijector : IBijector, IWeightedPullBack
 {
     private readonly IBijector[] parts;
+    private readonly int[] unconstrainedOffsets;
+    private readonly int[] constrainedOffsets;
+    private readonly int[] transformedOffsets;
 
     /// <summary>
     /// Initializes a new instance of <see cref="CompositeBijector"/> from the specified component bijectors in order.
@@ -468,7 +560,7 @@ public sealed class CompositeBijector : IBijector
     /// </summary>
     /// <param name="parts">The component bijectors to concatenate. / 連結する制約変換の配列。</param>
     /// <exception cref="ArgumentNullException"><paramref name="parts"/> is <see langword="null"/>. / <paramref name="parts"/> が <see langword="null"/> の場合。</exception>
-    /// <exception cref="ArgumentException"><paramref name="parts"/> is empty or contains a <see langword="null"/> element. / <paramref name="parts"/> が空の場合、または <see langword="null"/> 要素を含む場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="parts"/> is empty or contains a <see langword="null"/> element, or a total dimension exceeds <see cref="int.MaxValue"/>. / <paramref name="parts"/> が空の場合、<see langword="null"/> 要素を含む場合、または総次元が <see cref="int.MaxValue"/> を超える場合。</exception>
     public CompositeBijector(params IBijector[] parts)
     {
         ArgumentNullException.ThrowIfNull(parts);
@@ -478,11 +570,40 @@ public sealed class CompositeBijector : IBijector
         }
 
         this.parts = (IBijector[])parts.Clone();
-        foreach (IBijector part in this.parts)
+        unconstrainedOffsets = new int[parts.Length + 1];
+        constrainedOffsets = new int[parts.Length + 1];
+        transformedOffsets = new int[parts.Length];
+        long unconstrained = 0, constrained = 0;
+        int transformed = 0;
+        for (int i = 0; i < parts.Length; i++)
         {
-            UnconstrainedDimension += part.UnconstrainedDimension;
-            ConstrainedDimension += part.ConstrainedDimension;
+            IBijector part = this.parts[i];
+            unconstrained += part.UnconstrainedDimension;
+            constrained += part.ConstrainedDimension;
+            if (unconstrained > int.MaxValue || constrained > int.MaxValue)
+            {
+                throw new ArgumentException("The total dimension must not exceed Int32.MaxValue.", nameof(parts));
+            }
+
+            unconstrainedOffsets[i + 1] = (int)unconstrained;
+            constrainedOffsets[i + 1] = (int)constrained;
+            if (part is IdentityBijector)
+            {
+                transformedOffsets[i] = -1;
+            }
+            else
+            {
+                HasTransformedParts = true;
+                transformedOffsets[i] = transformed;
+                transformed += part.ConstrainedDimension;
+                MaximumTransformedUnconstrainedLength = Math.Max(MaximumTransformedUnconstrainedLength, part.UnconstrainedDimension);
+            }
         }
+
+        UnconstrainedDimension = (int)unconstrained;
+        ConstrainedDimension = (int)constrained;
+        TransformedLength = transformed;
+        Parts = Array.AsReadOnly(this.parts);
     }
 
     /// <inheritdoc/>
@@ -490,6 +611,49 @@ public sealed class CompositeBijector : IBijector
 
     /// <inheritdoc/>
     public int ConstrainedDimension { get; }
+
+    /// <summary>
+    /// Gets the component bijectors in order.
+    /// <para>構成する制約変換を順に取得します。</para>
+    /// </summary>
+    public IReadOnlyList<IBijector> Parts { get; }
+
+    internal bool HasTransformedParts { get; }
+
+    internal int TransformedLength { get; }
+
+    internal int MaximumTransformedUnconstrainedLength { get; }
+
+    /// <summary>
+    /// Gets the range of unconstrained coordinates occupied by the specified part.
+    /// <para>指定した構成要素が占める制約なし座標の範囲を取得します。</para>
+    /// </summary>
+    /// <param name="index">The zero-based index of the part. / 0 から始まる構成要素のインデックス。</param>
+    /// <returns>The range in the unconstrained vector. / 制約なしベクトルでの範囲。</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than the number of parts. / <paramref name="index"/> が負、または構成要素数以上の場合。</exception>
+    public Range GetUnconstrainedRange(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, parts.Length);
+        return unconstrainedOffsets[index]..unconstrainedOffsets[index + 1];
+    }
+
+    /// <summary>
+    /// Gets the range of constrained coordinates occupied by the specified part.
+    /// <para>指定した構成要素が占める制約付き座標の範囲を取得します。</para>
+    /// </summary>
+    /// <param name="index">The zero-based index of the part. / 0 から始まる構成要素のインデックス。</param>
+    /// <returns>The range in the constrained vector, for example the first axis of <see cref="SamplingResult.Draws"/> after <see cref="SamplingResult.Transform{TBijector}(TBijector)"/>. / 制約付きベクトルでの範囲。たとえば <see cref="SamplingResult.Transform{TBijector}(TBijector)"/> 後の <see cref="SamplingResult.Draws"/> の第 1 軸に使用できます。</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than the number of parts. / <paramref name="index"/> が負、または構成要素数以上の場合。</exception>
+    public Range GetConstrainedRange(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, parts.Length);
+        return constrainedOffsets[index]..constrainedOffsets[index + 1];
+    }
+
+    // 恒等写像の構成要素は -1、それ以外は変換結果を詰めて並べたときの先頭オフセット
+    internal int TransformedOffset(int index) => transformedOffsets[index];
 
     /// <inheritdoc/>
     public double Forward(ReadOnlyVectorSpan<double> unconstrained, VectorSpan<double> constrained)
@@ -524,6 +688,12 @@ public sealed class CompositeBijector : IBijector
 
     /// <inheritdoc/>
     public void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, VectorSpan<double> unconstrainedGradient)
+        => PullBack(unconstrained, constrainedGradient, 1, unconstrainedGradient);
+
+    void IWeightedPullBack.PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, double jacobianAdjoint, VectorSpan<double> unconstrainedGradient)
+        => PullBack(unconstrained, constrainedGradient, jacobianAdjoint, unconstrainedGradient);
+
+    private void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, double jacobianAdjoint, VectorSpan<double> unconstrainedGradient)
     {
         Bijection.RequireLengths(this, unconstrained.Length, constrainedGradient.Length);
         Bijection.RequireLengths(this, unconstrainedGradient.Length, constrainedGradient.Length);
@@ -531,9 +701,60 @@ public sealed class CompositeBijector : IBijector
         foreach (IBijector part in parts)
         {
             int nu = part.UnconstrainedDimension, nc = part.ConstrainedDimension;
-            part.PullBack(unconstrained[u..(u + nu)], constrainedGradient[c..(c + nc)], unconstrainedGradient[u..(u + nu)]);
+            Bijection.PullBack(part, unconstrained[u..(u + nu)], constrainedGradient[c..(c + nc)], jacobianAdjoint, unconstrainedGradient[u..(u + nu)]);
             u += nu;
             c += nc;
+        }
+    }
+
+    // 恒等写像以外の部分の変換結果を詰めて書き込み、対数ヤコビアンの合計を返す
+    internal double ForwardTransformedParts(ReadOnlyVectorSpan<double> unconstrained, VectorSpan<double> transformed)
+    {
+        double logJacobian = 0;
+        for (int i = 0; i < parts.Length; i++)
+        {
+            int t = transformedOffsets[i];
+            if (t >= 0)
+            {
+                logJacobian += parts[i].Forward(
+                    unconstrained[unconstrainedOffsets[i]..unconstrainedOffsets[i + 1]], transformed[t..(t + parts[i].ConstrainedDimension)]);
+            }
+        }
+
+        return logJacobian;
+    }
+
+    internal void PullBackTransformedParts(
+        ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> transformedGradient, double jacobianAdjoint, VectorSpan<double> gradient)
+    {
+        int n = MaximumTransformedUnconstrainedLength;
+        double[]? rented = n > Bijection.StackLimit ? ArrayPool<double>.Shared.Rent(n) : null;
+        Span<double> buffer = rented is null ? stackalloc double[n] : rented.AsSpan(0, n);
+        try
+        {
+            for (int i = 0; i < parts.Length; i++)
+            {
+                int t = transformedOffsets[i];
+                if (t < 0)
+                {
+                    continue;
+                }
+
+                int u = unconstrainedOffsets[i], nu = unconstrainedOffsets[i + 1] - u;
+                var contribution = new VectorSpan<double>(buffer[..nu]);
+                Bijection.PullBack(parts[i], unconstrained[u..(u + nu)], transformedGradient[t..(t + parts[i].ConstrainedDimension)], jacobianAdjoint, contribution);
+                for (int j = 0; j < nu; j++)
+                {
+                    gradient[u + j] += contribution[j];
+                }
+            }
+        }
+        finally
+        {
+            if (rented is not null)
+            {
+                ArrayPool<double>.Shared.Return(rented);
+            }
         }
     }
 }
@@ -653,9 +874,63 @@ public readonly struct TransformedDifferentiableLogDensity<TDensity, TBijector> 
     }
 }
 
+// IBijector.PullBack は対数ヤコビアンの随伴を 1 に固定する。随伴 a を直接受け取って Jᵀg + a ∇ln|J| を返し、
+// 随伴 1 の結果から ∇ln|J| を差し引く補正での桁落ちを避ける
+internal interface IWeightedPullBack
+{
+    void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, double jacobianAdjoint, VectorSpan<double> unconstrainedGradient);
+}
+
 internal static class Bijection
 {
     public const int StackLimit = 256;
+
+    // eʸ がオーバーフローしても g·eʸ が表現できる場合（g = 0 を含む）に ∞·0 = NaN や ∞ とならないよう、対数で積を求める
+    public static double MultiplyExp(double gradient, double exponent)
+    {
+        double scale = Math.Exp(exponent);
+        return double.IsFinite(scale) ? gradient * scale : Math.CopySign(Math.Exp(exponent + Math.Log(Math.Abs(gradient))), gradient);
+    }
+
+    // 対数ヤコビアンの随伴 a を指定して Jᵀg + a ∇ln|J| を求める。ユーザー定義の変換の IBijector.PullBack は随伴 1 に
+    // 固定されるため、a が 1 以外のときは制約付き側の随伴を 0 として求めた ∇ln|J| を (a − 1) 倍して加算する
+    public static void PullBack(IBijector bijector, ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient,
+        double jacobianAdjoint, VectorSpan<double> unconstrainedGradient)
+    {
+        if (bijector is IWeightedPullBack weighted)
+        {
+            weighted.PullBack(unconstrained, constrainedGradient, jacobianAdjoint, unconstrainedGradient);
+            return;
+        }
+
+        bijector.PullBack(unconstrained, constrainedGradient, unconstrainedGradient);
+        if (jacobianAdjoint == 1)
+        {
+            return;
+        }
+
+        int n = unconstrained.Length, length = n + constrainedGradient.Length;
+        double[]? rented = length > StackLimit ? ArrayPool<double>.Shared.Rent(length) : null;
+        Span<double> buffer = rented is null ? stackalloc double[length] : rented.AsSpan(0, length);
+        try
+        {
+            Span<double> zero = buffer[n..];
+            zero.Clear();
+            var jacobianGradient = new VectorSpan<double>(buffer[..n]);
+            bijector.PullBack(unconstrained, new ReadOnlyVectorSpan<double>(zero), jacobianGradient);
+            for (int j = 0; j < n; j++)
+            {
+                unconstrainedGradient[j] += (jacobianAdjoint - 1) * jacobianGradient[j];
+            }
+        }
+        finally
+        {
+            if (rented is not null)
+            {
+                ArrayPool<double>.Shared.Return(rented);
+            }
+        }
+    }
 
     public static void RequireLengths(IBijector bijector, int unconstrained, int constrained)
     {

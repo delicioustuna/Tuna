@@ -37,13 +37,20 @@ internal enum StreamPurpose : ulong
     Transition = 0,
     Initialization = 1,
     Exchange = 2,
+    Mapping = 3,
 }
 
-// ストリーム ID のビット配置: [63..56] 用途、[55..32] レプリカ番号、[31..0] チェーン番号（再現性のため固定）
+// ストリーム ID のビット配置（再現性のため固定）: [63..56] 用途。サンプラーは [55..32] レプリカ番号、[31..0] チェーン番号、
+// 標本への写像（Mapping）は [55..32] チェーン番号、[31..0] 反復番号
 internal static class RandomStreams
 {
+    public const int MaxMappingChains = 1 << 24;
+
     public static Philox4x32Random Create(ulong seed, StreamPurpose purpose, int chain, int replica = 0) =>
         new(seed, ((ulong)purpose << 56) | ((ulong)(uint)replica << 32) | (uint)chain);
+
+    public static Philox4x32State Mapping(ulong seed, int chain, int draw) =>
+        new(seed, ((ulong)StreamPurpose.Mapping << 56) | ((ulong)(uint)chain << 32) | (uint)draw, 0, 0);
 }
 
 internal static class ChainRunner

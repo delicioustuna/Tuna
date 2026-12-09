@@ -129,6 +129,24 @@ var model = LogDensities.FromAutomaticDifferentiation(
     u => LogDensities.RecordTransformed(covarianceDensity, covarianceTransform, u));
 ```
 
+モデル途中で制約なしベクトルノードへ任意の `IBijector` を適用する場合は `LogDensities.RecordTransform` を使用します。制約付きベクトルと対数ヤコビアンを 1 回の演算として記録するため、制約なし座標の対数密度にするには対数ヤコビアンを加算してください。制約の異なるパラメータを 1 本のベクトルへ並べる場合は `CompositeBijector` で連結し（無制約ブロックには `IdentityBijector` を使用）、`GetUnconstrainedRange` / `GetConstrainedRange` で得られる範囲をノードの切り出しと `SamplingResult.Draws` の第 1 軸の双方で共通利用できます。`IdentityBijector` 部分のコピーを避けて各構成要素を取り出すには `LogDensities.RecordTransformParts` を使用します。
+
+```csharp
+// β、τ（正の値）、群ごとの効果 z の順
+var bijector = new CompositeBijector(new IdentityBijector(1), BoxBijector.Positive(1), new IdentityBijector(groupCount));
+var density = LogDensities.FromAutomaticDifferentiation((_, theta) =>
+{
+    TransformedPartNodes p = LogDensities.RecordTransformParts(bijector, theta);
+    ScalarNode beta = p[0][0], tau = p[1][0];
+    VectorNode<double> z = p[2];
+    return NormalDistribution.LogPdf(0, 5, beta) + ExponentialDistribution.LogPdf(1, tau) + NormalDistribution.LogPdf(0, 1, z)
+        + PoissonDistribution.LogPmf(XMath.Exp(beta + XMath.Gather(tau * z, groups)), counts) + p.LogJacobian;
+});
+var result = new NoUTurnSampler(new() { Seed = 7 }).Sample(density, new double[bijector.UnconstrainedDimension]);
+SamplingResult constrained = result.Transform(bijector);
+ReadOnlyTensorSpan<double> zDraws = constrained.Draws[bijector.GetConstrainedRange(2), .., ..];
+```
+
 自動微分に対応する分布 API は、パラメータの値や重みの総和が定義域外になると、`ArgumentOutOfRangeException` の派生型 `DistributionParameterOutOfRangeException` をスローします。NUTS と HMC は、軌道上の提案でこの例外が発生すると、密度ゼロとして軌道を打ち切り、発散を記録します。初期点には有限の対数密度と勾配が必要です。初期点でこの例外が発生した場合は、`ArgumentException` の `InnerException` から原因となったパラメータを確認できます。添字や次元の誤り、勾配未対応の引数に対する例外は呼び出し元にそのまま送出されます。
 
 対数密度の値だけを使う `RandomWalkMetropolis`、`SliceSampler`、`ParallelTempering` などでは、`DistributionParameterOutOfRangeException` は呼び出し元にそのまま送出されます。これらのサンプラーで定義域外を密度ゼロとして扱う場合は、モデルから `double.NegativeInfinity` を返してください。

@@ -125,7 +125,14 @@ public class ReductionSimdTests
 
         int k = 65 - BitOperations.LeadingZeroCount((ulong)x.Length);
         T down = T.ScaleB(T.One, -k);
-        return ReferenceSum(x.Length, i => x[i] * down) / count * T.ScaleB(T.One, k);
+        return ReferenceRescale(ReferenceSum(x.Length, i => x[i] * down), k, count);
+    }
+
+    // 2^-k 倍した和から平均を求める。縮尺を戻した和が有限なら割る前に戻す
+    private static T ReferenceRescale<T>(T sum, int k, T count) where T : IFloatingPointIeee754<T>
+    {
+        T restored = T.ScaleB(sum, k);
+        return T.IsFinite(restored) ? restored / count : sum / count * T.ScaleB(T.One, k);
     }
 
     // 補正つき2パス法（入力は偏差の平方和が溢れない範囲に限る）
@@ -837,7 +844,7 @@ public class ReductionSimdTests
 
         int k = 65 - BitOperations.LeadingZeroCount((ulong)n);
         T down = T.ScaleB(T.One, -k);
-        return ReferenceSum(x.Length, i => T.IsNaN(x[i]) ? T.Zero : x[i] * down) / count * T.ScaleB(T.One, k);
+        return ReferenceRescale(ReferenceSum(x.Length, i => T.IsNaN(x[i]) ? T.Zero : x[i] * down), k, count);
     }
 
     // NaN でない要素の最大（最小）。すべて NaN なら NaN

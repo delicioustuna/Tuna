@@ -329,7 +329,7 @@ internal static partial class StridedKernels
         int k = 65 - BitOperations.LeadingZeroCount((ulong)x.Length);
         T down = T.CreateChecked(Math.ScaleB(1.0, -k));
         T up = T.CreateChecked(Math.ScaleB(1.0, k));
-        return unchecked(SumOf<T, ScaledOperator<T>>(x, down) / count * up);
+        return Rescale(SumOf<T, ScaledOperator<T>>(x, down), up, count);
     }
 
     internal static void ColumnMeans<T>(ReadOnlyMatrixSpan<T> a, VectorSpan<T> destination) where T : unmanaged, INumberBase<T>
@@ -858,7 +858,15 @@ internal static partial class StridedKernels
         int k = 65 - BitOperations.LeadingZeroCount((ulong)n);
         T down = T.CreateChecked(Math.ScaleB(1.0, -k));
         T up = T.CreateChecked(Math.ScaleB(1.0, k));
-        return unchecked(SumOf<T, ScaledIgnoreNaNOperator<T>>(x, down) / count * up);
+        return Rescale(SumOf<T, ScaledIgnoreNaNOperator<T>>(x, down), up, count);
+    }
+
+    // 2^-k 倍した和 sum から平均を求める。縮尺を戻した和が有限なら割る前に戻し、
+    // 縮尺したままの商が非正規化数の範囲で丸められるのを避ける
+    private static T Rescale<T>(T sum, T up, T count) where T : INumberBase<T>
+    {
+        T restored = unchecked(sum * up);
+        return T.IsFinite(restored) ? restored / count : unchecked(sum / count * up);
     }
 
     internal static void ColumnMeansIgnoringNaN<T>(ReadOnlyMatrixSpan<T> a, VectorSpan<T> destination) where T : unmanaged, INumberBase<T>

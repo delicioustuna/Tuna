@@ -114,6 +114,27 @@ public class CustomOperationTests
     }
 
     [Fact]
+    public void RecordCanReturnAVectorFromMatrixInputs()
+    {
+        var tape = new Tape();
+        var parameter = Parameter<double>.Matrix(2, 3);
+        new double[] { 1, 2, 3, 4, 5, 6 }.CopyTo(parameter.Value);
+        parameter.Gradient.Fill(1);
+        var x = tape.UseMatrix(parameter);
+        var y = VectorNode<double>.Record(new RowTotals(), [x.T], 3);
+        Assert.Equal(3, y.Length);
+        Assert.Equal([3d, 7d, 11d], y.Value.ToArray());
+
+        tape.Backward(XMath.Dot(y, tape.Constant(new DoubleVector([1, 10, 100]))));
+        Assert.Equal([2d, 2d, 11d, 11d, 101d, 101d], parameter.Gradient.ToArray());
+
+        var empty = VectorNode<double>.Record(new RowTotals(), [tape.Constant(new Matrix<double>(0, 2))], 0);
+        Assert.Equal(0, empty.Length);
+        Assert.Throws<ArgumentException>(() => VectorNode<double>.Record(new RowTotals(), ReadOnlySpan<MatrixNode<double>>.Empty, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => VectorNode<double>.Record(new RowTotals(), [x], -1));
+    }
+
+    [Fact]
     public void ApplyRunsOnlyForwardForConstantsAndSkipsDisconnectedPullBack()
     {
         var tape = new Tape();
@@ -266,6 +287,36 @@ public class CustomOperationTests
                 {
                     var gradient = inputs.GetGradient(index);
                     XMath.Add(gradient.AsReadOnly(), outputGradient[0, 0], gradient);
+                }
+            }
+        }
+    }
+
+    private readonly struct RowTotals : IDifferentiableOperation<double>
+    {
+        public void Forward(DifferentiableOperationContext<double> inputs, MatrixSpan<double> destination)
+        {
+            var value = inputs[0];
+            for (int row = 0; row < value.Rows; row++)
+            {
+                double sum = 0;
+                for (int column = 0; column < value.Columns; column++)
+                {
+                    sum += value[row, column];
+                }
+
+                destination[row, 0] = sum;
+            }
+        }
+
+        public void PullBack(DifferentiableOperationContext<double> inputs, ReadOnlyMatrixSpan<double> output, ReadOnlyMatrixSpan<double> outputGradient)
+        {
+            var gradient = inputs.GetGradient(0);
+            for (int column = 0; column < gradient.Columns; column++)
+            {
+                for (int row = 0; row < gradient.Rows; row++)
+                {
+                    gradient[row, column] += outputGradient[row, 0];
                 }
             }
         }

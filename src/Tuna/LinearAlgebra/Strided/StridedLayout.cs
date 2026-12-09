@@ -335,13 +335,9 @@ internal static class StridedBatchLayout
             return false;
         }
 
-        if (byteOffset % size != 0)
-        {
-            return true;
-        }
-
+        bool aligned = byteOffset % size == 0;
         long offset = byteOffset / size;
-        exact = offset == 0 && rows == destinationRows && columns == destinationColumns && count == destinationCount
+        exact = aligned && offset == 0 && rows == destinationRows && columns == destinationColumns && count == destinationCount
             && rowStride == destinationRowStride && columnStride == destinationColumnStride && matrixStride == destinationMatrixStride;
         if (exact)
         {
@@ -357,8 +353,8 @@ internal static class StridedBatchLayout
             {
                 for (int i = 0; i < rows; i++)
                 {
-                    long position = offset + (long)i * rowStride + (long)j * columnStride + (long)k * matrixStride;
-                    if (Contains(position, dims[..used]))
+                    long position = (long)i * rowStride + (long)j * columnStride + (long)k * matrixStride;
+                    if (aligned ? Contains(offset + position, dims[..used]) : Straddles(byteOffset + position * size, size, dims[..used]))
                     {
                         return true;
                     }
@@ -367,6 +363,14 @@ internal static class StridedBatchLayout
         }
 
         return false;
+    }
+
+    // 基点の差が要素サイズの倍数でない場合、出力先の基点からのバイト位置 first から始まる入力の要素は、
+    // 要素サイズ単位の区画 ⌊first / size⌋ と ⌊(first + size − 1) / size⌋ にかかるため、そのどちらかが出力先の要素なら重なる。
+    private static bool Straddles(long first, int size, ReadOnlySpan<(long Stride, long Length)> dims)
+    {
+        long last = first + size - 1;
+        return last >= 0 && ((first >= 0 && Contains(first / size, dims)) || Contains(last / size, dims));
     }
 
     // 入れ子配置に position が含まれるか O(1) で判定する（大ストライド軸から順に添字を決定）。

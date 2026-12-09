@@ -79,6 +79,37 @@ public class ParallelismTests
     }
 
     [Fact]
+    public void Pooling2D()
+    {
+        // 出力位置で分ける場合と、出力位置が 1 つでチャネルを分ける場合（チャネル数の多い大域プーリング）
+        const int channels = 64, width = 130, height = 40, wide = 4096, side = 16;
+        var x = Tensor<float>.FromColumnMajor([channels, width, height], TestData.To<float>(TestData.Uniform(channels * width * height, 240)));
+        var y = Tensor<float>.FromColumnMajor([wide, side, side], TestData.To<float>(TestData.Uniform(wide * side * side, 241)));
+        var padding = new Padding2D(1, 1);
+        SameForAllThreads(() => XMath.MaxPool2D(x, 3, 3, padding, 2, 2).AsMatrix().ToMatrix());
+        SameForAllThreads(() => XMath.MaxPool2D(x, 3, 3, padding, 1, 1, 2, 2).AsMatrix().ToMatrix());
+        SameForAllThreads(() => XMath.AveragePool2D(x, 3, 3, padding, 2, 1, true).AsMatrix().ToMatrix());
+        SameForAllThreads(() => XMath.AveragePool2D(x, 3, 3, padding, 2, 1, false).AsMatrix().ToMatrix());
+        SameForAllThreads(() => XMath.MaxPool2D(y, side, side, default, 1, 1).AsMatrix().ToMatrix());
+        SameForAllThreads(() => XMath.AveragePool2D(y, side, side, default, 1, 1, true).AsMatrix().ToMatrix());
+        SameForAllThreads(() => Matrix<float>.FromColumnMajor(wide, 1, XMath.GlobalMaxPool2D(y).AsSpan()));
+        SameForAllThreads(() => Matrix<float>.FromColumnMajor(wide, 1, XMath.GlobalAveragePool2D(y).AsSpan()));
+    }
+
+    [Fact]
+    public void Dropout()
+    {
+        // 連続した特徴マップ（1 本の列として分割）と、列ごとに区切られる部分行列・転置
+        const int channels = 64, width = 130, height = 40;
+        var x = Tensor<float>.FromColumnMajor([channels, width, height], TestData.To<float>(TestData.Uniform(channels * width * height, 250)));
+        var m = TestData.Matrix<float>(TestData.Uniform(300 * 400, 251), 300, 400);
+        SameForAllThreads(() => XMath.Dropout(x, 0.3, 17, 1).AsMatrix().ToMatrix());
+        SameForAllThreads(() => XMath.Dropout(x[1..63, .., 2..39], 0.3, 17, 2).AsMatrix().ToMatrix());
+        SameForAllThreads(() => XMath.Dropout(m[5..290, ..], 0.6, 17, 3));
+        SameForAllThreads(() => XMath.Dropout(m.T, 0.6, 17, 4));
+    }
+
+    [Fact]
     public void MambaForwardAndStep()
     {
         var dimensions = MambaDimensions.Default(64);

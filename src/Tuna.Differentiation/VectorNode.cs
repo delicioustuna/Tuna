@@ -79,6 +79,36 @@ public readonly struct VectorNode<T> where T : unmanaged, IFloatingPointIeee754<
     }
 
     /// <summary>
+    /// Records a user operation that takes matrix inputs and returns a vector.
+    /// <para>行列を入力とし、ベクトルを返す利用者定義演算を記録します。</para>
+    /// </summary>
+    /// <typeparam name="TOperation">The differentiable operation type. / 微分可能な演算の型。</typeparam>
+    /// <param name="operation">The user operation. / 利用者定義演算。</param>
+    /// <param name="inputs">One or more matrix input nodes on the same tape. / 同じテープに属する 1 個以上の行列入力ノード。</param>
+    /// <param name="length">The output vector length. / 出力ベクトルの長さ。</param>
+    /// <returns>The output vector node. / 出力ベクトルノード。</returns>
+    /// <remarks>
+    /// <para>The operation receives its output and the output adjoint as single-column matrices. Pass a tensor input with <see cref="TensorNode{TElement}.ToMatrix"/>.</para>
+    /// <para>演算には、出力とその随伴を 1 列の行列として渡します。テンソルの入力は <see cref="TensorNode{TElement}.ToMatrix"/> で渡せます。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="operation"/> is <see langword="null"/>. / <paramref name="operation"/> が <see langword="null"/> の場合。</exception>
+    /// <exception cref="ArgumentException">The input span is empty. / 入力スパンが空の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The length is negative. / 長さが負の場合。</exception>
+    /// <exception cref="InvalidOperationException">An input is uninitialized or stale, the inputs belong to different tapes, or the tape cannot record the operation. / 入力が未初期化、古い世代、別のテープに属する、またはテープが演算を記録できない場合。</exception>
+    public static VectorNode<T> Record<TOperation>(TOperation operation, ReadOnlySpan<MatrixNode<T>> inputs, int length)
+        where TOperation : IDifferentiableOperation<T>
+    {
+        if (inputs.IsEmpty)
+        {
+            throw new ArgumentException("At least one input is required to identify the tape.", nameof(inputs));
+        }
+
+        ArgumentOutOfRangeException.ThrowIfNegative(length);
+        var tape = inputs[0].Owner();
+        return new(tape, tape.Apply(operation, inputs, length, 1).View);
+    }
+
+    /// <summary>
     /// Gets a single-column matrix node sharing this vector's values and gradients.
     /// <para>このベクトルの値と勾配を共有する 1 列の行列ノードを取得します。</para>
     /// </summary>

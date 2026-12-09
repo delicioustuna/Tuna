@@ -267,6 +267,20 @@ public class ReductionAndElementaryTests
         AssertClose(1e308, Variance(new DoubleVector([-1e154, 1e154, 0]), 1), 1e-14);
         Assert.Equal(1e-320, Variance(new DoubleVector([-1e-160, 1e-160]), 0), 4 * double.Epsilon);
 
+        // 途中の和だけが溢れ、平均が非正規化数になる（要素を 2^-4 倍して足し直す）。縮尺を戻してから割るので 16ε / 5 は 3ε になる。
+        // 縮尺の時点で非正規化数付近の要素は丸められる仕様なので、12ε は 16ε として 3ε に、5ε は 0 として 0 になる
+        foreach (var (multiple, scale) in new[] { (16, 3), (12, 3), (5, 0) })
+        {
+            double expected = scale * double.Epsilon;
+            var subnormal = new DoubleVector([double.MaxValue, double.MaxValue, -double.MaxValue, -double.MaxValue, multiple * double.Epsilon]);
+            Assert.Equal(expected, Mean(subnormal));
+            Assert.Equal(expected, Mean(new DoubleVector([.. subnormal.ToArray(), double.NaN]), ignoreNaN: true));
+            Assert.Equal(expected, RowMeans(Matrix<double>.FromColumnMajor(1, 5, subnormal.ToArray()))[0]);
+            Assert.Equal(expected, ColumnMeans(Matrix<double>.FromColumnMajor(5, 1, subnormal.ToArray()))[0]);
+            Assert.Equal(scale * float.Epsilon,
+                Mean(new[] { float.MaxValue, float.MaxValue, -float.MaxValue, -float.MaxValue, multiple * float.Epsilon }.ToVector()));
+        }
+
         // 有限の入力でも表現できない平均・分散、∞・NaN を含む入力はそのまま
         Assert.Equal(double.PositiveInfinity, Variance(new DoubleVector([-1e308, 1e308]), 0));
         Assert.Equal(double.PositiveInfinity, Mean(new DoubleVector([1e308, double.PositiveInfinity])));

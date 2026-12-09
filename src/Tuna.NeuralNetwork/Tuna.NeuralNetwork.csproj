@@ -7,7 +7,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>Tuna.NeuralNetwork</RootNamespace>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
-    <Description>Neural network building blocks (2D convolution, Mamba state-space blocks, normalization) and SafeTensors I/O for Tuna.</Description>
+    <Description>Neural network building blocks (2D convolution and pooling, dropout, Mamba state-space blocks, normalization) and SafeTensors I/O for Tuna.</Description>
     <PackageTags>numerics;neural-network;deep-learning;mamba;safetensors;tuna;dotnet</PackageTags>
   </PropertyGroup>
 

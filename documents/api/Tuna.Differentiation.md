@@ -345,6 +345,7 @@ Represents a vector node for reverse-mode automatic differentiation. / 逆モー
 | `MatrixNode<T> Broadcast(int count)` | Creates a zero-copy matrix view repeating this vector across `count` columns. / このベクトルを `count` 列に繰り返し配置した行列ビューをコピーなしで作成します。 |
 | `MatrixNode<T> BroadcastRows(int rows)` | Creates a zero-copy matrix view repeating this vector across `rows` rows. / このベクトルを `rows` 行に繰り返し配置した行列ビューをコピーなしで作成します。 |
 | `static VectorNode<T> Record<TOperation>(TOperation operation, ReadOnlySpan<VectorNode<T>> inputs, int length)` | Records a user operation on the tape shared by its vector inputs. / ベクトル入力が共有するテープに利用者定義演算を記録します。 |
+| `static VectorNode<T> Record<TOperation>(TOperation operation, ReadOnlySpan<MatrixNode<T>> inputs, int length)` | Records a user operation that takes matrix inputs and returns a vector. / 行列を入力とし、ベクトルを返す利用者定義演算を記録します。 |
 
 **演算子**
 

@@ -17,8 +17,8 @@
 | **Tuna.Optimization** | 勾配法（L-BFGS 等）・確率的勾配法・近接勾配法・大域最適化・遺伝的アルゴリズム | `Tuna.Optimization.*` |
 | **Tuna.Integration** | 1 次元数値積分・多次元適応積分・準モンテカルロ積分 | `Tuna.Integration` |
 | **Tuna.Differentiation** | 逆モード自動微分（スカラー・ベクトル・行列・分解） | `Tuna.Differentiation` |
-| **Tuna.Probabilistic** | MCMC（HMC / NUTS / スライス / レプリカ交換）、収束診断、モデル評価（PSIS-LOO / WAIC） | `Tuna.Probabilistic.Inference` |
-| **Tuna.NeuralNetwork** | 2D 畳み込み・Mamba ブロック・正規化・SafeTensors 読み取り | `Tuna.NeuralNetwork`, `Tuna.NeuralNetwork.IO` |
+| **Tuna.Probabilistic** | MCMC（HMC / NUTS / スライス / レプリカ交換）、収束診断、信用区間（分位点 / HDI）、モデル評価（PSIS-LOO / WAIC） | `Tuna.Probabilistic.Inference` |
+| **Tuna.NeuralNetwork** | 2D 畳み込み・プーリング・Dropout・Mamba ブロック・正規化・SafeTensors 読み取り | `Tuna.NeuralNetwork`, `Tuna.NeuralNetwork.IO` |
 
 ## 基本仕様
 

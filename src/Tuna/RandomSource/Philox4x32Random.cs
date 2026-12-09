@@ -340,27 +340,82 @@ public sealed class Philox4x32Random : RandomGenerator
             return;
         }
 
-        ulong index = blockIndex;
+        GenerateBlocks(seed, streamId, blockIndex + 1, words[..(4 * count)]);
+        blockIndex += (ulong)count;
+        block = new(words[4 * count - 4], words[4 * count - 3], words[4 * count - 2], words[4 * count - 1]);
+        wordIndex = 4;
+    }
+
+    // 状態を持たずに、ブロック first から始まる words.Length / 4 個のブロックを GenerateBlock と同じ値で書き込む（端数の語は書き込まない）。
+    internal static void GenerateBlocks(ulong seed, ulong streamId, ulong first, Span<uint> words)
+    {
+        int count = words.Length / 4;
         int i = 0;
-        if (Avx2.IsSupported && count >= 4)
+        if (Vector512.IsHardwareAccelerated && Avx512F.IsSupported && count >= 8)
         {
-            i = count & ~3;
-            GenerateBlocks4(seed, streamId, index + 1, words[..(4 * i)]);
-            index += (ulong)i;
+            i = count & ~7;
+            GenerateBlocks8(seed, streamId, first, words[..(4 * i)]);
+        }
+
+        if (Avx2.IsSupported && count - i >= 4)
+        {
+            int blocks = (count - i) & ~3;
+            GenerateBlocks4(seed, streamId, first + (ulong)i, words.Slice(4 * i, 4 * blocks));
+            i += blocks;
         }
 
         for (; i < count; i++)
         {
-            var next = GenerateBlock(seed, streamId, ++index);
+            var next = GenerateBlock(seed, streamId, first + (ulong)i);
             words[4 * i] = next.Word0;
             words[4 * i + 1] = next.Word1;
             words[4 * i + 2] = next.Word2;
             words[4 * i + 3] = next.Word3;
         }
+    }
 
-        blockIndex = index;
-        block = new(words[4 * count - 4], words[4 * count - 3], words[4 * count - 2], words[4 * count - 1]);
-        wordIndex = 4;
+    // AVX-512 の 8 レーン（1 レーン = 1 ブロック）で 8 ブロックずつ並列生成する。手順は GenerateBlocks4 と同じ。
+    private static void GenerateBlocks8(ulong seed, ulong streamId, ulong first, Span<uint> words)
+    {
+        var m0 = Vector512.Create(0xD2511F53UL).AsUInt32();
+        var m1 = Vector512.Create(0xCD9E8D57UL).AsUInt32();
+        var low = Vector512.Create(0xFFFFFFFFUL);
+        var keyLeft = Vector512.Create((ulong)(uint)seed);
+        var keyRight = Vector512.Create(seed >> 32);
+        var stepLeft = Vector512.Create((ulong)0x9E3779B9U);
+        var stepRight = Vector512.Create((ulong)0xBB67AE85U);
+        var c0 = Vector512.Create((ulong)(uint)streamId);
+        var d0 = Vector512.Create(streamId >> 32);
+        var lanes = Vector512.Create(0UL, 1, 2, 3, 4, 5, 6, 7);
+        // (Word0, Word1) と (Word2, Word3) の 64 ビットをブロック順に交互に並べる添字（8 以上は 2 つ目のベクトル）
+        var lower = Vector512.Create(0UL, 8, 1, 9, 2, 10, 3, 11);
+        var upper = Vector512.Create(4UL, 12, 5, 13, 6, 14, 7, 15);
+        ref uint destination = ref MemoryMarshal.GetReference(words);
+        for (int g = 0; g <= words.Length - 32; g += 32, first += 8)
+        {
+            var a = Vector512.Create(first) + lanes;
+            var b = Vector512.ShiftRightLogical(a, 32);
+            var c = c0;
+            var d = d0;
+            var kl = keyLeft;
+            var kr = keyRight;
+            for (int round = 0; round < 10; round++)
+            {
+                var leftProduct = Avx512F.Multiply(a.AsUInt32(), m0);
+                var rightProduct = Avx512F.Multiply(c.AsUInt32(), m1);
+                a = Vector512.ShiftRightLogical(rightProduct, 32) ^ b ^ kl;
+                c = Vector512.ShiftRightLogical(leftProduct, 32) ^ d ^ kr;
+                b = rightProduct;
+                d = leftProduct;
+                kl += stepLeft;
+                kr += stepRight;
+            }
+
+            var x = (a & low) | Vector512.ShiftLeft(b, 32);
+            var y = (c & low) | Vector512.ShiftLeft(d, 32);
+            Avx512F.PermuteVar8x64x2(x, lower, y).AsUInt32().StoreUnsafe(ref destination, (nuint)g);
+            Avx512F.PermuteVar8x64x2(x, upper, y).AsUInt32().StoreUnsafe(ref destination, (nuint)(g + 16));
+        }
     }
 
     // AVX2 の 4 レーン（1 レーン = 1 ブロック）で 4 ブロックずつ並列生成する。

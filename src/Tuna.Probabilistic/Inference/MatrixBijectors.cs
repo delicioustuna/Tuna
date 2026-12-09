@@ -61,7 +61,7 @@ public static class MatrixBijectors
 
     private static int RowStart(int row) => (int)((long)row * (row + 1L) / 2);
 
-    private sealed class CovarianceTransform : IBijector
+    private sealed class CovarianceTransform : IBijector, IWeightedPullBack
     {
         private readonly int order;
         private readonly bool factorOnly;
@@ -171,6 +171,9 @@ public static class MatrixBijectors
         }
 
         public void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, VectorSpan<double> unconstrainedGradient)
+            => PullBack(unconstrained, constrainedGradient, 1, unconstrainedGradient);
+
+        public void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, double jacobianAdjoint, VectorSpan<double> unconstrainedGradient)
         {
             Bijection.RequireLengths(this, unconstrained.Length, constrainedGradient.Length);
             Bijection.RequireLengths(this, unconstrainedGradient.Length, constrainedGradient.Length);
@@ -183,20 +186,20 @@ public static class MatrixBijectors
                     if (!factorOnly)
                     {
                         // 下三角の独立成分に対して、d(LLᵀ) = dL Lᵀ + L dLᵀ を縮約する。
-                        gradient = 2 * constrainedGradient[start + row] * Factor(unconstrained, row, column);
+                        gradient = MultiplyFactor(2 * constrainedGradient[start + row], unconstrained, row, column);
                         for (int j = column; j < order; j++)
                         {
                             if (j != row)
                             {
                                 int packed = RowStart(Math.Max(row, j)) + Math.Min(row, j);
-                                gradient += constrainedGradient[packed] * Factor(unconstrained, j, column);
+                                gradient += MultiplyFactor(constrainedGradient[packed], unconstrained, j, column);
                             }
                         }
                     }
 
                     if (row == column)
                     {
-                        gradient = gradient * Factor(unconstrained, row, row) + (factorOnly ? 1 : order + 1 - row);
+                        gradient = MultiplyFactor(gradient, unconstrained, row, row) + jacobianAdjoint * (factorOnly ? 1 : order + 1 - row);
                     }
 
                     unconstrainedGradient[start + column] = gradient;
@@ -209,9 +212,15 @@ public static class MatrixBijectors
             double value = values[RowStart(row) + column];
             return row == column ? Math.Exp(value) : value;
         }
+
+        private static double MultiplyFactor(double gradient, ReadOnlyVectorSpan<double> values, int row, int column)
+        {
+            double value = values[RowStart(row) + column];
+            return row == column ? Bijection.MultiplyExp(gradient, value) : gradient * value;
+        }
     }
 
-    private sealed class CorrelationTransform(int order) : IBijector
+    private sealed class CorrelationTransform(int order) : IBijector, IWeightedPullBack
     {
         public int ConstrainedDimension { get; } = PackedLength(order);
         public int UnconstrainedDimension => ConstrainedDimension - order;
@@ -273,6 +282,9 @@ public static class MatrixBijectors
         }
 
         public void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, VectorSpan<double> unconstrainedGradient)
+            => PullBack(unconstrained, constrainedGradient, 1, unconstrainedGradient);
+
+        public void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, double jacobianAdjoint, VectorSpan<double> unconstrainedGradient)
         {
             Bijection.RequireLengths(this, unconstrained.Length, constrainedGradient.Length);
             Bijection.RequireLengths(this, unconstrainedGradient.Length, constrainedGradient.Length);
@@ -295,7 +307,7 @@ public static class MatrixBijectors
                         double z = unconstrained[free + j], rho = Math.Tanh(z);
                         double weight = constrainedGradient[start + j] * prefix[j];
                         unconstrainedGradient[free + j] = weight * Math.Exp(2 * LogSech(z))
-                            - rho * (suffix + row + 1 - j);
+                            - rho * (suffix + jacobianAdjoint * (row + 1 - j));
                         suffix += weight * rho;
                     }
                 }

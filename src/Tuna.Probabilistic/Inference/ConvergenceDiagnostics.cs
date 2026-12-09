@@ -1,3 +1,4 @@
+using System.Buffers;
 using Tuna.LinearAlgebra;
 using Tuna.SignalProcessing;
 using Tuna.Statistics.Distributions;
@@ -5,17 +6,17 @@ using Tuna.Statistics.Distributions;
 namespace Tuna.Probabilistic.Inference;
 
 /// <summary>
-/// Computes MCMC convergence diagnostics, effective sample sizes, and Monte Carlo standard errors.
-/// <para>MCMC の収束診断、有効標本数、およびモンテカルロ標準誤差を計算します。</para>
+/// Computes MCMC convergence diagnostics, effective sample sizes, Monte Carlo standard errors, and credible intervals (quantiles and HDI).
+/// <para>MCMC の収束診断、有効標本数、モンテカルロ標準誤差、および信用区間（分位点・HDI）を計算します。</para>
 /// </summary>
 /// <remarks>
 /// <para>
-/// Each method accepts a single parameter's draws as a matrix with rows representing iterations and columns representing chains.
+/// Single-parameter methods accept a matrix with rows representing iterations and columns representing chains; tensor overloads accept draws with shape <c>[dimension, draw, chain]</c>.
 /// Split-chain diagnostics divide each chain into first and second halves, dropping the middle draw when the iteration count is odd.
 /// As a rule of thumb, <c>R̂ &lt; 1.01</c> and both bulk and tail effective sample sizes of at least 100 per chain indicate reliable mixing.
 /// </para>
 /// <para>
-/// 各メソッドは 1 つのパラメータの標本を「行 = 反復、列 = チェーン」の行列として受け取ります。
+/// 単一パラメータ向けのメソッドは「行 = 反復、列 = チェーン」の標本行列を受け取り、テンソル向けオーバーロードは形状 <c>[次元, 反復, チェーン]</c> の標本を受け取ります。
 /// 分割チェーン診断では各チェーンを前半・後半に 2 分割し、反復数が奇数の場合は中央の標本を除外します。
 /// 一般的な目安として、<c>R̂ &lt; 1.01</c>、かつバルクおよび裾の有効標本数がチェーン当たり 100 以上であることが望ましいとされます。
 /// </para>
@@ -113,9 +114,10 @@ public static class ConvergenceDiagnostics
             return double.NaN;
         }
 
-        double[] pooled = Pooled(draws);
-        double lower = IndicatorEffectiveSampleSize(draws, half, Quantile(pooled, 0.05));
-        double upper = IndicatorEffectiveSampleSize(draws, half, Quantile(pooled, 0.95));
+        Span<double> thresholds = stackalloc double[2];
+        XMath.Quantiles(new ReadOnlyVectorSpan<double>(Pooled(draws)), [0.05, 0.95], new VectorSpan<double>(thresholds));
+        double lower = IndicatorEffectiveSampleSize(draws, half, thresholds[0]);
+        double upper = IndicatorEffectiveSampleSize(draws, half, thresholds[1]);
         return double.IsNaN(lower) || double.IsNaN(upper) ? double.NaN : Math.Min(lower, upper);
     }
 
@@ -175,7 +177,7 @@ public static class ConvergenceDiagnostics
 
         double[] sorted = Pooled(draws);
         Array.Sort(sorted);
-        double ess = IndicatorEffectiveSampleSize(draws, half, QuantileOfSorted(sorted, probability));
+        double ess = IndicatorEffectiveSampleSize(draws, half, Quantile(sorted, probability));
         if (double.IsNaN(ess))
         {
             return double.NaN;
@@ -194,7 +196,11 @@ public static class ConvergenceDiagnostics
     /// </summary>
     /// <param name="draws">The draws matrix with rows as iterations and columns as chains. / 行を反復、列をチェーンとする標本行列。</param>
     /// <param name="probability">The quantile probability <c>p</c> in <c>[0, 1]</c>. / 分位点の確率 <c>p</c>（<c>0 ≤ p ≤ 1</c>）。</param>
-    /// <returns>The interpolated quantile of the pooled draws. / 全標本から線形補間された分位点。</returns>
+    /// <returns>The interpolated quantile of the pooled draws, or <see cref="double.NaN"/> if any draw is <see cref="double.NaN"/>. / 全標本から線形補間された分位点。<see cref="double.NaN"/> を含む場合は <see cref="double.NaN"/>。</returns>
+    /// <remarks>
+    /// <para>The result equals <see cref="XMath.Quantile{T}(ReadOnlyVectorSpan{T}, double)"/> applied to all draws, including the handling of infinite values.</para>
+    /// <para>結果は、全標本に <see cref="XMath.Quantile{T}(ReadOnlyVectorSpan{T}, double)"/> を適用した値と一致します（無限大の扱いを含みます）。</para>
+    /// </remarks>
     /// <exception cref="ArgumentException"><paramref name="draws"/> is empty. / <paramref name="draws"/> が空の場合。</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="probability"/> is not in <c>[0, 1]</c>. / <paramref name="probability"/> が <c>[0, 1]</c> の範囲外の場合。</exception>
     public static double Quantile(ReadOnlyMatrixSpan<double> draws, double probability)
@@ -205,8 +211,301 @@ public static class ConvergenceDiagnostics
             throw new ArgumentOutOfRangeException(nameof(probability), "The probability must lie in [0, 1].");
         }
 
-        return Quantile(Pooled(draws), probability);
+        int count = PooledCount(draws);
+        double[] rented = ArrayPool<double>.Shared.Rent(count);
+        try
+        {
+            Span<double> values = rented.AsSpan(0, count);
+            Gather(draws, values);
+            return XMath.Quantile(new ReadOnlyVectorSpan<double>(values), probability);
+        }
+        finally
+        {
+            ArrayPool<double>.Shared.Return(rented);
+        }
     }
+
+    /// <summary>
+    /// Computes the sample quantiles pooled across all chains at multiple probabilities, sorting the draws only once.
+    /// <para>全チェーンを統合した標本について、複数の確率の分位点を計算します。標本の並べ替えは 1 回だけ行います。</para>
+    /// </summary>
+    /// <param name="draws">The draws matrix with rows as iterations and columns as chains. / 行を反復、列をチェーンとする標本行列。</param>
+    /// <param name="probabilities">The quantile probabilities, each in <c>[0, 1]</c>. / 分位点の確率の列（各値は 0 以上 1 以下）。</param>
+    /// <returns>A new vector whose element <c>k</c> equals <see cref="Quantile(ReadOnlyMatrixSpan{double}, double)"/> at <c>probabilities[k]</c>. / 第 <c>k</c> 要素が <c>probabilities[k]</c> に対する <see cref="Quantile(ReadOnlyMatrixSpan{double}, double)"/> と一致する新しいベクトル。</returns>
+    /// <exception cref="ArgumentException"><paramref name="draws"/> is empty. / <paramref name="draws"/> が空の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Any element of <paramref name="probabilities"/> is outside <c>[0, 1]</c> or is <see cref="double.NaN"/>. / <paramref name="probabilities"/> に <c>[0, 1]</c> の範囲外、または <see cref="double.NaN"/> の値が含まれる場合。</exception>
+    public static Vector<double> Quantiles(ReadOnlyMatrixSpan<double> draws, ReadOnlySpan<double> probabilities)
+    {
+        Require(draws);
+        RequireProbabilities(probabilities);
+        var result = new Vector<double>(probabilities.Length);
+        Quantiles(draws, probabilities, result);
+        return result;
+    }
+
+    /// <summary>
+    /// Computes the sample quantiles pooled across all chains at multiple probabilities and writes them to the destination, sorting the draws only once.
+    /// <para>全チェーンを統合した標本について複数の確率の分位点を計算し、書き込み先へ書き込みます。標本の並べ替えは 1 回だけ行います。</para>
+    /// </summary>
+    /// <param name="draws">The draws matrix with rows as iterations and columns as chains. / 行を反復、列をチェーンとする標本行列。</param>
+    /// <param name="probabilities">The quantile probabilities, each in <c>[0, 1]</c>. / 分位点の確率の列（各値は 0 以上 1 以下）。</param>
+    /// <param name="destination">The destination of length <c>probabilities.Length</c>, which may overlap the inputs. / 長さ <c>probabilities.Length</c> の書き込み先（入力と重なっていても構いません）。</param>
+    /// <exception cref="ArgumentException"><paramref name="draws"/> is empty, or the length of <paramref name="destination"/> differs from that of <paramref name="probabilities"/>. / <paramref name="draws"/> が空の場合、または <paramref name="destination"/> の長さが <paramref name="probabilities"/> と異なる場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Any element of <paramref name="probabilities"/> is outside <c>[0, 1]</c> or is <see cref="double.NaN"/>. / <paramref name="probabilities"/> に <c>[0, 1]</c> の範囲外、または <see cref="double.NaN"/> の値が含まれる場合。</exception>
+    public static void Quantiles(ReadOnlyMatrixSpan<double> draws, ReadOnlySpan<double> probabilities, VectorSpan<double> destination)
+    {
+        Require(draws);
+        RequireProbabilities(probabilities);
+        if (destination.Length != probabilities.Length)
+        {
+            throw new ArgumentException($"The destination length must be {probabilities.Length}.", nameof(destination));
+        }
+
+        int count = PooledCount(draws), length = probabilities.Length;
+        double[] rented = ArrayPool<double>.Shared.Rent(count + length);
+        try
+        {
+            Span<double> values = rented.AsSpan(0, count), result = rented.AsSpan(count, length);
+            Gather(draws, values);
+            XMath.Quantiles(new ReadOnlyVectorSpan<double>(values), probabilities, new VectorSpan<double>(result));
+            new ReadOnlyVectorSpan<double>(result).CopyTo(destination);
+        }
+        finally
+        {
+            ArrayPool<double>.Shared.Return(rented);
+        }
+    }
+
+    /// <summary>
+    /// Computes the pooled sample quantiles of every parameter in a draws tensor at multiple probabilities.
+    /// <para>標本テンソルのすべてのパラメータについて、全チェーンを統合した標本の複数の確率の分位点を計算します。</para>
+    /// </summary>
+    /// <param name="draws">The draws with shape <c>[dimension, draw, chain]</c>. / 形状 <c>[次元, 反復, チェーン]</c> の標本。</param>
+    /// <param name="probabilities">The quantile probabilities, each in <c>[0, 1]</c>. / 分位点の確率の列（各値は 0 以上 1 以下）。</param>
+    /// <returns>A new <c>dimension × probabilities.Length</c> matrix whose row <c>i</c> equals <see cref="Quantiles(ReadOnlyMatrixSpan{double}, ReadOnlySpan{double})"/> for parameter <c>i</c>. / 第 <c>i</c> 行がパラメータ <c>i</c> に対する <see cref="Quantiles(ReadOnlyMatrixSpan{double}, ReadOnlySpan{double})"/> と一致する <c>次元 × probabilities.Length</c> の新しい行列。</returns>
+    /// <exception cref="ArgumentException"><paramref name="draws"/> has no draws or no chains. / <paramref name="draws"/> の反復数またはチェーン数が 0 の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Any element of <paramref name="probabilities"/> is outside <c>[0, 1]</c> or is <see cref="double.NaN"/>. / <paramref name="probabilities"/> に <c>[0, 1]</c> の範囲外、または <see cref="double.NaN"/> の値が含まれる場合。</exception>
+    public static Matrix<double> Quantiles(ReadOnlyTensorSpan<double> draws, ReadOnlySpan<double> probabilities)
+    {
+        Require(draws);
+        RequireProbabilities(probabilities);
+        var result = new Matrix<double>((int)draws.Lengths[0], probabilities.Length);
+        Quantiles(draws, probabilities, result);
+        return result;
+    }
+
+    /// <summary>
+    /// Computes the pooled sample quantiles of every parameter in a draws tensor at multiple probabilities and writes them to the destination.
+    /// <para>標本テンソルのすべてのパラメータについて、全チェーンを統合した標本の複数の確率の分位点を計算し、書き込み先へ書き込みます。</para>
+    /// </summary>
+    /// <param name="draws">The draws with shape <c>[dimension, draw, chain]</c>. / 形状 <c>[次元, 反復, チェーン]</c> の標本。</param>
+    /// <param name="probabilities">The quantile probabilities, each in <c>[0, 1]</c>. / 分位点の確率の列（各値は 0 以上 1 以下）。</param>
+    /// <param name="destination">The <c>dimension × probabilities.Length</c> destination whose row <c>i</c> receives the quantiles of parameter <c>i</c>; it may overlap the inputs. / 第 <c>i</c> 行にパラメータ <c>i</c> の分位点を書き込む <c>次元 × probabilities.Length</c> の書き込み先（入力と重なっていても構いません）。</param>
+    /// <exception cref="ArgumentException"><paramref name="draws"/> has no draws or no chains, or the shape of <paramref name="destination"/> is not <c>dimension × probabilities.Length</c>. / <paramref name="draws"/> の反復数またはチェーン数が 0 の場合、または <paramref name="destination"/> の形状が <c>次元 × probabilities.Length</c> でない場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Any element of <paramref name="probabilities"/> is outside <c>[0, 1]</c> or is <see cref="double.NaN"/>. / <paramref name="probabilities"/> に <c>[0, 1]</c> の範囲外、または <see cref="double.NaN"/> の値が含まれる場合。</exception>
+    public static void Quantiles(ReadOnlyTensorSpan<double> draws, ReadOnlySpan<double> probabilities, MatrixSpan<double> destination)
+    {
+        Require(draws);
+        RequireProbabilities(probabilities);
+        int dimension = (int)draws.Lengths[0], length = probabilities.Length;
+        RequireShape(destination, dimension, length);
+        if (dimension == 0 || length == 0)
+        {
+            return;
+        }
+
+        int count = PooledCount(draws), size = checked(dimension * length);
+        double[] rented = ArrayPool<double>.Shared.Rent(checked(count + size));
+        try
+        {
+            Span<double> values = rented.AsSpan(0, count);
+            var result = new MatrixSpan<double>(rented.AsSpan(count, size), dimension, length);
+            for (int i = 0; i < dimension; i++)
+            {
+                Gather(draws, i, values);
+                XMath.Quantiles(new ReadOnlyVectorSpan<double>(values), probabilities, result.Row(i));
+            }
+
+            result.CopyTo(destination);
+        }
+        finally
+        {
+            ArrayPool<double>.Shared.Return(rented);
+        }
+    }
+
+    /// <summary>
+    /// Computes the highest density interval (HDI), the shortest interval that contains the specified probability mass of the draws pooled across all chains.
+    /// <para>全チェーンを統合した標本について、指定した確率質量を含む最短の区間である最高密度区間（HDI）を計算します。</para>
+    /// </summary>
+    /// <param name="draws">The draws matrix with rows as iterations and columns as chains. / 行を反復、列をチェーンとする標本行列。</param>
+    /// <param name="mass">The probability mass of the interval in <c>(0, 1)</c>, such as 0.95. / 区間に含める確率質量（<c>0 &lt; mass &lt; 1</c>。例: 0.95）。</param>
+    /// <returns>The lower and upper bounds of the interval, or <see cref="double.NaN"/> for both if any draw is <see cref="double.NaN"/>. / 区間の下端と上端。<see cref="double.NaN"/> を含む場合はどちらも <see cref="double.NaN"/>。</returns>
+    /// <remarks>
+    /// <para>
+    /// With the <c>S</c> pooled draws sorted as <c>x₍₀₎ ≤ … ≤ x₍S−1₎</c> and <c>k = ⌊mass · S⌋</c>, returns the narrowest interval <c>[x₍ⱼ₎, x₍ⱼ₊ₖ₎]</c>, which contains <c>k + 1</c> draws (Chen and Shao, 1999). Both bounds are draws, not interpolated values.
+    /// When several intervals have the same width, the one with the smallest lower bound (smallest <c>j</c>) is chosen. Widths are compared without overflow, and an interval whose bounds are the same infinity has width 0.
+    /// The result is a single interval, so for a multimodal distribution it may include low-density regions between the modes.
+    /// </para>
+    /// <para>
+    /// 全標本 <c>S</c> 個を昇順に <c>x₍₀₎ ≤ … ≤ x₍S−1₎</c> と並べ、<c>k = ⌊mass · S⌋</c> としたとき、<c>k + 1</c> 個の標本を含む区間 <c>[x₍ⱼ₎, x₍ⱼ₊ₖ₎]</c> のうち幅が最小のものを返します（Chen and Shao, 1999）。両端は補間値ではなく標本の値です。
+    /// 幅が等しい区間が複数ある場合は、下端が最も小さいもの（<c>j</c> が最小のもの）を選びます。幅はオーバーフローさせずに比較し、両端が同じ無限大である区間の幅は 0 とします。
+    /// 結果は 1 つの区間であるため、多峰性の分布では峰の間の密度が低い領域を含むことがあります。
+    /// </para>
+    /// </remarks>
+    /// <exception cref="ArgumentException"><paramref name="draws"/> is empty. / <paramref name="draws"/> が空の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="mass"/> is not in <c>(0, 1)</c>. / <paramref name="mass"/> が <c>(0, 1)</c> の範囲外の場合。</exception>
+    /// <seealso href="https://doi.org/10.1080/10618600.1999.10474802">Chen and Shao (1999)</seealso>
+    public static (double Lower, double Upper) HighestDensityInterval(ReadOnlyMatrixSpan<double> draws, double mass)
+    {
+        Require(draws);
+        RequireMass(mass);
+        int count = PooledCount(draws);
+        double[] rented = ArrayPool<double>.Shared.Rent(count);
+        try
+        {
+            Span<double> values = rented.AsSpan(0, count);
+            Gather(draws, values);
+            return HighestDensityIntervalOfUnsorted(values, mass);
+        }
+        finally
+        {
+            ArrayPool<double>.Shared.Return(rented);
+        }
+    }
+
+    /// <summary>
+    /// Computes the highest density interval (HDI) of every parameter in a draws tensor.
+    /// <para>標本テンソルのすべてのパラメータについて、最高密度区間（HDI）を計算します。</para>
+    /// </summary>
+    /// <param name="draws">The draws with shape <c>[dimension, draw, chain]</c>. / 形状 <c>[次元, 反復, チェーン]</c> の標本。</param>
+    /// <param name="mass">The probability mass of the interval in <c>(0, 1)</c>, such as 0.95. / 区間に含める確率質量（<c>0 &lt; mass &lt; 1</c>。例: 0.95）。</param>
+    /// <returns>A new <c>dimension × 2</c> matrix whose row <c>i</c> holds the lower and upper bounds returned by <see cref="HighestDensityInterval(ReadOnlyMatrixSpan{double}, double)"/> for parameter <c>i</c>. / 第 <c>i</c> 行にパラメータ <c>i</c> に対する <see cref="HighestDensityInterval(ReadOnlyMatrixSpan{double}, double)"/> の下端と上端を格納した <c>次元 × 2</c> の新しい行列。</returns>
+    /// <exception cref="ArgumentException"><paramref name="draws"/> has no draws or no chains. / <paramref name="draws"/> の反復数またはチェーン数が 0 の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="mass"/> is not in <c>(0, 1)</c>. / <paramref name="mass"/> が <c>(0, 1)</c> の範囲外の場合。</exception>
+    public static Matrix<double> HighestDensityIntervals(ReadOnlyTensorSpan<double> draws, double mass)
+    {
+        Require(draws);
+        RequireMass(mass);
+        var result = new Matrix<double>((int)draws.Lengths[0], 2);
+        HighestDensityIntervals(draws, mass, result);
+        return result;
+    }
+
+    /// <summary>
+    /// Computes the highest density interval (HDI) of every parameter in a draws tensor and writes the bounds to the destination.
+    /// <para>標本テンソルのすべてのパラメータについて最高密度区間（HDI）を計算し、両端を書き込み先へ書き込みます。</para>
+    /// </summary>
+    /// <param name="draws">The draws with shape <c>[dimension, draw, chain]</c>. / 形状 <c>[次元, 反復, チェーン]</c> の標本。</param>
+    /// <param name="mass">The probability mass of the interval in <c>(0, 1)</c>, such as 0.95. / 区間に含める確率質量（<c>0 &lt; mass &lt; 1</c>。例: 0.95）。</param>
+    /// <param name="destination">The <c>dimension × 2</c> destination whose row <c>i</c> receives the lower and upper bounds for parameter <c>i</c>; it may overlap the draws. / 第 <c>i</c> 行にパラメータ <c>i</c> の下端と上端を書き込む <c>次元 × 2</c> の書き込み先（標本と重なっていても構いません）。</param>
+    /// <exception cref="ArgumentException"><paramref name="draws"/> has no draws or no chains, or the shape of <paramref name="destination"/> is not <c>dimension × 2</c>. / <paramref name="draws"/> の反復数またはチェーン数が 0 の場合、または <paramref name="destination"/> の形状が <c>次元 × 2</c> でない場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="mass"/> is not in <c>(0, 1)</c>. / <paramref name="mass"/> が <c>(0, 1)</c> の範囲外の場合。</exception>
+    public static void HighestDensityIntervals(ReadOnlyTensorSpan<double> draws, double mass, MatrixSpan<double> destination)
+    {
+        Require(draws);
+        RequireMass(mass);
+        int dimension = (int)draws.Lengths[0];
+        RequireShape(destination, dimension, 2);
+        if (dimension == 0)
+        {
+            return;
+        }
+
+        int count = PooledCount(draws), size = checked(dimension * 2);
+        double[] rented = ArrayPool<double>.Shared.Rent(checked(count + size));
+        try
+        {
+            Span<double> values = rented.AsSpan(0, count);
+            var result = new MatrixSpan<double>(rented.AsSpan(count, size), dimension, 2);
+            for (int i = 0; i < dimension; i++)
+            {
+                Gather(draws, i, values);
+                (result[i, 0], result[i, 1]) = HighestDensityIntervalOfUnsorted(values, mass);
+            }
+
+            result.CopyTo(destination);
+        }
+        finally
+        {
+            ArrayPool<double>.Shared.Return(rented);
+        }
+    }
+
+    // 全チェーンの標本をチェーンの順に連続領域へ集める（Pooled と同じ順序）
+    internal static void Gather(ReadOnlyMatrixSpan<double> draws, Span<double> destination)
+    {
+        int n = draws.Rows;
+        for (int c = 0; c < draws.Columns; c++)
+        {
+            draws.Column(c).CopyTo(destination.Slice(c * n, n));
+        }
+    }
+
+    internal static int PooledCount(ReadOnlyMatrixSpan<double> draws) => checked(draws.Rows * draws.Columns);
+
+    // values はその場で並べ替える
+    internal static (double Lower, double Upper) HighestDensityIntervalOfUnsorted(Span<double> values, double mass)
+    {
+        XMath.InPlace.Sort(new VectorSpan<double>(values));
+        return HighestDensityIntervalOfSorted(values, mass);
+    }
+
+    // Chen & Shao (1999): k = ⌊mass·S⌋ として k + 1 個の標本を含む区間 [x₍ⱼ₎, x₍ⱼ₊ₖ₎] のうち最短のもの（同じ幅なら j が最小）。
+    // XMath.InPlace.Sort は NaN を末尾に置く
+    private static (double Lower, double Upper) HighestDensityIntervalOfSorted(ReadOnlySpan<double> sorted, double mass)
+    {
+        int count = sorted.Length;
+        if (double.IsNaN(sorted[count - 1]))
+        {
+            return (double.NaN, double.NaN);
+        }
+
+        int k = Math.Min((int)Math.Floor(mass * count), count - 1);
+        int best = 0;
+        (bool Overflows, double Value) bestWidth = Width(sorted[0], sorted[k]);
+        for (int j = 1; j + k < count; j++)
+        {
+            (bool Overflows, double Value) width = Width(sorted[j], sorted[j + k]);
+            if (width.Overflows == bestWidth.Overflows ? width.Value < bestWidth.Value : bestWidth.Overflows)
+            {
+                best = j;
+                bestWidth = width;
+            }
+        }
+
+        return (sorted[best], sorted[best + k]);
+    }
+
+    // 差が有限なら元の幅。有限な両端の差がオーバーフローするときは両端とも絶対値が大きく丸めずに半分にできるので、半分の幅を
+    // Overflows = true として返す（端点が無限大なら ∞）。Overflows = true の幅は false の幅より常に広い。同じ値（同じ無限大を含む）の幅は 0
+    private static (bool Overflows, double Value) Width(double lower, double upper)
+    {
+        if (lower == upper)
+        {
+            return (false, 0);
+        }
+
+        double width = upper - lower;
+        if (double.IsFinite(width))
+        {
+            return (false, width);
+        }
+
+        return (true, double.IsFinite(lower) && double.IsFinite(upper) ? 0.5 * upper - 0.5 * lower : double.PositiveInfinity);
+    }
+
+    // GetMatrix(c) は第 c チェーンの [次元 × 反復] 行列で、その第 index 行が第 index パラメータの標本
+    private static void Gather(ReadOnlyTensorSpan<double> draws, int index, Span<double> destination)
+    {
+        int n = (int)draws.Lengths[1];
+        for (int c = 0; c < (int)draws.Lengths[2]; c++)
+        {
+            draws.GetMatrix(c).Row(index).CopyTo(destination.Slice(c * n, n));
+        }
+    }
+
+    private static int PooledCount(ReadOnlyTensorSpan<double> draws) => checked((int)draws.Lengths[1] * (int)draws.Lengths[2]);
 
     // E-BFMI: Σ(Eₜ − Eₜ₋₁)² / Σ(Eₜ − Ē)²（要素数 2 未満なら NaN）
     internal static double EnergyFractionOfMissingInformation(ReadOnlyVectorSpan<double> energies)
@@ -258,30 +557,48 @@ public static class ConvergenceDiagnostics
         return Math.Sqrt(sum / (values.Length - 1));
     }
 
-    internal static double Quantile(double[] values, double probability)
-    {
-        double[] sorted = (double[])values.Clone();
-        Array.Sort(sorted);
-        return QuantileOfSorted(sorted, probability);
-    }
-
-    private static double QuantileOfSorted(double[] sorted, double probability)
-    {
-        double h = (sorted.Length - 1) * probability;
-        int lower = (int)Math.Floor(h);
-        if (lower >= sorted.Length - 1)
-        {
-            return sorted[^1];
-        }
-
-        return sorted[lower] + (h - lower) * (sorted[lower + 1] - sorted[lower]);
-    }
+    internal static double Quantile(double[] values, double probability) => XMath.Quantile(new ReadOnlyVectorSpan<double>(values), probability);
 
     private static void Require(ReadOnlyMatrixSpan<double> draws)
     {
         if (draws.IsEmpty)
         {
             throw new ArgumentException("The draws must not be empty.", nameof(draws));
+        }
+    }
+
+    private static void Require(ReadOnlyTensorSpan<double> draws)
+    {
+        if (draws.Lengths[1] == 0 || draws.Lengths[2] == 0)
+        {
+            throw new ArgumentException("The draws must contain at least one draw and one chain.", nameof(draws));
+        }
+    }
+
+    private static void RequireProbabilities(ReadOnlySpan<double> probabilities)
+    {
+        foreach (double p in probabilities)
+        {
+            if (!(p >= 0 && p <= 1))
+            {
+                throw new ArgumentOutOfRangeException(nameof(probabilities), "Each probability must lie in [0, 1].");
+            }
+        }
+    }
+
+    private static void RequireMass(double mass)
+    {
+        if (!(mass > 0 && mass < 1))
+        {
+            throw new ArgumentOutOfRangeException(nameof(mass), "The mass must lie in (0, 1).");
+        }
+    }
+
+    private static void RequireShape(MatrixSpan<double> destination, int rows, int columns)
+    {
+        if (destination.Rows != rows || destination.Columns != columns)
+        {
+            throw new ArgumentException($"The destination must have shape {rows} x {columns}.", nameof(destination));
         }
     }
 

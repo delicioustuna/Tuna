@@ -7,8 +7,8 @@ namespace Tuna.NeuralNetwork;
 using Tuna.LinearAlgebra;
 
 /// <summary>
-/// Provides neural network inference operations such as normalization, activation, linear projection, and state-space operations as <see cref="XMath"/> extensions.
-/// <para>正規化、活性化関数、全結合、状態空間モデル演算など、ニューラルネットワーク推論向けの演算を <see cref="XMath"/> 拡張として提供します。</para>
+/// Provides neural network inference operations such as normalization, activation, linear projection, 2D pooling, dropout, and state-space operations as <see cref="XMath"/> extensions.
+/// <para>正規化、活性化関数、全結合、2 次元プーリング、Dropout、状態空間モデル演算など、ニューラルネットワーク推論向けの演算を <see cref="XMath"/> 拡張として提供します。</para>
 /// </summary>
 /// <remarks>
 /// <para>Feature matrices use rows for channels and columns for positions (such as time steps or spatial locations). Supported element types are <see cref="float"/> and <see cref="double"/>.</para>

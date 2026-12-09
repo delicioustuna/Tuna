@@ -4,7 +4,7 @@
 
 ## 公開型一覧
 
-- `Tuna.Probabilistic.Inference` (49 型): [`BoxBijector`](#class-boxbijector), [`CompositeBijector`](#class-compositebijector), [`ConvergenceDiagnostics`](#static-class-convergencediagnostics), [`EllipticalSliceSampler`](#class-ellipticalslicesampler), [`EllipticalSliceSamplerOptions`](#class-ellipticalslicesampleroptions), [`EllipticalSliceSamplingResult`](#class-ellipticalslicesamplingresult), [`EnsembleSampler`](#class-ensemblesampler), [`EnsembleSamplerOptions`](#class-ensemblesampleroptions), [`EnsembleSamplingResult`](#class-ensemblesamplingresult), [`HamiltonianMetric`](#enum-hamiltonianmetric), [`HamiltonianMonteCarlo`](#class-hamiltonianmontecarlo), [`HamiltonianMonteCarloOptions`](#class-hamiltonianmontecarlooptions), [`HamiltonianSamplerOptions`](#abstract-class-hamiltoniansampleroptions), [`HamiltonianSamplingResult`](#class-hamiltoniansamplingresult), [`IBijector`](#interface-ibijector), [`IDifferentiableLogDensity`](#interface-idifferentiablelogdensity), [`ILogDensity`](#interface-ilogdensity), [`LeaveOneOutResult`](#class-leaveoneoutresult), [`LogDensities`](#static-class-logdensities), [`MatrixBijectors`](#static-class-matrixbijectors), [`ModelComparison`](#readonly-struct-modelcomparison), [`ModelEvaluation`](#static-class-modelevaluation), [`MultiChainSamplerOptions`](#abstract-class-multichainsampleroptions), [`NegativeDifferentiableLogDensity<TDensity>`](#readonly-struct-negativedifferentiablelogdensitytdensity), [`NegativeLogDensity<TDensity>`](#readonly-struct-negativelogdensitytdensity), [`NoUTurnSampler`](#class-nouturnsampler), [`NoUTurnSamplerOptions`](#class-nouturnsampleroptions), [`OrderedBijector`](#class-orderedbijector), [`ParallelTempering`](#class-paralleltempering), [`ParallelTemperingOptions`](#class-paralleltemperingoptions), [`ParallelTemperingResult`](#class-paralleltemperingresult), [`ParameterSummary`](#class-parametersummary), [`ParetoSmoothedImportanceSampling`](#static-class-paretosmoothedimportancesampling), [`PosteriorSummary`](#class-posteriorsummary), [`PotentialLogDensity<TObjective>`](#readonly-struct-potentiallogdensitytobjective), [`PredictiveAccuracyResult`](#abstract-class-predictiveaccuracyresult), [`RandomWalkMetropolis`](#class-randomwalkmetropolis), [`RandomWalkMetropolisOptions`](#class-randomwalkmetropolisoptions), [`RandomWalkMetropolisResult`](#class-randomwalkmetropolisresult), [`SamplerOptions`](#abstract-class-sampleroptions), [`SamplingResult`](#class-samplingresult), [`SimplexBijector`](#class-simplexbijector), [`SliceSampler`](#class-slicesampler), [`SliceSamplerOptions`](#class-slicesampleroptions), [`SliceSamplingResult`](#class-slicesamplingresult), [`TransformedDifferentiableLogDensity<TDensity, TBijector>`](#readonly-struct-transformeddifferentiablelogdensitytdensity-tbijector), [`TransformedLogDensity<TDensity, TBijector>`](#readonly-struct-transformedlogdensitytdensity-tbijector), [`WaicResult`](#class-waicresult), [`WarmupWindowOptions`](#class-warmupwindowoptions)
+- `Tuna.Probabilistic.Inference` (55 型): [`BoxBijector`](#class-boxbijector), [`CompositeBijector`](#class-compositebijector), [`ConvergenceDiagnostics`](#static-class-convergencediagnostics), [`CredibleIntervalKind`](#enum-credibleintervalkind), [`DrawMapping`](#static-class-drawmapping), [`EllipticalSliceSampler`](#class-ellipticalslicesampler), [`EllipticalSliceSamplerOptions`](#class-ellipticalslicesampleroptions), [`EllipticalSliceSamplingResult`](#class-ellipticalslicesamplingresult), [`EnsembleSampler`](#class-ensemblesampler), [`EnsembleSamplerOptions`](#class-ensemblesampleroptions), [`EnsembleSamplingResult`](#class-ensemblesamplingresult), [`HamiltonianMetric`](#enum-hamiltonianmetric), [`HamiltonianMonteCarlo`](#class-hamiltonianmontecarlo), [`HamiltonianMonteCarloOptions`](#class-hamiltonianmontecarlooptions), [`HamiltonianSamplerOptions`](#abstract-class-hamiltoniansampleroptions), [`HamiltonianSamplingResult`](#class-hamiltoniansamplingresult), [`IBijector`](#interface-ibijector), [`IDifferentiableLogDensity`](#interface-idifferentiablelogdensity), [`IDrawMapping`](#interface-idrawmapping), [`ILogDensity`](#interface-ilogdensity), [`IRandomDrawMapping`](#interface-irandomdrawmapping), [`IdentityBijector`](#class-identitybijector), [`LeaveOneOutResult`](#class-leaveoneoutresult), [`LogDensities`](#static-class-logdensities), [`MatrixBijectors`](#static-class-matrixbijectors), [`ModelComparison`](#readonly-struct-modelcomparison), [`ModelEvaluation`](#static-class-modelevaluation), [`MultiChainSamplerOptions`](#abstract-class-multichainsampleroptions), [`NegativeDifferentiableLogDensity<TDensity>`](#readonly-struct-negativedifferentiablelogdensitytdensity), [`NegativeLogDensity<TDensity>`](#readonly-struct-negativelogdensitytdensity), [`NoUTurnSampler`](#class-nouturnsampler), [`NoUTurnSamplerOptions`](#class-nouturnsampleroptions), [`OrderedBijector`](#class-orderedbijector), [`ParallelTempering`](#class-paralleltempering), [`ParallelTemperingOptions`](#class-paralleltemperingoptions), [`ParallelTemperingResult`](#class-paralleltemperingresult), [`ParameterSummary`](#class-parametersummary), [`ParetoSmoothedImportanceSampling`](#static-class-paretosmoothedimportancesampling), [`PosteriorSummary`](#class-posteriorsummary), [`PotentialLogDensity<TObjective>`](#readonly-struct-potentiallogdensitytobjective), [`PredictiveAccuracyResult`](#abstract-class-predictiveaccuracyresult), [`RandomWalkMetropolis`](#class-randomwalkmetropolis), [`RandomWalkMetropolisOptions`](#class-randomwalkmetropolisoptions), [`RandomWalkMetropolisResult`](#class-randomwalkmetropolisresult), [`SamplerOptions`](#abstract-class-sampleroptions), [`SamplingResult`](#class-samplingresult), [`SimplexBijector`](#class-simplexbijector), [`SliceSampler`](#class-slicesampler), [`SliceSamplerOptions`](#class-slicesampleroptions), [`SliceSamplingResult`](#class-slicesamplingresult), [`TransformedDifferentiableLogDensity<TDensity, TBijector>`](#readonly-struct-transformeddifferentiablelogdensitytdensity-tbijector), [`TransformedLogDensity<TDensity, TBijector>`](#readonly-struct-transformedlogdensitytdensity-tbijector), [`TransformedPartNodes`](#readonly-struct-transformedpartnodes), [`WaicResult`](#class-waicresult), [`WarmupWindowOptions`](#class-warmupwindowoptions)
 
 ## Tuna.Probabilistic.Inference
 
@@ -56,6 +56,7 @@ Combines multiple bijectors by applying each to a contiguous block of coordinate
 | メンバー | 説明 |
 | --- | --- |
 | `int ConstrainedDimension { get; }` | Gets the dimension (number of coordinates) of the constrained space. / 制約付き空間の次元（成分数）を取得します。 |
+| `IReadOnlyList<IBijector> Parts { get; }` | Gets the component bijectors in order. / 構成する制約変換を順に取得します。 |
 | `int UnconstrainedDimension { get; }` | Gets the dimension of the unconstrained space. / 制約のない空間の次元を取得します。 |
 
 **メソッド**
@@ -63,12 +64,14 @@ Combines multiple bijectors by applying each to a contiguous block of coordinate
 | メソッド | 説明 |
 | --- | --- |
 | `double Forward(ReadOnlyVectorSpan<double> unconstrained, VectorSpan<double> constrained)` | Maps an unconstrained point to the constrained space and returns the log absolute Jacobian determinant. / 制約のない点を制約付き空間へ写像し、ヤコビアン行列式の絶対値の自然対数を返します。 |
+| `Range GetConstrainedRange(int index)` | Gets the range of constrained coordinates occupied by the specified part. / 指定した構成要素が占める制約付き座標の範囲を取得します。 |
+| `Range GetUnconstrainedRange(int index)` | Gets the range of unconstrained coordinates occupied by the specified part. / 指定した構成要素が占める制約なし座標の範囲を取得します。 |
 | `void Inverse(ReadOnlyVectorSpan<double> constrained, VectorSpan<double> unconstrained)` | Maps a constrained point back to the unconstrained space. / 制約付きの点を制約のない空間へ逆写像します。 |
 | `void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, VectorSpan<double> unconstrainedGradient)` | Pulls a constrained-space log-density gradient back to the unconstrained space, including the Jacobian gradient term. / 制約付き空間の勾配にヤコビアン項の勾配を加えて制約のない空間へ引き戻します。 |
 
 ### `static class ConvergenceDiagnostics`
 
-Computes MCMC convergence diagnostics, effective sample sizes, and Monte Carlo standard errors. / MCMC の収束診断、有効標本数、およびモンテカルロ標準誤差を計算します。
+Computes MCMC convergence diagnostics, effective sample sizes, Monte Carlo standard errors, and credible intervals (quantiles and HDI). / MCMC の収束診断、有効標本数、モンテカルロ標準誤差、および信用区間（分位点・HDI）を計算します。
 
 **メソッド**
 
@@ -76,13 +79,48 @@ Computes MCMC convergence diagnostics, effective sample sizes, and Monte Carlo s
 | --- | --- |
 | `static double BulkEffectiveSampleSize(ReadOnlyMatrixSpan<double> draws)` | Computes the rank-normalized bulk effective sample size for estimating location summaries. / 分布中心部の推定に対する順位正規化バルク有効標本数を計算します。 |
 | `static double EffectiveSampleSize(ReadOnlyMatrixSpan<double> draws)` | Computes the effective sample size for estimating the posterior mean. / 事後平均の推定に対する有効標本数を計算します。 |
+| `static (double, double) HighestDensityInterval(ReadOnlyMatrixSpan<double> draws, double mass)` | Computes the highest density interval (HDI), the shortest interval that contains the specified probability mass of the draws pooled across all chains. / 全チェーンを統合した標本について、指定した確率質量を含む最短の区間である最高密度区間（HDI）を計算します。 |
+| `static Matrix<double> HighestDensityIntervals(ReadOnlyTensorSpan<double> draws, double mass)` | Computes the highest density interval (HDI) of every parameter in a draws tensor. / 標本テンソルのすべてのパラメータについて、最高密度区間（HDI）を計算します。 |
+| `static void HighestDensityIntervals(ReadOnlyTensorSpan<double> draws, double mass, MatrixSpan<double> destination)` | Computes the highest density interval (HDI) of every parameter in a draws tensor and writes the bounds to the destination. / 標本テンソルのすべてのパラメータについて最高密度区間（HDI）を計算し、両端を書き込み先へ書き込みます。 |
 | `static double MeanStandardError(ReadOnlyMatrixSpan<double> draws)` | Computes the Monte Carlo standard error of the sample mean, `s / √S_eff`. / 標本平均のモンテカルロ標準誤差 `s / √S_eff` を計算します。 |
 | `static double Quantile(ReadOnlyMatrixSpan<double> draws, double probability)` | Computes the sample quantile pooled across all chains using Hyndman–Fan definition 7 linear interpolation. / 全チェーンを統合した標本の分位点を Hyndman–Fan 定義 7 の線形補間で計算します。 |
 | `static double QuantileEffectiveSampleSize(ReadOnlyMatrixSpan<double> draws, double probability)` | Computes the effective sample size for estimating the quantile at the specified probability. / 指定した確率の分位点推定に対する有効標本数を計算します。 |
 | `static double QuantileStandardError(ReadOnlyMatrixSpan<double> draws, double probability)` | Computes the Monte Carlo standard error of the quantile at the specified probability. / 指定した確率の分位点に対するモンテカルロ標準誤差を計算します。 |
+| `static Vector<double> Quantiles(ReadOnlyMatrixSpan<double> draws, ReadOnlySpan<double> probabilities)` | Computes the sample quantiles pooled across all chains at multiple probabilities, sorting the draws only once. / 全チェーンを統合した標本について、複数の確率の分位点を計算します。標本の並べ替えは 1 回だけ行います。 |
+| `static Matrix<double> Quantiles(ReadOnlyTensorSpan<double> draws, ReadOnlySpan<double> probabilities)` | Computes the pooled sample quantiles of every parameter in a draws tensor at multiple probabilities. / 標本テンソルのすべてのパラメータについて、全チェーンを統合した標本の複数の確率の分位点を計算します。 |
+| `static void Quantiles(ReadOnlyMatrixSpan<double> draws, ReadOnlySpan<double> probabilities, VectorSpan<double> destination)` | Computes the sample quantiles pooled across all chains at multiple probabilities and writes them to the destination, sorting the draws only once. / 全チェーンを統合した標本について複数の確率の分位点を計算し、書き込み先へ書き込みます。標本の並べ替えは 1 回だけ行います。 |
+| `static void Quantiles(ReadOnlyTensorSpan<double> draws, ReadOnlySpan<double> probabilities, MatrixSpan<double> destination)` | Computes the pooled sample quantiles of every parameter in a draws tensor at multiple probabilities and writes them to the destination. / 標本テンソルのすべてのパラメータについて、全チェーンを統合した標本の複数の確率の分位点を計算し、書き込み先へ書き込みます。 |
 | `static double RHat(ReadOnlyMatrixSpan<double> draws)` | Computes the rank-normalized split-`R̂` convergence diagnostic. / 順位正規化した分割チェーンの収束診断 `R̂` を計算します。 |
 | `static double SplitRHat(ReadOnlyMatrixSpan<double> draws)` | Computes the classical split-`R̂` convergence diagnostic without rank normalization. / 順位正規化を行わない分割チェーンの収束診断 `R̂` を計算します。 |
 | `static double TailEffectiveSampleSize(ReadOnlyMatrixSpan<double> draws)` | Computes the tail effective sample size for estimating extreme quantiles. / 分布の裾の推定に対する裾有効標本数を計算します。 |
+
+### `enum CredibleIntervalKind`
+
+Specifies how `PosteriorSummary` computes the credible interval of each parameter. / `PosteriorSummary` が各パラメータの信用区間を計算する方法を指定します。
+
+- 継承・実装: `IComparable`, `IConvertible`, `IFormattable`, `ISpanFormattable`
+
+| 値 | 説明 |
+| --- | --- |
+| `EqualTailed` | The equal-tailed interval between the quantiles at `(1 − mass) / 2` and `(1 + mass) / 2` (`Quantiles`), with the lower probability rounded to 15 decimal places (0.025 and 0.975 for a mass of 0.95). / `(1 − mass) / 2` と `(1 + mass) / 2` の分位点を両端とする等裾区間（`Quantiles`）。下側の確率は小数点以下 15 桁に丸めます（確率質量 0.95 なら 0.025 と 0.975）。 |
+| `HighestDensity` | The highest density interval, the shortest interval containing the mass (`HighestDensityInterval`). / 確率質量を含む最短の区間である最高密度区間（`HighestDensityInterval`）。 |
+
+### `static class DrawMapping`
+
+Applies a function to every draw of a draws tensor, optionally in parallel and with an independent random stream per draw, to compute expected curves, posterior predictive draws, or pointwise log-likelihoods. / 標本テンソルのすべての標本に関数を適用し、期待値曲線・事後予測標本・点毎の対数尤度などを計算します。並列実行と、標本ごとに独立した乱数ストリームに対応します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static Tensor<double> Map<TMapping>(ReadOnlyTensorSpan<double> draws, int outputDimension, TMapping mapping, int maxDegreeOfParallelism = 1, CancellationToken cancellationToken = default)` | Maps every draw with the specified deterministic mapping and returns the outputs as a new tensor. / 指定した決定論的な写像をすべての標本に適用し、出力を新しいテンソルとして返します。 |
+| `static void Map<TMapping>(ReadOnlyTensorSpan<double> draws, TMapping mapping, TensorSpan<double> destination, int maxDegreeOfParallelism = 1, CancellationToken cancellationToken = default)` | Maps every draw with the specified deterministic mapping and writes the outputs to the destination. / 指定した決定論的な写像をすべての標本に適用し、出力を書き込み先へ書き込みます。 |
+| `static Tensor<double> Map(ReadOnlyTensorSpan<double> draws, int outputDimension, Action<ReadOnlyVectorSpan<double>, VectorSpan<double>> mapping, int maxDegreeOfParallelism = 1, CancellationToken cancellationToken = default)` | Maps every draw with the specified deterministic delegate and returns the outputs as a new tensor. / 指定した決定論的なデリゲートをすべての標本に適用し、出力を新しいテンソルとして返します。 |
+| `static void Map(ReadOnlyTensorSpan<double> draws, Action<ReadOnlyVectorSpan<double>, VectorSpan<double>> mapping, TensorSpan<double> destination, int maxDegreeOfParallelism = 1, CancellationToken cancellationToken = default)` | Maps every draw with the specified deterministic delegate and writes the outputs to the destination. / 指定した決定論的なデリゲートをすべての標本に適用し、出力を書き込み先へ書き込みます。 |
+| `static Tensor<double> MapRandom<TMapping>(ReadOnlyTensorSpan<double> draws, int outputDimension, ulong seed, TMapping mapping, int maxDegreeOfParallelism = 1, CancellationToken cancellationToken = default)` | Maps every draw with the specified random mapping and returns the outputs as a new tensor. / 乱数を用いる指定した写像をすべての標本に適用し、出力を新しいテンソルとして返します。 |
+| `static void MapRandom<TMapping>(ReadOnlyTensorSpan<double> draws, ulong seed, TMapping mapping, TensorSpan<double> destination, int maxDegreeOfParallelism = 1, CancellationToken cancellationToken = default)` | Maps every draw with the specified random mapping and writes the outputs to the destination. / 乱数を用いる指定した写像をすべての標本に適用し、出力を書き込み先へ書き込みます。 |
+| `static Tensor<double> MapRandom(ReadOnlyTensorSpan<double> draws, int outputDimension, ulong seed, Action<ReadOnlyVectorSpan<double>, IRandomSource, VectorSpan<double>> mapping, int maxDegreeOfParallelism = 1, CancellationToken cancellationToken = default)` | Maps every draw with the specified random delegate and returns the outputs as a new tensor. / 乱数を用いる指定したデリゲートをすべての標本に適用し、出力を新しいテンソルとして返します。 |
+| `static void MapRandom(ReadOnlyTensorSpan<double> draws, ulong seed, Action<ReadOnlyVectorSpan<double>, IRandomSource, VectorSpan<double>> mapping, TensorSpan<double> destination, int maxDegreeOfParallelism = 1, CancellationToken cancellationToken = default)` | Maps every draw with the specified random delegate and writes the outputs to the destination. / 乱数を用いる指定したデリゲートをすべての標本に適用し、出力を書き込み先へ書き込みます。 |
 
 ### `class EllipticalSliceSampler`
 
@@ -325,6 +363,16 @@ Represents a differentiable unnormalized log-density function on an unconstraine
 | --- | --- |
 | `double LogDensity(ReadOnlyVectorSpan<double> theta, VectorSpan<double> gradient)` | Evaluates the log-density and its gradient at the specified point. / 指定した点の対数密度と勾配を評価します。 |
 
+### `interface IDrawMapping`
+
+Represents a deterministic function that maps one draw to an output vector, applied to every draw by `DrawMapping`. / 1 つの標本を出力ベクトルへ写像する決定論的な関数を表します。`DrawMapping` がすべての標本に適用します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Map(ReadOnlyVectorSpan<double> draw, VectorSpan<double> destination)` | Computes the output for one draw. / 1 つの標本に対する出力を計算します。 |
+
 ### `interface ILogDensity`
 
 Represents an unnormalized log-density function on an unconstrained real vector space. / 制約のない実ベクトル空間上の対数密度関数を表します。
@@ -334,6 +382,43 @@ Represents an unnormalized log-density function on an unconstrained real vector 
 | メソッド | 説明 |
 | --- | --- |
 | `double LogDensity(ReadOnlyVectorSpan<double> theta)` | Evaluates the log-density at the specified point. / 指定した点の対数密度を評価します。 |
+
+### `interface IRandomDrawMapping`
+
+Represents a function that maps one draw to an output vector using random numbers, such as a posterior predictive simulation, applied to every draw by `DrawMapping`. / 事後予測シミュレーションなど、乱数を用いて 1 つの標本を出力ベクトルへ写像する関数を表します。`DrawMapping` がすべての標本に適用します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Map(ReadOnlyVectorSpan<double> draw, IRandomSource random, VectorSpan<double> destination)` | Computes the output for one draw using the specified random source. / 指定した乱数源を用いて、1 つの標本に対する出力を計算します。 |
+
+### `class IdentityBijector`
+
+Represents the identity map on `ℝⁿ`, used for the unconstrained parts of a `CompositeBijector`. / `CompositeBijector` の制約なしブロックに用いる `ℝⁿ` 上の恒等写像です。
+
+- 継承・実装: `IBijector`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `IdentityBijector(int dimension)` | Initializes a new instance of `IdentityBijector` for the specified dimension. / 指定した次元の `IdentityBijector` の新しいインスタンスを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int ConstrainedDimension { get; }` | Gets the dimension (number of coordinates) of the constrained space. / 制約付き空間の次元（成分数）を取得します。 |
+| `int UnconstrainedDimension { get; }` | Gets the dimension of the unconstrained space. / 制約のない空間の次元を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Forward(ReadOnlyVectorSpan<double> unconstrained, VectorSpan<double> constrained)` | Maps an unconstrained point to the constrained space and returns the log absolute Jacobian determinant. / 制約のない点を制約付き空間へ写像し、ヤコビアン行列式の絶対値の自然対数を返します。 |
+| `void Inverse(ReadOnlyVectorSpan<double> constrained, VectorSpan<double> unconstrained)` | Maps a constrained point back to the unconstrained space. / 制約付きの点を制約のない空間へ逆写像します。 |
+| `void PullBack(ReadOnlyVectorSpan<double> unconstrained, ReadOnlyVectorSpan<double> constrainedGradient, VectorSpan<double> unconstrainedGradient)` | Pulls a constrained-space log-density gradient back to the unconstrained space, including the Jacobian gradient term. / 制約付き空間の勾配にヤコビアン項の勾配を加えて制約のない空間へ引き戻します。 |
 
 ### `class LeaveOneOutResult`
 
@@ -365,6 +450,8 @@ Provides helpers for creating log-densities from delegates, converting between l
 | `static IDifferentiableLogDensity FromDelegate(Func<ReadOnlyVectorSpan<double>, VectorSpan<double>, double> logDensity)` | Wraps a value-and-gradient delegate as an `IDifferentiableLogDensity`. / 対数密度を返し第 2 引数へ勾配を書き込むデリゲートを `IDifferentiableLogDensity` としてラップします。 |
 | `static PotentialLogDensity<TObjective> FromPotential<TObjective>(TObjective potential)` | Wraps a differentiable potential energy objective `U(θ) = −ln π(θ)` as a log-density `ln π(θ) = −U(θ)`. / ポテンシャル `U(θ) = −ln π(θ)` を表す微分可能な目的関数を、対数密度 `ln π(θ) = −U(θ)` としてラップします。 |
 | `static double GradientError<TDensity>(TDensity density, ReadOnlySpan<double> theta)` | Compares the analytic gradient of a log-density against central finite differences. / 対数密度の解析勾配と中心差分による数値微分を比較します。 |
+| `static (VectorNode<double>, ScalarNode) RecordTransform(IBijector bijector, VectorNode<double> unconstrained)` | Records a bijector applied to an unconstrained vector node as one operation. / 制約なしベクトルノードに制約変換を適用し、1 回の演算として記録します。 |
+| `static TransformedPartNodes RecordTransformParts(CompositeBijector bijector, VectorNode<double> unconstrained)` | Records the parts of a composite bijector applied to an unconstrained vector node as one operation. / 制約なしベクトルノードに複合変換を適用し、各構成要素を 1 回の演算として記録します。 |
 | `static ScalarNode RecordTransformed(IDifferentiableLogDensity density, IBijector bijector, ReadOnlySpan<ScalarNode> unconstrained)` | Records a constrained log density and the transform's log Jacobian as one operation. / 制約付き対数密度と制約変換の対数ヤコビアンを 1 回の演算として記録します。 |
 | `static NegativeDifferentiableLogDensity<TDensity> ToDifferentiableObjective<TDensity>(TDensity density)` | Wraps a differentiable log-density as a minimization objective `−ln π(θ)` for gradient-based optimizers such as MAP estimation. / 微分可能な対数密度を、勾配法による MAP 推定などのための最小化目的関数 `−ln π(θ)` としてラップします。 |
 | `static NegativeLogDensity<TDensity> ToObjective<TDensity>(TDensity density)` | Wraps a log-density as a minimization objective `−ln π(θ)` for derivative-free optimizers. / 対数密度を最小化目的関数 `−ln π(θ)` としてラップします（勾配を使わない最適化手法向け）。 |
@@ -644,6 +731,9 @@ Represents a table of per-parameter posterior summary statistics and convergence
 | --- | --- |
 | `ParameterSummary this[int index] { get; }` | Gets the summary row for the parameter at the specified index. / 指定したインデックスのパラメータの要約行を取得します。 |
 | `int Count { get; }` | Gets the number of parameters. / パラメータ数を取得します。 |
+| `CredibleIntervalKind IntervalKind { get; }` | Gets how the credible intervals in `Intervals` are computed. / `Intervals` の信用区間の計算方法を取得します。 |
+| `double IntervalMass { get; }` | Gets the probability mass of the credible intervals in `Intervals`. / `Intervals` の信用区間に含まれる確率質量を取得します。 |
+| `IReadOnlyList<(double, double)> Intervals { get; }` | Gets the credible interval of each parameter given by `IntervalMass` and `IntervalKind`, in the same order as the rows. / `IntervalMass` と `IntervalKind` で指定した各パラメータの信用区間を、行と同じ順に取得します。 |
 | `double MaxRHat { get; }` | Gets the maximum `R̂` across all parameters, ignoring `NaN`. / 全パラメータにわたる `R̂` の最大値を取得します（`NaN` は除外）。 |
 | `double MinEffectiveSampleSize { get; }` | Gets the minimum of bulk and tail effective sample sizes across all parameters, ignoring `NaN`. / 全パラメータにわたるバルクおよび裾の有効標本数の最小値を取得します（`NaN` は除外）。 |
 
@@ -652,6 +742,7 @@ Represents a table of per-parameter posterior summary statistics and convergence
 | メソッド | 説明 |
 | --- | --- |
 | `static PosteriorSummary Compute(Tensor<double> draws, IReadOnlyList<string> names = null)` | Computes per-parameter posterior summary statistics and convergence diagnostics from the specified draws tensor. / 指定した標本テンソルからパラメータごとの事後分布要約と収束診断を計算します。 |
+| `static PosteriorSummary Compute(Tensor<double> draws, double intervalMass, CredibleIntervalKind intervalKind = CredibleIntervalKind.EqualTailed, IReadOnlyList<string> names = null)` | Computes per-parameter posterior summary statistics, convergence diagnostics, and credible intervals with the specified mass from the specified draws tensor. / 指定した標本テンソルから、パラメータごとの事後分布要約と収束診断、および指定した確率質量の信用区間を計算します。 |
 | `IEnumerator<ParameterSummary> GetEnumerator()` |  |
 | `string ToString()` | Formats the posterior summary as an aligned text table. / 事後分布の要約を列を揃えたテキスト表として書式設定します。 |
 
@@ -785,6 +876,7 @@ Represents the post-warmup draws and evaluation statistics produced by an MCMC s
 | `Vector<double> Mean()` | Computes the sample mean pooled across all chains. / 全チェーンを統合した標本の平均ベクトルを計算します。 |
 | `ReadOnlyMatrixSpan<double> Parameter(int index)` | Returns a read-only view of all draws for the specified parameter. / 指定したパラメータの標本に対する読み取り専用ビューを取得します。 |
 | `PosteriorSummary Summarize(IReadOnlyList<string> names = null)` | Computes per-parameter posterior summary statistics and convergence diagnostics. / 標本からパラメータごとの事後分布の要約統計量と収束診断を計算します。 |
+| `PosteriorSummary Summarize(double intervalMass, CredibleIntervalKind intervalKind = CredibleIntervalKind.EqualTailed, IReadOnlyList<string> names = null)` | Computes per-parameter posterior summary statistics, convergence diagnostics, and credible intervals with the specified mass. / 標本からパラメータごとの事後分布の要約統計量と収束診断、および指定した確率質量の信用区間を計算します。 |
 | `SamplingResult Transform<TBijector>(TBijector bijector)` | Maps all draws into the constrained parameter space using the specified bijector. / 指定した制約変換を用いて、すべての標本を制約付きパラメータ空間へ写像します。 |
 
 ### `class SimplexBijector`
@@ -911,6 +1003,18 @@ Wraps a constrained-space log-density with an `IBijector` to form the unconstrai
 | メソッド | 説明 |
 | --- | --- |
 | `double LogDensity(ReadOnlyVectorSpan<double> theta)` | Evaluates the log-density at the specified point. / 指定した点の対数密度を評価します。 |
+
+### `readonly struct TransformedPartNodes`
+
+Provides the constrained nodes of the parts of a `CompositeBijector` recorded by `RecordTransformParts`. / `RecordTransformParts` で記録した `CompositeBijector` の各構成要素の制約付きノードを提供します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `VectorNode<double> this[int index] { get; }` | Gets the constrained node of the specified part. / 指定した構成要素の制約付きノードを取得します。 |
+| `int Count { get; }` | Gets the number of parts. / 構成要素の数を取得します。 |
+| `ScalarNode LogJacobian { get; }` | Gets the total log Jacobian `ln\|det J_f(y)\|` of the composite bijector. / 複合変換の対数ヤコビアンの合計 `ln\|det J_f(y)\|` を取得します。 |
 
 ### `class WaicResult`
 
