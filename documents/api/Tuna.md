@@ -5,9 +5,17 @@
 ## 名前空間と公開型
 
 - [`Tuna`](#tuna) (19 型): [`ElementwiseOperationAttribute`](#class-elementwiseoperationattribute), [`FixedElementTypeOverloadsAttribute`](#class-fixedelementtypeoverloadsattribute), [`IBinaryOperator<T>`](#interface-ibinaryoperatort), [`IIndexOperator<T>`](#interface-iindexoperatort), [`IPairwiseOperator<T>`](#interface-ipairwiseoperatort), [`IStatefulBinaryOperator<T>`](#interface-istatefulbinaryoperatort), [`IStatefulIndexOperator<T>`](#interface-istatefulindexoperatort), [`IStatefulPairwiseOperator<T>`](#interface-istatefulpairwiseoperatort), [`IStatefulTensorIndexOperator<T>`](#interface-istatefultensorindexoperatort), [`IStatefulTernaryOperator<T>`](#interface-istatefulternaryoperatort), [`IStatefulUnaryOperator<T>`](#interface-istatefulunaryoperatort), [`IStatefulVectorIndexOperator<T>`](#interface-istatefulvectorindexoperatort), [`ITensorIndexOperator<T>`](#interface-itensorindexoperatort), [`ITernaryOperator<T>`](#interface-iternaryoperatort), [`IUnaryOperator<T>`](#interface-iunaryoperatort), [`IVectorIndexOperator<T>`](#interface-ivectorindexoperatort), [`InferenceOverloadsAttribute`](#class-inferenceoverloadsattribute), [`PairwiseOperationAttribute`](#class-pairwiseoperationattribute), [`XMath`](#static-class-xmath)
+- [`Tuna.Differentiation`](#tunadifferentiation) (18 型): [`CholeskyDecompositionNode`](#readonly-struct-choleskydecompositionnode), [`DifferentiableOperationContext<T>`](#readonly-ref-struct-differentiableoperationcontextt), [`IDifferentiableOperation<T>`](#interface-idifferentiableoperationt), [`LuDecompositionNode`](#readonly-struct-ludecompositionnode), [`MatrixNode<TElement>`](#readonly-struct-matrixnodetelement), [`Parameter<T>`](#class-parametert), [`ParameterSet<T>`](#class-parametersett), [`QrDecompositionNode`](#readonly-struct-qrdecompositionnode), [`ScalarNode`](#readonly-struct-scalarnode), [`ScalarSetNode<T>`](#readonly-struct-scalarsetnodet), [`SingularValueDecompositionNode`](#readonly-struct-singularvaluedecompositionnode), [`SymmetricEigenDecompositionNode`](#readonly-struct-symmetriceigendecompositionnode), [`Tape`](#class-tape), [`TensorNode<TElement>`](#readonly-struct-tensornodetelement), [`VectorNode<T>`](#readonly-struct-vectornodet), [`VectorSetNode<T>`](#readonly-struct-vectorsetnodet), [`XMathExtensions`](#static-class-xmathextensions), [`XMathSpecialExtensions`](#static-class-xmathspecialextensions)
+- [`Tuna.Integration`](#tunaintegration) (10 型): [`Cubature`](#static-class-cubature), [`IIntegrand`](#interface-iintegrand), [`IMultivariateIntegrand`](#interface-imultivariateintegrand), [`IntegrationOptions`](#class-integrationoptions), [`IntegrationResult`](#readonly-struct-integrationresult), [`IntegrationTermination`](#enum-integrationtermination), [`Quadrature`](#static-class-quadrature), [`QuasiMonteCarlo`](#static-class-quasimontecarlo), [`QuasiMonteCarloOptions`](#class-quasimontecarlooptions), [`QuasiMonteCarloResult`](#readonly-struct-quasimontecarloresult)
 - [`Tuna.LinearAlgebra`](#tunalinearalgebra) (25 型): [`BatchCholeskyDecomposition`](#class-batchcholeskydecomposition), [`Blas`](#static-class-blas), [`BlasDiagonal`](#enum-blasdiagonal), [`BlasTranspose`](#enum-blastranspose), [`BlasTriangle`](#enum-blastriangle), [`CholeskyDecomposition`](#class-choleskydecomposition), [`DenseExtensions`](#static-class-denseextensions), [`EigenDecomposition`](#class-eigendecomposition), [`LinearAlgebraSettings`](#static-class-linearalgebrasettings), [`LuDecomposition`](#class-ludecomposition), [`Matrix<TElement>`](#class-matrixtelement), [`MatrixSpan<TElement>`](#readonly-ref-struct-matrixspantelement), [`QrDecomposition`](#class-qrdecomposition), [`ReadOnlyMatrixSpan<TElement>`](#readonly-ref-struct-readonlymatrixspantelement), [`ReadOnlyTensorMatrices<TElement>`](#readonly-ref-struct-readonlytensormatricestelement), [`ReadOnlyTensorSpan<TElement>`](#readonly-ref-struct-readonlytensorspantelement), [`ReadOnlyVectorSpan<T>`](#readonly-ref-struct-readonlyvectorspant), [`SingularValueDecomposition`](#class-singularvaluedecomposition), [`SymmetricEigenDecomposition`](#class-symmetriceigendecomposition), [`Tensor<TElement>`](#class-tensortelement), [`TensorMatrices<TElement>`](#readonly-ref-struct-tensormatricestelement), [`TensorSpan<TElement>`](#readonly-ref-struct-tensorspantelement), [`TwoStageReduction`](#enum-twostagereduction), [`Vector<T>`](#class-vectort), [`VectorSpan<T>`](#readonly-ref-struct-vectorspant)
+- [`Tuna.Optimization`](#tunaoptimization) (6 型): [`FiniteDifferenceGradient`](#class-finitedifferencegradient), [`GradientCheck`](#static-class-gradientcheck), [`IDifferentiableObjectiveFunction`](#interface-idifferentiableobjectivefunction), [`IObjectiveFunction`](#interface-iobjectivefunction), [`MinimizationResult`](#class-minimizationresult), [`MinimizationTermination`](#enum-minimizationtermination)
+- [`Tuna.Optimization.Gradient`](#tunaoptimizationgradient) (5 型): [`Lbfgs`](#class-lbfgs), [`LbfgsB`](#class-lbfgsb), [`LbfgsBOptions`](#class-lbfgsboptions), [`LbfgsOptions`](#class-lbfgsoptions), [`LineSearchMinimizer`](#abstract-class-linesearchminimizer)
+- [`Tuna.Optimization.Proximal`](#tunaoptimizationproximal) (20 型): [`Admm`](#class-admm), [`AdmmOptions`](#class-admmoptions), [`AdmmResult`](#class-admmresult), [`BoxConstraint`](#class-boxconstraint), [`ElasticNetPenalty`](#class-elasticnetpenalty), [`Fista`](#class-fista), [`FistaOptions`](#class-fistaoptions), [`GroupLassoPenalty`](#class-grouplassopenalty), [`IAdmmSubproblem`](#interface-iadmmsubproblem), [`IProximalOperator`](#interface-iproximaloperator), [`L1BallConstraint`](#class-l1ballconstraint), [`L1Penalty`](#class-l1penalty), [`L2BallConstraint`](#class-l2ballconstraint), [`L2NormPenalty`](#class-l2normpenalty), [`LeastSquaresObjective`](#class-leastsquaresobjective), [`NonNegativeConstraint`](#class-nonnegativeconstraint), [`QuadraticAdmmSubproblem`](#class-quadraticadmmsubproblem), [`QuadraticObjective`](#class-quadraticobjective), [`SimplexConstraint`](#class-simplexconstraint), [`ZeroFunction`](#class-zerofunction)
+- [`Tuna.Optimization.Stochastic`](#tunaoptimizationstochastic) (27 型): [`AdaGrad`](#class-adagrad), [`AdaGrad<T>`](#class-adagradt), [`AdaGradOptions`](#class-adagradoptions), [`AdaMax`](#class-adamax), [`AdaMax<T>`](#class-adamaxt), [`AdaMaxOptions`](#class-adamaxoptions), [`Adam`](#class-adam), [`Adam<T>`](#class-adamt), [`AdamOptions`](#class-adamoptions), [`CosineAnnealingSchedule`](#class-cosineannealingschedule), [`ExponentialDecaySchedule`](#class-exponentialdecayschedule), [`ILearningRateSchedule`](#interface-ilearningrateschedule), [`InverseTimeDecaySchedule`](#class-inversetimedecayschedule), [`LinearWarmupSchedule`](#class-linearwarmupschedule), [`NAdam`](#class-nadam), [`NAdam<T>`](#class-nadamt), [`NAdamOptions`](#class-nadamoptions), [`RmsProp`](#class-rmsprop), [`RmsProp<T>`](#class-rmspropt), [`RmsPropOptions`](#class-rmspropoptions), [`StepDecaySchedule`](#class-stepdecayschedule), [`StochasticGradientDescent`](#class-stochasticgradientdescent), [`StochasticGradientDescent<T>`](#class-stochasticgradientdescentt), [`StochasticGradientDescentOptions`](#class-stochasticgradientdescentoptions), [`StochasticGradientOptimizer`](#abstract-class-stochasticgradientoptimizer), [`StochasticGradientOptimizer<T>`](#abstract-class-stochasticgradientoptimizert), [`StochasticGradientOptions`](#abstract-class-stochasticgradientoptions)
 - [`Tuna.QuasiRandom`](#tunaquasirandom) (2 型): [`IPointSequence`](#interface-ipointsequence), [`SobolSequence`](#class-sobolsequence)
 - [`Tuna.RandomSource`](#tunarandomsource) (9 型): [`BoundedCompositionSampler`](#class-boundedcompositionsampler), [`IRandomSource`](#interface-irandomsource), [`Pcg64DxsmRandom`](#class-pcg64dxsmrandom), [`Pcg64DxsmState`](#readonly-struct-pcg64dxsmstate), [`Philox4x32Block`](#readonly-struct-philox4x32block), [`Philox4x32Random`](#class-philox4x32random), [`Philox4x32State`](#readonly-struct-philox4x32state), [`RandomGenerator`](#abstract-class-randomgenerator), [`RandomSourceExtensions`](#static-class-randomsourceextensions)
+- [`Tuna.SignalProcessing`](#tunasignalprocessing) (17 型): [`ContinuousWavelet`](#abstract-class-continuouswavelet), [`ConvolutionMethod`](#enum-convolutionmethod), [`ConvolutionMode`](#enum-convolutionmode), [`DiscreteWavelet`](#class-discretewavelet), [`Fourier`](#static-class-fourier), [`FourierNormalization`](#enum-fouriernormalization), [`FourierPlan`](#class-fourierplan), [`RealFourierPlan`](#class-realfourierplan), [`WaveletBoundary`](#enum-waveletboundary), [`WaveletDecomposition`](#class-waveletdecomposition), [`WaveletDecomposition2D`](#class-waveletdecomposition2d), [`WaveletPacketTree`](#class-waveletpackettree), [`WaveletPadding`](#enum-waveletpadding), [`WaveletShrinkage`](#enum-waveletshrinkage), [`WaveletThresholdRule`](#enum-waveletthresholdrule), [`Wavelets`](#static-class-wavelets), [`XMathExtensions`](#static-class-xmathextensions-1)
+- [`Tuna.Statistics.Distributions`](#tunastatisticsdistributions) (43 型): [`BernoulliDistribution`](#readonly-struct-bernoullidistribution), [`BetaDistribution`](#readonly-struct-betadistribution), [`BinomialDistribution`](#readonly-struct-binomialdistribution), [`CategoricalDistribution`](#class-categoricaldistribution), [`CauchyDistribution`](#readonly-struct-cauchydistribution), [`ChiSquaredDistribution`](#readonly-struct-chisquareddistribution), [`DirichletDistribution`](#class-dirichletdistribution), [`DirichletMultinomialDistribution`](#class-dirichletmultinomialdistribution), [`DiscreteUniformDistribution`](#readonly-struct-discreteuniformdistribution), [`DistributionParameterOutOfRangeException`](#class-distributionparameteroutofrangeexception), [`ExponentialDistribution`](#readonly-struct-exponentialdistribution), [`FDistribution`](#readonly-struct-fdistribution), [`GammaDistribution`](#readonly-struct-gammadistribution), [`GeometricDistribution`](#readonly-struct-geometricdistribution), [`GumbelDistribution`](#readonly-struct-gumbeldistribution), [`IContinuousDistribution`](#interface-icontinuousdistribution), [`IDiscreteDistribution`](#interface-idiscretedistribution), [`IMatrixContinuousDistribution`](#interface-imatrixcontinuousdistribution), [`IMultivariateContinuousDistribution`](#interface-imultivariatecontinuousdistribution), [`IMultivariateDiscreteDistribution`](#interface-imultivariatediscretedistribution), [`IUnivariateDistribution<TValue>`](#interface-iunivariatedistributiontvalue), [`InverseGammaDistribution`](#readonly-struct-inversegammadistribution), [`InverseWishartDistribution`](#class-inversewishartdistribution), [`LaplaceDistribution`](#readonly-struct-laplacedistribution), [`LkjCorrelationDistribution`](#class-lkjcorrelationdistribution), [`LocationScaleDistribution<TDistribution>`](#readonly-struct-locationscaledistributiontdistribution), [`LogNormalDistribution`](#readonly-struct-lognormaldistribution), [`LogisticDistribution`](#readonly-struct-logisticdistribution), [`MatrixNormalDistribution`](#class-matrixnormaldistribution), [`MultinomialDistribution`](#class-multinomialdistribution), [`MultivariateDistributionExtensions`](#static-class-multivariatedistributionextensions), [`MultivariateNormalDistribution`](#class-multivariatenormaldistribution), [`MultivariateStudentTDistribution`](#class-multivariatestudenttdistribution), [`NegativeBinomialDistribution`](#readonly-struct-negativebinomialdistribution), [`NegativeMultinomialDistribution`](#class-negativemultinomialdistribution), [`NormalDistribution`](#readonly-struct-normaldistribution), [`PoissonDistribution`](#readonly-struct-poissondistribution), [`ScalarSet<T>`](#readonly-ref-struct-scalarsett), [`StudentTDistribution`](#readonly-struct-studenttdistribution), [`TruncatedDistribution<TDistribution>`](#readonly-struct-truncateddistributiontdistribution), [`UniformDistribution`](#readonly-struct-uniformdistribution), [`WeibullDistribution`](#readonly-struct-weibulldistribution), [`WishartDistribution`](#class-wishartdistribution)
 
 ## Tuna
 
@@ -1223,6 +1231,721 @@ Provides real and complex special mathematical functions, including gamma, beta,
 | `static double Zeta(double s)` | Computes the Riemann zeta function `ζ(s)`. / リーマンゼータ関数 `ζ(s)` を計算します。 |
 | `static double ZetaMinusOne(double s)` | Computes `ζ(s) - 1` without cancellation for large `s`. / 大きな `s` での桁落ちを避けて `ζ(s) - 1` を計算します。 |
 
+## Tuna.Differentiation
+
+### `readonly struct CholeskyDecompositionNode`
+
+Represents a Cholesky decomposition `A = LLᵀ` of a symmetric positive-definite matrix recorded on a `Tape`. / `Tape` に記録された対称正定値行列のコレスキー分解 `A = LLᵀ` を表すノードです。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `MatrixNode<double> L { get; }` | Gets the lower-triangular Cholesky factor `L` with positive diagonal entries. / 対角成分が正の下三角因子 `L` の行列ノードを取得します。 |
+| `ScalarNode LogDeterminant { get; }` | Gets the natural logarithm of the determinant, `ln det A = 2 Σ ln lᵢᵢ`. / 行列式の自然対数 `ln det A = 2 Σ ln lᵢᵢ` を取得します。 |
+| `int Order { get; }` | Gets the order `n` of the factored matrix. / 分解対象の行列の次数 `n` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static CholeskyDecompositionNode Compute(MatrixNode<double> a)` | Computes the Cholesky decomposition of a symmetric positive-definite matrix node. / 対称正定値行列ノードのコレスキー分解を計算します。 |
+| `ScalarNode InverseQuadraticForm(VectorNode<double> x)` | Computes the inverse quadratic form `xᵀA⁻¹x = ‖L⁻¹x‖²`. / 二次形式 `xᵀA⁻¹x = ‖L⁻¹x‖²` を計算します。 |
+| `VectorNode<double> Solve(VectorNode<double> b)` | Solves the linear system `Ax = b` for a single right-hand side vector. / 単一右辺の連立一次方程式 `Ax = b` を解きます。 |
+| `MatrixNode<double> Solve(MatrixNode<double> b)` | Solves the linear system `AX = B` for multiple right-hand sides. / 複数右辺の連立一次方程式 `AX = B` を解きます。 |
+| `static bool TryCompute(MatrixNode<double> a, out CholeskyDecompositionNode result)` | Attempts to compute the Cholesky decomposition of a symmetric matrix node. / 対称行列ノードのコレスキー分解を試みます。 |
+
+### `readonly ref struct DifferentiableOperationContext<T>`
+
+Provides values, gradients, and tape-owned storage during a user operation callback. / 利用者定義演算のコールバック中に、値、勾配、およびテープ所有の保存領域を提供します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `ReadOnlyMatrixSpan<T> this[int index] { get; }` | Gets the input value as a matrix view. / 指定した入力値を行列ビューとして取得します。 |
+| `int Count { get; }` | Gets the number of inputs. / 入力の個数を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Span<T> AllocateSaved(int length)` | Allocates a tape-owned buffer for values needed by the pullback. / 逆伝播に必要な値を保存するテープ所有の領域を確保します。 |
+| `MatrixSpan<T> GetGradient(int index)` | Gets a writable view for accumulating contributions to the specified input gradient. / 指定した入力の勾配に寄与を加算するための書き込み可能なビューを取得します。 |
+| `ReadOnlySpan<T> GetSaved(int index)` | Reads a buffer saved by this operation's forward callback. / この演算の順伝播で保存した領域を読み取ります。 |
+| `bool RequiresGradient(int index)` | Determines whether the specified input requires a gradient. / 指定した入力が勾配を必要とするかどうかを判定します。 |
+
+### `interface IDifferentiableOperation<T>`
+
+Defines the forward evaluation and pullback of an array operation. / 配列演算の順伝播と逆伝播を定義します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Forward(DifferentiableOperationContext<T> context, MatrixSpan<T> destination)` | Computes all output elements from the input values. / 入力値から出力の全要素を計算します。 |
+| `void PullBack(DifferentiableOperationContext<T> context, ReadOnlyMatrixSpan<T> output, ReadOnlyMatrixSpan<T> outputGradient)` | Accumulates contributions to input gradients from the output adjoint. / 出力の随伴から求めた寄与を、勾配が必要な入力に加算します。 |
+
+### `readonly struct LuDecompositionNode`
+
+Represents a partially pivoted LU decomposition `PA = LU` recorded on a `Tape`. / `Tape` に記録された部分ピボット付き LU 分解 `PA = LU` を表すノードです。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int DeterminantSign { get; }` | Gets the sign of the determinant (`1`, `-1`, or `0` if singular; non-differentiable). / 行列式の符号（`1`、`-1`、特異の場合は `0`。微分対象外）を取得します。 |
+| `bool IsSingular { get; }` | Gets a value indicating whether an exact zero pivot was encountered during factorization. / 分解の途中でピボットが厳密に 0 になった（特異である）かどうかを取得します。 |
+| `ScalarNode LogAbsDeterminant { get; }` | Gets the natural logarithm of the absolute value of the determinant, `ln \|det A\|`. / 行列式の絶対値の自然対数 `ln \|det A\|` を取得します。 |
+| `int Order { get; }` | Gets the order `n` of the factored matrix. / 分解対象の行列の次数 `n` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static LuDecompositionNode Compute(MatrixNode<double> a)` | Computes the LU decomposition of a square matrix node. / 正方行列ノードの LU 分解を計算します。 |
+| `VectorNode<double> Solve(VectorNode<double> b)` | Solves the linear system `Ax = b` for a single right-hand side vector. / 単一右辺の連立一次方程式 `Ax = b` を解きます。 |
+| `MatrixNode<double> Solve(MatrixNode<double> b)` | Solves the linear system `AX = B` for multiple right-hand sides. / 複数右辺の連立一次方程式 `AX = B` を解きます。 |
+| `VectorNode<double> SolveTransposed(VectorNode<double> b)` | Solves the transposed linear system `Aᵀx = b` for a single right-hand side vector. / 転置された単一右辺の連立一次方程式 `Aᵀx = b` を解きます。 |
+| `MatrixNode<double> SolveTransposed(MatrixNode<double> b)` | Solves the transposed linear system `AᵀX = B` for multiple right-hand sides. / 転置された複数右辺の連立一次方程式 `AᵀX = B` を解きます。 |
+
+### `readonly struct MatrixNode<TElement>`
+
+Represents a matrix node for reverse-mode automatic differentiation. / 逆モード自動微分の行列ノードを表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `MatrixNode<TElement> this[Range rows, Range columns] { get; }` | Gets a zero-copy submatrix view over the specified row and column ranges. / 指定した行範囲と列範囲の部分行列ビューをコピーなしで取得します。 |
+| `int Columns { get; }` | Gets the number of columns in the matrix. / 行列の列数を取得します。 |
+| `bool RequiresGradient { get; }` | Gets a value indicating whether this node depends on any differentiable leaf or `Parameter`. / このノードが微分対象の葉または `Parameter` に依存しているかどうかを示す値を取得します。 |
+| `int Rows { get; }` | Gets the number of rows in the matrix. / 行列の行数を取得します。 |
+| `MatrixNode<TElement> T { get; }` | Gets a zero-copy transposed view `Aᵀ`. / 転置 `Aᵀ` のビューをコピーなしで取得します。 |
+| `ReadOnlyMatrixSpan<TElement> Value { get; }` | Gets a read-only view of the node's values. / ノードの値の読み取り専用ビューを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `TensorNode<TElement> Broadcast(int count)` | Repeats the matrix along the third axis without copying its values. / 行列の値をコピーせず、第 3 軸に沿って繰り返します。 |
+| `static MatrixNode<TElement> Record<TOperation>(TOperation operation, ReadOnlySpan<MatrixNode<TElement>> inputs, int rows, int columns)` | Records a user operation on the tape shared by its matrix inputs. / 行列入力が共有するテープに利用者定義演算を記録します。 |
+
+**演算子**
+
+`MatrixNode<TElement> operator +(MatrixNode<TElement> x, MatrixNode<TElement> y)` / `MatrixNode<TElement> operator +(MatrixNode<TElement> x, ScalarNode s)` / `MatrixNode<TElement> operator +(ScalarNode s, MatrixNode<TElement> x)` / `MatrixNode<TElement> operator /(MatrixNode<TElement> x, ScalarNode s)` / `MatrixNode<TElement> operator *(MatrixNode<TElement> a, MatrixNode<TElement> b)` / `MatrixNode<TElement> operator *(MatrixNode<TElement> x, ScalarNode s)` / `MatrixNode<TElement> operator *(ScalarNode s, MatrixNode<TElement> x)` / `MatrixNode<TElement> operator -(MatrixNode<TElement> x, MatrixNode<TElement> y)` / `MatrixNode<TElement> operator -(MatrixNode<TElement> x, ScalarNode s)` / `MatrixNode<TElement> operator -(ScalarNode s, MatrixNode<TElement> x)` / `MatrixNode<TElement> operator -(MatrixNode<TElement> x)`
+
+### `class Parameter<T>`
+
+Represents persistent learnable parameter storage (value and gradient buffers) that outlives a `Tape`. / `Tape` の寿命を超えて保持される学習パラメーター（値および勾配バッファ）を表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Columns { get; }` | Gets the number of columns (1 for a vector). / 列数（ベクトルの場合は 1）を取得します。 |
+| `Span<T> Gradient { get; }` | Gets a span over the accumulated gradients in column-major order. / 逆伝播で加算された勾配へのスパン（列優先）を取得します。 |
+| `int Length { get; }` | Gets the total number of elements. / 総要素数を取得します。 |
+| `int MatrixCount { get; }` | Gets the number of matrices along the third axis, or 1 for vectors and matrices. / 第3軸の行列数を取得します。ベクトルと行列の場合は1です。 |
+| `int Rank { get; }` | Gets the rank of the parameter (1 for a vector, 2 for a matrix, 3 for a tensor). / パラメーターの次元数（ベクトルは1、行列は2、テンソルは3）を取得します。 |
+| `int Rows { get; }` | Gets the number of rows (equal to the element count for a vector). / 行数（ベクトルの場合は要素数）を取得します。 |
+| `Span<T> Value { get; }` | Gets a span over the parameter values in column-major order. / 列優先で格納された値へのスパンを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `MatrixSpan<T> AsMatrixSpan()` | Returns a zero-copy matrix view over `Value` for a rank-2 parameter. / 2 階（行列）パラメーターの `Value` に対するコピーなしの行列ビューを返します。 |
+| `TensorSpan<T> AsTensorSpan()` | Returns a zero-copy tensor view over `Value` for a rank-3 parameter. / 3 階（テンソル）パラメーターの `Value` に対するコピーなしのテンソルビューを返します。 |
+| `VectorSpan<T> AsVectorSpan()` | Returns a zero-copy vector view over `Value` for a rank-1 parameter. / 1 階（ベクトル）パラメーターの `Value` に対するコピーなしのベクトルビューを返します。 |
+| `static Parameter<T> Matrix(int rows, int columns)` | Creates a matrix parameter initialized to zeros. / 0 で初期化された行列型の学習パラメーターを作成します。 |
+| `static Parameter<T> Tensor(int rows, int columns, int matrixCount)` | Creates a three-dimensional parameter initialized to zeros. / 0 で初期化された3階テンソルの学習パラメーターを作成します。 |
+| `static Parameter<T> Vector(int length)` | Creates a vector parameter initialized to zeros. / 0 で初期化されたベクトル型の学習パラメーターを作成します。 |
+| `void ZeroGradient()` | Clears all gradient entries to zero. / 勾配のすべての要素を 0 にリセットします。 |
+
+### `class ParameterSet<T>`
+
+Represents an ordered collection of distinct `Parameter` instances. / 重複しない複数の `Parameter` を順序付きで保持するコレクションを表します。
+
+- 継承・実装: `IEnumerable`, `IEnumerable<Parameter<T>>`, `IReadOnlyCollection<Parameter<T>>`, `IReadOnlyList<Parameter<T>>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `ParameterSet(ReadOnlySpan<Parameter<T>> parameters)` | Initializes a new `ParameterSet` containing the specified parameters in order. / 指定したパラメーターをその順序で保持する `ParameterSet` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `Parameter<T> this[int index] { get; }` | Gets the parameter at the specified index. / 指定したインデックスにあるパラメーターを取得します。 |
+| `int Count { get; }` | Gets the number of parameters in the set. / 含まれるパラメーターの個数を取得します。 |
+| `long Length { get; }` | Gets the total number of scalar elements across all parameters. / すべてのパラメーターの総要素数を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `IEnumerator<Parameter<T>> GetEnumerator()` | Returns an enumerator that iterates through the parameters in order. / パラメーターを順に反復処理する列挙子を返します。 |
+| `void ZeroGradients()` | Clears the gradients of all parameters in the set to zero. / すべてのパラメーターの勾配を 0 にリセットします。 |
+
+### `readonly struct QrDecompositionNode`
+
+Represents a thin QR decomposition `A = QR` recorded on a `Tape`. / `Tape` に記録された薄い QR 分解 `A = QR` を表すノードです。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Columns { get; }` | Gets the column count `n` of the factored matrix. / 元の行列の列数 `n` を取得します。 |
+| `MatrixNode<double> Q { get; }` | Gets the `m × min(m, n)` matrix `Q` with orthonormal columns. / 正規直交列を持つ `m × min(m, n)` 行列 `Q` のノードを取得します。 |
+| `MatrixNode<double> R { get; }` | Gets the `min(m, n) × n` upper-trapezoidal matrix `R`. / `min(m, n) × n` の上台形行列 `R` のノードを取得します。 |
+| `int Rows { get; }` | Gets the row count `m` of the factored matrix. / 元の行列の行数 `m` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static QrDecompositionNode Compute(MatrixNode<double> a)` | Computes the thin QR decomposition of a matrix node. / 行列ノードの薄い QR 分解を計算します。 |
+
+### `readonly struct ScalarNode`
+
+Represents a scalar node for reverse-mode automatic differentiation. A node without an associated `Tape` is an unrecorded constant. / 逆モード自動微分のスカラーノードを表します。`Tape` に属さない値は記録されない定数として扱われます。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `bool RequiresGradient { get; }` | Gets a value indicating whether this node depends on any differentiable leaf. / このノードが微分対象の葉に依存しているかどうかを示す値を取得します。 |
+| `double Value { get; }` | Gets the scalar value of the node. / ノードのスカラー値を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static ScalarNode Record(double value, ReadOnlySpan<(ScalarNode, double)> inputs)` | Records a custom scalar operation with user-supplied local derivatives. / ユーザー定義のスカラー演算と局所微分をテープに記録します。 |
+
+**演算子**
+
+`ScalarNode operator +(ScalarNode left, ScalarNode right)` / `ScalarNode operator /(ScalarNode left, ScalarNode right)` / `bool operator >(ScalarNode left, ScalarNode right)` / `bool operator >=(ScalarNode left, ScalarNode right)` / `implicit operator ScalarNode(double value)` / `bool operator <(ScalarNode left, ScalarNode right)` / `bool operator <=(ScalarNode left, ScalarNode right)` / `ScalarNode operator *(ScalarNode left, ScalarNode right)` / `ScalarNode operator -(ScalarNode left, ScalarNode right)` / `ScalarNode operator -(ScalarNode operand)`
+
+### `readonly struct ScalarSetNode<T>`
+
+Represents a shared scalar or a vector containing one scalar per point. / 全点で共通のスカラー、または点ごとのスカラーを格納するベクトルを表します。
+
+**演算子**
+
+`implicit operator ScalarSetNode<T>(ScalarNode value)` / `implicit operator ScalarSetNode<T>(T value)` / `implicit operator ScalarSetNode<T>(VectorNode<T> value)`
+
+### `readonly struct SingularValueDecompositionNode`
+
+Represents a thin singular value decomposition `A = UΣVᵀ` recorded on a `Tape`. / `Tape` に記録された薄い特異値分解 `A = UΣVᵀ` を表すノードです。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Columns { get; }` | Gets the column count `n` of the factored matrix. / 元の行列の列数 `n` を取得します。 |
+| `int Rows { get; }` | Gets the row count `m` of the factored matrix. / 元の行列の行数 `m` を取得します。 |
+| `MatrixNode<double> U { get; }` | Gets the `m × min(m, n)` matrix `U` whose columns are the left singular vectors. / 左特異ベクトルを列とする `m × min(m, n)` 行列 `U` のノードを取得します。 |
+| `MatrixNode<double> V { get; }` | Gets the `n × min(m, n)` matrix `V` whose columns are the right singular vectors. / 右特異ベクトルを列とする `n × min(m, n)` 行列 `V` のノードを取得します。 |
+| `VectorNode<double> Values { get; }` | Gets the non-negative singular values in descending order. / 降順かつ非負の特異値のベクトルノードを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static SingularValueDecompositionNode Compute(MatrixNode<double> a)` | Computes the thin singular value decomposition of a matrix node. / 行列ノードの薄い特異値分解を計算します。 |
+| `MatrixNode<double> PseudoInverse(double? tolerance = default)` | Returns the Moore–Penrose pseudoinverse computed with the retained singular values. / 保持した特異値を使ってムーア・ペンローズ疑似逆行列を求めます。 |
+| `VectorNode<double> Solve(VectorNode<double> b, double? tolerance = default)` | Returns the minimum-norm least-squares solution for a vector right-hand side. / ベクトル右辺に対して、最小二乗解のうちノルムが最小の解を返します。 |
+| `MatrixNode<double> Solve(MatrixNode<double> b, double? tolerance = default)` | Returns the minimum-norm least-squares solutions for the columns of a matrix right-hand side. / 右辺行列の列ごとに、最小二乗解のうちノルムが最小の解を返します。 |
+
+### `readonly struct SymmetricEigenDecompositionNode`
+
+Represents an eigendecomposition `A = VΛVᵀ` of a real symmetric matrix recorded on a `Tape`. / `Tape` に記録された実対称行列の固有値分解 `A = VΛVᵀ` を表すノードです。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Order { get; }` | Gets the order `n` of the factored matrix. / 分解対象の行列の次数 `n` を取得します。 |
+| `VectorNode<double> Values { get; }` | Gets the eigenvalues in ascending order. / 昇順に並んだ固有値のベクトルノードを取得します。 |
+| `MatrixNode<double> Vectors { get; }` | Gets the orthogonal matrix `V` whose columns are the eigenvectors. / 固有ベクトルを列とする直交行列 `V` のノードを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static SymmetricEigenDecompositionNode Compute(MatrixNode<double> a)` | Computes the eigendecomposition of a real symmetric matrix node. / 実対称行列ノードの固有値分解を計算します。 |
+
+### `class Tape`
+
+Records operations for reverse-mode automatic differentiation. / 逆モード自動微分のために演算を記録するテープを表します。
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `Tape()` | Initializes a new empty automatic differentiation tape. / 空の自動微分テープを初期化します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `VectorNode<T> Apply<T, TOperation>(TOperation operation, ReadOnlySpan<VectorNode<T>> inputs, int length)` | Applies a user operation and returns a vector node of the specified length. / 利用者定義演算を適用し、指定した長さのベクトルノードを返します。 |
+| `MatrixNode<T> Apply<T, TOperation>(TOperation operation, ReadOnlySpan<MatrixNode<T>> inputs, int rows, int columns)` | Applies a user operation and returns a matrix node of the specified shape. / 利用者定義演算を適用し、指定した形状の行列ノードを返します。 |
+| `void Backward(ScalarNode output)` | Runs reverse-mode backpropagation starting from `output` with an initial adjoint of 1. / `output` の随伴を 1 として逆伝播を実行します。 |
+| `VectorNode<T> Constant<T>(ReadOnlyVectorSpan<T> values)  (+2 overloads)` | Creates a non-differentiable constant vector node by copying the specified span into the tape. / 指定したスパンをテープにコピーして定数ベクトルノードを作成します。 |
+| `MatrixNode<T> Constant<T>(ReadOnlyMatrixSpan<T> values)  (+2 overloads)` | Creates a non-differentiable constant matrix node by copying the specified span into the tape. / 指定したスパンをテープにコピーして定数行列ノードを作成します。 |
+| `TensorNode<T> Constant<T>(ReadOnlyTensorSpan<T> values)  (+2 overloads)` | Creates a constant tensor node by copying the view into the tape. / テンソルビューをテープにコピーして定数ノードを作成します。 |
+| `MatrixNode<T> ConstantMatrix<T>(Parameter<T> parameter)` | Creates a non-differentiable constant matrix node referencing the values of a `Parameter` without copying. / 行列の学習パラメーター `Parameter` を定数としてコピーせずに参照するノードを作成します。 |
+| `TensorNode<T> ConstantTensor<T>(Parameter<T> parameter)` | References the values of a rank-three parameter as a constant node. / 3 階テンソルの学習パラメーターの値を定数ノードとして参照します。 |
+| `VectorNode<T> ConstantVector<T>(Parameter<T> parameter)` | Creates a non-differentiable constant vector node referencing the values of a `Parameter` without copying. / ベクトルの学習パラメーター `Parameter` を定数としてコピーせずに参照するノードを作成します。 |
+| `ReadOnlyVectorSpan<T> GetGradient<T>(VectorNode<T> node)` | Gets a read-only view of the gradient of the specified vector node after `Backward`. / `Backward` 実行後の指定したベクトルノードの勾配を読み取り専用ビューとして取得します。 |
+| `ReadOnlyMatrixSpan<T> GetGradient<T>(MatrixNode<T> node)` | Gets a read-only view of the gradient of the specified matrix node after `Backward`. / `Backward` 実行後の指定した行列ノードの勾配を読み取り専用ビューとして取得します。 |
+| `double GetGradient(ScalarNode node)` | Gets the gradient of the specified scalar node computed by `Backward`. / `Backward` 実行後の指定したスカラーノードの勾配を取得します。 |
+| `ReadOnlyTensorSpan<T> GetGradient<T>(TensorNode<T> node)` | Gets a read-only gradient view after backpropagation. / 逆伝播後の勾配を読み取り専用ビューとして取得します。 |
+| `double Gradient(ScalarNode output, VectorSpan<double> gradient)` | Runs backpropagation from `output` and writes the flattened leaf gradients to `gradient`. / `output` から逆伝播を実行し、すべての葉の勾配を `gradient` に書き込みます。 |
+| `double Gradient<T>(ScalarNode output, VectorNode<T> node, VectorSpan<T> gradient)` | Runs backpropagation from `output` and writes the gradient of `node` to `gradient`. / `output` から逆伝播を実行し、`node` の勾配を `gradient` に書き込みます。 |
+| `double Gradient<T>(ScalarNode output, MatrixNode<T> node, MatrixSpan<T> gradient)` | Runs backpropagation from `output` and writes the gradient of `node` to `gradient`. / `output` から逆伝播を実行し、`node` の勾配を `gradient` に書き込みます。 |
+| `double Gradient<T>(ScalarNode output, TensorNode<T> node, TensorSpan<T> gradient)` | Runs backpropagation and copies the gradient of the tensor node into the destination. / 逆伝播を実行し、テンソルノードの勾配を出力先にコピーします。 |
+| `VectorNode<T> Leaf<T>(ReadOnlyVectorSpan<T> values)  (+2 overloads)` | Creates a differentiable vector leaf node by copying the specified values into the tape. / 指定した値をテープにコピーして、微分可能なベクトルの葉ノードを作成します。 |
+| `MatrixNode<T> Leaf<T>(ReadOnlyMatrixSpan<T> values)  (+2 overloads)` | Creates a differentiable matrix leaf node by copying the specified values into the tape. / 指定した値をテープにコピーして、微分可能な行列の葉ノードを作成します。 |
+| `ScalarNode Leaf(double value)` | Creates a differentiable scalar leaf node with the specified value. / 指定した値を持つ微分可能なスカラーの葉ノードを作成します。 |
+| `TensorNode<T> Leaf<T>(ReadOnlyTensorSpan<T> values)  (+2 overloads)` | Creates a differentiable tensor leaf by copying the view into the tape. / テンソルビューをテープにコピーして微分対象の葉を作成します。 |
+| `ReadOnlySpan<ScalarNode> Leaves(ReadOnlyVectorSpan<double> values)` | Creates scalar leaf nodes in order for each element of the specified vector. / 指定したベクトルの各要素から、順にスカラーの葉ノードを作成します。 |
+| `void Reset()` | Discards the current recording and prepares the tape for reuse. / 現在の記録を破棄し、次の計算で再利用できる状態に戻します。 |
+| `MatrixNode<T> UseMatrix<T>(Parameter<T> parameter)` | Attaches a matrix `Parameter` to the current recording as a differentiable node without copying. / 行列の学習パラメーター `Parameter` をコピーせずに現在の記録へ参加させます。 |
+| `TensorNode<T> UseTensor<T>(Parameter<T> parameter)` | Attaches a rank-three parameter to the tape without copying its values or gradients. / 値と勾配をコピーせずに、3 階テンソルの学習パラメーターをテープへ参加させます。 |
+| `VectorNode<T> UseVector<T>(Parameter<T> parameter)` | Attaches a vector `Parameter` to the current recording as a differentiable node without copying. / ベクトルの学習パラメーター `Parameter` をコピーせずに現在の記録へ参加させます。 |
+
+### `readonly struct TensorNode<TElement>`
+
+Represents a three-dimensional tensor in a reverse-mode recording. / 逆モード自動微分の記録に属する3階テンソルを表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `TensorNode<TElement> this[Range rows, Range columns, Range matrices] { get; }` | Gets a zero-copy view over the specified ranges. / 指定した範囲のビューをコピーなしで取得します。 |
+| `int Columns { get; }` | Gets the column count of each matrix. / 各行列の列数を取得します。 |
+| `int MatrixCount { get; }` | Gets the number of matrices along the last axis. / 最後の軸の行列数を取得します。 |
+| `bool RequiresGradient { get; }` | Gets whether the node depends on a differentiable leaf or parameter. / ノードが微分対象の葉またはパラメーターに依存しているかどうかを取得します。 |
+| `int Rows { get; }` | Gets the row count of each matrix. / 各行列の行数を取得します。 |
+| `TensorNode<TElement> T { get; }` | Gets a zero-copy view that transposes each matrix. / 各行列を転置したコピーなしのビューを取得します。 |
+| `ReadOnlyTensorSpan<TElement> Value { get; }` | Gets a read-only view of the recorded values. / 記録された値の読み取り専用ビューを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `MatrixNode<TElement> GetMatrix(int index)` | Gets a differentiable view of one matrix without copying. / 指定した行列を微分可能なビューとしてコピーなしで取得します。 |
+| `static TensorNode<TElement> Record<TOperation>(TOperation operation, ReadOnlySpan<MatrixNode<TElement>> inputs, int rows, int columns, int matrixCount)` | Records a user operation with a tensor result. / テンソルを返す利用者定義演算を記録します。 |
+| `MatrixNode<TElement> ToMatrix()` | Places the matrices side by side in a column-major matrix node. / 各行列を横に並べた列優先の行列ノードを返します。 |
+
+**演算子**
+
+`TensorNode<TElement> operator *(TensorNode<TElement> a, TensorNode<TElement> b)`
+
+### `readonly struct VectorNode<T>`
+
+Represents a vector node for reverse-mode automatic differentiation. / 逆モード自動微分のベクトルノードを表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `VectorNode<T> this[Range range] { get; }` | Gets a zero-copy subvector view over the specified range. / 指定した範囲の部分ベクトルビューをコピーなしで取得します。 |
+| `ScalarNode this[int index] { get; }` | Selects a vector element as a scalar node. / ベクトルの要素をスカラーノードとして取得します。 |
+| `int Length { get; }` | Gets the number of elements in the vector. / ベクトルの要素数を取得します。 |
+| `bool RequiresGradient { get; }` | Gets a value indicating whether this node depends on any differentiable leaf or `Parameter`. / このノードが微分対象の葉または `Parameter` に依存しているかどうかを示す値を取得します。 |
+| `ReadOnlyVectorSpan<T> Value { get; }` | Gets a read-only view of the node's values. / ノードの値の読み取り専用ビューを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `MatrixNode<T> AsColumnMatrix()` | Gets a single-column matrix node sharing this vector's values and gradients. / このベクトルの値と勾配を共有する 1 列の行列ノードを取得します。 |
+| `MatrixNode<T> Broadcast(int count)` | Creates a zero-copy matrix view repeating this vector across `count` columns. / このベクトルを `count` 列に繰り返し配置した行列ビューをコピーなしで作成します。 |
+| `MatrixNode<T> BroadcastRows(int rows)` | Creates a zero-copy matrix view repeating this vector across `rows` rows. / このベクトルを `rows` 行に繰り返し配置した行列ビューをコピーなしで作成します。 |
+| `static VectorNode<T> Record<TOperation>(TOperation operation, ReadOnlySpan<VectorNode<T>> inputs, int length)` | Records a user operation on the tape shared by its vector inputs. / ベクトル入力が共有するテープに利用者定義演算を記録します。 |
+| `static VectorNode<T> Record<TOperation>(TOperation operation, ReadOnlySpan<MatrixNode<T>> inputs, int length)` | Records a user operation that takes matrix inputs and returns a vector. / 行列を入力とし、ベクトルを返す利用者定義演算を記録します。 |
+
+**演算子**
+
+`VectorNode<T> operator +(ScalarNode s, VectorNode<T> x)` / `VectorNode<T> operator +(VectorNode<T> x, ScalarNode s)` / `VectorNode<T> operator +(VectorNode<T> x, VectorNode<T> y)` / `VectorNode<T> operator /(VectorNode<T> x, ScalarNode s)` / `VectorNode<T> operator *(MatrixNode<T> a, VectorNode<T> x)` / `VectorNode<T> operator *(ScalarNode s, VectorNode<T> x)` / `VectorNode<T> operator *(VectorNode<T> x, ScalarNode s)` / `VectorNode<T> operator -(ScalarNode s, VectorNode<T> x)` / `VectorNode<T> operator -(VectorNode<T> x, ScalarNode s)` / `VectorNode<T> operator -(VectorNode<T> x, VectorNode<T> y)` / `VectorNode<T> operator -(VectorNode<T> x)`
+
+### `readonly struct VectorSetNode<T>`
+
+Represents a shared vector or a matrix containing one vector per point. / 全点で共通のベクトル、または点ごとのベクトルを格納する行列を表します。
+
+**演算子**
+
+`implicit operator VectorSetNode<T>(MatrixNode<T> value)` / `implicit operator VectorSetNode<T>(VectorNode<T> value)`
+
+### `static class XMathExtensions`
+
+Provides `XMath` extension methods for building differentiable scalar, vector, matrix, and tensor expressions. / スカラー・ベクトル・行列・テンソルの微分可能な計算式を組み立てるための `XMath` 拡張メソッドを提供します。
+
+- 呼び出し形式: `using Tuna.Differentiation;` のうえで `XMath.<Method>(...)` として呼び出します（`using static` では解決されません）。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static VectorNode<T> Abs<T>(VectorNode<T> x)` | Computes the absolute value `\|x\|` elementwise. / 各要素の絶対値 `\|x\|` を計算します。 |
+| `static MatrixNode<T> Abs<T>(MatrixNode<T> x)` | Computes the absolute value `\|x\|` elementwise. / 各要素の絶対値 `\|x\|` を計算します。 |
+| `static ScalarNode Abs(ScalarNode x)` | Computes the absolute value `\|x\|`. / 絶対値 `\|x\|` を計算します。 |
+| `static VectorNode<T> Add<T>(VectorNode<T> x, VectorNode<T> y)` | Adds two vector nodes elementwise, `x + y`. / 2 つのベクトルノードの要素ごとの和 `x + y` を計算します。 |
+| `static MatrixNode<T> Add<T>(MatrixNode<T> x, MatrixNode<T> y)` | Adds two matrix nodes elementwise, `x + y`. / 2 つの行列ノードの要素ごとの和 `x + y` を計算します。 |
+| `static VectorNode<T> Add<T>(VectorNode<T> x, ScalarNode scalar)` | Adds a scalar to each element of a vector, `x + s`. / ベクトルの各要素にスカラーを加算した `x + s` を計算します。 |
+| `static MatrixNode<T> Add<T>(MatrixNode<T> x, ScalarNode scalar)` | Adds a scalar to each element of a matrix, `x + s`. / 行列の各要素にスカラーを加算した `x + s` を計算します。 |
+| `static ScalarNode Atan(ScalarNode x)` | Computes the inverse tangent `atan(x)`. / 逆正接 `atan(x)` を計算します。 |
+| `static ScalarNode CholeskyLogDeterminant(MatrixNode<double> a)` | Computes the natural logarithm of the determinant of a symmetric positive definite matrix node. / 対称正定値行列ノードの行列式の自然対数を計算します。 |
+| `static MatrixNode<T> ColumnLogSoftmax<T>(MatrixNode<T> x)` | Computes the log-softmax transformation along each column. / 各列に対して対数ソフトマックス変換を計算します。 |
+| `static VectorNode<T> ColumnLogSumExp<T>(MatrixNode<T> x)` | Computes `ln Σ exp` for each column. / 各列の `ln Σ exp` を計算します。 |
+| `static VectorNode<T> ColumnMeans<T>(MatrixNode<T> x)` | Computes the arithmetic mean of each column. / 各列の算術平均を計算します。 |
+| `static MatrixNode<T> ColumnSoftmax<T>(MatrixNode<T> x)` | Computes the softmax transformation along each column. / 各列に対してソフトマックス変換を計算します。 |
+| `static VectorNode<T> ColumnSums<T>(MatrixNode<T> x)` | Computes the sum of each column. / 各列の総和を計算します。 |
+| `static VectorNode<T> ColumnSumsOfSquares<T>(MatrixNode<T> x)` | Computes the sum of squares of each column. / 各列の 2 乗和を計算します。 |
+| `static ScalarNode Cos(ScalarNode x)` | Computes the cosine `cos(x)`. / 余弦 `cos(x)` を計算します。 |
+| `static VectorNode<T> Cross<T>(VectorNode<T> u, VectorNode<T> v)` | Computes the cross product `u × v` of two three-dimensional vector nodes. / 2 つの 3 次元ベクトルノードの外積 `u × v` を計算します。 |
+| `static VectorNode<T> Divide<T>(VectorNode<T> x, VectorNode<T> y)` | Divides two vector nodes elementwise, `x / y`. / 2 つのベクトルノードの要素ごとの商 `x / y` を計算します。 |
+| `static MatrixNode<T> Divide<T>(MatrixNode<T> x, MatrixNode<T> y)` | Divides two matrix nodes elementwise, `x / y`. / 2 つの行列ノードの要素ごとの商 `x / y` を計算します。 |
+| `static VectorNode<T> Divide<T>(VectorNode<T> x, ScalarNode y)` | Divides each element of a vector by a scalar, `x / s`. / ベクトルの各要素をスカラーで割った `x / s` を計算します。 |
+| `static MatrixNode<T> Divide<T>(MatrixNode<T> x, ScalarNode y)` | Divides each element of a matrix by a scalar, `x / s`. / 行列の各要素をスカラーで割った `x / s` を計算します。 |
+| `static ScalarNode Dot<T>(VectorNode<T> x, VectorNode<T> y)` | Computes the dot product `Σ x[i]·y[i]`. / 内積 `Σ x[i]·y[i]` を計算します。 |
+| `static VectorNode<T> Elu<T>(VectorNode<T> x, T alpha)` | Applies the ELU activation function (`x` for `x > 0`, otherwise `alpha·(eˣ - 1)`) elementwise. / 各要素に ELU 活性化関数（`x > 0` で `x`、それ以外で `alpha·(eˣ - 1)`）を適用します。 |
+| `static MatrixNode<T> Elu<T>(MatrixNode<T> x, T alpha)` | Applies the ELU activation function (`x` for `x > 0`, otherwise `alpha·(eˣ - 1)`) elementwise. / 各要素に ELU 活性化関数（`x > 0` で `x`、それ以外で `alpha·(eˣ - 1)`）を適用します。 |
+| `static MatrixNode<T> Embedding<T>(MatrixNode<T> table, ReadOnlySpan<int> indices)` | Gathers the indexed columns of an embedding table and records their gradients. / 埋め込みテーブルから指定された列を集め、その勾配を記録します。 |
+| `static VectorNode<T> Exp<T>(VectorNode<T> x)` | Computes the natural exponential function `eˣ` elementwise. / 各要素の自然指数関数 `eˣ` を計算します。 |
+| `static MatrixNode<T> Exp<T>(MatrixNode<T> x)` | Computes the natural exponential function `eˣ` elementwise. / 各要素の自然指数関数 `eˣ` を計算します。 |
+| `static ScalarNode Exp(ScalarNode x)` | Computes the natural exponential function `eˣ`. / 自然指数関数 `eˣ` を計算します。 |
+| `static VectorNode<T> Exp<T>(VectorNode<T> x, bool approximate)` | Computes the natural exponential function `eˣ` elementwise, optionally using an approximate `float` kernel. / 各要素の自然指数関数 `eˣ` を計算します（`float` では近似カーネルを選択できます）。 |
+| `static MatrixNode<T> Exp<T>(MatrixNode<T> x, bool approximate)` | Computes the natural exponential function `eˣ` elementwise, optionally using an approximate `float` kernel. / 各要素の自然指数関数 `eˣ` を計算します（`float` では近似カーネルを選択できます）。 |
+| `static VectorNode<T> Expm1<T>(VectorNode<T> x)` | Computes `eˣ - 1` elementwise, preserving accuracy near zero. / 0 の近傍でも精度を保って各要素の `eˣ - 1` を計算します。 |
+| `static MatrixNode<T> Expm1<T>(MatrixNode<T> x)` | Computes `eˣ - 1` elementwise, preserving accuracy near zero. / 0 の近傍でも精度を保って各要素の `eˣ - 1` を計算します。 |
+| `static ScalarNode Expm1(ScalarNode x)` | Computes `eˣ - 1` accurately near zero. / 0 の近傍でも精度を保って `eˣ - 1` を計算します。 |
+| `static VectorNode<T> Gather<T>(VectorNode<T> x, ReadOnlySpan<int> indices)` | Gathers the elements of a vector node at the specified indices and records their gradients. / ベクトルノードから指定したインデックスの要素を集め、その勾配を記録します。 |
+| `static VectorNode<T> Gelu<T>(VectorNode<T> x)` | Applies the exact GELU activation function `x·Φ(x)` elementwise. / 各要素に厳密な GELU 活性化関数 `x·Φ(x)` を適用します。 |
+| `static MatrixNode<T> Gelu<T>(MatrixNode<T> x)` | Applies the exact GELU activation function `x·Φ(x)` elementwise. / 各要素に厳密な GELU 活性化関数 `x·Φ(x)` を適用します。 |
+| `static VectorNode<T> Gelu<T>(VectorNode<T> x, bool approximate)` | Applies the GELU activation function elementwise, optionally using the `tanh` approximation. / 各要素に GELU 活性化関数を適用します（オプションで `tanh` 近似式を使用できます）。 |
+| `static MatrixNode<T> Gelu<T>(MatrixNode<T> x, bool approximate)` | Applies the GELU activation function elementwise, optionally using the `tanh` approximation. / 各要素に GELU 活性化関数を適用します（オプションで `tanh` 近似式を使用できます）。 |
+| `static VectorNode<T> Hadamard<T>(VectorNode<T> x, VectorNode<T> y)` | Computes the elementwise (Hadamard) product `x ∘ y`. / 要素ごとの積（アダマール積）`x ∘ y` を計算します。 |
+| `static MatrixNode<T> Hadamard<T>(MatrixNode<T> x, MatrixNode<T> y)` | Computes the elementwise (Hadamard) product `x ∘ y`. / 要素ごとの積（アダマール積）`x ∘ y` を計算します。 |
+| `static ScalarNode Hypot(ScalarNode x, ScalarNode y)` | Computes `√(x² + y²)` and records its partial derivatives. / `√(x² + y²)` を計算し、偏微分を記録します。 |
+| `static VectorNode<T> Hypot<T>(VectorNode<T> x, VectorNode<T> y)` | Computes `√(x² + y²)` elementwise for two vectors. / 2 つのベクトルの要素ごとに `√(x² + y²)` を計算します。 |
+| `static MatrixNode<T> Hypot<T>(MatrixNode<T> x, MatrixNode<T> y)` | Computes `√(x² + y²)` elementwise for two matrices. / 2 つの行列の要素ごとに `√(x² + y²)` を計算します。 |
+| `static VectorNode<T> Hypot<T>(VectorNode<T> x, ScalarNode y)` | Computes `√(x[i]² + y²)` for each element of a vector. / ベクトルの要素ごとに `√(x[i]² + y²)` を計算します。 |
+| `static MatrixNode<T> Hypot<T>(MatrixNode<T> x, ScalarNode y)` | Computes `√(x[i,j]² + y²)` for each element of a matrix. / 行列の要素ごとに `√(x[i,j]² + y²)` を計算します。 |
+| `static VectorNode<T> Hypot<T>(ScalarNode x, VectorNode<T> y)` | Computes `√(x² + y[i]²)` for each element of a vector. / ベクトルの要素ごとに `√(x² + y[i]²)` を計算します。 |
+| `static MatrixNode<T> Hypot<T>(ScalarNode x, MatrixNode<T> y)` | Computes `√(x² + y[i,j]²)` for each element of a matrix. / 行列の要素ごとに `√(x² + y[i,j]²)` を計算します。 |
+| `static VectorNode<T> LeakyRelu<T>(VectorNode<T> x, T slope)` | Applies the Leaky ReLU activation function (`x` for `x > 0`, otherwise `slope·x`) elementwise. / 各要素に Leaky ReLU 活性化関数（`x > 0` で `x`、それ以外で `slope·x`）を適用します。 |
+| `static MatrixNode<T> LeakyRelu<T>(MatrixNode<T> x, T slope)` | Applies the Leaky ReLU activation function (`x` for `x > 0`, otherwise `slope·x`) elementwise. / 各要素に Leaky ReLU 活性化関数（`x > 0` で `x`、それ以外で `slope·x`）を適用します。 |
+| `static VectorNode<T> Log<T>(VectorNode<T> x)` | Computes the natural logarithm `ln x` elementwise. / 各要素の自然対数 `ln x` を計算します。 |
+| `static MatrixNode<T> Log<T>(MatrixNode<T> x)` | Computes the natural logarithm `ln x` elementwise. / 各要素の自然対数 `ln x` を計算します。 |
+| `static ScalarNode Log(ScalarNode x)` | Computes the natural logarithm `ln x`. / 自然対数 `ln x` を計算します。 |
+| `static VectorNode<T> Log1mExp<T>(VectorNode<T> x)` | Computes `ln(1 - eˣ)` elementwise on the non-positive domain. / 非正の定義域で各要素の `ln(1 - eˣ)` を計算します。 |
+| `static MatrixNode<T> Log1mExp<T>(MatrixNode<T> x)` | Computes `ln(1 - eˣ)` elementwise on the non-positive domain. / 非正の定義域で各要素の `ln(1 - eˣ)` を計算します。 |
+| `static ScalarNode Log1mExp(ScalarNode x)` | Computes `ln(1 - eˣ)` on the non-positive domain. / 非正の定義域で `ln(1 - eˣ)` を計算します。 |
+| `static VectorNode<T> Log1p<T>(VectorNode<T> x)` | Computes `ln(1 + x)` elementwise, preserving accuracy near zero. / 0 の近傍でも精度を保って各要素の `ln(1 + x)` を計算します。 |
+| `static MatrixNode<T> Log1p<T>(MatrixNode<T> x)` | Computes `ln(1 + x)` elementwise, preserving accuracy near zero. / 0 の近傍でも精度を保って各要素の `ln(1 + x)` を計算します。 |
+| `static ScalarNode Log1p(ScalarNode x)` | Computes `ln(1 + x)` accurately near zero. / 0 の近傍でも精度を保って `ln(1 + x)` を計算します。 |
+| `static VectorNode<T> LogAddExp<T>(VectorNode<T> x, VectorNode<T> y)` | Computes `ln(eˣ + eʸ)` elementwise. / 要素ごとに `ln(eˣ + eʸ)` を計算します。 |
+| `static MatrixNode<T> LogAddExp<T>(MatrixNode<T> x, MatrixNode<T> y)` | Computes `ln(eˣ + eʸ)` elementwise. / 要素ごとに `ln(eˣ + eʸ)` を計算します。 |
+| `static VectorNode<T> LogAddExp<T>(VectorNode<T> x, ScalarNode y)` | Computes `ln(eˣ + eˢ)` elementwise with a scalar. / ベクトルの各要素とスカラーの `ln(eˣ + eˢ)` を計算します。 |
+| `static MatrixNode<T> LogAddExp<T>(MatrixNode<T> x, ScalarNode y)` | Computes `ln(eˣ + eˢ)` elementwise with a scalar. / 行列の各要素とスカラーの `ln(eˣ + eˢ)` を計算します。 |
+| `static ScalarNode LogAddExp(ScalarNode x, ScalarNode y)` | Computes `ln(eˣ + eʸ)` stably. / 指数の和の対数 `ln(eˣ + eʸ)` を安定に計算します。 |
+| `static VectorNode<T> LogLogistic<T>(VectorNode<T> x)` | Computes the natural logarithm of the logistic sigmoid function, `ln σ(x)`, elementwise. / 各要素のロジスティック関数の自然対数 `ln σ(x)` を計算します。 |
+| `static MatrixNode<T> LogLogistic<T>(MatrixNode<T> x)` | Computes the natural logarithm of the logistic sigmoid function, `ln σ(x)`, elementwise. / 各要素のロジスティック関数の自然対数 `ln σ(x)` を計算します。 |
+| `static ScalarNode LogLogistic(ScalarNode x)` | Computes the natural logarithm of the logistic sigmoid function, `ln σ(x) = -ln(1 + e⁻ˣ)`. / ロジスティック関数の自然対数 `ln σ(x) = -ln(1 + e⁻ˣ)` を計算します。 |
+| `static VectorNode<T> LogSoftmax<T>(VectorNode<T> x)` | Computes the log-softmax transformation `x - ln Σ exp(x[k])` over the vector. / ベクトル全体の対数ソフトマックス変換 `x - ln Σ exp(x[k])` を計算します。 |
+| `static VectorNode<T> LogSubExp<T>(VectorNode<T> x, VectorNode<T> y)` | Computes `ln(eˣ - eʸ)` elementwise. / 要素ごとに `ln(eˣ - eʸ)` を計算します。 |
+| `static MatrixNode<T> LogSubExp<T>(MatrixNode<T> x, MatrixNode<T> y)` | Computes `ln(eˣ - eʸ)` elementwise. / 要素ごとに `ln(eˣ - eʸ)` を計算します。 |
+| `static VectorNode<T> LogSubExp<T>(VectorNode<T> x, ScalarNode y)` | Computes `ln(eˣ - eˢ)` elementwise with a scalar. / ベクトルの各要素とスカラーの `ln(eˣ - eˢ)` を計算します。 |
+| `static MatrixNode<T> LogSubExp<T>(MatrixNode<T> x, ScalarNode y)` | Computes `ln(eˣ - eˢ)` elementwise with a scalar. / 行列の各要素とスカラーの `ln(eˣ - eˢ)` を計算します。 |
+| `static ScalarNode LogSubExp(ScalarNode x, ScalarNode y)` | Computes `ln(eˣ - eʸ)` stably for `x ≥ y`. / `x ≥ y` の範囲で指数の差の対数 `ln(eˣ - eʸ)` を安定に計算します。 |
+| `static ScalarNode LogSumExp<T>(VectorNode<T> x)` | Computes the log-sum-exp `ln Σ exp(x[i])`. / 指数の総和の対数 `ln Σ exp(x[i])` を計算します。 |
+| `static ScalarNode LogSumExp(ReadOnlySpan<ScalarNode> x)` | Computes the log-sum-exp `ln Σ eˣⁱ` over a span of scalar nodes. / スカラーノード列の指数の総和の対数 `ln Σ eˣⁱ` を計算します。 |
+| `static VectorNode<T> Logistic<T>(VectorNode<T> x)` | Computes the logistic sigmoid function `σ(x) = 1/(1 + e⁻ˣ)` elementwise. / 各要素のロジスティック関数 `σ(x) = 1/(1 + e⁻ˣ)` を計算します。 |
+| `static MatrixNode<T> Logistic<T>(MatrixNode<T> x)` | Computes the logistic sigmoid function `σ(x) = 1/(1 + e⁻ˣ)` elementwise. / 各要素のロジスティック関数 `σ(x) = 1/(1 + e⁻ˣ)` を計算します。 |
+| `static ScalarNode Logistic(ScalarNode x)` | Computes the logistic sigmoid function `σ(x) = 1/(1 + e⁻ˣ)`. / ロジスティック関数 `σ(x) = 1/(1 + e⁻ˣ)` を計算します。 |
+| `static VectorNode<T> Logistic<T>(VectorNode<T> x, bool approximate)` | Computes the logistic sigmoid function `σ(x) = 1/(1 + e⁻ˣ)` elementwise, optionally using an approximate `float` kernel. / 各要素のロジスティック関数 `σ(x) = 1/(1 + e⁻ˣ)` を計算します（`float` では近似カーネルを選択できます）。 |
+| `static MatrixNode<T> Logistic<T>(MatrixNode<T> x, bool approximate)` | Computes the logistic sigmoid function `σ(x) = 1/(1 + e⁻ˣ)` elementwise, optionally using an approximate `float` kernel. / 各要素のロジスティック関数 `σ(x) = 1/(1 + e⁻ˣ)` を計算します（`float` では近似カーネルを選択できます）。 |
+| `static ScalarNode LogisticCrossEntropy<T>(VectorNode<T> logits, VectorNode<T> targets)` | Computes the summed logistic (binary) cross-entropy loss `Σᵢ [yᵢ·softplus(-ηᵢ) + (1 - yᵢ)·softplus(ηᵢ)]`. / ロジスティック交差エントロピーの総和 `Σᵢ [yᵢ·softplus(-ηᵢ) + (1 - yᵢ)·softplus(ηᵢ)]` を計算します。 |
+| `static ScalarNode LogisticCrossEntropy<T>(MatrixNode<T> logits, MatrixNode<T> targets)` | Computes the summed logistic (binary) cross-entropy loss `Σᵢⱼ [Yᵢⱼ·softplus(-Hᵢⱼ) + (1 - Yᵢⱼ)·softplus(Hᵢⱼ)]` over a matrix of independent binary logits. / 独立な 2 値ロジット行列に対するロジスティック交差エントロピーの総和 `Σᵢⱼ [Yᵢⱼ·softplus(-Hᵢⱼ) + (1 - Yᵢⱼ)·softplus(Hᵢⱼ)]` を計算します。 |
+| `static VectorNode<T> Logit<T>(VectorNode<T> x)` | Computes the logit function `ln(p/(1 - p))` elementwise. / 各要素のロジット関数 `ln(p/(1 - p))` を計算します。 |
+| `static MatrixNode<T> Logit<T>(MatrixNode<T> x)` | Computes the logit function `ln(p/(1 - p))` elementwise. / 各要素のロジット関数 `ln(p/(1 - p))` を計算します。 |
+| `static ScalarNode Logit(ScalarNode p)` | Computes the logit function `ln(p/(1 - p))`. / ロジット関数 `ln(p/(1 - p))` を計算します。 |
+| `static VectorNode<T> Max<T>(VectorNode<T> x, VectorNode<T> y)` | Computes the elementwise maximum `max(x, y)`. / 要素ごとの最大値 `max(x, y)` を計算します。 |
+| `static MatrixNode<T> Max<T>(MatrixNode<T> x, MatrixNode<T> y)` | Computes the elementwise maximum `max(x, y)`. / 要素ごとの最大値 `max(x, y)` を計算します。 |
+| `static VectorNode<T> Max<T>(VectorNode<T> x, ScalarNode y)` | Computes the elementwise maximum with a scalar, `max(x, s)`. / ベクトルの各要素とスカラーの最大値 `max(x, s)` を計算します。 |
+| `static MatrixNode<T> Max<T>(MatrixNode<T> x, ScalarNode y)` | Computes the elementwise maximum with a scalar, `max(x, s)`. / 行列の各要素とスカラーの最大値 `max(x, s)` を計算します。 |
+| `static ScalarNode Max(ScalarNode left, ScalarNode right)` | Returns the larger of two scalar nodes, `max(left, right)`. / 2 つのスカラーノードの最大値 `max(left, right)` を返します。 |
+| `static ScalarNode Mean<T>(VectorNode<T> x)` | Computes the arithmetic mean `Σ x[i] / n`. / 算術平均 `Σ x[i] / n` を計算します。 |
+| `static VectorNode<T> Min<T>(VectorNode<T> x, VectorNode<T> y)` | Computes the elementwise minimum `min(x, y)`. / 要素ごとの最小値 `min(x, y)` を計算します。 |
+| `static MatrixNode<T> Min<T>(MatrixNode<T> x, MatrixNode<T> y)` | Computes the elementwise minimum `min(x, y)`. / 要素ごとの最小値 `min(x, y)` を計算します。 |
+| `static VectorNode<T> Min<T>(VectorNode<T> x, ScalarNode y)` | Computes the elementwise minimum with a scalar, `min(x, s)`. / ベクトルの各要素とスカラーの最小値 `min(x, s)` を計算します。 |
+| `static MatrixNode<T> Min<T>(MatrixNode<T> x, ScalarNode y)` | Computes the elementwise minimum with a scalar, `min(x, s)`. / 行列の各要素とスカラーの最小値 `min(x, s)` を計算します。 |
+| `static ScalarNode Min(ScalarNode left, ScalarNode right)` | Returns the smaller of two scalar nodes, `min(left, right)`. / 2 つのスカラーノードの最小値 `min(left, right)` を返します。 |
+| `static MatrixNode<T> Multiply<T>(MatrixNode<T> a, MatrixNode<T> b)` | Computes the matrix product `AB`. / 行列積 `AB` を計算します。 |
+| `static VectorNode<T> Multiply<T>(MatrixNode<T> a, VectorNode<T> x)` | Computes the matrix-vector product `Ax`. / 行列ベクトル積 `Ax` を計算します。 |
+| `static VectorNode<T> Multiply<T>(VectorNode<T> x, ScalarNode scalar)` | Multiplies each element of a vector by a scalar, `s·x`. / ベクトルの各要素をスカラー倍した `s·x` を計算します。 |
+| `static MatrixNode<T> Multiply<T>(MatrixNode<T> x, ScalarNode scalar)` | Multiplies each element of a matrix by a scalar, `s·x`. / 行列の各要素をスカラー倍した `s·x` を計算します。 |
+| `static TensorNode<T> Multiply<T>(TensorNode<T> a, TensorNode<T> b)` | Records the batched product of the matrices at matching indices. / インデックスが一致する行列ごとの積を記録します。 |
+| `static VectorNode<T> Negate<T>(VectorNode<T> x)` | Negates each element, `-x`. / 各要素の符号を反転した `-x` を計算します。 |
+| `static MatrixNode<T> Negate<T>(MatrixNode<T> x)` | Negates each element, `-x`. / 各要素の符号を反転した `-x` を計算します。 |
+| `static MatrixNode<T> Outer<T>(VectorNode<T> u, VectorNode<T> v)` | Computes the outer product `u vᵀ`. / 2 つのベクトルの外積（直積）`u vᵀ` を計算します。 |
+| `static VectorNode<T> Pow<T>(VectorNode<T> x, VectorNode<T> y)` | Computes the elementwise power `x^y`. / 要素ごとの冪乗 `x^y` を計算します。 |
+| `static MatrixNode<T> Pow<T>(MatrixNode<T> x, MatrixNode<T> y)` | Computes the elementwise power `x^y`. / 要素ごとの冪乗 `x^y` を計算します。 |
+| `static VectorNode<T> Pow<T>(VectorNode<T> x, ScalarNode y)` | Raises each element of a vector to a scalar power, `x^s`. / ベクトルの各要素のスカラー冪 `x^s` を計算します。 |
+| `static MatrixNode<T> Pow<T>(MatrixNode<T> x, ScalarNode y)` | Raises each element of a matrix to a scalar power, `x^s`. / 行列の各要素のスカラー冪 `x^s` を計算します。 |
+| `static ScalarNode Pow(ScalarNode x, ScalarNode y)` | Computes the power `x^y`. / 冪乗 `x^y` を計算します。 |
+| `static VectorNode<T> Reciprocal<T>(VectorNode<T> x)` | Computes the reciprocal `1/x` elementwise. / 各要素の逆数 `1/x` を計算します。 |
+| `static MatrixNode<T> Reciprocal<T>(MatrixNode<T> x)` | Computes the reciprocal `1/x` elementwise. / 各要素の逆数 `1/x` を計算します。 |
+| `static VectorNode<T> Relu<T>(VectorNode<T> x)` | Applies the ReLU activation function `max(x, 0)` elementwise. / 各要素に ReLU 活性化関数 `max(x, 0)` を適用します。 |
+| `static MatrixNode<T> Relu<T>(MatrixNode<T> x)` | Applies the ReLU activation function `max(x, 0)` elementwise. / 各要素に ReLU 活性化関数 `max(x, 0)` を適用します。 |
+| `static MatrixNode<T> RowLogSoftmax<T>(MatrixNode<T> x)` | Computes the log-softmax transformation along each row. / 各行に対して対数ソフトマックス変換を計算します。 |
+| `static VectorNode<T> RowLogSumExp<T>(MatrixNode<T> x)` | Computes `ln Σ exp` for each row. / 各行の `ln Σ exp` を計算します。 |
+| `static VectorNode<T> RowMeans<T>(MatrixNode<T> x)` | Computes the arithmetic mean of each row. / 各行の算術平均を計算します。 |
+| `static MatrixNode<T> RowSoftmax<T>(MatrixNode<T> x)` | Computes the softmax transformation along each row. / 各行に対してソフトマックス変換を計算します。 |
+| `static VectorNode<T> RowSums<T>(MatrixNode<T> x)` | Computes the sum of each row. / 各行の総和を計算します。 |
+| `static VectorNode<T> RowSumsOfSquares<T>(MatrixNode<T> x)` | Computes the sum of squares of each row. / 各行の 2 乗和を計算します。 |
+| `static VectorNode<T> Selu<T>(VectorNode<T> x)` | Applies the SELU activation function `λ·ELU(x; α)` (`α ≈ 1.6733`, `λ ≈ 1.0507`) elementwise. / 各要素に SELU 活性化関数 `λ·ELU(x; α)`（`α ≈ 1.6733`、`λ ≈ 1.0507`）を適用します。 |
+| `static MatrixNode<T> Selu<T>(MatrixNode<T> x)` | Applies the SELU activation function `λ·ELU(x; α)` (`α ≈ 1.6733`, `λ ≈ 1.0507`) elementwise. / 各要素に SELU 活性化関数 `λ·ELU(x; α)`（`α ≈ 1.6733`、`λ ≈ 1.0507`）を適用します。 |
+| `static VectorNode<T> Silu<T>(VectorNode<T> x)` | Applies the SiLU (Swish) activation function `x·σ(x)` elementwise. / 各要素に SiLU（Swish）活性化関数 `x·σ(x)` を適用します。 |
+| `static MatrixNode<T> Silu<T>(MatrixNode<T> x)` | Applies the SiLU (Swish) activation function `x·σ(x)` elementwise. / 各要素に SiLU（Swish）活性化関数 `x·σ(x)` を適用します。 |
+| `static VectorNode<T> Silu<T>(VectorNode<T> x, bool approximate)` | Applies the SiLU (Swish) activation function `x·σ(x)` elementwise, optionally using an approximate `float` kernel. / 各要素に SiLU（Swish）活性化関数 `x·σ(x)` を適用します（`float` では近似カーネルを選択できます）。 |
+| `static MatrixNode<T> Silu<T>(MatrixNode<T> x, bool approximate)` | Applies the SiLU (Swish) activation function `x·σ(x)` elementwise, optionally using an approximate `float` kernel. / 各要素に SiLU（Swish）活性化関数 `x·σ(x)` を適用します（`float` では近似カーネルを選択できます）。 |
+| `static ScalarNode Sin(ScalarNode x)` | Computes the sine `sin(x)`. / 正弦 `sin(x)` を計算します。 |
+| `static VectorNode<T> Softmax<T>(VectorNode<T> x)` | Computes the softmax transformation `exp(x[i]) / Σ exp(x[k])` over the vector. / ベクトル全体のソフトマックス変換 `exp(x[i]) / Σ exp(x[k])` を計算します。 |
+| `static ScalarNode SoftmaxCrossEntropy<T>(MatrixNode<T> logits, ReadOnlySpan<int> labels)` | Computes the summed softmax cross-entropy loss `-Σₙ ln softmax(Z[:, n])[t[n]]` for integer class labels. / 整数クラスラベルに対するソフトマックス交差エントロピーの総和 `-Σₙ ln softmax(Z[:, n])[t[n]]` を計算します。 |
+| `static ScalarNode SoftmaxCrossEntropy<T>(VectorNode<T> logits, int label)` | Computes the softmax cross-entropy loss `-ln softmax(z)[t]` for a single sample. / 単一標本のソフトマックス交差エントロピー `-ln softmax(z)[t]` を計算します。 |
+| `static ScalarNode SoftmaxCrossEntropy<T>(MatrixNode<T> logits, MatrixNode<T> targets)` | Computes the summed softmax cross-entropy loss `-Σₙ Σₖ T[k, n]·ln softmax(Z[:, n])[k]` against target distributions. / 目標分布に対するソフトマックス交差エントロピーの総和 `-Σₙ Σₖ T[k, n]·ln softmax(Z[:, n])[k]` を計算します。 |
+| `static ScalarNode SoftmaxCrossEntropy<T>(VectorNode<T> logits, VectorNode<T> targets)` | Computes the softmax cross-entropy loss `-Σₖ t[k]·ln softmax(z)[k]` for a single sample against a target distribution. / 単一標本における目標分布とのソフトマックス交差エントロピー `-Σₖ t[k]·ln softmax(z)[k]` を計算します。 |
+| `static VectorNode<T> Softplus<T>(VectorNode<T> x)` | Computes the softplus function `ln(1 + eˣ)` elementwise. / 各要素の Softplus 関数 `ln(1 + eˣ)` を計算します。 |
+| `static MatrixNode<T> Softplus<T>(MatrixNode<T> x)` | Computes the softplus function `ln(1 + eˣ)` elementwise. / 各要素の Softplus 関数 `ln(1 + eˣ)` を計算します。 |
+| `static ScalarNode Softplus(ScalarNode x)` | Computes the softplus function `ln(1 + eˣ)`. / Softplus 関数 `ln(1 + eˣ)` を計算します。 |
+| `static VectorNode<T> Softplus<T>(VectorNode<T> x, bool approximate)` | Computes the softplus function `ln(1 + eˣ)` elementwise, optionally using an approximate `float` kernel. / 各要素の Softplus 関数 `ln(1 + eˣ)` を計算します（`float` では近似カーネルを選択できます）。 |
+| `static MatrixNode<T> Softplus<T>(MatrixNode<T> x, bool approximate)` | Computes the softplus function `ln(1 + eˣ)` elementwise, optionally using an approximate `float` kernel. / 各要素の Softplus 関数 `ln(1 + eˣ)` を計算します（`float` では近似カーネルを選択できます）。 |
+| `static VectorNode<double> Solve(MatrixNode<double> a, VectorNode<double> b)` | Solves the linear system `Ax = b` using partially pivoted LU decomposition. / 部分ピボット付き LU 分解を用いて連立一次方程式 `Ax = b` を解きます。 |
+| `static MatrixNode<double> Solve(MatrixNode<double> a, MatrixNode<double> b)` | Solves the linear system `AX = B` for multiple right-hand sides using partially pivoted LU decomposition. / 部分ピボット付き LU 分解を用いて複数右辺の連立一次方程式 `AX = B` を解きます。 |
+| `static VectorNode<double> SolveLowerTriangular(MatrixNode<double> a, VectorNode<double> b)` | Solves the lower-triangular linear system `Lx = b`. / 下三角行列を係数とする連立一次方程式 `Lx = b` を解きます。 |
+| `static MatrixNode<double> SolveLowerTriangular(MatrixNode<double> a, MatrixNode<double> b)` | Solves the lower-triangular linear system `LX = B` for multiple right-hand sides. / 下三角行列を係数とする複数右辺の連立一次方程式 `LX = B` を解きます。 |
+| `static VectorNode<double> SolveUpperTriangular(MatrixNode<double> a, VectorNode<double> b)` | Solves the upper-triangular linear system `Ux = b`. / 上三角行列を係数とする連立一次方程式 `Ux = b` を解きます。 |
+| `static MatrixNode<double> SolveUpperTriangular(MatrixNode<double> a, MatrixNode<double> b)` | Solves the upper-triangular linear system `UX = B` for multiple right-hand sides. / 上三角行列を係数とする複数右辺の連立一次方程式 `UX = B` を解きます。 |
+| `static VectorNode<T> Sqrt<T>(VectorNode<T> x)` | Computes the square root `√x` elementwise. / 各要素の平方根 `√x` を計算します。 |
+| `static MatrixNode<T> Sqrt<T>(MatrixNode<T> x)` | Computes the square root `√x` elementwise. / 各要素の平方根 `√x` を計算します。 |
+| `static ScalarNode Sqrt(ScalarNode x)` | Computes the square root `√x`. / 平方根 `√x` を計算します。 |
+| `static VectorNode<T> Square<T>(VectorNode<T> x)` | Computes the square `x²` elementwise. / 各要素の 2 乗 `x²` を計算します。 |
+| `static MatrixNode<T> Square<T>(MatrixNode<T> x)` | Computes the square `x²` elementwise. / 各要素の 2 乗 `x²` を計算します。 |
+| `static ScalarNode Square(ScalarNode x)` | Computes the square `x²`. / 2 乗 `x²` を計算します。 |
+| `static VectorNode<T> Subtract<T>(VectorNode<T> x, VectorNode<T> y)` | Subtracts two vector nodes elementwise, `x - y`. / 2 つのベクトルノードの要素ごとの差 `x - y` を計算します。 |
+| `static MatrixNode<T> Subtract<T>(MatrixNode<T> x, MatrixNode<T> y)` | Subtracts two matrix nodes elementwise, `x - y`. / 2 つの行列ノードの要素ごとの差 `x - y` を計算します。 |
+| `static VectorNode<T> Subtract<T>(VectorNode<T> x, ScalarNode scalar)` | Subtracts a scalar from each element of a vector, `x - s`. / ベクトルの各要素からスカラーを減算した `x - s` を計算します。 |
+| `static MatrixNode<T> Subtract<T>(MatrixNode<T> x, ScalarNode scalar)` | Subtracts a scalar from each element of a matrix, `x - s`. / 行列の各要素からスカラーを減算した `x - s` を計算します。 |
+| `static ScalarNode Sum<T>(VectorNode<T> x)` | Computes the sum of all elements, `Σ x[i]`. / 全要素の総和 `Σ x[i]` を計算します。 |
+| `static MatrixNode<T> SumMatrices<T>(TensorNode<T> x)` | Records the sum over the matrix index axis of a tensor. / テンソルの行列インデックス軸に沿う総和を記録します。 |
+| `static ScalarNode SumOfSquares<T>(VectorNode<T> x)` | Computes the sum of squares `Σ x[i]²`. / 2 乗和 `Σ x[i]²` を計算します。 |
+| `static ScalarNode Tan(ScalarNode x)` | Computes the tangent `tan(x)`. / 正接 `tan(x)` を計算します。 |
+| `static VectorNode<T> Tanh<T>(VectorNode<T> x)` | Computes the hyperbolic tangent `tanh(x)` elementwise. / 各要素の双曲線正接 `tanh(x)` を計算します。 |
+| `static MatrixNode<T> Tanh<T>(MatrixNode<T> x)` | Computes the hyperbolic tangent `tanh(x)` elementwise. / 各要素の双曲線正接 `tanh(x)` を計算します。 |
+| `static ScalarNode Tanh(ScalarNode x)` | Computes the hyperbolic tangent `tanh(x)`. / 双曲線正接 `tanh(x)` を計算します。 |
+| `static VectorNode<T> Tanh<T>(VectorNode<T> x, bool approximate)` | Computes the hyperbolic tangent `tanh(x)` elementwise, optionally using an approximate `float` kernel. / 各要素の双曲線正接 `tanh(x)` を計算します（`float` では近似カーネルを選択可能）。 |
+| `static MatrixNode<T> Tanh<T>(MatrixNode<T> x, bool approximate)` | Computes the hyperbolic tangent `tanh(x)` elementwise, optionally using an approximate `float` kernel. / 各要素の双曲線正接 `tanh(x)` を計算します（`float` では近似カーネルを選択可能）。 |
+| `static ScalarNode Trace<T>(MatrixNode<T> x)` | Computes the sum of the main diagonal of a matrix node. / 行列ノードの主対角成分の和を計算します。 |
+| `static MatrixNode<T> Wedge<T>(VectorNode<T> u, VectorNode<T> v)` | Computes the differentiable wedge product `u vᵀ − v uᵀ`. / 微分可能なウェッジ積 `u vᵀ − v uᵀ` を計算します。 |
+
+### `static class XMathSpecialExtensions`
+
+Provides `Special` extension methods for differentiable scalar nodes. / `ScalarNode` に適用できる特殊関数を `Special` の拡張メソッドとして提供します。
+
+- 呼び出し形式: `using Tuna.Differentiation;` のうえで `XMath.Special.<Method>(...)` として呼び出します（`using static` では解決されません）。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static ScalarNode Digamma(ScalarNode x)` | Computes the digamma function `ψ(x)`. / ディガンマ関数 `ψ(x)` を計算します。 |
+| `static ScalarNode Erf(ScalarNode x)` | Computes the error function `erf(x)`. / 誤差関数 `erf(x)` を計算します。 |
+| `static ScalarNode Erfc(ScalarNode x)` | Computes the complementary error function `erfc(x) = 1 - erf(x)`. / 相補誤差関数 `erfc(x) = 1 - erf(x)` を計算します。 |
+| `static ScalarNode LogBeta(ScalarNode a, ScalarNode b)` | Computes the natural logarithm of the absolute value of the beta function, `ln \|B(a, b)\|`. / ベータ関数の絶対値の自然対数 `ln \|B(a, b)\|` を計算します。 |
+| `static ScalarNode LogGamma(ScalarNode x)` | Computes the natural logarithm of the absolute value of the gamma function, `ln \|Γ(x)\|`. / ガンマ関数の絶対値の自然対数 `ln \|Γ(x)\|` を計算します。 |
+| `static ScalarNode NormalCdf(ScalarNode x)` | Computes the standard normal cumulative distribution function `Φ(x)`. / 標準正規分布の累積分布関数 `Φ(x)` を計算します。 |
+| `static ScalarNode NormalLogCdf(ScalarNode x)` | Computes the natural logarithm of the standard normal cumulative distribution function, `ln Φ(x)`. / 標準正規分布の累積分布関数の自然対数 `ln Φ(x)` を計算します。 |
+| `static ScalarNode NormalLogPdf(ScalarNode x)` | Computes the standard normal log-density `ln φ(x)`. / 標準正規分布の対数確率密度 `ln φ(x)` を計算します。 |
+| `static ScalarNode NormalLogSf(ScalarNode x)` | Computes the natural logarithm of the standard normal survival function, `ln Q(x)`. / 標準正規分布の生存関数の自然対数 `ln Q(x)` を計算します。 |
+| `static ScalarNode NormalPdf(ScalarNode x)` | Computes the standard normal probability density function `φ(x) = e^(-x²/2)/√(2π)`. / 標準正規分布の確率密度関数 `φ(x) = e^(-x²/2)/√(2π)` を計算します。 |
+| `static ScalarNode NormalSf(ScalarNode x)` | Computes the standard normal survival function `Q(x) = 1 - Φ(x)`. / 標準正規分布の生存関数 `Q(x) = 1 - Φ(x)` を計算します。 |
+
+## Tuna.Integration
+
+### `static class Cubature`
+
+Provides adaptive numerical integration over multidimensional hyperrectangles. / 多次元の超直方体上の適応型数値積分を提供します。
+
+**フィールド・定数**
+
+| メンバー | 説明 |
+| --- | --- |
+| `const int MaxDimension` | The maximum supported number of dimensions. / サポートされる最大次元数。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static IntegrationResult Integrate(Func<ReadOnlyVectorSpan<double>, double> integrand, ReadOnlySpan<double> lower, ReadOnlySpan<double> upper, IntegrationOptions options = null)` | Computes the definite integral over the hyperrectangle `Π [lowerᵢ, upperᵢ]`. / 超直方体 `Π [lowerᵢ, upperᵢ]` 上の定積分を計算します。 |
+| `static IntegrationResult Integrate<TIntegrand>(TIntegrand integrand, ReadOnlySpan<double> lower, ReadOnlySpan<double> upper, IntegrationOptions options = null)` | Computes the definite integral over the hyperrectangle `Π [lowerᵢ, upperᵢ]`. / 超直方体 `Π [lowerᵢ, upperᵢ]` 上の定積分を計算します。 |
+
+### `interface IIntegrand`
+
+Represents a one-dimensional integrand function. / 1変数の被積分関数を表します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Evaluate(double x)` | Evaluates the integrand at the specified point. / 指定した点で被積分関数を評価します。 |
+
+### `interface IMultivariateIntegrand`
+
+Represents a multivariate integrand function. / 多変数の被積分関数を表します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the integrand at the specified point. / 指定した点で被積分関数を評価します。 |
+
+### `class IntegrationOptions`
+
+Specifies options for deterministic numerical integration (`Quadrature` and `Cubature`). / 決定的な数値積分（`Quadrature` および `Cubature`）の設定を表します。
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `IntegrationOptions()` |  |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double AbsoluteTolerance { get; set; }` | Gets the absolute error tolerance. / 絶対許容誤差を取得します。 |
+| `long MaxEvaluations { get; set; }` | Gets the maximum number of integrand evaluations. / 被積分関数の評価回数の上限を取得します。 |
+| `double RelativeTolerance { get; set; }` | Gets the relative error tolerance. / 相対許容誤差を取得します。 |
+
+### `readonly struct IntegrationResult`
+
+Represents the result of deterministic numerical integration (`Quadrature` or `Cubature`). / 決定的な数値積分（`Quadrature` または `Cubature`）の結果を表します。
+
+- 継承・実装: `IEquatable<IntegrationResult>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `IntegrationResult(double Value, double ErrorEstimate, long Evaluations, IntegrationTermination Termination)` | Represents the result of deterministic numerical integration (`Quadrature` or `Cubature`). / 決定的な数値積分（`Quadrature` または `Cubature`）の結果を表します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `bool Converged { get; }` | Gets a value indicating whether integration converged within the requested tolerance. / 積分が許容誤差内に収束したかどうかを取得します。 |
+| `double ErrorEstimate { get; set; }` | The estimated absolute error summed over all subregions; not a strict upper bound. / 絶対誤差の見積もり（全小区間の見積もりの和。厳密な上界ではありません）。 |
+| `long Evaluations { get; set; }` | The total number of integrand evaluations performed. / 被積分関数を評価した総回数。 |
+| `IntegrationTermination Termination { get; set; }` | The reason integration terminated. / 積分の終了理由。 |
+| `double Value { get; set; }` | The computed integral value. / 計算された積分値。 |
+
+### `enum IntegrationTermination`
+
+Specifies the reason why numerical integration terminated. / 数値積分の終了理由を表します。
+
+- 継承・実装: `IComparable`, `IConvertible`, `IFormattable`, `ISpanFormattable`
+
+| 値 | 説明 |
+| --- | --- |
+| `Tolerance` | The error estimate (or standard error for quasi-Monte Carlo integration) met the requested tolerance. / 誤差見積もり（準モンテカルロ積分では標準誤差）が許容誤差以下になりました。 |
+| `MaxEvaluations` | The maximum number of integrand evaluations was reached. / 被積分関数の評価回数が上限に達しました。 |
+| `RoundoffLimited` | Rounding error prevented the requested tolerance from being reached. / 丸め誤差により許容誤差に到達できませんでした。 |
+| `IntervalTooSmall` | The interval or region with the largest error could no longer be subdivided. / 誤差の大きい区間または領域をこれ以上分割できませんでした。 |
+| `NonFiniteValue` | The integrand returned a non-finite value or an intermediate sum became non-finite. / 被積分関数の戻り値または積分の途中結果が有限値でなくなりました。 |
+
+### `static class Quadrature`
+
+Provides one-dimensional adaptive numerical integration and trapezoidal rules for sampled data. / 1変数の適応型数値積分および標本値に対する台形則を提供します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static Vector<double> CumulativeTrapezoid(ReadOnlyVectorSpan<double> y, double spacing = 1)` | Computes the cumulative trapezoidal integral of uniformly spaced samples and returns a new vector. / 等間隔の標本値に対する台形則の累積積分を計算し、新しいベクトルとして返します。 |
+| `static Vector<double> CumulativeTrapezoid(ReadOnlyVectorSpan<double> y, ReadOnlyVectorSpan<double> x)` | Computes the cumulative trapezoidal integral of samples at arbitrary coordinates and returns a new vector. / 指定した座標の標本値に対する台形則の累積積分を計算し、新しいベクトルとして返します。 |
+| `static VectorSpan<double> CumulativeTrapezoid(ReadOnlyVectorSpan<double> y, double spacing, VectorSpan<double> destination)` | Computes the cumulative trapezoidal integral of uniformly spaced samples into `destination`. / 等間隔の標本値に対する台形則の累積積分を計算し、`destination` に格納します。 |
+| `static VectorSpan<double> CumulativeTrapezoid(ReadOnlyVectorSpan<double> y, ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Computes the cumulative trapezoidal integral of samples at arbitrary coordinates into `destination`. / 指定した座標の標本値に対する台形則の累積積分を計算し、`destination` に格納します。 |
+| `static IntegrationResult Integrate(Func<double, double> integrand, double a, double b, IntegrationOptions options = null)` | Computes the definite integral `∫ₐᵇ f(x) dx`. / 定積分 `∫ₐᵇ f(x) dx` を計算します。 |
+| `static IntegrationResult Integrate<TIntegrand>(TIntegrand integrand, double a, double b, IntegrationOptions options = null)` | Computes the definite integral `∫ₐᵇ f(x) dx`. / 定積分 `∫ₐᵇ f(x) dx` を計算します。 |
+| `static IntegrationResult Integrate(Func<double, double> integrand, double a, double b, ReadOnlySpan<double> breakpoints, IntegrationOptions options = null)` | Computes the definite integral `∫ₐᵇ f(x) dx` with interior breakpoints. / 区切り点を指定して定積分 `∫ₐᵇ f(x) dx` を計算します。 |
+| `static IntegrationResult Integrate<TIntegrand>(TIntegrand integrand, double a, double b, ReadOnlySpan<double> breakpoints, IntegrationOptions options = null)` | Computes the definite integral `∫ₐᵇ f(x) dx` with interior breakpoints. / 区切り点を指定して定積分 `∫ₐᵇ f(x) dx` を計算します。 |
+| `static double Trapezoid(ReadOnlyVectorSpan<double> y, double spacing = 1)` | Integrates uniformly spaced samples using the composite trapezoidal rule `h * (y₀/2 + y₁ + ... + y_(n-2) + y_(n-1)/2)`. / 等間隔の標本値に対して合成台形則 `h * (y₀/2 + y₁ + ... + y_(n-2) + y_(n-1)/2)` で積分を計算します。 |
+| `static double Trapezoid(ReadOnlyVectorSpan<double> y, ReadOnlyVectorSpan<double> x)` | Integrates samples at arbitrary coordinates using the composite trapezoidal rule `Σ (x_(i+1) - x_i)(y_i + y_(i+1))/2`. / 指定した座標の標本値に対して合成台形則 `Σ (x_(i+1) - x_i)(y_i + y_(i+1))/2` で積分を計算します。 |
+
+### `static class QuasiMonteCarlo`
+
+Provides randomized quasi-Monte Carlo integration over the unit hypercube `(0, 1)^d`. / 単位超立方体 `(0, 1)^d` 上の乱択化準モンテカルロ積分を提供します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static QuasiMonteCarloResult Integrate(Func<ReadOnlyVectorSpan<double>, double> integrand, int dimension, IRandomSource random, QuasiMonteCarloOptions options = null)` | Estimates the integral `∫_(0,1)^d f(u) du` over the unit hypercube. / 単位超立方体上の積分 `∫_(0,1)^d f(u) du` を推定します。 |
+| `static QuasiMonteCarloResult Integrate<TIntegrand>(TIntegrand integrand, int dimension, IRandomSource random, QuasiMonteCarloOptions options = null)` | Estimates the integral `∫_(0,1)^d f(u) du` over the unit hypercube. / 単位超立方体上の積分 `∫_(0,1)^d f(u) du` を推定します。 |
+
+### `class QuasiMonteCarloOptions`
+
+Specifies options for randomized quasi-Monte Carlo integration (`QuasiMonteCarlo`). / 乱択化準モンテカルロ積分（`QuasiMonteCarlo`）の設定を表します。
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `QuasiMonteCarloOptions()` |  |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double AbsoluteTolerance { get; set; }` | Gets the absolute tolerance for the standard error. / 標準誤差の絶対許容誤差を取得します。 |
+| `int InitialPoints { get; set; }` | Gets the initial number of points evaluated per replicate. / 各複製で最初に評価する点数を取得します。 |
+| `long MaxEvaluations { get; set; }` | Gets the maximum total number of integrand evaluations. / 被積分関数の総評価回数の上限を取得します。 |
+| `double RelativeTolerance { get; set; }` | Gets the relative tolerance for the standard error. / 標準誤差の相対許容誤差を取得します。 |
+| `int Replicates { get; set; }` | Gets the number of independently randomized Sobol' sequences. / 独立に乱択化する Sobol' 列の複製数を取得します。 |
+
+### `readonly struct QuasiMonteCarloResult`
+
+Represents the result of randomized quasi-Monte Carlo integration. / 乱択化準モンテカルロ積分の結果を表します。
+
+- 継承・実装: `IEquatable<QuasiMonteCarloResult>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `QuasiMonteCarloResult(double Value, double StandardError, int Replicates, long PointsPerReplicate, long Evaluations, IntegrationTermination Termination)` | Represents the result of randomized quasi-Monte Carlo integration. / 乱択化準モンテカルロ積分の結果を表します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `bool Converged { get; }` | Gets a value indicating whether integration converged within the requested tolerance. / 積分が許容誤差内に収束したかどうかを取得します。 |
+| `long Evaluations { get; set; }` | The total number of integrand evaluations performed, typically `Replicates * PointsPerReplicate`. / 被積分関数を評価した総回数（通常は `Replicates * PointsPerReplicate`）。 |
+| `long PointsPerReplicate { get; set; }` | The number of points used per replicate (or the target stage count when `Termination` is `NonFiniteValue`). / 各複製で使用した点数（`Termination` が `NonFiniteValue` の場合は評価していた段階の点数）。 |
+| `int Replicates { get; set; }` | The number of independent replicates. / 独立な複製数。 |
+| `double StandardError { get; set; }` | The standard error of the estimate (sample standard deviation across replicates divided by the square root of `Replicates`). / 推定値の標準誤差（複製間の標本標準偏差を `Replicates` の平方根で割った値）。 |
+| `IntegrationTermination Termination { get; set; }` | The reason integration terminated (`Tolerance`, `MaxEvaluations`, or `NonFiniteValue`). / 終了理由（`Tolerance`、`MaxEvaluations`、または `NonFiniteValue`）。 |
+| `double Value { get; set; }` | The estimated integral value (mean of replicate estimates). / 積分の推定値（各複製の推定値の平均）。 |
+
 ## Tuna.LinearAlgebra
 
 ### `class BatchCholeskyDecomposition`
@@ -2044,6 +2767,1160 @@ Represents a zero-copy, strided writable view over a one-dimensional vector. / �
 
 `Vector<T> operator +(VectorSpan<T> x, VectorSpan<T> y)` / `Vector<T> operator /(VectorSpan<T> x, T scalar)` / `implicit operator VectorSpan<T>(Span<T> data)` / `implicit operator ReadOnlyVectorSpan<T>(VectorSpan<T> view)` / `Vector<T> operator *(ReadOnlyMatrixSpan<T> a, VectorSpan<T> x)` / `Vector<T> operator *(T scalar, VectorSpan<T> x)` / `Vector<T> operator *(VectorSpan<T> x, T scalar)` / `Vector<T> operator -(VectorSpan<T> x, VectorSpan<T> y)` / `Vector<T> operator -(VectorSpan<T> x)`
 
+## Tuna.Optimization
+
+### `class FiniteDifferenceGradient`
+
+Approximates the gradient of a value-only objective function using finite differences. / 値のみを返す目的関数に対し、有限差分で勾配を近似するラッパーです。
+
+- 継承・実装: `IDifferentiableObjectiveFunction`, `IObjectiveFunction`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `FiniteDifferenceGradient(Func<ReadOnlyVectorSpan<double>, double> function, int dimension, ReadOnlySpan<double> lowerBounds = default, ReadOnlySpan<double> upperBounds = default)` | Initializes a new instance that approximates the gradient of a delegate objective function. / デリゲートで与えた目的関数の勾配を有限差分で近似するインスタンスを初期化します。 |
+| `FiniteDifferenceGradient(IObjectiveFunction objective, int dimension, ReadOnlySpan<double> lowerBounds = default, ReadOnlySpan<double> upperBounds = default)` | Initializes a new instance that approximates the gradient of an `IObjectiveFunction`. / `IObjectiveFunction` の勾配を有限差分で近似するインスタンスを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Dimension { get; }` | Gets the number of variables. / 変数の数を取得します。 |
+| `long FunctionEvaluations { get; }` | Gets the total number of evaluations performed on the wrapped objective, including value-only evaluations. / ラップした目的関数の評価回数（値のみの評価を含む）を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the wrapped objective function at the specified point. / 指定した点でラップした目的関数を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x, VectorSpan<double> gradient)` | Evaluates the wrapped objective function at the specified point and writes its finite-difference gradient approximation. / 指定した点で目的関数を評価し、有限差分で近似した勾配を書き込みます。 |
+
+### `static class GradientCheck`
+
+Provides utilities for verifying analytic gradients against finite-difference approximations. / 解析勾配を有限差分近似と照合して検証するためのユーティリティを提供します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static double MaximumError<TObjective>(TObjective objective, ReadOnlySpan<double> x)` | Compares the analytic gradient of an objective function against a central finite-difference approximation at the specified point. / 指定した点で目的関数の解析勾配と中心差分近似を比較します。 |
+| `static double MaximumError(Func<ReadOnlyVectorSpan<double>, VectorSpan<double>, double> objective, ReadOnlySpan<double> x)` | Compares the analytic gradient of a delegate objective function against a central finite-difference approximation at the specified point. / 指定した点でデリゲート目的関数の解析勾配と中心差分近似を比較します。 |
+
+### `interface IDifferentiableObjectiveFunction`
+
+Represents a differentiable objective function to minimize over ℝⁿ. / ℝⁿ 上で最小化する、勾配を計算できる目的関数を表します。
+
+- 継承・実装: `IObjectiveFunction`
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Evaluate(ReadOnlyVectorSpan<double> x, VectorSpan<double> gradient)` | Evaluates the objective function at the specified point and writes its gradient. / 指定した点で目的関数を評価し、勾配を書き込みます。 |
+
+### `interface IObjectiveFunction`
+
+Represents an objective function to minimize over ℝⁿ. / ℝⁿ 上で最小化する目的関数を表します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the objective function at the specified point. / 指定した点で目的関数を評価します。 |
+
+### `class MinimizationResult`
+
+Represents the result of a minimization run. / 最小化の実行結果を表します。
+
+- 継承・実装: `IEquatable<MinimizationResult>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `MinimizationResult(Vector<double> Point, double Value, double GradientNorm, int Iterations, long Evaluations, MinimizationTermination Termination)` | Represents the result of a minimization run. / 最小化の実行結果を表します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `bool Converged { get; }` | Gets a value indicating whether minimization terminated by satisfying a convergence tolerance. / 収束許容誤差の条件を満たして終了したかどうかを取得します。 |
+| `long Evaluations { get; set; }` | The total number of objective evaluations. / 目的関数の評価回数。 |
+| `double GradientNorm { get; set; }` | The infinity norm of the gradient (or projected gradient for bound-constrained problems) at `Point`. / `Point` における勾配（範囲制約付き問題では射影勾配）の最大ノルム。 |
+| `int Iterations { get; set; }` | The number of completed iterations (accepted steps). / 反復回数（採用したステップ数）。 |
+| `Vector<double> Point { get; set; }` | The returned solution point (copied). For line-search methods this is the last accepted iterate (best evaluated); for deterministic stochastic-gradient runs this is the best evaluated point. / 返される解の点（コピー）。直線探索手法では最後に採用した反復点（評価した中で最良）、確率的勾配法の決定的な最小化では評価した中で最小値の点。 |
+| `MinimizationTermination Termination { get; set; }` | The reason minimization terminated. / 終了理由。 |
+| `double Value { get; set; }` | The objective value at `Point`. / `Point` における目的関数値。 |
+
+### `enum MinimizationTermination`
+
+Specifies the reason a gradient-based or proximal minimization terminated. / 勾配法または近接勾配法の終了理由を表します。
+
+- 継承・実装: `IComparable`, `IConvertible`, `IFormattable`, `ISpanFormattable`
+
+| 値 | 説明 |
+| --- | --- |
+| `None` | The optimizer has not terminated yet. / まだ終了していません。 |
+| `GradientTolerance` | The infinity norm of the gradient (or projected gradient for bound-constrained problems) fell within tolerance. / 勾配（範囲制約付き問題では射影勾配）の最大ノルムが許容誤差以下になりました。 |
+| `FunctionTolerance` | The relative decrease in the objective value over one iteration fell within tolerance. / 1反復あたりの目的関数値の相対的な減少量が許容誤差以下になりました。 |
+| `StepTolerance` | The step size between consecutive iterates fell within tolerance. / 1反復あたりの点の移動量が許容誤差以下になりました。 |
+| `ResidualTolerance` | Both primal and dual residuals of ADMM fell within tolerance. / ADMM の主残差と双対残差がともに許容誤差以下になりました。 |
+| `MaxIterations` | The maximum number of iterations was reached. / 反復回数が上限に達しました。 |
+| `MaxEvaluations` | The maximum number of objective evaluations was reached. / 目的関数の評価回数が上限に達しました。 |
+| `LineSearchFailed` | Line search failed to find a step length satisfying the acceptance conditions (including finite-precision stagnation or gradient inconsistency). / 直線探索が条件を満たすステップ幅を見つけられませんでした（有限精度での停滞や、勾配と関数値変化の不整合を含みます）。 |
+| `NonFiniteValue` | An objective value, gradient, or intermediate evaluation was non-finite. / 目的関数値や勾配などの評価値が有限値ではありませんでした。 |
+
+## Tuna.Optimization.Gradient
+
+### `class Lbfgs`
+
+Minimizes an unconstrained differentiable objective function using the L-BFGS method. / L-BFGS 法を用いて無制約の微分可能な目的関数を最小化します。
+
+- 継承・実装: `LineSearchMinimizer`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `Lbfgs(int dimension, LbfgsOptions options = null)` | Initializes a new L-BFGS minimizer for the specified problem dimension. / 指定した次元に対する L-BFGS オプティマイザーを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int HistoryCount { get; }` | Gets the number of curvature pairs currently stored in history. / 現在履歴に保持している曲率ペアの数を取得します。 |
+| `int HistorySize { get; }` | Gets the maximum number of curvature pairs retained in history. / 履歴に保持する曲率ペアの最大数 `m` を取得します。 |
+
+### `class LbfgsB`
+
+Minimizes a differentiable objective function subject to simple box bounds using the L-BFGS-B method. / L-BFGS-B 法を用いて上下限のボックス制約付き微分可能な目的関数を最小化します。
+
+- 継承・実装: `LineSearchMinimizer`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `LbfgsB(ReadOnlySpan<double> lowerBounds, ReadOnlySpan<double> upperBounds, LbfgsBOptions options = null)` | Initializes a new L-BFGS-B minimizer over the box `[lowerBounds[i], upperBounds[i]]`. / ボックス領域 `[lowerBounds[i], upperBounds[i]]` 上で最小化を行う L-BFGS-B オプティマイザーを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int HistoryCount { get; }` | Gets the number of curvature pairs currently stored in history. / 現在履歴に保持している曲率ペアの数を取得します。 |
+| `int HistorySize { get; }` | Gets the maximum number of curvature pairs retained in history. / 履歴に保持する曲率ペアの最大数 `m` を取得します。 |
+| `ReadOnlySpan<double> LowerBounds { get; }` | Gets the lower bounds for each variable. / 各変数の下限を取得します。 |
+| `ReadOnlySpan<double> UpperBounds { get; }` | Gets the upper bounds for each variable. / 各変数の上限を取得します。 |
+
+### `class LbfgsBOptions`
+
+Configures options for `LbfgsB`. / `LbfgsB` の設定オプションを表します（設定項目は `LbfgsOptions` と同一です）。
+
+- 継承・実装: `LbfgsOptions`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `LbfgsBOptions()` |  |
+
+### `class LbfgsOptions`
+
+Configures options for `Lbfgs` and `LbfgsB`. / `Lbfgs` および `LbfgsB` の設定オプションを表します。
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `LbfgsOptions()` |  |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Curvature { get; set; }` | Gets the curvature coefficient η for the strong Wolfe condition `\|φ′(α)\| ≤ η\|φ′(0)\|`. / 直線探索の強 Wolfe 曲率条件 `\|φ′(α)\| ≤ η\|φ′(0)\|` の係数 η を取得します。 |
+| `double FunctionTolerance { get; set; }` | Gets the convergence tolerance on the relative decrease in the objective value per iteration. / 1反復あたりの目的関数値の相対減少に対する収束許容誤差を取得します。 |
+| `double GradientTolerance { get; set; }` | Gets the convergence tolerance on the infinity norm of the gradient (or projected gradient for `LbfgsB`). / 勾配（`LbfgsB` では射影勾配）の最大ノルムに対する収束許容誤差を取得します。 |
+| `int HistorySize { get; set; }` | Gets the maximum number of curvature pairs `(s, y)` retained in history. / 履歴として保持する曲率ペア `(s, y)` の最大数 `m` を取得します。 |
+| `long? MaxEvaluations { get; set; }` | Gets the optional maximum number of objective function evaluations. / 目的関数の評価回数の上限を取得します。 |
+| `int MaxIterations { get; set; }` | Gets the maximum number of iterations. / 反復回数の上限を取得します。 |
+| `int MaxLineSearchEvaluations { get; set; }` | Gets the maximum number of objective evaluations allowed in a single line search. / 1回の直線探索で許容する目的関数評価回数の上限を取得します。 |
+| `double? StepTolerance { get; set; }` | Gets the optional convergence tolerance on the relative step size per iteration. / 1反復あたりの相対ステップ幅に対する収束許容誤差を取得します。 |
+| `double SufficientDecrease { get; set; }` | Gets the sufficient decrease (Armijo) coefficient μ used by the line search. / 直線探索の十分減少（Armijo）条件の係数 μ を取得します。 |
+
+### `abstract class LineSearchMinimizer`
+
+Provides a base class for gradient-based minimizers using line search. / 勾配と直線探索を用いて目的関数を最小化するオプティマイザーの基底クラスです。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Dimension { get; }` | Gets the number of variables. / 変数の数を取得します。 |
+| `long Evaluations { get; }` | Gets the total number of objective evaluations (calls to `Tell`). / 目的関数の評価回数（`Tell` の呼び出し回数）を取得します。 |
+| `ReadOnlyVectorSpan<double> Gradient { get; }` | Gets the gradient at the current iterate. / 現在の反復点における勾配を取得します。 |
+| `double GradientNorm { get; }` | Gets the infinity norm of the gradient (or projected gradient `x − P(x − ∇f)` for `LbfgsB`) at the current iterate. / 現在の反復点における勾配（`LbfgsB` では射影勾配 `x − P(x − ∇f)`）の最大ノルムを取得します。 |
+| `bool IsFinished { get; }` | Gets a value indicating whether minimization has terminated. / 最小化が終了したかどうかを取得します。 |
+| `int Iterations { get; }` | Gets the number of completed iterations (accepted steps). / 反復回数（採用したステップ数）を取得します。 |
+| `ReadOnlyVectorSpan<double> Point { get; }` | Gets the current iterate. / 現在の反復点を取得します。 |
+| `MinimizationTermination Termination { get; }` | Gets the reason minimization terminated. / 最小化の終了理由を取得します。 |
+| `double Value { get; }` | Gets the objective value at the current iterate. / 現在の反復点における目的関数値を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `ReadOnlyVectorSpan<double> Ask()` | Returns the next trial point to evaluate. / 次に評価する試行点を取得します。 |
+| `MinimizationResult GetResult()` | Gets a snapshot of the current minimization result. / 現在の最小化結果のスナップショットを取得します。 |
+| `MinimizationResult Minimize(Func<ReadOnlyVectorSpan<double>, VectorSpan<double>, double> objective, ReadOnlySpan<double> initialPoint, CancellationToken cancellationToken = default)` | Minimizes the specified delegate objective function starting from `initialPoint`. / 指定した初期点からデリゲート目的関数を最小化します。 |
+| `MinimizationResult Minimize<TObjective>(TObjective objective, ReadOnlySpan<double> initialPoint, CancellationToken cancellationToken = default)` | Minimizes the specified differentiable objective function starting from `initialPoint`. / 指定した初期点から微分可能な目的関数を最小化します。 |
+| `void Start(ReadOnlySpan<double> initialPoint)` | Starts a new minimization run from the specified initial point. / 指定した初期点から新しい最小化を開始します。 |
+| `void Tell(double value, ReadOnlyVectorSpan<double> gradient)` | Reports the objective value and gradient for the trial point returned by `Ask` and advances the solver. / `Ask` が返した試行点での目的関数値と勾配を報告し、探索を1ステップ進めます。 |
+
+## Tuna.Optimization.Proximal
+
+### `class Admm`
+
+Minimizes the sum of convex functions `f(x) + g(z)` subject to `Dx = z` using ADMM. / ADMM を用いて制約 `Dx = z` の下で凸関数の和 `f(x) + g(z)` を最小化します。
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `Admm(AdmmOptions options = null)` | Initializes a new ADMM solver with the specified options. / 指定した設定で ADMM ソルバーを初期化します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `AdmmResult Minimize<TF, TG>(TF f, TG g, ReadOnlySpan<double> initialPoint, CancellationToken cancellationToken = default)` | Solves the consensus-form problem `min f(x) + g(z)` subject to `x = z`. / 合意形式の最適化問題 `min f(x) + g(z)`（`x = z`）を解きます。 |
+| `AdmmResult Minimize<TG>(IAdmmSubproblem f, TG g, ReadOnlySpan<double> initialPoint, CancellationToken cancellationToken = default)` | Solves the splitting-form problem `min f(x) + g(z)` subject to `Dx = z`. / 分割形式の最適化問題 `min f(x) + g(z)`（`Dx = z`）を解きます。 |
+
+### `class AdmmOptions`
+
+Configures options for `Admm`. / `Admm` の設定オプションを表します。
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `AdmmOptions()` |  |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double AbsoluteTolerance { get; set; }` | Gets the absolute residual stopping tolerance `ε_abs`. / 残差停止条件の絶対許容誤差 `ε_abs` を取得します。 |
+| `bool AdaptivePenalty { get; set; }` | Gets a value indicating whether ρ is adaptively adjusted based on the primal-to-dual residual ratio. / 主残差と双対残差の比に応じて罰則係数 ρ を適応的に調整するかどうかを取得します。 |
+| `int MaxIterations { get; set; }` | Gets the maximum number of iterations. / 反復回数の上限を取得します。 |
+| `int MaxPenaltyUpdates { get; set; }` | Gets the maximum number of adaptive ρ updates allowed. / 罰則係数 ρ の適応更新回数の上限を取得します。 |
+| `double OverRelaxation { get; set; }` | Gets the over-relaxation parameter α. / 過緩和係数 α を取得します。 |
+| `double Penalty { get; set; }` | Gets the initial augmented Lagrangian penalty parameter ρ. / 拡張ラグランジュ法の罰則係数 ρ の初期値を取得します。 |
+| `double PenaltyBalance { get; set; }` | Gets the residual ratio threshold μ triggering a ρ update. / 罰則係数 ρ を更新する残差比のしきい値 μ を取得します。 |
+| `double PenaltyFactor { get; set; }` | Gets the multiplicative scaling factor τ applied when adjusting ρ. / 罰則係数 ρ の調整時に掛けたり割ったりする倍率 τ を取得します。 |
+| `double RelativeTolerance { get; set; }` | Gets the relative residual stopping tolerance `ε_rel`. / 残差停止条件の相対許容誤差 `ε_rel` を取得します。 |
+
+### `class AdmmResult`
+
+Represents the result of an `Admm` minimization run. / `Admm` による最小化の実行結果を表します。
+
+- 継承・実装: `IEquatable<AdmmResult>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `AdmmResult(Vector<double> X, Vector<double> Z, Vector<double> ScaledDual, double Value, double PrimalResidual, double DualResidual, double Penalty, int Iterations, MinimizationTermination Termination)` | Represents the result of an `Admm` minimization run. / `Admm` による最小化の実行結果を表します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `bool Converged { get; }` | Gets a value indicating whether ADMM terminated by satisfying the residual tolerances. / 残差の許容誤差を満たして収束したかどうかを取得します。 |
+| `double DualResidual { get; set; }` | The Euclidean norm of the dual residual `‖ρDᵀ(z − z_old)‖₂`. / 双対残差の L2 ノルム `‖ρDᵀ(z − z_old)‖₂`。 |
+| `int Iterations { get; set; }` | The number of completed iterations. / 完了した反復回数。 |
+| `double Penalty { get; set; }` | The final penalty parameter ρ. / 最終的な罰則係数 ρ。 |
+| `double PrimalResidual { get; set; }` | The Euclidean norm of the primal residual `‖Dx − z‖₂` (or `‖x − z‖₂` in consensus form). / 主残差の L2 ノルム `‖Dx − z‖₂`（合意形式では `‖x − z‖₂`）。 |
+| `Vector<double> ScaledDual { get; set; }` | A copy of the final scaled dual variable `u = y / ρ` (Lagrange multiplier is `ρu`). / 最終スケール化双対変数 `u = y / ρ` のコピー（ラグランジュ乗数は `ρu`）。 |
+| `MinimizationTermination Termination { get; set; }` | The termination reason (`ResidualTolerance`, `MaxIterations`, or `NonFiniteValue`). / 終了理由（`ResidualTolerance`、`MaxIterations`、または `NonFiniteValue`）。 |
+| `double Value { get; set; }` | The composite objective value `f(x) + g(z)`. / 複合目的関数値 `f(x) + g(z)`。 |
+| `Vector<double> X { get; set; }` | A copy of the final primal iterate `x`. / 最終主変数 `x` のコピー。 |
+| `Vector<double> Z { get; set; }` | A copy of the final split variable `z` (lies in the domain of `g` as the output of its proximal operator). / 最終分割変数 `z` のコピー（`g` の近接写像の出力のため `g` の定義域内に属します）。 |
+
+### `class BoxConstraint`
+
+Represents the indicator function of a box constraint `{x | l ≤ x ≤ u}`. / ボックス制約 `{x | l ≤ x ≤ u}` の指示関数を表します。
+
+- 継承・実装: `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `BoxConstraint(ReadOnlySpan<double> lowerBounds, ReadOnlySpan<double> upperBounds)` | Initializes a box constraint from componentwise lower and upper bounds. / 成分ごとの下限および上限からボックス制約を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `ReadOnlySpan<double> LowerBounds { get; }` | Gets the lower bounds for each component. / 各成分の下限を取得します。 |
+| `ReadOnlySpan<double> UpperBounds { get; }` | Gets the upper bounds for each component. / 各成分の上限を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+
+### `class ElasticNetPenalty`
+
+Represents the elastic net penalty `h(x) = λ₁‖x‖₁ + (λ₂/2)‖x‖₂²`. / Elastic Net 罰則 `h(x) = λ₁‖x‖₁ + (λ₂/2)‖x‖₂²` を表します。
+
+- 継承・実装: `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `ElasticNetPenalty(double l1, double l2)` | Initializes an elastic net penalty with the specified L1 and squared-L2 coefficients. / 指定した L1 係数および L2 二乗係数で Elastic Net 罰則を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double L1 { get; }` | Gets the L1 coefficient λ₁. / L1 係数 λ₁ を取得します。 |
+| `double L2 { get; }` | Gets the squared-L2 coefficient λ₂. / L2 二乗係数 λ₂ を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+
+### `class Fista`
+
+Minimizes the sum of a smooth convex function and a proximable convex function using FISTA. / FISTA を用いて、滑らかな凸関数と近接写像を持つ凸関数の和を最小化します。
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `Fista(FistaOptions options = null)` | Initializes a new FISTA solver with the specified options. / 指定した設定で FISTA ソルバーを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double LastStep { get; }` | Gets the final step size `t` used in the most recent call to `Minimize` (`1/t` estimates the Lipschitz constant). / 直近の `Minimize` 呼び出しで使用した最終ステップ幅 `t`（`1/t` がリプシッツ定数の推定値）を取得します。 |
+| `int Restarts { get; }` | Gets the number of adaptive momentum restarts performed in the most recent call to `Minimize`. / 直近の `Minimize` 呼び出しで行われた適応的再始動の回数を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `MinimizationResult Minimize<TSmooth, TProximal>(TSmooth smooth, TProximal proximal, ReadOnlySpan<double> initialPoint, CancellationToken cancellationToken = default)` | Minimizes the composite objective `f(x) + h(x)`. / 複合目的関数 `f(x) + h(x)` を最小化します。 |
+| `MinimizationResult Minimize<TProximal>(Func<ReadOnlyVectorSpan<double>, VectorSpan<double>, double> smooth, TProximal proximal, ReadOnlySpan<double> initialPoint, CancellationToken cancellationToken = default)` | Minimizes the composite objective `f(x) + h(x)` using a delegate for the smooth term. / 滑らかな項をデリゲートで指定して複合目的関数 `f(x) + h(x)` を最小化します。 |
+
+### `class FistaOptions`
+
+Configures options for `Fista`. / `Fista` の設定オプションを表します。
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `FistaOptions()` |  |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `bool AdaptiveRestart { get; set; }` | Gets a value indicating whether gradient-based adaptive momentum restart (O'Donoghue & Candès 2015) is enabled. / 勾配に基づく適応的再始動（O'Donoghue & Candès 2015）を有効にするかどうかを取得します。 |
+| `double BacktrackingFactor { get; set; }` | Gets the multiplicative step-size shrinkage factor used during backtracking. / バックトラッキング時にステップ幅へ掛ける縮小倍率を取得します。 |
+| `double GradientTolerance { get; set; }` | Gets the convergence tolerance on the infinity norm of the gradient mapping `(y − x⁺) / t`. / 勾配写像 `(y − x⁺) / t` の最大ノルムに対する収束許容誤差を取得します。 |
+| `double? InitialStep { get; set; }` | Gets the optional initial proximal gradient step size. / 近接勾配法の初期ステップ幅を取得します。 |
+| `long? MaxEvaluations { get; set; }` | Gets the optional maximum number of evaluations of the smooth term. / 滑らかな項の評価回数の上限を取得します。 |
+| `int MaxIterations { get; set; }` | Gets the maximum number of iterations. / 反復回数の上限を取得します。 |
+
+### `class GroupLassoPenalty`
+
+Represents the group lasso penalty over contiguous variable groups `h(x) = λ Σ_g √|g| ‖x_g‖₂`. / 連続する変数グループに対するグループ Lasso 罰則 `h(x) = λ Σ_g √|g| ‖x_g‖₂` を表します。
+
+- 継承・実装: `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `GroupLassoPenalty(double lambda, ReadOnlySpan<int> groupSizes)` | Initializes a group lasso penalty with contiguous groups of the specified sizes. / 先頭から順に指定したサイズで分割したグループに対するグループ Lasso 罰則を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int GroupCount { get; }` | Gets the number of groups. / グループ数を取得します。 |
+| `double Lambda { get; }` | Gets the regularization strength λ. / 正則化係数 λ を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+
+### `interface IAdmmSubproblem`
+
+Represents the `x`-update subproblem `argmin_x [f(x) + (ρ/2)‖Dx − c‖²]` and linear coupling `D` (`p × n`) for splitting-form ADMM `f(x) + g(Dx)`. / 分割形式 ADMM `f(x) + g(Dx)` における `x` 更新部分問題 `argmin_x [f(x) + (ρ/2)‖Dx − c‖²]` と線形写像 `D`（`p × n`）を表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int ConstraintCount { get; }` | Gets the dimension `p` of `z = Dx` (the number of rows of `D`). / 分割変数 `z = Dx` の次元 `p`（`D` の行数）を取得します。 |
+| `int Dimension { get; }` | Gets the dimension `n` of the primal variable `x`. / 主変数 `x` の次元 `n` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates `f(x)`. / `f(x)` を評価します。 |
+| `void Multiply(ReadOnlyVectorSpan<double> x, VectorSpan<double> result)` | Computes `result = Dx`. / `result = Dx` を計算します。 |
+| `void MultiplyTransposed(ReadOnlyVectorSpan<double> y, VectorSpan<double> result)` | Computes `result = Dᵀy`. / `result = Dᵀy` を計算します。 |
+| `void Solve(ReadOnlyVectorSpan<double> target, double penalty, VectorSpan<double> x)` | Solves `argmin_x [f(x) + (ρ/2)‖Dx − target‖²]` and writes the solution to `x`. / `argmin_x [f(x) + (ρ/2)‖Dx − target‖²]` を解き、解を `x` に書き込みます。 |
+
+### `interface IProximalOperator`
+
+Represents a convex function `h` (including indicator functions of convex sets) with a computable proximal operator. / 近接写像を計算できる凸関数 `h`（凸集合の指示関数を含む）を表します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+
+### `class L1BallConstraint`
+
+Represents the indicator function of the L1 ball `{x | ‖x‖₁ ≤ r}`. / L1 球 `{x | ‖x‖₁ ≤ r}` の指示関数を表します。
+
+- 継承・実装: `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `L1BallConstraint(double radius)` | Initializes an L1 ball constraint with the specified radius. / 指定した半径の L1 球制約を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Radius { get; }` | Gets the radius `r` of the L1 ball. / L1 球の半径 `r` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+
+### `class L1Penalty`
+
+Represents the (optionally weighted) L1 norm penalty `h(x) = λ Σ wᵢ|xᵢ|`. / L1 ノルム罰則 `h(x) = λ Σ wᵢ|xᵢ|` を表します。
+
+- 継承・実装: `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `L1Penalty(double lambda)` | Initializes an unweighted L1 penalty with uniform weight `lambda`. / すべての成分に共通の係数 `lambda` を適用する L1 罰則を初期化します。 |
+| `L1Penalty(double lambda, ReadOnlySpan<double> weights)` | Initializes a weighted L1 penalty with componentwise weights `λwᵢ`. / 成分ごとの重み `λwᵢ` を持つ L1 罰則を初期化します。変数の次元は重みベクトルの長さで固定されます。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Lambda { get; }` | Gets the global regularization strength λ. / 全体の正則化係数 λ を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+
+### `class L2BallConstraint`
+
+Represents the indicator function of the origin-centered L2 ball `{x | ‖x‖₂ ≤ r}`. / 原点を中心とする半径 `r` の L2 球 `{x | ‖x‖₂ ≤ r}` の指示関数を表します。
+
+- 継承・実装: `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `L2BallConstraint(double radius)` | Initializes an L2 ball constraint with the specified radius. / 指定した半径の L2 球制約を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Radius { get; }` | Gets the radius `r` of the L2 ball. / L2 球の半径 `r` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+
+### `class L2NormPenalty`
+
+Represents the unsquared L2 norm penalty `h(x) = λ‖x‖₂`. / 二乗しない L2 ノルム罰則 `h(x) = λ‖x‖₂` を表します。
+
+- 継承・実装: `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `L2NormPenalty(double lambda)` | Initializes an L2 norm penalty with coefficient `lambda`. / 指定した係数 `lambda` で L2 ノルム罰則を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Lambda { get; }` | Gets the regularization strength λ. / 正則化係数 λ を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+
+### `class LeastSquaresObjective`
+
+Represents the least-squares objective `f(x) = ½‖Ax − b‖²`, usable as both a differentiable objective (for `Fista`) and a proximal operator (for `Admm`). / 最小二乗目的関数 `f(x) = ½‖Ax − b‖²` を表します。微分可能な目的関数（`Fista` の滑らかな項）としても、近接写像（`Admm` の項）としても利用できます。
+
+- 継承・実装: `IDifferentiableObjectiveFunction`, `IObjectiveFunction`, `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `LeastSquaresObjective(Matrix<double> a, ReadOnlyVectorSpan<double> b)` | Initializes a least-squares objective `½‖Ax − b‖²`. / 最小二乗目的関数 `½‖Ax − b‖²` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Dimension { get; }` | Gets the number of variables `n`. / 変数の数 `n` を取得します。 |
+| `int Rows { get; }` | Gets the number of rows `m` of the matrix `A`. / 行列 `A` の行数 `m` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates `½‖Ax − b‖²` at `x`. / `x` における `½‖Ax − b‖²` を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x, VectorSpan<double> gradient)` | Evaluates `½‖Ax − b‖²` and writes its gradient `Aᵀ(Ax − b)` to `gradient`. / `½‖Ax − b‖²` を評価し、勾配 `Aᵀ(Ax − b)` を `gradient` に書き込みます。 |
+
+### `class NonNegativeConstraint`
+
+Represents the indicator function of the non-negative orthant `{x | x ≥ 0}`. / 非負象限 `{x | x ≥ 0}` の指示関数を表します。
+
+- 継承・実装: `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `NonNegativeConstraint()` |  |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+
+### `class QuadraticAdmmSubproblem`
+
+Represents a splitting-form ADMM subproblem for the quadratic term `f(x) = ½xᵀPx + qᵀx + c`. / 二次形式 `f(x) = ½xᵀPx + qᵀx + c` に対する分割形式 ADMM の部分問題を表します。
+
+- 継承・実装: `IAdmmSubproblem`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `QuadraticAdmmSubproblem(Matrix<double> p, ReadOnlyVectorSpan<double> q, Matrix<double> d, double constant = 0)` | Initializes a quadratic ADMM subproblem for `½xᵀPx + qᵀx + c` with linear operator `D`. / 二次形式 `½xᵀPx + qᵀx + c` と線形写像 `D` から ADMM 部分問題を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int ConstraintCount { get; }` | Gets the dimension `p` of `z = Dx` (the number of rows of `D`). / 分割変数 `z = Dx` の次元 `p`（`D` の行数）を取得します。 |
+| `int Dimension { get; }` | Gets the dimension `n` of the primal variable `x`. / 主変数 `x` の次元 `n` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates `f(x)`. / `f(x)` を評価します。 |
+| `static QuadraticAdmmSubproblem LeastSquares(Matrix<double> a, ReadOnlyVectorSpan<double> b, Matrix<double> d)` | Creates a quadratic ADMM subproblem for the least-squares term `½‖Ax − b‖²`. / 最小二乗項 `½‖Ax − b‖²` に対応する ADMM 部分問題（`P = AᵀA`、`q = −Aᵀb`、`c = ½‖b‖²`）を生成します。 |
+| `void Multiply(ReadOnlyVectorSpan<double> x, VectorSpan<double> result)` | Computes `result = Dx`. / `result = Dx` を計算します。 |
+| `void MultiplyTransposed(ReadOnlyVectorSpan<double> y, VectorSpan<double> result)` | Computes `result = Dᵀy`. / `result = Dᵀy` を計算します。 |
+| `void Solve(ReadOnlyVectorSpan<double> target, double penalty, VectorSpan<double> x)` | Solves `argmin_x [f(x) + (ρ/2)‖Dx − target‖²]` and writes the solution to `x`. / `argmin_x [f(x) + (ρ/2)‖Dx − target‖²]` を解き、解を `x` に書き込みます。 |
+
+### `class QuadraticObjective`
+
+Represents the convex quadratic objective `f(x) = ½xᵀPx + qᵀx + c` for symmetric positive semidefinite `P`, usable as both a differentiable objective and a proximal operator. / 対称半正定値行列 `P` に対する二次形式目的関数 `f(x) = ½xᵀPx + qᵀx + c` を表します。微分可能な目的関数としても近接写像としても利用できます。
+
+- 継承・実装: `IDifferentiableObjectiveFunction`, `IObjectiveFunction`, `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `QuadraticObjective(Matrix<double> p, ReadOnlyVectorSpan<double> q, double constant = 0)` | Initializes a quadratic objective `½xᵀPx + qᵀx + c`. / 二次形式目的関数 `½xᵀPx + qᵀx + c` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Dimension { get; }` | Gets the number of variables `n`. / 変数の数 `n` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates `½xᵀPx + qᵀx + c` at `x`. / `x` における `½xᵀPx + qᵀx + c` を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x, VectorSpan<double> gradient)` | Evaluates `½xᵀPx + qᵀx + c` and writes its gradient `Px + q` to `gradient`. / `½xᵀPx + qᵀx + c` を評価し、勾配 `Px + q` を `gradient` に書き込みます。 |
+
+### `class SimplexConstraint`
+
+Represents the indicator function of the simplex `{x | x ≥ 0, Σx = s}`. / 単体 `{x | x ≥ 0, Σx = s}` の指示関数を表します。
+
+- 継承・実装: `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `SimplexConstraint(double total = 1)` | Initializes a simplex constraint with the specified coordinate sum. / 指定した総和の単体制約を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Total { get; }` | Gets the target sum `s` of the simplex coordinates. / 単体の成分総和 `s` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+
+### `class ZeroFunction`
+
+Represents the identically zero function, whose proximal operator is the identity mapping. / 恒等的に 0 を返す関数を表します（近接写像は恒等写像です）。ADMM で一方の項が存在しない場合などに使用します。
+
+- 継承・実装: `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `ZeroFunction()` |  |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+
+## Tuna.Optimization.Stochastic
+
+### `class AdaGrad`
+
+Implements the diagonal AdaGrad optimizer. / 対角型 AdaGrad オプティマイザーです。
+
+- 継承・実装: `StochasticGradientOptimizer`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `AdaGrad(int dimension, AdaGradOptions options = null)` | Initializes a new `AdaGrad` optimizer for the specified parameter dimension. / 指定したパラメーター次元に対する `AdaGrad` オプティマイザーを初期化します。 |
+
+### `class AdaGrad<T>`
+
+Updates a parameter set with the AdaGrad optimizer. / AdaGrad でパラメーター一式を更新します。
+
+- 継承・実装: `StochasticGradientOptimizer<T>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `AdaGrad(ParameterSet<T> parameters, AdaGradOptions options = null)` | Initializes an optimizer bound to the specified parameter set. / 指定したパラメーター一式を更新するオプティマイザーを初期化します。 |
+
+### `class AdaGradOptions`
+
+Configures options for `AdaGrad` (default learning rate 0.01). / `AdaGrad` の設定オプションを表します（基準学習率の既定値は 0.01）。
+
+- 継承・実装: `StochasticGradientOptions`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `AdaGradOptions()` | Initializes a new instance with default AdaGrad options. / 既定の AdaGrad 設定でインスタンスを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Epsilon { get; set; }` | Gets the numerical stability constant ε added to the denominator. / 分母に加算する数値安定化定数 ε を取得します。 |
+| `double InitialAccumulator { get; set; }` | Gets the initial value of the squared-gradient accumulator. / 勾配二乗和アキュムレーターの初期値を取得します。 |
+
+### `class AdaMax`
+
+Implements the AdaMax optimizer, an infinity-norm variant of Adam. / Adam の 2 次モーメントを無限大ノルムに置き換えた AdaMax オプティマイザーです。
+
+- 継承・実装: `StochasticGradientOptimizer`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `AdaMax(int dimension, AdaMaxOptions options = null)` | Initializes a new `AdaMax` optimizer for the specified parameter dimension. / 指定したパラメーター次元に対する `AdaMax` オプティマイザーを初期化します。 |
+
+### `class AdaMax<T>`
+
+Updates a parameter set with the AdaMax optimizer. / AdaMax でパラメーター一式を更新します。
+
+- 継承・実装: `StochasticGradientOptimizer<T>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `AdaMax(ParameterSet<T> parameters, AdaMaxOptions options = null)` | Initializes an optimizer bound to the specified parameter set. / 指定したパラメーター一式を更新するオプティマイザーを初期化します。 |
+
+### `class AdaMaxOptions`
+
+Configures options for `AdaMax` (default learning rate 0.002). / `AdaMax` の設定オプションを表します（基準学習率の既定値は 0.002）。
+
+- 継承・実装: `StochasticGradientOptions`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `AdaMaxOptions()` | Initializes a new instance with default AdaMax options. / 既定の AdaMax 設定でインスタンスを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Beta1 { get; set; }` | Gets the exponential decay rate β₁ for the first-moment estimate. / 1次モーメント推定の指数移動平均係数 β₁ を取得します。 |
+| `double Beta2 { get; set; }` | Gets the exponential decay rate β₂ for the infinity-norm estimate. / 無限大ノルム推定の指数減衰係数 β₂ を取得します。 |
+
+### `class Adam`
+
+Implements the Adam optimizer, supporting AMSGrad and decoupled weight decay (AdamW). / Adam オプティマイザーです（AMSGrad および切り離した重み減衰による AdamW に対応）。
+
+- 継承・実装: `StochasticGradientOptimizer`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `Adam(int dimension, AdamOptions options = null)` | Initializes a new `Adam` optimizer for the specified parameter dimension. / 指定したパラメーター次元に対する `Adam` オプティマイザーを初期化します。 |
+
+### `class Adam<T>`
+
+Updates a parameter set with Adam, including optional AMSGrad or decoupled weight decay. / Adam でパラメーター一式を更新します。AMSGrad と切り離し重み減衰も使用できます。
+
+- 継承・実装: `StochasticGradientOptimizer<T>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `Adam(ParameterSet<T> parameters, AdamOptions options = null)` | Initializes an optimizer bound to the specified parameter set. / 指定したパラメーター一式を更新するオプティマイザーを初期化します。 |
+
+### `class AdamOptions`
+
+Configures options for `Adam` (default learning rate 0.001). / `Adam` の設定オプションを表します（基準学習率の既定値は 0.001）。
+
+- 継承・実装: `StochasticGradientOptions`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `AdamOptions()` | Initializes a new instance with default Adam options. / 既定の Adam 設定でインスタンスを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `bool Amsgrad { get; set; }` | Gets a value indicating whether to use the AMSGrad variant (maintaining the running maximum of the second moment). / 2次モーメントのこれまでの最大値を分母に使用する AMSGrad バリアントを有効にするかどうかを取得します。 |
+| `double Beta1 { get; set; }` | Gets the exponential decay rate β₁ for the first-moment estimate. / 1次モーメント推定の指数移動平均係数 β₁ を取得します。 |
+| `double Beta2 { get; set; }` | Gets the exponential decay rate β₂ for the second-moment estimate. / 2次モーメント推定の指数移動平均係数 β₂ を取得します。 |
+| `double Epsilon { get; set; }` | Gets the numerical stability constant ε added to the denominator. / 分母に加算する数値安定化定数 ε を取得します。 |
+
+### `class CosineAnnealingSchedule`
+
+Implements a cosine annealing learning-rate schedule, optionally with periodic restarts. / 余弦曲線に沿って学習率を減衰させるコサインアニーリングスケジュールを表します（周期的リスタートにも対応）。
+
+- 継承・実装: `ILearningRateSchedule`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `CosineAnnealingSchedule(long period, double minimumMultiplier = 0, bool restart = false)` | Initializes a cosine annealing schedule. / コサインアニーリングスケジュールを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double MinimumMultiplier { get; }` | Gets the minimum learning-rate multiplier. / 最小倍率を取得します。 |
+| `long Period { get; }` | Gets the decay period in update steps. / 減衰周期のステップ数を取得します。 |
+| `bool Restart { get; }` | Gets a value indicating whether the schedule restarts every `Period` steps. / `Period` ステップごとに倍率を 1 に戻すかどうかを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Multiplier(long step)` | Computes the learning-rate multiplier for the specified update step. / 指定した更新ステップにおける学習率の倍率を計算します。 |
+
+### `class ExponentialDecaySchedule`
+
+Implements a continuous exponential decay learning-rate schedule `r^(t / s)`. / 連続的な指数減衰スケジュール `r^(t / s)` を表します（`s` 回の更新で倍率 `r`）。
+
+- 継承・実装: `ILearningRateSchedule`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `ExponentialDecaySchedule(double rate, long decaySteps = 1)` | Initializes an exponential decay schedule. / 指数減衰スケジュールを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `long DecaySteps { get; }` | Gets the number of updates corresponding to `Rate`. / 倍率 `Rate` に対応する更新回数を取得します。 |
+| `double Rate { get; }` | Gets the decay multiplier applied per `DecaySteps` updates. / `DecaySteps` 回の更新ごとに掛かる倍率を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Multiplier(long step)` | Computes the learning-rate multiplier for the specified update step. / 指定した更新ステップにおける学習率の倍率を計算します。 |
+
+### `interface ILearningRateSchedule`
+
+Represents a learning-rate schedule that returns a multiplier for the base learning rate at each update step. / 各更新ステップにおいて基準学習率に掛ける倍率を返す学習率スケジュールを表します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Multiplier(long step)` | Computes the learning-rate multiplier for the specified update step. / 指定した更新ステップにおける学習率の倍率を計算します。 |
+
+### `class InverseTimeDecaySchedule`
+
+Implements an inverse-time decay learning-rate schedule `1 / (1 + λt)`. / 時間に反比例して減衰する学習率スケジュール `1 / (1 + λt)` を表します。
+
+- 継承・実装: `ILearningRateSchedule`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `InverseTimeDecaySchedule(double decay)` | Initializes an inverse-time decay schedule. / 逆時間減衰スケジュールを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Decay { get; }` | Gets the decay coefficient λ. / 減衰係数 λ を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Multiplier(long step)` | Computes the learning-rate multiplier for the specified update step. / 指定した更新ステップにおける学習率の倍率を計算します。 |
+
+### `class LinearWarmupSchedule`
+
+Implements linear warmup `(t + 1) / W` over the first `W` steps, followed by an optional schedule. / 最初の `W` ステップで倍率を `(t + 1) / W` と線形に 1 まで立ち上げ、その後は指定したスケジュールに従うウォームアップスケジュールを表します。
+
+- 継承・実装: `ILearningRateSchedule`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `LinearWarmupSchedule(long warmupSteps, ILearningRateSchedule after = null)` | Initializes a linear warmup schedule. / 線形ウォームアップスケジュールを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `ILearningRateSchedule After { get; }` | Gets the schedule applied after warmup completes, or `null` for constant multiplier 1. / ウォームアップ完了後に適用されるスケジュール（未指定時は `null`）を取得します。 |
+| `long WarmupSteps { get; }` | Gets the number of linear warmup steps. / ウォームアップのステップ数を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Multiplier(long step)` | Computes the learning-rate multiplier for the specified update step. / 指定した更新ステップにおける学習率の倍率を計算します。 |
+
+### `class NAdam`
+
+Implements the NAdam optimizer (Adam with Nesterov momentum and constant `β₁`). / Nesterov モーメンタムを組み込んだ NAdam オプティマイザーです（モーメンタム係数 `β₁` は一定）。
+
+- 継承・実装: `StochasticGradientOptimizer`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `NAdam(int dimension, NAdamOptions options = null)` | Initializes a new `NAdam` optimizer for the specified parameter dimension. / 指定したパラメーター次元に対する `NAdam` オプティマイザーを初期化します。 |
+
+### `class NAdam<T>`
+
+Updates a parameter set with the NAdam optimizer. / NAdam でパラメーター一式を更新します。
+
+- 継承・実装: `StochasticGradientOptimizer<T>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `NAdam(ParameterSet<T> parameters, NAdamOptions options = null)` | Initializes an optimizer bound to the specified parameter set. / 指定したパラメーター一式を更新するオプティマイザーを初期化します。 |
+
+### `class NAdamOptions`
+
+Configures options for `NAdam` (default learning rate 0.002). / `NAdam` の設定オプションを表します（基準学習率の既定値は 0.002）。
+
+- 継承・実装: `StochasticGradientOptions`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `NAdamOptions()` | Initializes a new instance with default NAdam options. / 既定の NAdam 設定でインスタンスを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Beta1 { get; set; }` | Gets the exponential decay rate β₁ for the first-moment estimate. / 1次モーメント推定の指数移動平均係数 β₁ を取得します。 |
+| `double Beta2 { get; set; }` | Gets the exponential decay rate β₂ for the second-moment estimate. / 2次モーメント推定の指数移動平均係数 β₂ を取得します。 |
+| `double Epsilon { get; set; }` | Gets the numerical stability constant ε added to the denominator. / 分母に加算する数値安定化定数 ε を取得します。 |
+
+### `class RmsProp`
+
+Implements the RMSProp optimizer with optional centering and momentum. / 中心化およびモーメンタムに対応した RMSProp オプティマイザーです。
+
+- 継承・実装: `StochasticGradientOptimizer`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `RmsProp(int dimension, RmsPropOptions options = null)` | Initializes a new `RmsProp` optimizer for the specified parameter dimension. / 指定したパラメーター次元に対する `RmsProp` オプティマイザーを初期化します。 |
+
+### `class RmsProp<T>`
+
+Updates a parameter set with RMSProp, with optional centering and momentum. / RMSProp でパラメーター一式を更新します。中心化とモーメンタムも使用できます。
+
+- 継承・実装: `StochasticGradientOptimizer<T>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `RmsProp(ParameterSet<T> parameters, RmsPropOptions options = null)` | Initializes an optimizer bound to the specified parameter set. / 指定したパラメーター一式を更新するオプティマイザーを初期化します。 |
+
+### `class RmsPropOptions`
+
+Configures options for `RmsProp` (default learning rate 0.001). / `RmsProp` の設定オプションを表します（基準学習率の既定値は 0.001）。
+
+- 継承・実装: `StochasticGradientOptions`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `RmsPropOptions()` | Initializes a new instance with default RMSProp options. / 既定の RMSProp 設定でインスタンスを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `bool Centered { get; set; }` | Gets a value indicating whether to use centered RMSProp (normalizing by the estimated variance `s − m²`). / 勾配の移動平均を引いた分散推定値 `s − m²` で正規化する中心化 RMSProp を使用するかどうかを取得します。 |
+| `double Decay { get; set; }` | Gets the exponential moving average decay factor ρ for squared gradients. / 勾配二乗の指数移動平均係数 ρ を取得します。 |
+| `double Epsilon { get; set; }` | Gets the numerical stability constant ε added to the denominator. / 分母に加算する数値安定化定数 ε を取得します。 |
+| `double Momentum { get; set; }` | Gets the momentum coefficient μ. / モーメンタム係数 μ を取得します。 |
+
+### `class StepDecaySchedule`
+
+Implements a step decay learning-rate schedule `γ^⌊t / s⌋`. / 一定間隔ごとに倍率を掛けるステップ減衰スケジュール `γ^⌊t / s⌋` を表します。
+
+- 継承・実装: `ILearningRateSchedule`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `StepDecaySchedule(long stepSize, double factor)` | Initializes a step decay schedule. / ステップ減衰スケジュールを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Factor { get; }` | Gets the decay factor applied at each interval. / 間隔ごとに掛ける倍率を取得します。 |
+| `long StepSize { get; }` | Gets the number of steps between multiplier drops. / 倍率を減衰させる間隔を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Multiplier(long step)` | Computes the learning-rate multiplier for the specified update step. / 指定した更新ステップにおける学習率の倍率を計算します。 |
+
+### `class StochasticGradientDescent`
+
+Implements stochastic gradient descent (SGD) with optional classical or Nesterov momentum. / モーメンタム（Polyak 型および Nesterov 型）に対応した確率的勾配降下法（SGD）オプティマイザーです。
+
+- 継承・実装: `StochasticGradientOptimizer`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `StochasticGradientDescent(int dimension, StochasticGradientDescentOptions options = null)` | Initializes a new `StochasticGradientDescent` optimizer for the specified parameter dimension. / 指定したパラメーター次元に対する `StochasticGradientDescent` オプティマイザーを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Momentum { get; }` | Gets the momentum coefficient μ. / モーメンタム係数 μ を取得します。 |
+| `bool Nesterov { get; }` | Gets a value indicating whether Nesterov momentum is active. / Nesterov モーメンタムが有効かどうかを取得します。 |
+
+### `class StochasticGradientDescent<T>`
+
+Updates a parameter set with stochastic gradient descent, with optional momentum. / 確率的勾配降下法でパラメーター一式を更新します。モーメンタムも使用できます。
+
+- 継承・実装: `StochasticGradientOptimizer<T>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `StochasticGradientDescent(ParameterSet<T> parameters, StochasticGradientDescentOptions options = null)` | Initializes an optimizer bound to the specified parameter set. / 指定したパラメーター一式を更新するオプティマイザーを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Momentum { get; }` | Gets the momentum coefficient μ. / モーメンタム係数 μ を取得します。 |
+| `bool Nesterov { get; }` | Gets a value indicating whether Nesterov momentum is active. / Nesterov モーメンタムが有効かどうかを取得します。 |
+
+### `class StochasticGradientDescentOptions`
+
+Configures options for `StochasticGradientDescent` (default learning rate 0.01). / `StochasticGradientDescent` の設定オプションを表します（基準学習率の既定値は 0.01）。
+
+- 継承・実装: `StochasticGradientOptions`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `StochasticGradientDescentOptions()` | Initializes a new instance with default SGD options. / 既定の SGD 設定でインスタンスを初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Momentum { get; set; }` | Gets the momentum coefficient μ. / モーメンタム係数 μ を取得します。 |
+| `bool Nesterov { get; set; }` | Gets a value indicating whether Nesterov momentum is enabled. / Nesterov モーメンタムを使用するかどうかを取得します。 |
+
+### `abstract class StochasticGradientOptimizer`
+
+Provides a base class for stochastic gradient optimizers that update parameters from supplied gradients. / 与えられた勾配からパラメーターを更新する確率的勾配法オプティマイザーの基底クラスです。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double CurrentLearningRate { get; }` | Gets the effective learning rate that will be used on the next `Step` (`LearningRate` multiplied by the schedule multiplier). / 次の `Step` で使用される実効学習率（`LearningRate` × スケジュール倍率）を取得します。 |
+| `int Dimension { get; }` | Gets the number of parameters. / パラメーターの数を取得します。 |
+| `double LearningRate { get; set; }` | Gets or sets the base learning rate (may be modified between steps). / 基準学習率を取得または設定します（更新の合間に変更できます）。 |
+| `ILearningRateSchedule Schedule { get; }` | Gets the learning-rate schedule, or `null` if constant. / 学習率スケジュールを取得します（一定の場合は `null`）。 |
+| `long StepCount { get; }` | Gets the number of updates performed so far (reset to 0 by `Reset`). / これまでに行った更新回数を取得します（`Reset` で 0 に戻ります）。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `MinimizationResult Minimize(Func<ReadOnlyVectorSpan<double>, VectorSpan<double>, double> objective, ReadOnlySpan<double> initialPoint, int maxIterations, double gradientTolerance = 0, CancellationToken cancellationToken = default)` | Minimizes a delegate objective function for up to `maxIterations` updates. / デリゲート目的関数を評価しながら、最大 `maxIterations` 回の更新で最小化します。 |
+| `MinimizationResult Minimize<TObjective>(TObjective objective, ReadOnlySpan<double> initialPoint, int maxIterations, double gradientTolerance = 0, CancellationToken cancellationToken = default)` | Minimizes a differentiable objective function for up to `maxIterations` updates. / 微分可能な目的関数を評価しながら、最大 `maxIterations` 回の更新で最小化します。 |
+| `void Reset()` | Resets the step count and all internal optimizer state (such as moment estimates). / 更新回数とオプティマイザーの内部状態（モーメントなど）を初期化します。 |
+| `void Step(VectorSpan<double> parameters, ReadOnlyVectorSpan<double> gradient)` | Performs a single in-place parameter update using the specified gradient. / 指定した勾配を用いてパラメーターをインプレースで1回更新します。 |
+
+### `abstract class StochasticGradientOptimizer<T>`
+
+Updates a fixed set of learnable parameters using their accumulated gradients. / 逆伝播で加算された勾配を使用して、初期化時に指定した学習パラメーターを更新します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double CurrentLearningRate { get; }` | Gets the learning rate for the next update, including the schedule multiplier. / 学習率スケジュールの倍率を反映した次回の学習率を取得します。 |
+| `long Dimension { get; }` | Gets the total number of parameter elements. / パラメーターの総要素数を取得します。 |
+| `double LearningRate { get; set; }` | Gets or sets the base learning rate. / 学習率スケジュールを適用する前の基準学習率を取得または設定します。 |
+| `ParameterSet<T> Parameters { get; }` | Gets the parameter set bound to this optimizer. / このオプティマイザーが更新するパラメーター一式を取得します。 |
+| `ILearningRateSchedule Schedule { get; }` | Gets the learning rate schedule, or `null` for a constant learning rate. / 学習率スケジュールを取得します。固定の学習率の場合は `null` です。 |
+| `long StepCount { get; }` | Gets the number of completed updates since initialization or the last reset. / 初期化または直近のリセットからの更新回数を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Reset()` | Resets the update count and optimizer state. / 更新回数とモーメントなどのオプティマイザーの状態を初期化します。 |
+| `void Step()` | Updates all bound parameter values in place using their accumulated gradients. / 加算された勾配に基づき、パラメーターの値をまとめてインプレースで更新します。 |
+
+### `abstract class StochasticGradientOptions`
+
+Provides common configuration options for stochastic gradient optimizers. / 確率的勾配法オプティマイザーに共通する設定オプションの基底クラスです。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `bool DecoupledWeightDecay { get; set; }` | Gets a value indicating whether weight decay is decoupled from the gradient update (as in AdamW). / 重み減衰を勾配更新から切り離して適用するかどうか（AdamW 方式）を取得します。 |
+| `double? GradientClipNorm { get; set; }` | Gets the optional maximum Euclidean norm for gradient clipping. / 勾配クリッピングにおける L2 ノルム上限を取得します。 |
+| `double LearningRate { get; set; }` | Gets the base learning rate η. / 基準学習率 η を取得します。 |
+| `ILearningRateSchedule Schedule { get; set; }` | Gets the optional learning-rate schedule. / 学習率スケジュールを取得します。 |
+| `double WeightDecay { get; set; }` | Gets the weight decay coefficient λ. / 重み減衰係数 λ を取得します。 |
+
 ## Tuna.QuasiRandom
 
 ### `interface IPointSequence`
@@ -2297,4 +4174,2796 @@ Provides extension methods for uniformly shuffling and generating random permuta
 | --- | --- |
 | `static void Permutation(IRandomSource random, Span<int> destination)` | Writes a uniformly random permutation of the integers from `0` to `destination.Length - 1` into the specified span. / `0` から `destination.Length - 1` までの整数の一様な順列を指定したスパンに書き込みます。 |
 | `static void Shuffle<T>(IRandomSource random, Span<T> values)` | Randomly shuffles the elements of a span in place into a uniformly distributed permutation. / スパンの要素をインプレースで一様な順序にシャッフルします。 |
+
+## Tuna.SignalProcessing
+
+### `abstract class ContinuousWavelet`
+
+Represents a mother wavelet basis (`ψ₀` and its Fourier transform `ψ̂₀`) for continuous wavelet transforms. / 連続ウェーブレット変換の基底（母ウェーブレット `ψ₀` とそのフーリエ変換 `ψ̂₀`）を表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double EFoldingTime { get; }` | Gets the e-folding time ratio `τ_s / s` at which edge effects decay by a factor of `e^(-2)`. / 境界効果のパワーが `e^(−2)` に減衰する e-folding 時間とスケールの比 `τ_s / s` を取得します。 |
+| `double FourierFactor { get; }` | Gets the scale-to-Fourier-period conversion factor (`period = FourierFactor · s`). / スケールからフーリエ周期への換算係数（`周期 = FourierFactor · s`）を取得します。 |
+| `static ContinuousWavelet MexicanHat { get; }` | Gets the Mexican hat (Ricker) wavelet, equivalent to `DerivativeOfGaussian` of order 2. / Mexican hat（Ricker）ウェーブレット（2 次 `DerivativeOfGaussian` と同一）を取得します。 |
+| `string Name { get; }` | Gets the wavelet name (for example, `Morlet(6)`, `Paul(4)`, or `DOG(2)`). / ウェーブレット名（`Morlet(6)`、`Paul(4)`、`DOG(2)` など）を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static ContinuousWavelet DerivativeOfGaussian(int order)` | Returns the real-valued derivative-of-Gaussian (DOG) wavelet of the specified order. / 指定した階数のガウス関数微分（DOG）実数ウェーブレットを返します。 |
+| `Complex Evaluate(double time)` | Evaluates the mother wavelet `ψ₀(η)` at the dimensionless time `time`. / 無次元時刻 `time` における母ウェーブレット `ψ₀(η)` を評価します。 |
+| `Complex FourierTransform(double angularFrequency)` | Evaluates the Fourier transform `ψ̂₀(ω)` at the dimensionless scaled angular frequency `angularFrequency`. / 無次元角周波数 `angularFrequency` におけるフーリエ変換 `ψ̂₀(ω)` を評価します。 |
+| `static ContinuousWavelet Morlet()` | Returns the default complex Morlet wavelet with central angular frequency `ω₀ = 6`. / 既定の中心角周波数 `ω₀ = 6` の複素 Morlet ウェーブレットを返します。 |
+| `static ContinuousWavelet Morlet(double centralFrequency)` | Returns the complex Morlet wavelet with the specified central angular frequency. / 指定した中心角周波数の複素 Morlet ウェーブレットを返します。 |
+| `static ContinuousWavelet Paul()` | Returns the default 4th-order complex Paul wavelet. / 既定の 4 次複素 Paul ウェーブレットを返します。 |
+| `static ContinuousWavelet Paul(int order)` | Returns the complex Paul wavelet of the specified order. / 指定した次数の複素 Paul ウェーブレットを返します。 |
+| `string ToString()` |  |
+
+### `enum ConvolutionMethod`
+
+Specifies the algorithm used for convolution, cross-correlation, and autocorrelation. / 畳み込み・相互相関・自己相関の計算方式を指定します。
+
+- 継承・実装: `IComparable`, `IConvertible`, `IFormattable`, `ISpanFormattable`
+
+| 値 | 説明 |
+| --- | --- |
+| `Auto` | Deterministically selects FFT for long `Double` and `Complex` inputs, and direct summation otherwise. / 入力長に応じて方式を自動的に選択します。`Double` と `Complex` の長い入力では FFT、それ以外では直接計算を使用します。 |
+| `Direct` | Computes the sum directly in O(M·N) time, preserving exact arithmetic for integer types and relative accuracy on small tails. / 定義どおりに直接和を計算します（O(M·N)）。整数型では厳密な結果が得られ、裾の小さな値でも相対精度を保ちます。 |
+| `Fourier` | Computes via zero-padded FFT in O((M + N) log(M + N)) time. Supported only for `Double` and `Complex`. / ゼロパディングした FFT で計算します（O((M + N) log(M + N))）。`Double` と `Complex` のみ対応します。 |
+
+### `enum ConvolutionMode`
+
+Specifies the output length mode for convolution and cross-correlation. / 畳み込みおよび相互相関の出力範囲を指定します。
+
+- 継承・実装: `IComparable`, `IConvertible`, `IFormattable`, `ISpanFormattable`
+
+| 値 | 説明 |
+| --- | --- |
+| `Full` | All overlapping positions, producing length `M + N - 1`. / 重なりのあるすべての位置を出力します（長さ `M + N − 1`）。 |
+| `Same` | The central portion of `Full` with length `max(M, N)`. / `Full` の中央部分を長い方の入力と同じ長さ `max(M, N)` で出力します。 |
+| `Valid` | Only positions where the shorter input completely overlaps the longer input, producing length `max(M, N) - min(M, N) + 1`. / 短い方の入力が長い方に完全に重なる位置だけを出力します（長さ `max(M, N) − min(M, N) + 1`）。 |
+
+### `class DiscreteWavelet`
+
+Represents a discrete wavelet filter bank consisting of decomposition and reconstruction low-pass and high-pass filters. / 分解および再構成の低域・高域フィルタ組から成る離散ウェーブレット基底を表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `ReadOnlySpan<double> DecompositionHigh { get; }` | Gets the decomposition high-pass filter coefficients. / 分解用の高域フィルタ係数を取得します。 |
+| `ReadOnlySpan<double> DecompositionLow { get; }` | Gets the decomposition low-pass filter coefficients. / 分解用の低域フィルタ係数を取得します。 |
+| `int FilterLength { get; }` | Gets the filter length shared by all four filters. / 4 つのフィルタに共通のフィルタ長を取得します。 |
+| `static DiscreteWavelet Haar { get; }` | Gets the Haar wavelet (identical filter coefficients to `db1`). / Haar ウェーブレット（`db1` と同一のフィルタ係数）を取得します。 |
+| `bool IsOrthogonal { get; }` | Gets a value indicating whether this wavelet is orthogonal (`true` for Haar, Daubechies, Symlet, and Coiflet; `false` for biorthogonal families). / 直交ウェーブレットかどうかを取得します（Haar・Daubechies・Symlet・Coiflet は `true`、双直交系は `false`）。 |
+| `string Name { get; }` | Gets the canonical wavelet name (such as `haar`, `db4`, `sym8`, `coif3`, `bior4.4`, or `rbio2.2`). / ウェーブレットの標準名（`haar`、`db4`、`sym8`、`coif3`、`bior4.4`、`rbio2.2` など）を取得します。 |
+| `ReadOnlySpan<double> ReconstructionHigh { get; }` | Gets the reconstruction high-pass filter coefficients. / 再構成用の高域フィルタ係数を取得します。 |
+| `ReadOnlySpan<double> ReconstructionLow { get; }` | Gets the reconstruction low-pass filter coefficients. / 再構成用の低域フィルタ係数を取得します。 |
+| `int VanishingMoments { get; }` | Gets the number of vanishing moments of the decomposition wavelet. / 分解側ウェーブレットの消失モーメント数を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static DiscreteWavelet Biorthogonal(int reconstructionOrder, int decompositionOrder)` | Returns the Cohen–Daubechies–Feauveau biorthogonal wavelet for the specified order pair. / 指定した次数の組に対応する双直交ウェーブレット（Cohen–Daubechies–Feauveau 系）を返します。 |
+| `static DiscreteWavelet Coiflet(int order)` | Returns the Coiflet wavelet of the specified order. / 指定した次数の Coiflet ウェーブレットを返します。 |
+| `static DiscreteWavelet Daubechies(int order)` | Returns the Daubechies extremal-phase wavelet of the specified order. / 指定した次数の Daubechies ウェーブレットを返します。 |
+| `static DiscreteWavelet FromName(string name)` | Looks up a built-in discrete wavelet by name (case-insensitive, ignoring surrounding whitespace). / 名前から組み込みの離散ウェーブレットを取得します（前後の空白および大文字・小文字を区別しません）。 |
+| `static DiscreteWavelet ReverseBiorthogonal(int reconstructionOrder, int decompositionOrder)` | Returns the reverse biorthogonal wavelet obtained by swapping the decomposition and reconstruction filters of `Biorthogonal`. / `Biorthogonal` の分解フィルタと再構成フィルタを入れ替えた逆双直交ウェーブレットを返します。 |
+| `static DiscreteWavelet Symlet(int order)` | Returns the Symlet (least-asymmetric Daubechies) wavelet of the specified order. / 指定した次数の Symlet ウェーブレットを返します。 |
+| `string ToString()` |  |
+
+### `static class Fourier`
+
+Provides discrete Fourier transforms, discrete cosine and sine transforms, chirp-z transforms, and spectral utilities. / 離散フーリエ変換、離散コサイン・サイン変換、チャープ z 変換、およびスペクトル関連ユーティリティを提供します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static Vector<Complex> ChirpZ(ReadOnlyVectorSpan<Complex> x, int count, Complex ratio, Complex start)` | Evaluates the chirp-z transform of a complex signal along a logarithmic spiral contour `z_k = start · ratio^(-k)`. / 複素平面上の対数らせん点列 `z_k = start · ratio^(−k)` に沿ってチャープ z 変換を評価します。 |
+| `static VectorSpan<Complex> ChirpZ(ReadOnlyVectorSpan<Complex> x, Complex ratio, Complex start, VectorSpan<Complex> destination)` | Evaluates the chirp-z transform along `z_k = start · ratio^(-k)` and writes the result to `destination`. / 複素平面上の点列 `z_k = start · ratio^(−k)` に沿ってチャープ z 変換を評価し、`destination` に書き込みます。 |
+| `static Vector<double> Cosine(ReadOnlyVectorSpan<double> x, int type)` | Computes the discrete cosine transform (DCT-I through DCT-IV) of a real vector using `Backward`. / 実数ベクトルの離散コサイン変換（DCT-I〜IV）を `Backward` で計算します。 |
+| `static Vector<double> Cosine(ReadOnlyVectorSpan<double> x, int type, FourierNormalization normalization)` | Computes the discrete cosine transform (DCT-I through DCT-IV) of a real vector with the specified normalization. / 指定した正規化方式で実数ベクトルの離散コサイン変換（DCT-I〜IV）を計算します。 |
+| `static VectorSpan<double> Cosine(ReadOnlyVectorSpan<double> x, int type, VectorSpan<double> destination)` | Computes the discrete cosine transform using `Backward` and writes the result to `destination`. / 実数ベクトルの離散コサイン変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static VectorSpan<double> Cosine(ReadOnlyVectorSpan<double> x, int type, FourierNormalization normalization, VectorSpan<double> destination)` | Computes the discrete cosine transform with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数ベクトルの離散コサイン変換を計算し、`destination` に書き込みます。 |
+| `static Matrix<double> CosineColumns(ReadOnlyMatrixSpan<double> x, int type)` | Computes the discrete cosine transform independently for each column of a matrix using `Backward`. / 実数行列の各列ごとに離散コサイン変換を `Backward` で計算します。 |
+| `static Matrix<double> CosineColumns(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization)` | Computes the discrete cosine transform independently for each column of a matrix with the specified normalization. / 指定した正規化方式で実数行列の各列ごとに離散コサイン変換を計算します。 |
+| `static MatrixSpan<double> CosineColumns(ReadOnlyMatrixSpan<double> x, int type, MatrixSpan<double> destination)` | Computes the discrete cosine transform independently for each column using `Backward` and writes the result to `destination`. / 実数行列の各列ごとに離散コサイン変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<double> CosineColumns(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization, MatrixSpan<double> destination)` | Computes the discrete cosine transform independently for each column with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数行列の各列ごとに離散コサイン変換を計算し、`destination` に書き込みます。 |
+| `static Matrix<double> CosineRows(ReadOnlyMatrixSpan<double> x, int type)` | Computes the discrete cosine transform independently for each row of a matrix using `Backward`. / 実数行列の各行ごとに離散コサイン変換を `Backward` で計算します。 |
+| `static Matrix<double> CosineRows(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization)` | Computes the discrete cosine transform independently for each row of a matrix with the specified normalization. / 指定した正規化方式で実数行列の各行ごとに離散コサイン変換を計算します。 |
+| `static MatrixSpan<double> CosineRows(ReadOnlyMatrixSpan<double> x, int type, MatrixSpan<double> destination)` | Computes the discrete cosine transform independently for each row using `Backward` and writes the result to `destination`. / 実数行列の各行ごとに離散コサイン変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<double> CosineRows(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization, MatrixSpan<double> destination)` | Computes the discrete cosine transform independently for each row with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数行列の各行ごとに離散コサイン変換を計算し、`destination` に書き込みます。 |
+| `static Vector<Complex> Forward(ReadOnlyVectorSpan<Complex> x)` | Computes the forward discrete Fourier transform of a complex vector using `Backward`. / 複素数ベクトルの順方向離散フーリエ変換を `Backward` で計算します。 |
+| `static Vector<Complex> Forward(ReadOnlyVectorSpan<Complex> x, FourierNormalization normalization)` | Computes the forward discrete Fourier transform of a complex vector with the specified normalization. / 指定した正規化方式で複素数ベクトルの順方向離散フーリエ変換を計算します。 |
+| `static VectorSpan<Complex> Forward(ReadOnlyVectorSpan<Complex> x, VectorSpan<Complex> destination)` | Computes the forward discrete Fourier transform of a complex vector using `Backward` and writes the result to `destination`. / 複素数ベクトルの順方向離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static VectorSpan<Complex> Forward(ReadOnlyVectorSpan<Complex> x, FourierNormalization normalization, VectorSpan<Complex> destination)` | Computes the forward discrete Fourier transform of a complex vector with the specified normalization and writes the result to `destination`. / 指定した正規化方式で複素数ベクトルの順方向離散フーリエ変換を計算し、`destination` に書き込みます。 |
+| `static Matrix<Complex> Forward2D(ReadOnlyMatrixSpan<Complex> x)` | Computes the two-dimensional forward discrete Fourier transform of a complex matrix using `Backward`. / 複素数行列の 2 次元順方向離散フーリエ変換を `Backward` で計算します。 |
+| `static Matrix<Complex> Forward2D(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization)` | Computes the two-dimensional forward discrete Fourier transform of a complex matrix with the specified normalization. / 指定した正規化方式で複素数行列の 2 次元順方向離散フーリエ変換を計算します。 |
+| `static MatrixSpan<Complex> Forward2D(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<Complex> destination)` | Computes the two-dimensional forward discrete Fourier transform using `Backward` and writes the result to `destination`. / 複素数行列の 2 次元順方向離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<Complex> Forward2D(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the two-dimensional forward discrete Fourier transform with the specified normalization and writes the result to `destination`. / 指定した正規化方式で複素数行列の 2 次元順方向離散フーリエ変換を計算し、`destination` に書き込みます。 |
+| `static Matrix<Complex> ForwardColumns(ReadOnlyMatrixSpan<Complex> x)` | Computes the forward discrete Fourier transform independently for each column of a complex matrix using `Backward`. / 複素数行列の各列ごとに順方向離散フーリエ変換を `Backward` で計算します。 |
+| `static Matrix<Complex> ForwardColumns(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization)` | Computes the forward discrete Fourier transform independently for each column of a complex matrix with the specified normalization. / 指定した正規化方式で複素数行列の各列ごとに順方向離散フーリエ変換を計算します。 |
+| `static MatrixSpan<Complex> ForwardColumns(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<Complex> destination)` | Computes the forward discrete Fourier transform independently for each column of a complex matrix using `Backward` and writes the result to `destination`. / 複素数行列の各列ごとに順方向離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<Complex> ForwardColumns(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the forward discrete Fourier transform independently for each column of a complex matrix with the specified normalization and writes the result to `destination`. / 指定した正規化方式で複素数行列の各列ごとに順方向離散フーリエ変換を計算し、`destination` に書き込みます。 |
+| `static Vector<Complex> ForwardReal(ReadOnlyVectorSpan<double> x)` | Computes the one-sided forward real discrete Fourier transform of a real vector using `Backward`. / 実数ベクトルの片側スペクトルを `Backward` で計算します。 |
+| `static Vector<Complex> ForwardReal(ReadOnlyVectorSpan<double> x, FourierNormalization normalization)` | Computes the one-sided forward real discrete Fourier transform of a real vector with the specified normalization. / 指定した正規化方式で実数ベクトルの片側スペクトルを計算します。 |
+| `static VectorSpan<Complex> ForwardReal(ReadOnlyVectorSpan<double> x, VectorSpan<Complex> destination)` | Computes the one-sided forward real discrete Fourier transform using `Backward` and writes the result to `destination`. / 実数ベクトルの片側スペクトルを `Backward` で計算し、`destination` に書き込みます。 |
+| `static VectorSpan<Complex> ForwardReal(ReadOnlyVectorSpan<double> x, FourierNormalization normalization, VectorSpan<Complex> destination)` | Computes the one-sided forward real discrete Fourier transform with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数ベクトルの片側スペクトルを計算し、`destination` に書き込みます。 |
+| `static Matrix<Complex> ForwardReal2D(ReadOnlyMatrixSpan<double> x)` | Computes the two-dimensional forward real discrete Fourier transform using `Backward`, returning the one-sided spectrum along the column axis. / 実数行列の 2 次元順方向実数 FFT を `Backward` で計算し、列方向に片側スペクトルを返します。 |
+| `static Matrix<Complex> ForwardReal2D(ReadOnlyMatrixSpan<double> x, FourierNormalization normalization)` | Computes the two-dimensional forward real discrete Fourier transform with the specified normalization, returning the one-sided spectrum along the column axis. / 指定した正規化方式で実数行列の 2 次元順方向実数 FFT を計算し、列方向に片側スペクトルを返します。 |
+| `static MatrixSpan<Complex> ForwardReal2D(ReadOnlyMatrixSpan<double> x, MatrixSpan<Complex> destination)` | Computes the two-dimensional forward real discrete Fourier transform using `Backward` and writes the result to `destination`. / 実数行列の 2 次元順方向実数 FFT を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<Complex> ForwardReal2D(ReadOnlyMatrixSpan<double> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the two-dimensional forward real discrete Fourier transform with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数行列の 2 次元順方向実数 FFT を計算し、`destination` に書き込みます。 |
+| `static Matrix<Complex> ForwardRealColumns(ReadOnlyMatrixSpan<double> x)` | Computes the one-sided forward real discrete Fourier transform independently for each column of a matrix using `Backward`. / 実数行列の各列ごとに片側スペクトルを `Backward` で計算します。 |
+| `static Matrix<Complex> ForwardRealColumns(ReadOnlyMatrixSpan<double> x, FourierNormalization normalization)` | Computes the one-sided forward real discrete Fourier transform independently for each column of a matrix with the specified normalization. / 指定した正規化方式で実数行列の各列ごとに片側スペクトルを計算します。 |
+| `static MatrixSpan<Complex> ForwardRealColumns(ReadOnlyMatrixSpan<double> x, MatrixSpan<Complex> destination)` | Computes the one-sided forward real discrete Fourier transform independently for each column using `Backward` and writes the result to `destination`. / 実数行列の各列ごとに片側スペクトルを `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<Complex> ForwardRealColumns(ReadOnlyMatrixSpan<double> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the one-sided forward real discrete Fourier transform independently for each column with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数行列の各列ごとに片側スペクトルを計算し、`destination` に書き込みます。 |
+| `static Matrix<Complex> ForwardRealRows(ReadOnlyMatrixSpan<double> x)` | Computes the one-sided forward real discrete Fourier transform independently for each row of a matrix using `Backward`. / 実数行列の各行ごとに片側スペクトルを `Backward` で計算します。 |
+| `static Matrix<Complex> ForwardRealRows(ReadOnlyMatrixSpan<double> x, FourierNormalization normalization)` | Computes the one-sided forward real discrete Fourier transform independently for each row of a matrix with the specified normalization. / 指定した正規化方式で実数行列の各行ごとに片側スペクトルを計算します。 |
+| `static MatrixSpan<Complex> ForwardRealRows(ReadOnlyMatrixSpan<double> x, MatrixSpan<Complex> destination)` | Computes the one-sided forward real discrete Fourier transform independently for each row using `Backward` and writes the result to `destination`. / 実数行列の各行ごとに片側スペクトルを `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<Complex> ForwardRealRows(ReadOnlyMatrixSpan<double> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the one-sided forward real discrete Fourier transform independently for each row with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数行列の各行ごとに片側スペクトルを計算し、`destination` に書き込みます。 |
+| `static Matrix<Complex> ForwardRows(ReadOnlyMatrixSpan<Complex> x)` | Computes the forward discrete Fourier transform independently for each row of a complex matrix using `Backward`. / 複素数行列の各行ごとに順方向離散フーリエ変換を `Backward` で計算します。 |
+| `static Matrix<Complex> ForwardRows(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization)` | Computes the forward discrete Fourier transform independently for each row of a complex matrix with the specified normalization. / 指定した正規化方式で複素数行列の各行ごとに順方向離散フーリエ変換を計算します。 |
+| `static MatrixSpan<Complex> ForwardRows(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<Complex> destination)` | Computes the forward discrete Fourier transform independently for each row of a complex matrix using `Backward` and writes the result to `destination`. / 複素数行列の各行ごとに順方向離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<Complex> ForwardRows(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the forward discrete Fourier transform independently for each row of a complex matrix with the specified normalization and writes the result to `destination`. / 指定した正規化方式で複素数行列の各行ごとに順方向離散フーリエ変換を計算し、`destination` に書き込みます。 |
+| `static Vector<double> Frequencies(int length, double sampleSpacing = 1)` | Returns the discrete Fourier transform sample frequencies for a complex transform of length `length`. / 長さ `length` の複素 FFT の各スペクトル係数に対応する周波数を返します。 |
+| `static Vector<Complex> Inverse(ReadOnlyVectorSpan<Complex> x)` | Computes the inverse discrete Fourier transform of a complex vector using `Backward`. / 複素数ベクトルの逆離散フーリエ変換を `Backward` で計算します。 |
+| `static Vector<Complex> Inverse(ReadOnlyVectorSpan<Complex> x, FourierNormalization normalization)` | Computes the inverse discrete Fourier transform of a complex vector with the specified normalization. / 指定した正規化方式で複素数ベクトルの逆離散フーリエ変換を計算します。 |
+| `static VectorSpan<Complex> Inverse(ReadOnlyVectorSpan<Complex> x, VectorSpan<Complex> destination)` | Computes the inverse discrete Fourier transform of a complex vector using `Backward` and writes the result to `destination`. / 複素数ベクトルの逆離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static VectorSpan<Complex> Inverse(ReadOnlyVectorSpan<Complex> x, FourierNormalization normalization, VectorSpan<Complex> destination)` | Computes the inverse discrete Fourier transform of a complex vector with the specified normalization and writes the result to `destination`. / 指定した正規化方式で複素数ベクトルの逆離散フーリエ変換を計算し、`destination` に書き込みます。 |
+| `static Matrix<Complex> Inverse2D(ReadOnlyMatrixSpan<Complex> x)` | Computes the two-dimensional inverse discrete Fourier transform of a complex matrix using `Backward`. / 複素数行列の 2 次元逆離散フーリエ変換を `Backward` で計算します。 |
+| `static Matrix<Complex> Inverse2D(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization)` | Computes the two-dimensional inverse discrete Fourier transform of a complex matrix with the specified normalization. / 指定した正規化方式で複素数行列の 2 次元逆離散フーリエ変換を計算します。 |
+| `static MatrixSpan<Complex> Inverse2D(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<Complex> destination)` | Computes the two-dimensional inverse discrete Fourier transform using `Backward` and writes the result to `destination`. / 複素数行列の 2 次元逆離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<Complex> Inverse2D(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the two-dimensional inverse discrete Fourier transform with the specified normalization and writes the result to `destination`. / 指定した正規化方式で複素数行列の 2 次元逆離散フーリエ変換を計算し、`destination` に書き込みます。 |
+| `static Matrix<Complex> InverseColumns(ReadOnlyMatrixSpan<Complex> x)` | Computes the inverse discrete Fourier transform independently for each column of a complex matrix using `Backward`. / 複素数行列の各列ごとに逆離散フーリエ変換を `Backward` で計算します。 |
+| `static Matrix<Complex> InverseColumns(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization)` | Computes the inverse discrete Fourier transform independently for each column of a complex matrix with the specified normalization. / 指定した正規化方式で複素数行列の各列ごとに逆離散フーリエ変換を計算します。 |
+| `static MatrixSpan<Complex> InverseColumns(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<Complex> destination)` | Computes the inverse discrete Fourier transform independently for each column of a complex matrix using `Backward` and writes the result to `destination`. / 複素数行列の各列ごとに逆離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<Complex> InverseColumns(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the inverse discrete Fourier transform independently for each column of a complex matrix with the specified normalization and writes the result to `destination`. / 指定した正規化方式で複素数行列の各列ごとに逆離散フーリエ変換を計算し、`destination` に書き込みます。 |
+| `static Vector<double> InverseCosine(ReadOnlyVectorSpan<double> x, int type)` | Computes the inverse discrete cosine transform (IDCT-I through IDCT-IV) of a real vector using `Backward`. / 実数ベクトルの逆離散コサイン変換（IDCT-I〜IV）を `Backward` で計算します。 |
+| `static Vector<double> InverseCosine(ReadOnlyVectorSpan<double> x, int type, FourierNormalization normalization)` | Computes the inverse discrete cosine transform (IDCT-I through IDCT-IV) of a real vector with the specified normalization. / 指定した正規化方式で実数ベクトルの逆離散コサイン変換（IDCT-I〜IV）を計算します。 |
+| `static VectorSpan<double> InverseCosine(ReadOnlyVectorSpan<double> x, int type, VectorSpan<double> destination)` | Computes the inverse discrete cosine transform using `Backward` and writes the result to `destination`. / 実数ベクトルの逆離散コサイン変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static VectorSpan<double> InverseCosine(ReadOnlyVectorSpan<double> x, int type, FourierNormalization normalization, VectorSpan<double> destination)` | Computes the inverse discrete cosine transform with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数ベクトルの逆離散コサイン変換を計算し、`destination` に書き込みます。 |
+| `static Matrix<double> InverseCosineColumns(ReadOnlyMatrixSpan<double> x, int type)` | Computes the inverse discrete cosine transform independently for each column of a matrix using `Backward`. / 実数行列の各列ごとに逆離散コサイン変換を `Backward` で計算します。 |
+| `static Matrix<double> InverseCosineColumns(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization)` | Computes the inverse discrete cosine transform independently for each column of a matrix with the specified normalization. / 指定した正規化方式で実数行列の各列ごとに逆離散コサイン変換を計算します。 |
+| `static MatrixSpan<double> InverseCosineColumns(ReadOnlyMatrixSpan<double> x, int type, MatrixSpan<double> destination)` | Computes the inverse discrete cosine transform independently for each column using `Backward` and writes the result to `destination`. / 実数行列の各列ごとに逆離散コサイン変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<double> InverseCosineColumns(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization, MatrixSpan<double> destination)` | Computes the inverse discrete cosine transform independently for each column with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数行列の各列ごとに逆離散コサイン変換を計算し、`destination` に書き込みます。 |
+| `static Matrix<double> InverseCosineRows(ReadOnlyMatrixSpan<double> x, int type)` | Computes the inverse discrete cosine transform independently for each row of a matrix using `Backward`. / 実数行列の各行ごとに逆離散コサイン変換を `Backward` で計算します。 |
+| `static Matrix<double> InverseCosineRows(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization)` | Computes the inverse discrete cosine transform independently for each row of a matrix with the specified normalization. / 指定した正規化方式で実数行列の各行ごとに逆離散コサイン変換を計算します。 |
+| `static MatrixSpan<double> InverseCosineRows(ReadOnlyMatrixSpan<double> x, int type, MatrixSpan<double> destination)` | Computes the inverse discrete cosine transform independently for each row using `Backward` and writes the result to `destination`. / 実数行列の各行ごとに逆離散コサイン変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<double> InverseCosineRows(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization, MatrixSpan<double> destination)` | Computes the inverse discrete cosine transform independently for each row with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数行列の各行ごとに逆離散コサイン変換を計算し、`destination` に書き込みます。 |
+| `static Vector<double> InverseReal(ReadOnlyVectorSpan<Complex> x, int length)` | Reconstructs a real vector of length `length` from its one-sided spectrum using `Backward`. / 片側スペクトルから長さ `length` の実数ベクトルを `Backward` で逆変換します。 |
+| `static VectorSpan<double> InverseReal(ReadOnlyVectorSpan<Complex> x, VectorSpan<double> destination)` | Reconstructs a real vector from its one-sided spectrum using `Backward` and writes the result to `destination`. / 片側スペクトルから実数ベクトルを `Backward` で逆変換し、`destination` に書き込みます。 |
+| `static Vector<double> InverseReal(ReadOnlyVectorSpan<Complex> x, int length, FourierNormalization normalization)` | Reconstructs a real vector of length `length` from its one-sided spectrum with the specified normalization. / 指定した正規化方式で片側スペクトルから長さ `length` の実数ベクトルを逆変換します。 |
+| `static VectorSpan<double> InverseReal(ReadOnlyVectorSpan<Complex> x, FourierNormalization normalization, VectorSpan<double> destination)` | Reconstructs a real vector from its one-sided spectrum with the specified normalization and writes the result to `destination`. / 指定した正規化方式で片側スペクトルから実数ベクトルを逆変換し、`destination` に書き込みます。 |
+| `static Matrix<double> InverseReal2D(ReadOnlyMatrixSpan<Complex> x, int columns)` | Reconstructs a real matrix with `columns` columns from its two-dimensional one-sided spectrum using `Backward`. / 2 次元の片側スペクトルから列数 `columns` の実数行列を `Backward` で逆変換します。 |
+| `static MatrixSpan<double> InverseReal2D(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<double> destination)` | Reconstructs a real matrix from its two-dimensional one-sided spectrum using `Backward` and writes the result to `destination`. / 2 次元の片側スペクトルから実数行列を `Backward` で逆変換し、`destination` に書き込みます。 |
+| `static Matrix<double> InverseReal2D(ReadOnlyMatrixSpan<Complex> x, int columns, FourierNormalization normalization)` | Reconstructs a real matrix with `columns` columns from its two-dimensional one-sided spectrum with the specified normalization. / 指定した正規化方式で 2 次元の片側スペクトルから列数 `columns` の実数行列を逆変換します。 |
+| `static MatrixSpan<double> InverseReal2D(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<double> destination)` | Reconstructs a real matrix from its two-dimensional one-sided spectrum with the specified normalization and writes the result to `destination`. / 指定した正規化方式で 2 次元の片側スペクトルから実数行列を逆変換し、`destination` に書き込みます。 |
+| `static Matrix<double> InverseRealColumns(ReadOnlyMatrixSpan<Complex> x, int length)` | Reconstructs real columns of length `length` from their one-sided spectra using `Backward`. / 行列の各列の片側スペクトルから長さ `length` の実数列を `Backward` で逆変換します。 |
+| `static MatrixSpan<double> InverseRealColumns(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<double> destination)` | Reconstructs real columns from their one-sided spectra using `Backward` and writes the result to `destination`. / 行列の各列の片側スペクトルから実数列を `Backward` で逆変換し、`destination` に書き込みます。 |
+| `static Matrix<double> InverseRealColumns(ReadOnlyMatrixSpan<Complex> x, int length, FourierNormalization normalization)` | Reconstructs real columns of length `length` from their one-sided spectra with the specified normalization. / 指定した正規化方式で行列の各列の片側スペクトルから長さ `length` の実数列を逆変換します。 |
+| `static MatrixSpan<double> InverseRealColumns(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<double> destination)` | Reconstructs real columns from their one-sided spectra with the specified normalization and writes the result to `destination`. / 指定した正規化方式で行列の各列の片側スペクトルから実数列を逆変換し、`destination` に書き込みます。 |
+| `static Matrix<double> InverseRealRows(ReadOnlyMatrixSpan<Complex> x, int length)` | Reconstructs real rows of length `length` from their one-sided spectra using `Backward`. / 行列の各行の片側スペクトルから長さ `length` の実数列を `Backward` で逆変換します。 |
+| `static MatrixSpan<double> InverseRealRows(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<double> destination)` | Reconstructs real rows from their one-sided spectra using `Backward` and writes the result to `destination`. / 行列の各行の片側スペクトルから実数列を `Backward` で逆変換し、`destination` に書き込みます。 |
+| `static Matrix<double> InverseRealRows(ReadOnlyMatrixSpan<Complex> x, int length, FourierNormalization normalization)` | Reconstructs real rows of length `length` from their one-sided spectra with the specified normalization. / 指定した正規化方式で行列の各行の片側スペクトルから長さ `length` の実数列を逆変換します。 |
+| `static MatrixSpan<double> InverseRealRows(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<double> destination)` | Reconstructs real rows from their one-sided spectra with the specified normalization and writes the result to `destination`. / 指定した正規化方式で行列の各行の片側スペクトルから実数列を逆変換し、`destination` に書き込みます。 |
+| `static Matrix<Complex> InverseRows(ReadOnlyMatrixSpan<Complex> x)` | Computes the inverse discrete Fourier transform independently for each row of a complex matrix using `Backward`. / 複素数行列の各行ごとに逆離散フーリエ変換を `Backward` で計算します。 |
+| `static Matrix<Complex> InverseRows(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization)` | Computes the inverse discrete Fourier transform independently for each row of a complex matrix with the specified normalization. / 指定した正規化方式で複素数行列の各行ごとに逆離散フーリエ変換を計算します。 |
+| `static MatrixSpan<Complex> InverseRows(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<Complex> destination)` | Computes the inverse discrete Fourier transform independently for each row of a complex matrix using `Backward` and writes the result to `destination`. / 複素数行列の各行ごとに逆離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<Complex> InverseRows(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the inverse discrete Fourier transform independently for each row of a complex matrix with the specified normalization and writes the result to `destination`. / 指定した正規化方式で複素数行列の各行ごとに逆離散フーリエ変換を計算し、`destination` に書き込みます。 |
+| `static Vector<T> InverseShift<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Reverses `Shift`, moving the zero-frequency component back to index 0. / `Shift` の逆操作を行い、周波数 0 成分を先頭へ戻します。 |
+| `static VectorSpan<T> InverseShift<T>(ReadOnlyVectorSpan<T> x, VectorSpan<T> destination)  (+2 overloads)` | Reverses `Shift` and writes the result to `destination`. / 周波数 0 成分を先頭へ戻し、`destination` に書き込みます。 |
+| `static Matrix<T> InverseShift2D<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Reverses `Shift2D`, moving the zero-frequency component back to `(0, 0)`. / `Shift2D` の逆操作を行い、周波数 0 成分を先頭 `(0, 0)` へ戻します。 |
+| `static MatrixSpan<T> InverseShift2D<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Reverses `Shift2D` and writes the result to `destination`. / 2 次元スペクトルの周波数 0 成分を先頭 `(0, 0)` へ戻し、`destination` に書き込みます。 |
+| `static Matrix<T> InverseShiftColumns<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Reverses `ShiftColumns`, moving the zero-frequency component of each column back to row 0. / 行列の各列について周波数 0 成分を先頭行へ戻します。 |
+| `static MatrixSpan<T> InverseShiftColumns<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Reverses `ShiftColumns` and writes the result to `destination`. / 行列の各列について周波数 0 成分を先頭行へ戻し、`destination` に書き込みます。 |
+| `static Matrix<T> InverseShiftRows<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Reverses `ShiftRows`, moving the zero-frequency component of each row back to column 0. / 行列の各行について周波数 0 成分を先頭列へ戻します。 |
+| `static MatrixSpan<T> InverseShiftRows<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Reverses `ShiftRows` and writes the result to `destination`. / 行列の各行について周波数 0 成分を先頭列へ戻し、`destination` に書き込みます。 |
+| `static Vector<double> InverseSine(ReadOnlyVectorSpan<double> x, int type)` | Computes the inverse discrete sine transform (IDST-I through IDST-IV) of a real vector using `Backward`. / 実数ベクトルの逆離散サイン変換（IDST-I〜IV）を `Backward` で計算します。 |
+| `static Vector<double> InverseSine(ReadOnlyVectorSpan<double> x, int type, FourierNormalization normalization)` | Computes the inverse discrete sine transform (IDST-I through IDST-IV) of a real vector with the specified normalization. / 指定した正規化方式で実数ベクトルの逆離散サイン変換（IDST-I〜IV）を計算します。 |
+| `static VectorSpan<double> InverseSine(ReadOnlyVectorSpan<double> x, int type, VectorSpan<double> destination)` | Computes the inverse discrete sine transform using `Backward` and writes the result to `destination`. / 実数ベクトルの逆離散サイン変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static VectorSpan<double> InverseSine(ReadOnlyVectorSpan<double> x, int type, FourierNormalization normalization, VectorSpan<double> destination)` | Computes the inverse discrete sine transform with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数ベクトルの逆離散サイン変換を計算し、`destination` に書き込みます。 |
+| `static Matrix<double> InverseSineColumns(ReadOnlyMatrixSpan<double> x, int type)` | Computes the inverse discrete sine transform independently for each column of a matrix using `Backward`. / 実数行列の各列ごとに逆離散サイン変換を `Backward` で計算します。 |
+| `static Matrix<double> InverseSineColumns(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization)` | Computes the inverse discrete sine transform independently for each column of a matrix with the specified normalization. / 指定した正規化方式で実数行列の各列ごとに逆離散サイン変換を計算します。 |
+| `static MatrixSpan<double> InverseSineColumns(ReadOnlyMatrixSpan<double> x, int type, MatrixSpan<double> destination)` | Computes the inverse discrete sine transform independently for each column using `Backward` and writes the result to `destination`. / 実数行列の各列ごとに逆離散サイン変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<double> InverseSineColumns(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization, MatrixSpan<double> destination)` | Computes the inverse discrete sine transform independently for each column with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数行列の各列ごとに逆離散サイン変換を計算し、`destination` に書き込みます。 |
+| `static Matrix<double> InverseSineRows(ReadOnlyMatrixSpan<double> x, int type)` | Computes the inverse discrete sine transform independently for each row of a matrix using `Backward`. / 実数行列の各行ごとに逆離散サイン変換を `Backward` で計算します。 |
+| `static Matrix<double> InverseSineRows(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization)` | Computes the inverse discrete sine transform independently for each row of a matrix with the specified normalization. / 指定した正規化方式で実数行列の各行ごとに逆離散サイン変換を計算します。 |
+| `static MatrixSpan<double> InverseSineRows(ReadOnlyMatrixSpan<double> x, int type, MatrixSpan<double> destination)` | Computes the inverse discrete sine transform independently for each row using `Backward` and writes the result to `destination`. / 実数行列の各行ごとに逆離散サイン変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<double> InverseSineRows(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization, MatrixSpan<double> destination)` | Computes the inverse discrete sine transform independently for each row with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数行列の各行ごとに逆離散サイン変換を計算し、`destination` に書き込みます。 |
+| `static int NextFastLength(int length)` | Returns the smallest FFT-friendly length greater than or equal to `length` whose prime factors are limited to 2, 3, 5, and 7. / `length` 以上で素因数が 2・3・5・7 のみから成る最小の FFT 向け長さを返します。 |
+| `static Vector<double> RealFrequencies(int length, double sampleSpacing = 1)` | Returns the discrete Fourier transform sample frequencies for the one-sided spectrum of a real transform of length `length`. / 長さ `length` の実数 FFT の片側スペクトルに対応する周波数を返します。 |
+| `static Vector<T> Shift<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Shifts the zero-frequency component of a vector to the center of the spectrum. / ベクトルの周波数 0 成分をスペクトルの中央へ移動します。 |
+| `static VectorSpan<T> Shift<T>(ReadOnlyVectorSpan<T> x, VectorSpan<T> destination)  (+2 overloads)` | Shifts the zero-frequency component of a vector to the center of the spectrum and writes the result to `destination`. / ベクトルの周波数 0 成分を中央へ移動し、`destination` に書き込みます。 |
+| `static Matrix<T> Shift2D<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Shifts the zero-frequency component of a 2D spectrum to the center along both axes. / 2 次元スペクトルの周波数 0 成分を両軸の中央へ移動します。 |
+| `static MatrixSpan<T> Shift2D<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Shifts the zero-frequency component of a 2D spectrum to the center along both axes and writes the result to `destination`. / 2 次元スペクトルの周波数 0 成分を両軸の中央へ移動し、`destination` に書き込みます。 |
+| `static Matrix<T> ShiftColumns<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Shifts the zero-frequency component of each column to the vertical center. / 行列の各列について周波数 0 成分を中央へ移動します。 |
+| `static MatrixSpan<T> ShiftColumns<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Shifts the zero-frequency component of each column to the vertical center and writes the result to `destination`. / 行列の各列について周波数 0 成分を中央へ移動し、`destination` に書き込みます。 |
+| `static Matrix<T> ShiftRows<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Shifts the zero-frequency component of each row to the horizontal center. / 行列の各行について周波数 0 成分を中央へ移動します。 |
+| `static MatrixSpan<T> ShiftRows<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Shifts the zero-frequency component of each row to the horizontal center and writes the result to `destination`. / 行列の各行について周波数 0 成分を中央へ移動し、`destination` に書き込みます。 |
+| `static Vector<double> Sine(ReadOnlyVectorSpan<double> x, int type)` | Computes the discrete sine transform (DST-I through DST-IV) of a real vector using `Backward`. / 実数ベクトルの離散サイン変換（DST-I〜IV）を `Backward` で計算します。 |
+| `static Vector<double> Sine(ReadOnlyVectorSpan<double> x, int type, FourierNormalization normalization)` | Computes the discrete sine transform (DST-I through DST-IV) of a real vector with the specified normalization. / 指定した正規化方式で実数ベクトルの離散サイン変換（DST-I〜IV）を計算します。 |
+| `static VectorSpan<double> Sine(ReadOnlyVectorSpan<double> x, int type, VectorSpan<double> destination)` | Computes the discrete sine transform using `Backward` and writes the result to `destination`. / 実数ベクトルの離散サイン変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static VectorSpan<double> Sine(ReadOnlyVectorSpan<double> x, int type, FourierNormalization normalization, VectorSpan<double> destination)` | Computes the discrete sine transform with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数ベクトルの離散サイン変換を計算し、`destination` に書き込みます。 |
+| `static Matrix<double> SineColumns(ReadOnlyMatrixSpan<double> x, int type)` | Computes the discrete sine transform independently for each column of a matrix using `Backward`. / 実数行列の各列ごとに離散サイン変換を `Backward` で計算します。 |
+| `static Matrix<double> SineColumns(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization)` | Computes the discrete sine transform independently for each column of a matrix with the specified normalization. / 指定した正規化方式で実数行列の各列ごとに離散サイン変換を計算します。 |
+| `static MatrixSpan<double> SineColumns(ReadOnlyMatrixSpan<double> x, int type, MatrixSpan<double> destination)` | Computes the discrete sine transform independently for each column using `Backward` and writes the result to `destination`. / 実数行列の各列ごとに離散サイン変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<double> SineColumns(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization, MatrixSpan<double> destination)` | Computes the discrete sine transform independently for each column with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数行列の各列ごとに離散サイン変換を計算し、`destination` に書き込みます。 |
+| `static Matrix<double> SineRows(ReadOnlyMatrixSpan<double> x, int type)` | Computes the discrete sine transform independently for each row of a matrix using `Backward`. / 実数行列の各行ごとに離散サイン変換を `Backward` で計算します。 |
+| `static Matrix<double> SineRows(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization)` | Computes the discrete sine transform independently for each row of a matrix with the specified normalization. / 指定した正規化方式で実数行列の各行ごとに離散サイン変換を計算します。 |
+| `static MatrixSpan<double> SineRows(ReadOnlyMatrixSpan<double> x, int type, MatrixSpan<double> destination)` | Computes the discrete sine transform independently for each row using `Backward` and writes the result to `destination`. / 実数行列の各行ごとに離散サイン変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<double> SineRows(ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization, MatrixSpan<double> destination)` | Computes the discrete sine transform independently for each row with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数行列の各行ごとに離散サイン変換を計算し、`destination` に書き込みます。 |
+| `static Vector<Complex> Zoom(ReadOnlyVectorSpan<Complex> x, double firstFrequency, double frequencyStep, int count, double sampleSpacing = 1)` | Evaluates the discrete Fourier transform of a complex signal on an arbitrary uniformly spaced frequency grid (zoom FFT). / 任意の等間隔周波数グリッド上で複素数信号の離散フーリエ変換を評価します（ズーム FFT）。 |
+| `static Vector<Complex> Zoom(ReadOnlyVectorSpan<double> x, double firstFrequency, double frequencyStep, int count, double sampleSpacing = 1)` | Evaluates the discrete Fourier transform of a real signal on an arbitrary uniformly spaced frequency grid (zoom FFT). / 任意の等間隔周波数グリッド上で実数信号の離散フーリエ変換を評価します（ズーム FFT）。 |
+| `static VectorSpan<Complex> Zoom(ReadOnlyVectorSpan<Complex> x, double firstFrequency, double frequencyStep, double sampleSpacing, VectorSpan<Complex> destination)` | Evaluates the discrete Fourier transform of a complex signal on a uniformly spaced frequency grid and writes the result to `destination`. / 等間隔周波数グリッド上で複素数信号の離散フーリエ変換を評価し、`destination` に書き込みます。 |
+| `static VectorSpan<Complex> Zoom(ReadOnlyVectorSpan<double> x, double firstFrequency, double frequencyStep, double sampleSpacing, VectorSpan<Complex> destination)` | Evaluates the discrete Fourier transform of a real signal on a uniformly spaced frequency grid and writes the result to `destination`. / 等間隔周波数グリッド上で実数信号の離散フーリエ変換を評価し、`destination` に書き込みます。 |
+
+#### `static class Fourier.InPlace`
+
+Provides in-place Fourier and trigonometric transforms that overwrite the input buffer (`x ← F(x)`). / 入力バッファを直接書き換えるインプレースのフーリエ変換および三角変換を提供します（`x ← F(x)`）。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static void Forward(VectorSpan<Complex> x)` | Computes the forward discrete Fourier transform of a complex vector in place using `Backward`. / 複素数ベクトルの順方向離散フーリエ変換を `Backward` でインプレース計算します。 |
+| `static void Forward(VectorSpan<Complex> x, FourierNormalization normalization)` | Computes the forward discrete Fourier transform of a complex vector in place with the specified normalization. / 指定した正規化方式で複素数ベクトルの順方向離散フーリエ変換をインプレース計算します。 |
+| `static void Forward2D(MatrixSpan<Complex> x)` | Computes the two-dimensional forward discrete Fourier transform of a complex matrix in place using `Backward`. / 複素数行列の 2 次元順方向離散フーリエ変換を `Backward` でインプレース計算します。 |
+| `static void Forward2D(MatrixSpan<Complex> x, FourierNormalization normalization)` | Computes the two-dimensional forward discrete Fourier transform of a complex matrix in place with the specified normalization. / 指定した正規化方式で複素数行列の 2 次元順方向離散フーリエ変換をインプレース計算します。 |
+| `static void ForwardColumns(MatrixSpan<Complex> x)` | Computes the forward discrete Fourier transform independently for each column of a complex matrix in place using `Backward`. / 複素数行列の各列ごとに順方向離散フーリエ変換を `Backward` でインプレース計算します。 |
+| `static void ForwardColumns(MatrixSpan<Complex> x, FourierNormalization normalization)` | Computes the forward discrete Fourier transform independently for each column of a complex matrix in place with the specified normalization. / 指定した正規化方式で複素数行列の各列ごとに順方向離散フーリエ変換をインプレース計算します。 |
+| `static void ForwardRows(MatrixSpan<Complex> x)` | Computes the forward discrete Fourier transform independently for each row of a complex matrix in place using `Backward`. / 複素数行列の各行ごとに順方向離散フーリエ変換を `Backward` でインプレース計算します。 |
+| `static void ForwardRows(MatrixSpan<Complex> x, FourierNormalization normalization)` | Computes the forward discrete Fourier transform independently for each row of a complex matrix in place with the specified normalization. / 指定した正規化方式で複素数行列の各行ごとに順方向離散フーリエ変換をインプレース計算します。 |
+| `static void Inverse(VectorSpan<Complex> x)` | Computes the inverse discrete Fourier transform of a complex vector in place using `Backward`. / 複素数ベクトルの逆離散フーリエ変換を `Backward` でインプレース計算します。 |
+| `static void Inverse(VectorSpan<Complex> x, FourierNormalization normalization)` | Computes the inverse discrete Fourier transform of a complex vector in place with the specified normalization. / 指定した正規化方式で複素数ベクトルの逆離散フーリエ変換をインプレース計算します。 |
+| `static void Inverse2D(MatrixSpan<Complex> x)` | Computes the two-dimensional inverse discrete Fourier transform of a complex matrix in place using `Backward`. / 複素数行列の 2 次元逆離散フーリエ変換を `Backward` でインプレース計算します。 |
+| `static void Inverse2D(MatrixSpan<Complex> x, FourierNormalization normalization)` | Computes the two-dimensional inverse discrete Fourier transform of a complex matrix in place with the specified normalization. / 指定した正規化方式で複素数行列の 2 次元逆離散フーリエ変換をインプレース計算します。 |
+| `static void InverseColumns(MatrixSpan<Complex> x)` | Computes the inverse discrete Fourier transform independently for each column of a complex matrix in place using `Backward`. / 複素数行列の各列ごとに逆離散フーリエ変換を `Backward` でインプレース計算します。 |
+| `static void InverseColumns(MatrixSpan<Complex> x, FourierNormalization normalization)` | Computes the inverse discrete Fourier transform independently for each column of a complex matrix in place with the specified normalization. / 指定した正規化方式で複素数行列の各列ごとに逆離散フーリエ変換をインプレース計算します。 |
+| `static void InverseRows(MatrixSpan<Complex> x)` | Computes the inverse discrete Fourier transform independently for each row of a complex matrix in place using `Backward`. / 複素数行列の各行ごとに逆離散フーリエ変換を `Backward` でインプレース計算します。 |
+| `static void InverseRows(MatrixSpan<Complex> x, FourierNormalization normalization)` | Computes the inverse discrete Fourier transform independently for each row of a complex matrix in place with the specified normalization. / 指定した正規化方式で複素数行列の各行ごとに逆離散フーリエ変換をインプレース計算します。 |
+
+### `enum FourierNormalization`
+
+Specifies the scaling convention applied to discrete Fourier transforms. / 離散フーリエ変換に適用する正規化（スケーリング）方式を指定します。
+
+- 継承・実装: `IComparable`, `IConvertible`, `IFormattable`, `ISpanFormattable`
+
+| 値 | 説明 |
+| --- | --- |
+| `Backward` | No scaling on the forward transform and `1/n` on the inverse transform (default). / 順変換ではスケーリングを行わず、逆変換で `1/n` を掛けます（既定）。 |
+| `Orthonormal` | Scales both forward and inverse transforms by `1/√n`, making the transform unitary. / 順変換・逆変換の両方に `1/√n` を掛け、ユニタリ変換にします。 |
+| `Forward` | Scales the forward transform by `1/n` and applies no scaling on the inverse transform. / 順変換で `1/n` を掛け、逆変換ではスケーリングを行いません。 |
+
+### `class FourierPlan`
+
+Represents a reusable plan for computing discrete Fourier transforms of complex sequences of a fixed length. / 固定長の複素数列に対する離散フーリエ変換を繰り返し計算するための実行計画を表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Length { get; }` | Gets the transform length. / 変換の長さを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static FourierPlan Create(int length)` | Gets or creates a complex Fourier transform plan for the specified length. / 指定した長さの複素フーリエ変換計画を取得または作成します。 |
+| `VectorSpan<Complex> Forward(ReadOnlyVectorSpan<Complex> x, VectorSpan<Complex> destination)` | Computes the forward discrete Fourier transform of a complex vector using `Backward` and writes the result to `destination`. / 複素数ベクトルの順方向離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `VectorSpan<Complex> Forward(ReadOnlyVectorSpan<Complex> x, FourierNormalization normalization, VectorSpan<Complex> destination)` | Computes the forward discrete Fourier transform of a complex vector with the specified normalization and writes the result to `destination`. / 指定した正規化方式で複素数ベクトルの順方向離散フーリエ変換を計算し、`destination` に書き込みます。 |
+| `MatrixSpan<Complex> ForwardColumns(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<Complex> destination)` | Computes the forward discrete Fourier transform independently for each column of a matrix using `Backward`. / 行列の各列ごとに順方向離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `MatrixSpan<Complex> ForwardColumns(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the forward discrete Fourier transform independently for each column of a matrix with the specified normalization. / 指定した正規化方式で行列の各列ごとに順方向離散フーリエ変換を計算し、`destination` に書き込みます。 |
+| `MatrixSpan<Complex> ForwardRows(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<Complex> destination)` | Computes the forward discrete Fourier transform independently for each row of a matrix using `Backward`. / 行列の各行ごとに順方向離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `MatrixSpan<Complex> ForwardRows(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the forward discrete Fourier transform independently for each row of a matrix with the specified normalization. / 指定した正規化方式で行列の各行ごとに順方向離散フーリエ変換を計算し、`destination` に書き込みます。 |
+| `VectorSpan<Complex> Inverse(ReadOnlyVectorSpan<Complex> x, VectorSpan<Complex> destination)` | Computes the inverse discrete Fourier transform of a complex vector using `Backward` and writes the result to `destination`. / 複素数ベクトルの逆離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `VectorSpan<Complex> Inverse(ReadOnlyVectorSpan<Complex> x, FourierNormalization normalization, VectorSpan<Complex> destination)` | Computes the inverse discrete Fourier transform of a complex vector with the specified normalization and writes the result to `destination`. / 指定した正規化方式で複素数ベクトルの逆離散フーリエ変換を計算し、`destination` に書き込みます。 |
+| `MatrixSpan<Complex> InverseColumns(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<Complex> destination)` | Computes the inverse discrete Fourier transform independently for each column of a matrix using `Backward`. / 行列の各列ごとに逆離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `MatrixSpan<Complex> InverseColumns(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the inverse discrete Fourier transform independently for each column of a matrix with the specified normalization. / 指定した正規化方式で行列の各列ごとに逆離散フーリエ変換を計算し、`destination` に書き込みます。 |
+| `MatrixSpan<Complex> InverseRows(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<Complex> destination)` | Computes the inverse discrete Fourier transform independently for each row of a matrix using `Backward`. / 行列の各行ごとに逆離散フーリエ変換を `Backward` で計算し、`destination` に書き込みます。 |
+| `MatrixSpan<Complex> InverseRows(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the inverse discrete Fourier transform independently for each row of a matrix with the specified normalization. / 指定した正規化方式で行列の各行ごとに逆離散フーリエ変換を計算し、`destination` に書き込みます。 |
+
+### `class RealFourierPlan`
+
+Represents a reusable plan for computing discrete Fourier transforms of real-valued sequences of a fixed length. / 固定長の実数列に対する離散フーリエ変換を繰り返し計算するための実行計画を表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Length { get; }` | Gets the length of the real-valued sequence. / 実数列の長さ `n` を取得します。 |
+| `int SpectrumLength { get; }` | Gets the length of the one-sided Hermitian-symmetric spectrum. / 片側スペクトルの長さを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static RealFourierPlan Create(int length)` | Gets or creates a real Fourier transform plan for the specified length. / 指定した長さの実数フーリエ変換計画を取得または作成します。 |
+| `VectorSpan<Complex> Forward(ReadOnlyVectorSpan<double> x, VectorSpan<Complex> destination)` | Computes the one-sided forward real discrete Fourier transform using `Backward` and writes the result to `destination`. / 実数ベクトルの片側スペクトルを `Backward` で計算し、`destination` に書き込みます。 |
+| `VectorSpan<Complex> Forward(ReadOnlyVectorSpan<double> x, FourierNormalization normalization, VectorSpan<Complex> destination)` | Computes the one-sided forward real discrete Fourier transform with the specified normalization and writes the result to `destination`. / 指定した正規化方式で実数ベクトルの片側スペクトルを計算し、`destination` に書き込みます。 |
+| `MatrixSpan<Complex> ForwardColumns(ReadOnlyMatrixSpan<double> x, MatrixSpan<Complex> destination)` | Computes the one-sided forward real discrete Fourier transform independently for each column of a matrix using `Backward`. / 行列の各列ごとに実数 FFT の片側スペクトルを `Backward` で計算し、`destination` に書き込みます。 |
+| `MatrixSpan<Complex> ForwardColumns(ReadOnlyMatrixSpan<double> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the one-sided forward real discrete Fourier transform independently for each column of a matrix with the specified normalization. / 指定した正規化方式で行列の各列ごとに実数 FFT の片側スペクトルを計算し、`destination` に書き込みます。 |
+| `MatrixSpan<Complex> ForwardRows(ReadOnlyMatrixSpan<double> x, MatrixSpan<Complex> destination)` | Computes the one-sided forward real discrete Fourier transform independently for each row of a matrix using `Backward`. / 行列の各行ごとに実数 FFT の片側スペクトルを `Backward` で計算し、`destination` に書き込みます。 |
+| `MatrixSpan<Complex> ForwardRows(ReadOnlyMatrixSpan<double> x, FourierNormalization normalization, MatrixSpan<Complex> destination)` | Computes the one-sided forward real discrete Fourier transform independently for each row of a matrix with the specified normalization. / 指定した正規化方式で行列の各行ごとに実数 FFT の片側スペクトルを計算し、`destination` に書き込みます。 |
+| `VectorSpan<double> Inverse(ReadOnlyVectorSpan<Complex> x, VectorSpan<double> destination)` | Reconstructs a real vector from its one-sided spectrum using `Backward` and writes the result to `destination`. / 片側スペクトルから実数ベクトルを `Backward` で逆変換し、`destination` に書き込みます。 |
+| `VectorSpan<double> Inverse(ReadOnlyVectorSpan<Complex> x, FourierNormalization normalization, VectorSpan<double> destination)` | Reconstructs a real vector from its one-sided spectrum with the specified normalization and writes the result to `destination`. / 指定した正規化方式で片側スペクトルから実数ベクトルを逆変換し、`destination` に書き込みます。 |
+| `MatrixSpan<double> InverseColumns(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<double> destination)` | Reconstructs real columns from their one-sided spectra using `Backward` and writes the result to `destination`. / 行列の各列の片側スペクトルから実数列を `Backward` で逆変換し、`destination` に書き込みます。 |
+| `MatrixSpan<double> InverseColumns(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<double> destination)` | Reconstructs real columns from their one-sided spectra with the specified normalization and writes the result to `destination`. / 指定した正規化方式で行列の各列の片側スペクトルから実数列を逆変換し、`destination` に書き込みます。 |
+| `MatrixSpan<double> InverseRows(ReadOnlyMatrixSpan<Complex> x, MatrixSpan<double> destination)` | Reconstructs real rows from their one-sided spectra using `Backward` and writes the result to `destination`. / 行列の各行の片側スペクトルから実数列を `Backward` で逆変換し、`destination` に書き込みます。 |
+| `MatrixSpan<double> InverseRows(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<double> destination)` | Reconstructs real rows from their one-sided spectra with the specified normalization and writes the result to `destination`. / 指定した正規化方式で行列の各行の片側スペクトルから実数列を逆変換し、`destination` に書き込みます。 |
+
+### `enum WaveletBoundary`
+
+Specifies the signal boundary extension mode used by discrete wavelet transforms. / 離散ウェーブレット変換における信号境界の拡張方式を指定します。
+
+- 継承・実装: `IComparable`, `IConvertible`, `IFormattable`, `ISpanFormattable`
+
+| 値 | 説明 |
+| --- | --- |
+| `Symmetric` | Half-point symmetric extension: `… x₂ x₁ \| x₁ … xₙ \| xₙ xₙ₋₁ …` (default). / 半標本対称拡張 `… x₂ x₁ \| x₁ … xₙ \| xₙ xₙ₋₁ …`（既定）。 |
+| `Periodization` | Periodization producing minimal coefficient length `⌈n / 2⌉` (duplicates the last sample when `n` is odd). Yields an orthogonal transform for orthogonal wavelets. / 周期化。係数長が最小の `⌈n / 2⌉` となり（`n` が奇数のときは末尾を 1 点複製）、直交ウェーブレットでは変換が直交行列になります。 |
+| `Zero` | Zero padding: `… 0 0 \| x₁ … xₙ \| 0 0 …`. / ゼロパディング `… 0 0 \| x₁ … xₙ \| 0 0 …`。 |
+| `Constant` | Constant edge replication: `… x₁ x₁ \| x₁ … xₙ \| xₙ xₙ …`. / 端点の定数拡張 `… x₁ x₁ \| x₁ … xₙ \| xₙ xₙ …`。 |
+| `Reflect` | Whole-point symmetric extension without repeating edge values: `… x₃ x₂ \| x₁ … xₙ \| xₙ₋₁ xₙ₋₂ …`. Requires `n ≥ 2`. / 全標本対称拡張（端点を繰り返さない）`… x₃ x₂ \| x₁ … xₙ \| xₙ₋₁ xₙ₋₂ …`。`n ≥ 2` が必要です。 |
+| `Periodic` | Periodic extension: `… xₙ₋₁ xₙ \| x₁ … xₙ \| x₁ x₂ …`, producing coefficient length `⌊(n + F - 1) / 2⌋`. / 周期拡張 `… xₙ₋₁ xₙ \| x₁ … xₙ \| x₁ x₂ …`（`Periodization` とは異なり係数長は `⌊(n + F − 1) / 2⌋` です）。 |
+
+### `class WaveletDecomposition`
+
+Holds the result of a multilevel 1D discrete wavelet decomposition from `Decompose`. / `Decompose` による多段 1 次元離散ウェーブレット分解の結果を保持します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `Vector<double> Approximation { get; }` | Gets the coarsest-level approximation coefficients (`cA_n`). / 最も粗い段の近似係数（`cA_n`）を取得します。 |
+| `WaveletBoundary Boundary { get; }` | Gets the boundary extension mode used for the decomposition. / 分解に使用した境界拡張方式を取得します。 |
+| `IReadOnlyList<Vector<double>> Details { get; }` | Gets the detail coefficient vectors ordered from coarsest (`cD_n` at index 0) to finest (`cD_1` at the end). / 粗い段（先頭が `cD_n`）から細かい段（末尾が `cD_1`）の順に並んだ詳細係数の一覧を取得します。 |
+| `int Length { get; }` | Gets the length of the original input signal. / 元の入力信号の長さを取得します。 |
+| `int Levels { get; }` | Gets the number of decomposition levels. / 分解段数を取得します。 |
+| `DiscreteWavelet Wavelet { get; }` | Gets the discrete wavelet used for the decomposition. / 分解に使用した離散ウェーブレットを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Vector<double> Detail(int level)` | Returns the detail coefficients at the specified 1-based level (`1` is the finest level `cD_1`; `Levels` is the coarsest). / 指定した段（1 が最も細かい `cD_1`、`Levels` が最も粗い段）の詳細係数を返します。 |
+
+### `class WaveletDecomposition2D`
+
+Holds the result of a multilevel 2D discrete wavelet decomposition from `Decompose2D`. / `Decompose2D` による多段 2 次元離散ウェーブレット分解の結果を保持します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `Matrix<double> Approximation { get; }` | Gets the coarsest-level approximation coefficients (`cA_n`). / 最も粗い段の近似係数（`cA_n`）を取得します。 |
+| `WaveletBoundary Boundary { get; }` | Gets the boundary extension mode used for the decomposition. / 分解に使用した境界拡張方式を取得します。 |
+| `int Columns { get; }` | Gets the column count of the original input matrix. / 元の入力行列の列数を取得します。 |
+| `IReadOnlyList<(Matrix<double>, Matrix<double>, Matrix<double>)> Details { get; }` | Gets the detail subband triples (Horizontal, Vertical, Diagonal) ordered from coarsest to finest level. / 粗い段から細かい段へ並べた詳細係数（水平・垂直・対角）の組の一覧を取得します。 |
+| `int Levels { get; }` | Gets the number of decomposition levels. / 分解段数を取得します。 |
+| `int Rows { get; }` | Gets the row count of the original input matrix. / 元の入力行列の行数を取得します。 |
+| `DiscreteWavelet Wavelet { get; }` | Gets the discrete wavelet used for the decomposition. / 分解に使用した離散ウェーブレットを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `(Matrix<double>, Matrix<double>, Matrix<double>) Detail(int level)` | Returns the detail subband triple at the specified 1-based level (`1` is the finest level; `Levels` is the coarsest). / 指定した段（1 が最も細かい段、`Levels` が最も粗い段）の詳細係数の組を返します。 |
+
+### `class WaveletPacketTree`
+
+Represents the result of a wavelet packet decomposition returned by `DecomposePackets`. / `DecomposePackets` が返すウェーブレットパケット分解の結果を表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `WaveletBoundary Boundary { get; }` | Gets the boundary extension mode used for decomposition. / 分解に使用した境界拡張モードを取得します。 |
+| `int Length { get; }` | Gets the length of the original input signal. / 元の入力信号の長さを取得します。 |
+| `int Levels { get; }` | Gets the number of decomposition levels (the deepest level index). / 分解段数（最も深い段の番号）を取得します。 |
+| `DiscreteWavelet Wavelet { get; }` | Gets the discrete wavelet used for decomposition. / 分解に使用した離散ウェーブレットを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `IReadOnlyList<(int, int)> BestBasis()` | Finds the wavelet packet basis that minimizes total `ShannonEntropy` across the tree. / `ShannonEntropy` の合計を最小にするウェーブレットパケット基底を求めます。 |
+| `IReadOnlyList<(int, int)> BestBasis(Func<ReadOnlyVectorSpan<double>, double> cost)` | Finds the wavelet packet basis that minimizes the sum of an additive node cost function across the tree. / 加法的なノードコスト関数の合計を最小にするウェーブレットパケット基底を求めます。 |
+| `static int FrequencyIndex(int naturalIndex)` | Converts a zero-based natural-order node index to its corresponding ascending frequency-order index (the inverse of `NaturalIndex`). / 0 始まりの自然順ノード番号を、周波数の昇順の番号（`NaturalIndex` の逆変換）に変換します。 |
+| `MatrixSpan<double> Level(int level)` | Returns a writable view of all wavelet packet coefficients at the specified level in natural order. / 指定した段のすべてのウェーブレットパケット係数を自然順で参照する書き込み可能なビューを返します。 |
+| `Matrix<double> LevelByFrequency(int level)` | Returns a newly allocated matrix containing all wavelet packet coefficients at the specified level ordered by ascending frequency. / 指定した段のウェーブレットパケット係数を周波数の昇順に並べた新しい行列を返します。 |
+| `static int NaturalIndex(int frequencyIndex)` | Converts a zero-based frequency-ordered node index to its corresponding natural-order index using the Gray code `p ^ (p >> 1)`. / 0 始まりの周波数順ノード番号を、グレイ符号 `p ^ (p >> 1)` によって自然順のノード番号に変換します。 |
+| `VectorSpan<double> Node(int level, int index)` | Returns a writable contiguous view of the coefficients for the specified node. / 指定したノードの係数を参照する書き込み可能な連続ビューを返します。 |
+| `static double ShannonEntropy(ReadOnlyVectorSpan<double> coefficients)` | Computes the unnormalized Shannon entropy of the specified wavelet coefficients. / 指定したウェーブレット係数の非正規化シャノンエントロピーを計算します。 |
+
+### `enum WaveletPadding`
+
+Specifies the boundary padding mode used by the continuous wavelet transform. / 連続ウェーブレット変換における信号境界のパディング方式を指定します。
+
+- 継承・実装: `IComparable`, `IConvertible`, `IFormattable`, `ISpanFormattable`
+
+| 値 | 説明 |
+| --- | --- |
+| `Zero` | Zero-pads the signal to `Fourier.NextFastLength(2n - 1)` so edge values do not wrap around (default). / 長さ `Fourier.NextFastLength(2n − 1)` までゼロパディングして FFT を実行し、境界の回り込みを防ぎます（既定）。 |
+| `Periodic` | Treats the signal as periodic with period `n` and transforms it directly without padding. / 信号を周期 `n` の周期信号とみなし、パディングなしで長さ `n` の FFT を実行します。 |
+
+### `enum WaveletShrinkage`
+
+Specifies how wavelet detail coefficients are shrunk by a threshold `T`. / しきい値 `T` によるウェーブレット係数の収縮方式を指定します。
+
+- 継承・実装: `IComparable`, `IConvertible`, `IFormattable`, `ISpanFormattable`
+
+| 値 | 説明 |
+| --- | --- |
+| `Soft` | Soft thresholding: `sign(x) · max(\|x\| - T, 0)` (default, equivalent to `SoftThreshold`). / 軟判定しきい値処理 `sign(x) · max(\|x\| − T, 0)`（既定。`SoftThreshold` と同一）。 |
+| `Hard` | Hard thresholding: sets coefficients with `\|x\| < T` to zero and leaves all others unchanged. / 硬判定しきい値処理。`\|x\| < T` の係数を 0 にし、それ以外はそのまま残します。 |
+
+### `enum WaveletThresholdRule`
+
+Specifies the threshold selection rule used for wavelet denoising. / ウェーブレットノイズ除去におけるしきい値決定規則を指定します。
+
+- 継承・実装: `IComparable`, `IConvertible`, `IFormattable`, `ISpanFormattable`
+
+| 値 | 説明 |
+| --- | --- |
+| `Bayes` | Selects a subband-adaptive BayesShrink threshold from detail coefficient variance (default). / 詳細係数の分散からサブバンドごとに BayesShrink しきい値を決定します（既定）。 |
+| `Universal` | Applies the VisuShrink universal threshold `σ · √(2 ln N)` (Donoho–Johnstone 1994) to all detail subbands, where `N` is the number of signal samples. / VisuShrink（Donoho–Johnstone 1994 の普遍しきい値）を適用し、すべての詳細係数に `σ · √(2 ln N)`（`N` は信号標本数）を使用します。 |
+
+### `static class Wavelets`
+
+Provides discrete, stationary, packet, and continuous wavelet transforms, signal reconstruction, and wavelet denoising. / 離散・定常・パケット・連続ウェーブレット変換、信号の再構成、およびウェーブレットノイズ除去を提供します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static double BayesThreshold(ReadOnlyVectorSpan<double> detail, double noiseLevel)` | Computes the BayesShrink threshold `sigma^2 / sqrt(max(mean(d_i^2) - sigma^2, eps))` for a 1D detail vector, where `eps = 2^-52`. / 1 次元詳細係数ベクトルに対する BayesShrink のしきい値 `sigma^2 / sqrt(max(mean(d_i^2) - sigma^2, eps))`（`eps = 2^-52`）を計算します。 |
+| `static double BayesThreshold(ReadOnlyMatrixSpan<double> detail, double noiseLevel)` | Computes the BayesShrink threshold for a 2D detail coefficient matrix, accumulating squared values in column-major order. / 2 次元詳細係数行列に対する BayesShrink のしきい値を計算します（二乗和は列優先の順に集計します）。 |
+| `static int CoefficientLength(int length, DiscreteWavelet wavelet, WaveletBoundary boundary)` | Computes the length of the approximation or detail coefficient vector produced by a single level of the discrete wavelet transform. / 離散ウェーブレット変換の 1 段で生成される近似係数または詳細係数の長さを計算します。 |
+| `static Vector<double> ConeOfInfluence(int length, ContinuousWavelet wavelet, double sampleSpacing)` | Computes the cone of influence (COI) scale boundary at each sample index for a continuous wavelet transform. / 連続ウェーブレット変換の各時刻において境界の影響を受けるスケールの目安（Cone of Influence）を計算します。 |
+| `static Matrix<Complex> Continuous(ReadOnlyVectorSpan<double> x, ReadOnlyVectorSpan<double> scales, ContinuousWavelet wavelet, double sampleSpacing)` | Computes the continuous wavelet transform (CWT) of a signal at the specified scales using zero padding. / ゼロパディングを用いて、指定したスケールにおける入力信号の連続ウェーブレット変換（CWT）を計算します。 |
+| `static Matrix<Complex> Continuous(ReadOnlyVectorSpan<double> x, ReadOnlyVectorSpan<double> scales, ContinuousWavelet wavelet, double sampleSpacing, WaveletPadding padding)` | Computes the continuous wavelet transform (CWT) of a signal at the specified scales and padding mode. / 指定したスケールとパディング方式で、入力信号の連続ウェーブレット変換（CWT）を計算します。 |
+| `static MatrixSpan<Complex> Continuous(ReadOnlyVectorSpan<double> x, ReadOnlyVectorSpan<double> scales, ContinuousWavelet wavelet, double sampleSpacing, WaveletPadding padding, MatrixSpan<Complex> destination)` | Computes the continuous wavelet transform (CWT) of a signal and writes the complex coefficients into `destination`. / 連続ウェーブレット変換（CWT）を計算し、複素係数を `destination` へ書き込みます。 |
+| `static WaveletDecomposition Decompose(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet)` | Computes a multi-level discrete wavelet decomposition using the maximum useful level and symmetric boundary extension. / 最大有効段数と対称境界拡張を用いて、入力信号の多段離散ウェーブレット分解を計算します。 |
+| `static WaveletDecomposition Decompose(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, WaveletBoundary boundary)` | Computes a multi-level discrete wavelet decomposition using the maximum useful level and the specified boundary extension. / 最大有効段数と指定した境界拡張モードを用いて、入力信号の多段離散ウェーブレット分解を計算します。 |
+| `static WaveletDecomposition Decompose(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, int levels)` | Computes a multi-level discrete wavelet decomposition to the specified number of levels using symmetric boundary extension. / 指定した段数と対称境界拡張を用いて、入力信号の多段離散ウェーブレット分解を計算します。 |
+| `static WaveletDecomposition Decompose(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, int levels, WaveletBoundary boundary)` | Computes a multi-level discrete wavelet decomposition to the specified number of levels and boundary extension. / 指定した段数および境界拡張モードで、入力信号の多段離散ウェーブレット分解を計算します。 |
+| `static WaveletDecomposition2D Decompose2D(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet)` | Computes a multi-level 2D discrete wavelet decomposition using the maximum useful level and symmetric boundary extension. / 最大有効段数と対称境界拡張を用いて、行列の多段 2 次元離散ウェーブレット分解を計算します。 |
+| `static WaveletDecomposition2D Decompose2D(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet, WaveletBoundary boundary)` | Computes a multi-level 2D discrete wavelet decomposition using the maximum useful level and the specified boundary extension. / 最大有効段数と指定した境界拡張モードを用いて、行列の多段 2 次元離散ウェーブレット分解を計算します。 |
+| `static WaveletDecomposition2D Decompose2D(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet, int levels)` | Computes a multi-level 2D discrete wavelet decomposition to the specified number of levels using symmetric boundary extension. / 指定した段数と対称境界拡張を用いて、行列の多段 2 次元離散ウェーブレット分解を計算します。 |
+| `static WaveletDecomposition2D Decompose2D(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet, int levels, WaveletBoundary boundary)` | Computes a multi-level 2D discrete wavelet decomposition to the specified number of levels and boundary extension. / 指定した段数および境界拡張モードで、行列の多段 2 次元離散ウェーブレット分解を計算します。 |
+| `static WaveletPacketTree DecomposePackets(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet)` | Computes the wavelet packet decomposition of a signal using the maximum useful level and symmetric boundary extension. / 最大有効段数と対称境界拡張を用いて、入力信号のウェーブレットパケット分解を計算します。 |
+| `static WaveletPacketTree DecomposePackets(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, WaveletBoundary boundary)` | Computes the wavelet packet decomposition of a signal using the maximum useful level and the specified boundary extension. / 最大有効段数と指定した境界拡張モードを用いて、入力信号のウェーブレットパケット分解を計算します。 |
+| `static WaveletPacketTree DecomposePackets(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, int levels)` | Computes the wavelet packet decomposition of a signal to the specified number of levels using symmetric boundary extension. / 指定した段数と対称境界拡張を用いて、入力信号のウェーブレットパケット分解を計算します。 |
+| `static WaveletPacketTree DecomposePackets(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, int levels, WaveletBoundary boundary)` | Computes the wavelet packet decomposition of a signal to the specified number of levels and boundary extension. / 指定した段数および境界拡張モードで、入力信号のウェーブレットパケット分解を計算します。 |
+| `static Vector<double> Denoise(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet)` | Denoises a 1D signal by wavelet thresholding using BayesShrink and soft thresholding. / BayesShrink と軟判定しきい値処理により、1 次元信号のノイズを除去します。 |
+| `static Vector<double> Denoise(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, WaveletThresholdRule rule, WaveletShrinkage shrinkage)` | Denoises a 1D signal by wavelet thresholding using the specified threshold rule and shrinkage function. / 指定したしきい値ルールと縮小方式を用いて、1 次元信号のノイズを除去します。 |
+| `static Vector<double> Denoise(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, WaveletThresholdRule rule, WaveletShrinkage shrinkage, int levels)` | Denoises a 1D signal by wavelet thresholding using the specified threshold rule, shrinkage function, and decomposition depth. / 指定したしきい値ルール、縮小方式、および分解段数を用いて、1 次元信号のノイズを除去します。 |
+| `static Vector<double> Denoise(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, WaveletThresholdRule rule, WaveletShrinkage shrinkage, int levels, double noiseLevel)` | Denoises a 1D signal by wavelet thresholding using the specified parameters and a known noise standard deviation. / 既知のノイズ標準偏差と指定した設定を用いて、1 次元信号のノイズを除去します。 |
+| `static Matrix<double> Denoise2D(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet)` | Denoises a 2D signal matrix by wavelet thresholding using BayesShrink and soft thresholding. / BayesShrink と軟判定しきい値処理により、2 次元信号行列のノイズを除去します。 |
+| `static Matrix<double> Denoise2D(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet, WaveletThresholdRule rule, WaveletShrinkage shrinkage)` | Denoises a 2D signal matrix by wavelet thresholding using the specified threshold rule and shrinkage function. / 指定したしきい値ルールと縮小方式を用いて、2 次元信号行列のノイズを除去します。 |
+| `static Matrix<double> Denoise2D(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet, WaveletThresholdRule rule, WaveletShrinkage shrinkage, int levels)` | Denoises a 2D signal matrix by wavelet thresholding using the specified threshold rule, shrinkage function, and decomposition depth. / 指定したしきい値ルール、縮小方式、および分解段数を用いて、2 次元信号行列のノイズを除去します。 |
+| `static Matrix<double> Denoise2D(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet, WaveletThresholdRule rule, WaveletShrinkage shrinkage, int levels, double noiseLevel)` | Denoises a 2D signal matrix by wavelet thresholding using the specified parameters and a known noise standard deviation. / 既知のノイズ標準偏差と指定した設定を用いて、2 次元信号行列のノイズを除去します。 |
+| `static double EstimateNoise(ReadOnlyVectorSpan<double> detail)` | Estimates the noise standard deviation from a 1D detail coefficient vector using the median absolute deviation (MAD). / 中央絶対偏差（MAD）を用いて、1 次元詳細係数ベクトルからノイズの標準偏差を推定します。 |
+| `static double EstimateNoise(ReadOnlyMatrixSpan<double> detail)` | Estimates the noise standard deviation from a 2D detail coefficient matrix using the median absolute deviation (MAD). / 中央絶対偏差（MAD）を用いて、2 次元詳細係数行列からノイズの標準偏差を推定します。 |
+| `static (Vector<double>, Vector<double>) Forward(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet)` | Computes a single-level discrete wavelet transform using symmetric boundary extension. / 対称境界拡張を用いて 1 段の離散ウェーブレット変換を計算します。 |
+| `static (Vector<double>, Vector<double>) Forward(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, WaveletBoundary boundary)` | Computes a single-level discrete wavelet transform using the specified boundary extension. / 指定した境界拡張モードを用いて 1 段の離散ウェーブレット変換を計算します。 |
+| `static void Forward(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, WaveletBoundary boundary, VectorSpan<double> approximation, VectorSpan<double> detail)` | Computes a single-level discrete wavelet transform and writes the coefficients into the specified destination spans. / 1 段の離散ウェーブレット変換を計算し、指定した出力先スパンへ係数を書き込みます。 |
+| `static (Matrix<double>, Matrix<double>, Matrix<double>, Matrix<double>) Forward2D(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet)` | Computes a single-level 2D discrete wavelet transform along both axes of a matrix using symmetric boundary extension. / 対称境界拡張を用いて、行列の両軸に対して 1 段の 2 次元離散ウェーブレット変換を計算します。 |
+| `static (Matrix<double>, Matrix<double>, Matrix<double>, Matrix<double>) Forward2D(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet, WaveletBoundary boundary)` | Computes a single-level 2D discrete wavelet transform along both axes of a matrix using the specified boundary extension. / 指定した境界拡張モードを用いて、行列の両軸に対して 1 段の 2 次元離散ウェーブレット変換を計算します。 |
+| `static (Matrix<double>, Matrix<double>) ForwardColumns(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet)` | Computes a single-level discrete wavelet transform along each column of a matrix using symmetric boundary extension. / 対称境界拡張を用いて、行列の各列に対して 1 段の離散ウェーブレット変換を計算します。 |
+| `static (Matrix<double>, Matrix<double>) ForwardColumns(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet, WaveletBoundary boundary)` | Computes a single-level discrete wavelet transform along each column of a matrix using the specified boundary extension. / 指定した境界拡張モードを用いて、行列の各列に対して 1 段の離散ウェーブレット変換を計算します。 |
+| `static (Matrix<double>, Matrix<double>) ForwardRows(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet)` | Computes a single-level discrete wavelet transform along each row of a matrix using symmetric boundary extension. / 対称境界拡張を用いて、行列の各行に対して 1 段の離散ウェーブレット変換を計算します。 |
+| `static (Matrix<double>, Matrix<double>) ForwardRows(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet, WaveletBoundary boundary)` | Computes a single-level discrete wavelet transform along each row of a matrix using the specified boundary extension. / 指定した境界拡張モードを用いて、行列の各行に対して 1 段の離散ウェーブレット変換を計算します。 |
+| `static Vector<double> GeometricScales(double smallest, double octaveFraction, int count)` | Generates a geometric progression of scales `s_j = s0 * 2^(j * delta_j)` for `j = 0 .. count - 1`. / 等比数列のスケール `s_j = s0 * 2^(j * delta_j)`（`j = 0 .. count - 1`）を生成します。 |
+| `static Vector<double> Inverse(ReadOnlyVectorSpan<double> approximation, ReadOnlyVectorSpan<double> detail, DiscreteWavelet wavelet)` | Computes a single-level inverse discrete wavelet transform using symmetric boundary extension. / 対称境界拡張を用いて 1 段の離散ウェーブレット逆変換を計算します。 |
+| `static Vector<double> Inverse(ReadOnlyVectorSpan<double> approximation, ReadOnlyVectorSpan<double> detail, DiscreteWavelet wavelet, WaveletBoundary boundary)` | Computes a single-level inverse discrete wavelet transform using the specified boundary extension. / 指定した境界拡張モードを用いて 1 段の離散ウェーブレット逆変換を計算します。 |
+| `static VectorSpan<double> Inverse(ReadOnlyVectorSpan<double> approximation, ReadOnlyVectorSpan<double> detail, DiscreteWavelet wavelet, WaveletBoundary boundary, VectorSpan<double> destination)` | Computes a single-level inverse discrete wavelet transform and writes the reconstructed signal into `destination`. / 1 段の離散ウェーブレット逆変換を計算し、再構成した信号を `destination` へ書き込みます。 |
+| `static Matrix<double> Inverse2D(ReadOnlyMatrixSpan<double> approximation, ReadOnlyMatrixSpan<double> horizontal, ReadOnlyMatrixSpan<double> vertical, ReadOnlyMatrixSpan<double> diagonal, DiscreteWavelet wavelet)` | Computes a single-level 2D inverse discrete wavelet transform using symmetric boundary extension. / 対称境界拡張を用いて、1 段の 2 次元離散ウェーブレット逆変換を計算します。 |
+| `static Matrix<double> Inverse2D(ReadOnlyMatrixSpan<double> approximation, ReadOnlyMatrixSpan<double> horizontal, ReadOnlyMatrixSpan<double> vertical, ReadOnlyMatrixSpan<double> diagonal, DiscreteWavelet wavelet, WaveletBoundary boundary)` | Computes a single-level 2D inverse discrete wavelet transform using the specified boundary extension. / 指定した境界拡張モードを用いて、1 段の 2 次元離散ウェーブレット逆変換を計算します。 |
+| `static Matrix<double> InverseColumns(ReadOnlyMatrixSpan<double> approximation, ReadOnlyMatrixSpan<double> detail, DiscreteWavelet wavelet)` | Computes a single-level inverse discrete wavelet transform along each column of a matrix using symmetric boundary extension. / 対称境界拡張を用いて、行列の各列に対して 1 段の離散ウェーブレット逆変換を計算します。 |
+| `static Matrix<double> InverseColumns(ReadOnlyMatrixSpan<double> approximation, ReadOnlyMatrixSpan<double> detail, DiscreteWavelet wavelet, WaveletBoundary boundary)` | Computes a single-level inverse discrete wavelet transform along each column of a matrix using the specified boundary extension. / 指定した境界拡張モードを用いて、行列の各列に対して 1 段の離散ウェーブレット逆変換を計算します。 |
+| `static Vector<double> InverseContinuous(ReadOnlyMatrixSpan<Complex> coefficients, ReadOnlyVectorSpan<double> scales, ContinuousWavelet wavelet, double sampleSpacing)` | Approximately reconstructs a real-valued signal from its continuous wavelet transform coefficients. / 連続ウェーブレット変換の係数から実数信号を近似的に再構成します。 |
+| `static VectorSpan<double> InverseContinuous(ReadOnlyMatrixSpan<Complex> coefficients, ReadOnlyVectorSpan<double> scales, ContinuousWavelet wavelet, double sampleSpacing, VectorSpan<double> destination)` | Approximately reconstructs a real-valued signal from its continuous wavelet transform coefficients into `destination`. / 連続ウェーブレット変換の係数から実数信号を近似的に再構成し、`destination` へ書き込みます。 |
+| `static int InverseLength(int coefficientLength, DiscreteWavelet wavelet, WaveletBoundary boundary)` | Computes the signal length produced by a single level of the inverse discrete wavelet transform. / 離散ウェーブレット逆変換の 1 段で生成される信号の長さを計算します。 |
+| `static Vector<double> InverseMaximalOverlap(ReadOnlyMatrixSpan<double> coefficients, DiscreteWavelet wavelet)` | Reconstructs a signal from its maximal overlap discrete wavelet transform (MODWT) coefficients. / 最大重複離散ウェーブレット変換（MODWT）の係数行列から信号を再構成します。 |
+| `static VectorSpan<double> InverseMaximalOverlap(ReadOnlyMatrixSpan<double> coefficients, DiscreteWavelet wavelet, VectorSpan<double> destination)` | Reconstructs a signal from its maximal overlap discrete wavelet transform (MODWT) coefficients into `destination`. / 最大重複離散ウェーブレット変換（MODWT）の係数行列から信号を再構成し、`destination` へ書き込みます。 |
+| `static Matrix<double> InverseRows(ReadOnlyMatrixSpan<double> approximation, ReadOnlyMatrixSpan<double> detail, DiscreteWavelet wavelet)` | Computes a single-level inverse discrete wavelet transform along each row of a matrix using symmetric boundary extension. / 対称境界拡張を用いて、行列の各行に対して 1 段の離散ウェーブレット逆変換を計算します。 |
+| `static Matrix<double> InverseRows(ReadOnlyMatrixSpan<double> approximation, ReadOnlyMatrixSpan<double> detail, DiscreteWavelet wavelet, WaveletBoundary boundary)` | Computes a single-level inverse discrete wavelet transform along each row of a matrix using the specified boundary extension. / 指定した境界拡張モードを用いて、行列の各行に対して 1 段の離散ウェーブレット逆変換を計算します。 |
+| `static Vector<double> InverseStationary(ReadOnlyMatrixSpan<double> coefficients, DiscreteWavelet wavelet)` | Reconstructs a signal from its stationary wavelet transform (SWT) coefficients. / 定常ウェーブレット変換（SWT）の係数行列から信号を再構成します。 |
+| `static VectorSpan<double> InverseStationary(ReadOnlyMatrixSpan<double> coefficients, DiscreteWavelet wavelet, VectorSpan<double> destination)` | Reconstructs a signal from its stationary wavelet transform (SWT) coefficients into `destination`. / 定常ウェーブレット変換（SWT）の係数行列から信号を再構成し、`destination` へ書き込みます。 |
+| `static int MaxLevel(int length, DiscreteWavelet wavelet)` | Computes the maximum useful decomposition level at which at least one coefficient remains free of boundary effects. / 境界の影響を受けない係数が残る最大分解段数を計算します。 |
+| `static int MaxLevel(int rows, int columns, DiscreteWavelet wavelet)` | Computes the maximum useful 2D decomposition level at which at least one coefficient remains free of boundary effects along both axes. / 両軸について境界の影響を受けない係数が残る最大分解段数を計算します。 |
+| `static Matrix<double> MaximalOverlap(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, int levels)` | Computes the maximal overlap discrete wavelet transform (MODWT) of a signal. / 入力信号の最大重複離散ウェーブレット変換（MODWT）を計算します。 |
+| `static MatrixSpan<double> MaximalOverlap(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, MatrixSpan<double> destination)` | Computes the maximal overlap discrete wavelet transform (MODWT) and writes the coefficients into `destination`. / 最大重複離散ウェーブレット変換（MODWT）を計算し、係数を `destination` へ書き込みます。 |
+| `static Matrix<double> MaximalOverlapMultiresolution(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, int levels)` | Computes the MODWT multiresolution analysis (MRA) components of a signal. / MODWT による多重解像度解析（MRA）の成分を計算します。 |
+| `static Vector<double> Reconstruct(WaveletDecomposition decomposition)` | Reconstructs a signal from its multi-level discrete wavelet decomposition. / 多段離散ウェーブレット分解から元の信号を再構成します。 |
+| `static Matrix<double> Reconstruct(WaveletDecomposition2D decomposition)` | Reconstructs a matrix from its multi-level 2D discrete wavelet decomposition. / 多段 2 次元離散ウェーブレット分解から元の行列を再構成します。 |
+| `static Vector<double> Reconstruct(WaveletPacketTree tree, IEnumerable<(int, int)> basis)` | Reconstructs a signal from the specified wavelet packet basis. / 指定したウェーブレットパケット基底から信号を再構成します。 |
+| `static Vector<double> Reconstruct(WaveletPacketTree tree, int level)` | Reconstructs a signal from all wavelet packet nodes at the specified level. / 指定した段の全ノードから信号を再構成します。 |
+| `static void Shrink(VectorSpan<double> coefficients, double threshold, WaveletShrinkage shrinkage)` | Applies thresholding to a vector of wavelet coefficients in place. / ウェーブレット係数のベクトルに対してインプレースでしきい値処理を適用します。 |
+| `static void Shrink(MatrixSpan<double> coefficients, double threshold, WaveletShrinkage shrinkage)` | Applies thresholding to a matrix of wavelet coefficients in place. / ウェーブレット係数の行列に対してインプレースでしきい値処理を適用します。 |
+| `static Matrix<double> Stationary(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, int levels)` | Computes the undecimated stationary wavelet transform (SWT) of a signal. / 入力信号の定常ウェーブレット変換（SWT）を計算します。 |
+| `static MatrixSpan<double> Stationary(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, MatrixSpan<double> destination)` | Computes the undecimated stationary wavelet transform (SWT) and writes the coefficients into `destination`. / 定常ウェーブレット変換（SWT）を計算し、係数を `destination` へ書き込みます。 |
+| `static double UniversalThreshold(double noiseLevel, long count)` | Computes the universal (VisuShrink) threshold `sigma * sqrt(2 * ln(N))`. / 普遍しきい値（VisuShrink）`sigma * sqrt(2 * ln(N))` を計算します。 |
+
+### `static class XMathExtensions`
+
+Provides signal processing extension members for `XMath`, including convolution, cross-correlation, and autocorrelation. / 畳み込み・相互相関・自己相関など、`XMath` に対する信号処理の拡張メンバーを提供します。
+
+- 呼び出し形式: `using Tuna.SignalProcessing;` のうえで `XMath.<Method>(...)` として呼び出します（`using static` では解決されません）。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static Vector<T> AutoCorrelate<T>(ReadOnlyVectorSpan<T> x, int maxLag)  (+2 overloads)` | Computes the unnormalized autocorrelation of a vector for lags `0` through `maxLag`. / ベクトルの非正規化自己相関をラグ `0` から `maxLag` まで計算します。 |
+| `static Vector<T> AutoCorrelate<T>(ReadOnlyVectorSpan<T> x, int maxLag, ConvolutionMethod method)  (+2 overloads)` | Computes the unnormalized autocorrelation of a vector for lags `0` through `maxLag` using the specified method. / 指定した計算方式でベクトルの非正規化自己相関をラグ `0` から `maxLag` まで計算します。 |
+| `static VectorSpan<T> AutoCorrelate<T>(ReadOnlyVectorSpan<T> x, int maxLag, VectorSpan<T> destination)  (+2 overloads)` | Computes the unnormalized autocorrelation of a vector and writes the result to `destination`. / ベクトルの非正規化自己相関を計算し、`destination` に書き込みます。 |
+| `static VectorSpan<T> AutoCorrelate<T>(ReadOnlyVectorSpan<T> x, int maxLag, ConvolutionMethod method, VectorSpan<T> destination)  (+2 overloads)` | Computes the unnormalized autocorrelation of a vector using the specified method and writes the result to `destination`. / 指定した計算方式でベクトルの非正規化自己相関を計算し、`destination` に書き込みます。 |
+| `static Matrix<T> ColumnAutoCorrelations<T>(ReadOnlyMatrixSpan<T> x, int maxLag)  (+2 overloads)` | Computes the unnormalized autocorrelation independently for each column of a matrix. / 行列の各列ごとに非正規化自己相関を計算します。 |
+| `static Matrix<T> ColumnAutoCorrelations<T>(ReadOnlyMatrixSpan<T> x, int maxLag, ConvolutionMethod method)  (+2 overloads)` | Computes the unnormalized autocorrelation independently for each column of a matrix using the specified method. / 指定した計算方式で行列の各列ごとに非正規化自己相関を計算します。 |
+| `static MatrixSpan<T> ColumnAutoCorrelations<T>(ReadOnlyMatrixSpan<T> x, int maxLag, MatrixSpan<T> destination)  (+2 overloads)` | Computes the unnormalized autocorrelation independently for each column of a matrix and writes the result to `destination`. / 行列の各列ごとに非正規化自己相関を計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<T> ColumnAutoCorrelations<T>(ReadOnlyMatrixSpan<T> x, int maxLag, ConvolutionMethod method, MatrixSpan<T> destination)  (+2 overloads)` | Computes the unnormalized autocorrelation independently for each column of a matrix using the specified method and writes the result to `destination`. / 指定した計算方式で行列の各列ごとに非正規化自己相関を計算し、`destination` に書き込みます。 |
+| `static Vector<T> Convolve<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y)  (+2 overloads)` | Computes the linear convolution of two vectors using `Full` and `Auto`. / 2 つのベクトルの線形畳み込みを `Full` および `Auto` で計算します。 |
+| `static Vector<T> Convolve<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, ConvolutionMode mode)  (+2 overloads)` | Computes the linear convolution of two vectors with the specified output mode. / 指定した出力範囲で 2 つのベクトルの線形畳み込みを計算します。 |
+| `static VectorSpan<T> Convolve<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, VectorSpan<T> destination)  (+2 overloads)` | Computes the linear convolution of two vectors using `Full` and writes the result to `destination`. / 2 つのベクトルの線形畳み込みを `Full` で計算し、`destination` に書き込みます。 |
+| `static Vector<T> Convolve<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, ConvolutionMode mode, ConvolutionMethod method)  (+2 overloads)` | Computes the linear convolution of two vectors with the specified output mode and computation method. / 指定した出力範囲と計算方式で 2 つのベクトルの線形畳み込みを計算します。 |
+| `static VectorSpan<T> Convolve<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, ConvolutionMode mode, VectorSpan<T> destination)  (+2 overloads)` | Computes the linear convolution of two vectors with the specified output mode and writes the result to `destination`. / 指定した出力範囲で 2 つのベクトルの線形畳み込みを計算し、`destination` に書き込みます。 |
+| `static VectorSpan<T> Convolve<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, ConvolutionMode mode, ConvolutionMethod method, VectorSpan<T> destination)  (+2 overloads)` | Computes the linear convolution of two vectors with the specified mode and method and writes the result to `destination`. / 指定した出力範囲と計算方式で 2 つのベクトルの線形畳み込みを計算し、`destination` に書き込みます。 |
+| `static Vector<T> Correlate<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y)  (+2 overloads)` | Computes the cross-correlation of two vectors using `Full` and `Auto`. / 2 つのベクトルの相互相関を `Full` および `Auto` で計算します。 |
+| `static Vector<T> Correlate<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, ConvolutionMode mode)  (+2 overloads)` | Computes the cross-correlation of two vectors with the specified output mode. / 指定した出力範囲で 2 つのベクトルの相互相関を計算します。 |
+| `static VectorSpan<T> Correlate<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, VectorSpan<T> destination)  (+2 overloads)` | Computes the cross-correlation of two vectors using `Full` and writes the result to `destination`. / 2 つのベクトルの相互相関を `Full` で計算し、`destination` に書き込みます。 |
+| `static Vector<T> Correlate<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, ConvolutionMode mode, ConvolutionMethod method)  (+2 overloads)` | Computes the cross-correlation of two vectors with the specified output mode and computation method. / 指定した出力範囲と計算方式で 2 つのベクトルの相互相関を計算します。 |
+| `static VectorSpan<T> Correlate<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, ConvolutionMode mode, VectorSpan<T> destination)  (+2 overloads)` | Computes the cross-correlation of two vectors with the specified output mode and writes the result to `destination`. / 指定した出力範囲で 2 つのベクトルの相互相関を計算し、`destination` に書き込みます。 |
+| `static VectorSpan<T> Correlate<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, ConvolutionMode mode, ConvolutionMethod method, VectorSpan<T> destination)  (+2 overloads)` | Computes the cross-correlation of two vectors with the specified mode and method and writes the result to `destination`. / 指定した出力範囲と計算方式で 2 つのベクトルの相互相関を計算し、`destination` に書き込みます。 |
+| `static Matrix<T> RowAutoCorrelations<T>(ReadOnlyMatrixSpan<T> x, int maxLag)  (+2 overloads)` | Computes the unnormalized autocorrelation independently for each row of a matrix. / 行列の各行ごとに非正規化自己相関を計算します。 |
+| `static Matrix<T> RowAutoCorrelations<T>(ReadOnlyMatrixSpan<T> x, int maxLag, ConvolutionMethod method)  (+2 overloads)` | Computes the unnormalized autocorrelation independently for each row of a matrix using the specified method. / 指定した計算方式で行列の各行ごとに非正規化自己相関を計算します。 |
+| `static MatrixSpan<T> RowAutoCorrelations<T>(ReadOnlyMatrixSpan<T> x, int maxLag, MatrixSpan<T> destination)  (+2 overloads)` | Computes the unnormalized autocorrelation independently for each row of a matrix and writes the result to `destination`. / 行列の各行ごとに非正規化自己相関を計算し、`destination` に書き込みます。 |
+| `static MatrixSpan<T> RowAutoCorrelations<T>(ReadOnlyMatrixSpan<T> x, int maxLag, ConvolutionMethod method, MatrixSpan<T> destination)  (+2 overloads)` | Computes the unnormalized autocorrelation independently for each row of a matrix using the specified method and writes the result to `destination`. / 指定した計算方式で行列の各行ごとに非正規化自己相関を計算し、`destination` に書き込みます。 |
+
+## Tuna.Statistics.Distributions
+
+### `readonly struct BernoulliDistribution`
+
+Represents the Bernoulli distribution taking value 1 with probability `p` and 0 with probability `1 - p`. / 確率 `p` で 1、確率 `1 - p` で 0 をとるベルヌーイ分布を表します。
+
+- 継承・実装: `IDiscreteDistribution`, `IUnivariateDistribution<long>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `BernoulliDistribution(double probability)` | Initializes a new instance of `BernoulliDistribution` with the specified success probability. / 成功確率を指定して `BernoulliDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `long Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Probability { get; }` | Gets the success probability `p`. / 成功確率 `p` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `long SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `long SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(long k)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ k)`. / 累積分布関数（CDF）`P(X ≤ k)` を評価します。 |
+| `long InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `long InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `long InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `long InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(long k)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ k)`. / 累積分布関数の自然対数 `ln P(X ≤ k)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<long> k)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of Bernoulli log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ベルヌーイ分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode probability, long k)` | Records the Bernoulli log cumulative probability and its derivative with respect to the success probability. / ベルヌーイ分布の対数累積確率と成功確率に関する微分を記録します。 |
+| `void LogCdf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations)` | Evaluates the Bernoulli log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ベルヌーイ分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the Bernoulli log cumulative probability for each observation as a single operation. / ベルヌーイ分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the Bernoulli log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてベルヌーイ分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogPmf(long k)` | Evaluates the natural logarithm of the probability mass function at the specified integer. / 指定した整数点で確率質量関数の自然対数を評価します。 |
+| `Vector<double> LogPmf(ReadOnlyVectorSpan<long> k)` | Evaluates the log probability mass at each point. / 各評価点で確率質量関数の自然対数を評価します。 |
+| `static ScalarNode LogPmf(ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of Bernoulli log masses with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ベルヌーイ分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPmf(ScalarNode probability, long k)` | Records the Bernoulli log probability mass and its derivative with respect to the success probability. / ベルヌーイ分布の対数確率質量と成功確率に関する微分を記録します。 |
+| `static ScalarNode LogPmf(ScalarNode probability, ReadOnlyVectorSpan<long> observations)` | Records the Bernoulli log likelihood of independent observations as a single operation. / ベルヌーイ分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。 |
+| `void LogPmf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log probability mass at each point and writes the results to the destination. / 各評価点で確率質量関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogPmfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations)` | Evaluates the Bernoulli log probability mass for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ベルヌーイ分布の観測ごとの対数確率質量を評価します。 |
+| `static VectorNode<double> LogPmfPointwise(ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the Bernoulli log mass for each observation as a single operation. / ベルヌーイ分布の観測ごとの対数確率質量を 1 回の演算として記録します。 |
+| `static void LogPmfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the Bernoulli log probability mass for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてベルヌーイ分布の観測ごとの対数確率質量を評価し、出力先へ書き込みます。 |
+| `double LogSf(long k)` | Evaluates the natural logarithm of the survival function, `ln P(X > k)`. / 生存関数の自然対数 `ln P(X > k)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<long> k)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of Bernoulli log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ベルヌーイ分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode probability, long k)` | Records the Bernoulli log survival probability and its derivative with respect to the success probability. / ベルヌーイ分布の対数上側確率と成功確率に関する微分を記録します。 |
+| `void LogSf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations)` | Evaluates the Bernoulli log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ベルヌーイ分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the Bernoulli log survival probability for each observation as a single operation. / ベルヌーイ分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the Bernoulli log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてベルヌーイ分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pmf(long k)` | Evaluates the probability mass function (PMF) at the specified integer. / 指定した整数点で確率質量関数（PMF）を評価します。 |
+| `long Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<long> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(long k)` | Evaluates the survival function, `P(X > k)`. / 生存関数（上側累積確率）`P(X > k)` を評価します。 |
+
+### `readonly struct BetaDistribution`
+
+Represents the beta distribution on `[0, 1]` with shape parameters `α` and `β`. / 形状パラメーター `α`、`β` を持つ `[0, 1]` 上のベータ分布を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `BetaDistribution(double alpha, double beta)` | Initializes a new instance of `BetaDistribution` with the specified shape parameters. / 2 つの形状パラメーターを指定して `BetaDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Alpha { get; }` | Gets the first shape parameter `α`. / 第 1 形状パラメーター `α` を取得します。 |
+| `double Beta { get; }` | Gets the second shape parameter `β`. / 第 2 形状パラメーター `β` を取得します。 |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> observations)` | Records the sum of beta log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ベータ分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode alpha, ScalarNode beta, ScalarNode x)` | Records the beta log cumulative probability and its derivative with respect to the variate. / ベータ分布の対数累積確率と評価点に関する微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> observations)` | Evaluates the beta log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ベータ分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the beta log cumulative probability for each observation as a single operation. / ベータ分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the beta log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてベータ分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of beta log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、ベータ分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode alpha, ScalarNode beta, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the beta log interval probability `ln(F(u) - F(l))` and its derivatives with respect to the limits. / ベータ分布の区間確率の対数 `ln(F(u) - F(l))` と端点に関する微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the beta log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、ベータ分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the beta log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / ベータ分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the beta log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いてベータ分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> observations)` | Records the sum of beta log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ベータ分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, VectorNode<double> x)` | Records the sum of beta log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点におけるベータ分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode alpha, ScalarNode beta, ScalarNode x)` | Records the beta log density and its derivatives. / ベータ分布の対数密度とその微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode alpha, ScalarNode beta, ReadOnlyVectorSpan<double> observations)` | Records the beta log likelihood of independent observations as a single operation. / ベータ分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, VectorNode<double> x)` | Records the beta log density at each differentiable variate as a single operation. / 微分対象の各評価点におけるベータ分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> observations)` | Evaluates the beta log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ベータ分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the beta log density for each observation as a single operation. / ベータ分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the beta log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてベータ分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> observations)` | Records the sum of beta log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ベータ分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode alpha, ScalarNode beta, ScalarNode x)` | Records the beta log survival probability and its derivative with respect to the variate. / ベータ分布の対数生存確率と評価点に関する微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> observations)` | Evaluates the beta log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ベータ分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the beta log survival probability for each observation as a single operation. / ベータ分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the beta log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてベータ分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `readonly struct BinomialDistribution`
+
+Represents the binomial distribution `B(n, p)` for the number of successes in `n` independent Bernoulli trials. / `n` 回の独立なベルヌーイ試行における成功回数の二項分布 `B(n, p)` を表します。
+
+- 継承・実装: `IDiscreteDistribution`, `IUnivariateDistribution<long>`
+
+**フィールド・定数**
+
+| メンバー | 説明 |
+| --- | --- |
+| `const long MaxTrials` | The maximum supported number of trials (`2⁵³`, the largest exact integer range in `Double`). / サポートされる試行回数の上限（`2⁵³`、`Double` で正確に表現可能な整数範囲）。 |
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `BinomialDistribution(long trials, double probability)` | Initializes a new instance of `BinomialDistribution` with the specified trial count and success probability. / 試行回数と成功確率を指定して `BinomialDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `long Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Probability { get; }` | Gets the success probability `p`. / 成功確率 `p` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `long SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `long SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `long Trials { get; }` | Gets the number of trials `n`. / 試行回数 `n` を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(long k)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ k)`. / 累積分布関数（CDF）`P(X ≤ k)` を評価します。 |
+| `long InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `long InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `long InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `long InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(long k)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ k)`. / 累積分布関数の自然対数 `ln P(X ≤ k)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<long> k)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(long trials, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of binomial log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、二項分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ReadOnlyVectorSpan<long> trials, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of binomial log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、二項分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(long trials, ScalarNode probability, long k)` | Records the binomial log cumulative probability and its derivatives. / 二項分布の対数累積確率とその微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<long> trials, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations)` | Evaluates the binomial log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、二項分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(long trials, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the binomial log cumulative probability for each observation as a single operation. / 二項分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogCdfPointwise(ReadOnlyVectorSpan<long> trials, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the binomial log cumulative probability for each observation as a single operation. / 二項分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<long> trials, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the binomial log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて二項分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogPmf(long k)` | Evaluates the natural logarithm of the probability mass function at the specified integer. / 指定した整数点で確率質量関数の自然対数を評価します。 |
+| `Vector<double> LogPmf(ReadOnlyVectorSpan<long> k)` | Evaluates the log probability mass at each point. / 各評価点で確率質量関数の自然対数を評価します。 |
+| `void LogPmf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log probability mass at each point and writes the results to the destination. / 各評価点で確率質量関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPmf(long trials, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of binomial log masses with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、二項分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPmf(ReadOnlyVectorSpan<long> trials, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of binomial log masses with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、二項分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPmf(long trials, ScalarNode probability, long k)` | Records the binomial log mass and its derivatives. / 二項分布の対数質量とその微分を記録します。 |
+| `static ScalarNode LogPmf(long trials, ScalarNode probability, ReadOnlyVectorSpan<long> observations)` | Records the binomial log likelihood of independent observations as a single operation. / 二項分布の対数尤度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPmfPointwise(ScalarSet<long> trials, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations)` | Evaluates the binomial log probability mass for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、二項分布の観測ごとの対数確率質量を評価します。 |
+| `static VectorNode<double> LogPmfPointwise(long trials, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the binomial log mass for each observation as a single operation. / 二項分布の観測ごとの対数確率質量を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPmfPointwise(ReadOnlyVectorSpan<long> trials, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the binomial log mass for each observation as a single operation. / 二項分布の観測ごとの対数確率質量を 1 回の演算として記録します。 |
+| `static void LogPmfPointwise(ScalarSet<long> trials, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the binomial log probability mass for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて二項分布の観測ごとの対数確率質量を評価し、出力先へ書き込みます。 |
+| `double LogSf(long k)` | Evaluates the natural logarithm of the survival function, `ln P(X > k)`. / 生存関数の自然対数 `ln P(X > k)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<long> k)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(long trials, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of binomial log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、二項分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ReadOnlyVectorSpan<long> trials, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of binomial log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、二項分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(long trials, ScalarNode probability, long k)` | Records the binomial log survival probability and its derivatives. / 二項分布の対数生存確率とその微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<long> trials, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations)` | Evaluates the binomial log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、二項分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(long trials, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the binomial log survival probability for each observation as a single operation. / 二項分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogSfPointwise(ReadOnlyVectorSpan<long> trials, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the binomial log survival probability for each observation as a single operation. / 二項分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<long> trials, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the binomial log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて二項分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pmf(long k)` | Evaluates the probability mass function (PMF) at the specified integer. / 指定した整数点で確率質量関数（PMF）を評価します。 |
+| `long Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<long> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(long k)` | Evaluates the survival function, `P(X > k)`. / 生存関数（上側累積確率）`P(X > k)` を評価します。 |
+
+### `class CategoricalDistribution`
+
+Represents the categorical distribution over `0, 1, …, K - 1` with probabilities proportional to the given weights. / 与えられた重みに比例する確率で `0, 1, …, K - 1` の値をとるカテゴリカル分布を表します。
+
+- 継承・実装: `IDiscreteDistribution`, `IUnivariateDistribution<long>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `CategoricalDistribution(ReadOnlySpan<double> weights)` | Initializes a new instance of `CategoricalDistribution` from non-negative category weights. / 非負の重みを指定して `CategoricalDistribution` を初期化します。確率は重みを総和で正規化した値になります。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int CategoryCount { get; }` | Gets the number of categories `K`. / カテゴリ数 `K` を取得します。 |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `long Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `ReadOnlySpan<double> Probabilities { get; }` | Gets a read-only span of the normalized category probabilities. / 正規化された各カテゴリの確率の読み取り専用スパンを取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `long SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `long SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(long k)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ k)`. / 累積分布関数（CDF）`P(X ≤ k)` を評価します。 |
+| `static CategoricalDistribution FromLogWeights(ReadOnlySpan<double> logWeights)` | Creates a `CategoricalDistribution` from log-weights without intermediate overflow or underflow. / 重みの自然対数から `CategoricalDistribution` を生成します（対数が極端に大きい場合や小さい場合でもオーバーフローしません）。 |
+| `long InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `long InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `long InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `long InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(long k)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ k)`. / 累積分布関数の自然対数 `ln P(X ≤ k)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<long> k)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `static ScalarNode LogCdf(VectorSetNode<double> weights, ReadOnlyVectorSpan<long> observations)` | Records the sum of categorical log cumulative probabilities with shared or per-observation weights as a single operation. / 共通または観測ごとのカテゴリ重みを用いて、カテゴリカル分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ReadOnlySpan<ScalarNode> weights, long k)` | Records the categorical log cumulative probability and its weight derivatives. / カテゴリカル分布の対数累積確率と重みに関する微分を記録します。 |
+| `void LogCdf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static VectorNode<double> LogCdfPointwise(VectorSetNode<double> weights, ReadOnlyVectorSpan<long> observations)` | Records one categorical log cumulative probability per observation with shared or per-observation weights as a single operation. / 共通または観測ごとのカテゴリ重みを用いて、カテゴリカル分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static Vector<double> LogCdfPointwise(ReadOnlyMatrixSpan<double> weights, ReadOnlyVectorSpan<long> observations)` | Evaluates the categorical log cumulative probability for each observation with per-observation weights. / 観測ごとのカテゴリ重みを用いて、カテゴリカル分布の観測ごとの対数累積確率を評価します。 |
+| `static void LogCdfPointwise(ReadOnlyMatrixSpan<double> weights, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the categorical log cumulative probability for each observation with per-observation weights and writes the results to the destination. / 観測ごとのカテゴリ重みを用いてカテゴリカル分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogPmf(long k)` | Evaluates the natural logarithm of the probability mass function at the specified integer. / 指定した整数点で確率質量関数の自然対数を評価します。 |
+| `Vector<double> LogPmf(ReadOnlyVectorSpan<long> k)` | Evaluates the log probability mass at each point. / 各評価点で確率質量関数の自然対数を評価します。 |
+| `static ScalarNode LogPmf(VectorSetNode<double> weights, ReadOnlyVectorSpan<long> observations)` | Records the sum of categorical log masses with shared or per-observation weights as a single operation. / 共通または観測ごとのカテゴリ重みを用いて、カテゴリカル分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPmf(ReadOnlySpan<ScalarNode> weights, long k)` | Records the categorical log mass and its weight derivatives. / カテゴリカル分布の対数質量と重みに関する微分を記録します。 |
+| `static ScalarNode LogPmf(ReadOnlySpan<ScalarNode> weights, ReadOnlyVectorSpan<long> observations)` | Records the categorical log likelihood of independent observations as a single operation. / カテゴリカル分布の独立な観測値の対数尤度を 1 回の演算として記録します。 |
+| `void LogPmf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log probability mass at each point and writes the results to the destination. / 各評価点で確率質量関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static VectorNode<double> LogPmfPointwise(VectorSetNode<double> weights, ReadOnlyVectorSpan<long> observations)` | Records one categorical log mass per observation with shared or per-observation weights as a single operation. / 共通または観測ごとのカテゴリ重みを用いて、カテゴリカル分布の観測ごとの対数確率質量を 1 回の演算として記録します。 |
+| `static Vector<double> LogPmfPointwise(ReadOnlyMatrixSpan<double> weights, ReadOnlyVectorSpan<long> observations)` | Evaluates the categorical log probability mass for each observation with per-observation weights. / 観測ごとのカテゴリ重みを用いて、カテゴリカル分布の観測ごとの対数確率質量を評価します。 |
+| `static void LogPmfPointwise(ReadOnlyMatrixSpan<double> weights, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the categorical log probability mass for each observation with per-observation weights and writes the results to the destination. / 観測ごとのカテゴリ重みを用いてカテゴリカル分布の観測ごとの対数確率質量を評価し、出力先へ書き込みます。 |
+| `double LogSf(long k)` | Evaluates the natural logarithm of the survival function, `ln P(X > k)`. / 生存関数の自然対数 `ln P(X > k)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<long> k)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `static ScalarNode LogSf(VectorSetNode<double> weights, ReadOnlyVectorSpan<long> observations)` | Records the sum of categorical log survival probabilities with shared or per-observation weights as a single operation. / 共通または観測ごとのカテゴリ重みを用いて、カテゴリカル分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ReadOnlySpan<ScalarNode> weights, long k)` | Records the categorical log survival probability and its weight derivatives. / カテゴリカル分布の対数生存確率と重みに関する微分を記録します。 |
+| `void LogSf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static VectorNode<double> LogSfPointwise(VectorSetNode<double> weights, ReadOnlyVectorSpan<long> observations)` | Records one categorical log survival probability per observation with shared or per-observation weights as a single operation. / 共通または観測ごとのカテゴリ重みを用いて、カテゴリカル分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static Vector<double> LogSfPointwise(ReadOnlyMatrixSpan<double> weights, ReadOnlyVectorSpan<long> observations)` | Evaluates the categorical log survival probability for each observation with per-observation weights. / 観測ごとのカテゴリ重みを用いて、カテゴリカル分布の観測ごとの対数生存確率を評価します。 |
+| `static void LogSfPointwise(ReadOnlyMatrixSpan<double> weights, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the categorical log survival probability for each observation with per-observation weights and writes the results to the destination. / 観測ごとのカテゴリ重みを用いてカテゴリカル分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pmf(long k)` | Evaluates the probability mass function (PMF) at the specified integer. / 指定した整数点で確率質量関数（PMF）を評価します。 |
+| `long Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<long> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(long k)` | Evaluates the survival function, `P(X > k)`. / 生存関数（上側累積確率）`P(X > k)` を評価します。 |
+
+### `readonly struct CauchyDistribution`
+
+Represents the Cauchy distribution with location `x₀` and scale `γ`. / 位置 `x₀`、尺度 `γ` を持つコーシー分布を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `CauchyDistribution(double location, double scale)` | Initializes a new instance of `CauchyDistribution` with the specified location and scale. / 位置および尺度パラメーターを指定して `CauchyDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Location { get; }` | Gets the location parameter `x₀`. / 位置パラメーター `x₀` を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Scale { get; }` | Gets the scale parameter `γ`. / 尺度パラメーター `γ` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Cauchy log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、コーシー分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Cauchy log cumulative probability and its derivatives with respect to the location, scale, and variate. / コーシー分布の対数累積確率と、位置・尺度・評価点に関する微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Cauchy log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、コーシー分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Cauchy log cumulative probability for each observation as a single operation. / コーシー分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Cauchy log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてコーシー分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of Cauchy log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、コーシー分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode location, ScalarNode scale, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the Cauchy log interval probability `ln(F(u) - F(l))` and its derivatives. / コーシー分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the Cauchy log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、コーシー分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the Cauchy log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / コーシー分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the Cauchy log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いてコーシー分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Cauchy log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、コーシー分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> location, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the sum of Cauchy log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点におけるコーシー分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Cauchy log density and its derivatives with respect to the location, scale, and variate. / コーシー分布の対数密度と、位置・尺度・評価点に関する微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode location, ScalarNode scale, ReadOnlyVectorSpan<double> observations)` | Records the Cauchy log likelihood of independent observations as a single operation. / コーシー分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the Cauchy log density at each differentiable variate as a single operation. / 微分対象の各評価点におけるコーシー分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Cauchy log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、コーシー分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Cauchy log density for each observation as a single operation. / コーシー分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Cauchy log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてコーシー分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Cauchy log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、コーシー分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Cauchy log survival probability and its derivatives with respect to the location, scale, and variate. / コーシー分布の対数生存確率と、位置・尺度・評価点に関する微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Cauchy log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、コーシー分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Cauchy log survival probability for each observation as a single operation. / コーシー分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Cauchy log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてコーシー分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `readonly struct ChiSquaredDistribution`
+
+Represents the chi-squared distribution `χ²(ν)` (equivalent to a gamma distribution with shape `ν/2` and scale 2). / カイ二乗分布 `χ²(ν)`（形状 `ν/2`、尺度 2 のガンマ分布と同値）を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `ChiSquaredDistribution(double degreesOfFreedom)` | Initializes a new instance of `ChiSquaredDistribution` with the specified degrees of freedom. / 自由度を指定して `ChiSquaredDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double DegreesOfFreedom { get; }` | Gets the degrees of freedom `ν`. / 自由度 `ν` を取得します。 |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> degreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Records the sum of chi-squared log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、カイ二乗分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode degreesOfFreedom, ScalarNode x)` | Records the chi-squared log cumulative probability and its derivatives. / カイ二乗分布の対数累積確率とその微分を記録します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> degreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Evaluates the chi-squared log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、カイ二乗分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> degreesOfFreedom, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the chi-squared log cumulative probability for each observation as a single operation. / カイ二乗分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> degreesOfFreedom, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the chi-squared log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてカイ二乗分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> degreesOfFreedom, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of chi-squared log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、カイ二乗分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode degreesOfFreedom, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the chi-squared log interval probability `ln(F(u) - F(l))` and its derivatives. / カイ二乗分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> degreesOfFreedom, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the chi-squared log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、カイ二乗分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> degreesOfFreedom, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the chi-squared log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / カイ二乗分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> degreesOfFreedom, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the chi-squared log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いてカイ二乗分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> degreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Records the sum of chi-squared log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、カイ二乗分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> degreesOfFreedom, VectorNode<double> x)` | Records the sum of chi-squared log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点におけるカイ二乗分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode degreesOfFreedom, ScalarNode x)` | Records the chi-squared log density and its derivatives. / カイ二乗分布の対数密度とその微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode degreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Records the chi-squared log likelihood of independent observations as a single operation. / カイ二乗分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> degreesOfFreedom, VectorNode<double> x)` | Records the chi-squared log density at each differentiable variate as a single operation. / 微分対象の各評価点におけるカイ二乗分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> degreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Evaluates the chi-squared log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、カイ二乗分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> degreesOfFreedom, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the chi-squared log density for each observation as a single operation. / カイ二乗分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> degreesOfFreedom, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the chi-squared log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてカイ二乗分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> degreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Records the sum of chi-squared log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、カイ二乗分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode degreesOfFreedom, ScalarNode x)` | Records the chi-squared log survival probability and its derivatives. / カイ二乗分布の対数生存確率とその微分を記録します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> degreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Evaluates the chi-squared log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、カイ二乗分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> degreesOfFreedom, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the chi-squared log survival probability for each observation as a single operation. / カイ二乗分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> degreesOfFreedom, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the chi-squared log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてカイ二乗分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `class DirichletDistribution`
+
+Represents the Dirichlet distribution `Dir(α)` over the probability simplex. / 確率単体上のディリクレ分布 `Dir(α)` を表します。
+
+- 継承・実装: `IMultivariateContinuousDistribution`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `DirichletDistribution(ReadOnlySpan<double> alpha)` | Initializes a new instance of `DirichletDistribution` with the specified concentration parameters. / 集中度パラメーターを指定して `DirichletDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `ReadOnlySpan<double> Alpha { get; }` | Gets a read-only span of the concentration parameters `α`. / 集中度パラメーター `α` の読み取り専用スパンを取得します。 |
+| `double Concentration { get; }` | Gets the sum of the concentration parameters `α₀ = Σᵢ αᵢ`. / 集中度パラメーターの総和 `α₀ = Σᵢ αᵢ` を取得します。 |
+| `int Dimension { get; }` | Gets the dimension (length of the random vector). / 次元（確率ベクトルの長さ）を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Matrix<double> GetCovariance()` | Computes the covariance matrix of the distribution. / 分布の共分散行列を計算します。 |
+| `Vector<double> GetMean()` | Computes the mean vector of the distribution. / 分布の平均ベクトルを計算します。 |
+| `double LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the natural logarithm of the probability density function at the specified vector. / 指定したベクトルで確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyMatrixSpan<double> x, VectorSpan<double> destination)` | Evaluates the natural logarithm of the probability density function for each column of the input matrix. / 入力行列の各列を評価点として、確率密度関数の自然対数を計算します。 |
+| `static ScalarNode LogPdf(ReadOnlySpan<ScalarNode> alpha, ReadOnlySpan<ScalarNode> x)` | Records the Dirichlet log density and its derivatives. / ディリクレ分布の対数密度とその微分を記録します。 |
+| `double Pdf(ReadOnlyVectorSpan<double> x)` | Evaluates the probability density function (PDF) at the specified vector. / 指定したベクトルで確率密度関数（PDF）を評価します。 |
+| `void Sample(IRandomSource random, VectorSpan<double> destination)` | Draws a single random vector from the distribution and writes it to the destination. / 分布に従って標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+| `void Sample(IRandomSource random, MatrixSpan<double> destination)` | Draws a single random vector from the distribution and writes it to the destination. / 分布に従って標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+
+### `class DirichletMultinomialDistribution`
+
+Represents the Dirichlet-multinomial compound distribution over non-negative integer vectors summing to `n`. / 確率ベクトルがディリクレ分布に従う複合分布（ディリクレ多項分布）を表します。
+
+- 継承・実装: `IMultivariateDiscreteDistribution`
+
+**フィールド・定数**
+
+| メンバー | 説明 |
+| --- | --- |
+| `const long MaxTrials` | The maximum supported number of trials (`2⁵³`, matching `MaxTrials`). / サポートされる試行回数の上限（`2⁵³`、`MaxTrials` と同一）。 |
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `DirichletMultinomialDistribution(long trials, ReadOnlySpan<double> alpha)` | Initializes a new instance of `DirichletMultinomialDistribution` with the specified trial count and concentration parameters. / 試行回数と集中度パラメーターを指定して `DirichletMultinomialDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `ReadOnlySpan<double> Alpha { get; }` | Gets a read-only span of the concentration parameters `α`. / 集中度パラメーター `α` の読み取り専用スパンを取得します。 |
+| `double Concentration { get; }` | Gets the sum of the concentration parameters `α₀ = Σᵢ αᵢ`. / 集中度パラメーターの総和 `α₀ = Σᵢ αᵢ` を取得します。 |
+| `int Dimension { get; }` | Gets the dimension (length of the random vector). / 次元（確率ベクトルの長さ）を取得します。 |
+| `long Trials { get; }` | Gets the number of trials `n`. / 試行回数 `n` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Matrix<double> GetCovariance()` | Computes the covariance matrix of the distribution. / 分布の共分散行列を計算します。 |
+| `Vector<double> GetMean()` | Computes the mean vector of the distribution. / 分布の平均ベクトルを計算します。 |
+| `double LogPmf(ReadOnlyVectorSpan<long> x)` | Evaluates the natural logarithm of the probability mass function at the specified integer vector. / 指定した整数ベクトルで確率質量関数の自然対数を評価します。 |
+| `void LogPmf(ReadOnlyMatrixSpan<long> x, VectorSpan<double> destination)` | Evaluates the natural logarithm of the probability mass function for each column of the input matrix. / 入力行列の各列を評価点として、確率質量関数の自然対数を計算します。 |
+| `double Pmf(ReadOnlyVectorSpan<long> x)` | Evaluates the probability mass function (PMF) at the specified integer vector. / 指定した整数ベクトルで確率質量関数（PMF）を評価します。 |
+| `void Sample(IRandomSource random, VectorSpan<long> destination)` | Draws a single random integer vector from the distribution and writes it to the destination. / 分布に従って整数標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+| `void Sample(IRandomSource random, MatrixSpan<long> destination)` | Draws a single random integer vector from the distribution and writes it to the destination. / 分布に従って整数標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+
+### `readonly struct DiscreteUniformDistribution`
+
+Represents the discrete uniform distribution over the closed integer range `[a, b]`. / 閉区間 `[a, b]` 上の整数を等確率でとる離散一様分布を表します。
+
+- 継承・実装: `IDiscreteDistribution`, `IUnivariateDistribution<long>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `DiscreteUniformDistribution(long lower, long upper)` | Initializes a new instance of `DiscreteUniformDistribution` over `[lower, upper]`. / 閉区間 `[lower, upper]` を指定して `DiscreteUniformDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `long Lower { get; }` | Gets the inclusive lower bound `a`. / 下端 `a`（含む）を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `long Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `long SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `long SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `long Upper { get; }` | Gets the inclusive upper bound `b`. / 上端 `b`（含む）を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(long k)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ k)`. / 累積分布関数（CDF）`P(X ≤ k)` を評価します。 |
+| `long InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `long InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `long InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `long InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(long k)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ k)`. / 累積分布関数の自然対数 `ln P(X ≤ k)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<long> k)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<long> lower, ScalarSet<long> upper, ReadOnlyVectorSpan<long> observations)` | Evaluates the discrete uniform log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、離散一様分布の観測ごとの対数累積確率を評価します。 |
+| `static void LogCdfPointwise(ScalarSet<long> lower, ScalarSet<long> upper, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the discrete uniform log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて離散一様分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogPmf(long k)` | Evaluates the natural logarithm of the probability mass function at the specified integer. / 指定した整数点で確率質量関数の自然対数を評価します。 |
+| `Vector<double> LogPmf(ReadOnlyVectorSpan<long> k)` | Evaluates the log probability mass at each point. / 各評価点で確率質量関数の自然対数を評価します。 |
+| `void LogPmf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log probability mass at each point and writes the results to the destination. / 各評価点で確率質量関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogPmfPointwise(ScalarSet<long> lower, ScalarSet<long> upper, ReadOnlyVectorSpan<long> observations)` | Evaluates the discrete uniform log probability mass for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、離散一様分布の観測ごとの対数確率質量を評価します。 |
+| `static void LogPmfPointwise(ScalarSet<long> lower, ScalarSet<long> upper, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the discrete uniform log probability mass for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて離散一様分布の観測ごとの対数確率質量を評価し、出力先へ書き込みます。 |
+| `double LogSf(long k)` | Evaluates the natural logarithm of the survival function, `ln P(X > k)`. / 生存関数の自然対数 `ln P(X > k)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<long> k)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<long> lower, ScalarSet<long> upper, ReadOnlyVectorSpan<long> observations)` | Evaluates the discrete uniform log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、離散一様分布の観測ごとの対数生存確率を評価します。 |
+| `static void LogSfPointwise(ScalarSet<long> lower, ScalarSet<long> upper, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the discrete uniform log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて離散一様分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pmf(long k)` | Evaluates the probability mass function (PMF) at the specified integer. / 指定した整数点で確率質量関数（PMF）を評価します。 |
+| `long Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<long> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(long k)` | Evaluates the survival function, `P(X > k)`. / 生存関数（上側累積確率）`P(X > k)` を評価します。 |
+
+### `class DistributionParameterOutOfRangeException`
+
+Indicates that a differentiable distribution parameter is outside its domain. / 自動微分に対応する分布のパラメータが定義域外であることを示す例外です。
+
+- 継承・実装: `ArgumentOutOfRangeException`, `ISerializable`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `DistributionParameterOutOfRangeException(string paramName, object actualValue, string message)` | Initializes an exception for an out-of-domain distribution parameter. / 定義域外の分布パラメータを示す例外を初期化します。 |
+
+### `readonly struct ExponentialDistribution`
+
+Represents the exponential distribution parameterized by rate `λ` on `[0, ∞)`. / 率パラメーター `λ` でパラメーター化された `[0, ∞)` 上の指数分布を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `ExponentialDistribution(double rate)` | Initializes a new instance of `ExponentialDistribution` with the specified rate parameter. / 率パラメーターを指定して `ExponentialDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Rate { get; }` | Gets the rate parameter `λ`. / 率パラメーター `λ` を取得します。 |
+| `double Scale { get; }` | Gets the scale parameter `1/λ`. / 尺度パラメーター `1/λ` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `static ExponentialDistribution FromScale(double scale)` | Creates an `ExponentialDistribution` from its scale (mean) parameter `θ = 1/λ`. / 尺度（平均）パラメーター `θ = 1/λ` を指定して `ExponentialDistribution` を生成します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> rate, ReadOnlyVectorSpan<double> observations)` | Records the sum of exponential log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、指数分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode rate, ScalarNode x)` | Records the exponential log cumulative probability and its derivatives. / 指数分布の対数累積確率とその微分を記録します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> observations)` | Evaluates the exponential log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、指数分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> rate, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the exponential log cumulative probability for each observation as a single operation. / 指数分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the exponential log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて指数分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> rate, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of exponential log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、指数分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode rate, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the exponential log interval probability `ln(F(u) - F(l))` and its derivatives. / 指数分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the exponential log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、指数分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> rate, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the exponential log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / 指数分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the exponential log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いて指数分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> rate, ReadOnlyVectorSpan<double> observations)` | Records the sum of exponential log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、指数分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> rate, VectorNode<double> x)` | Records the sum of exponential log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点における指数分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode rate, ScalarNode x)` | Records the exponential log density and its derivatives. / 指数分布の対数密度とその微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode rate, ReadOnlyVectorSpan<double> observations)` | Records the exponential log likelihood of independent observations as a single operation. / 指数分布の対数尤度を 1 回の演算として記録します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> rate, VectorNode<double> x)` | Records the exponential log density at each differentiable variate as a single operation. / 微分対象の各評価点における指数分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> observations)` | Evaluates the exponential log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、指数分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> rate, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the exponential log density for each observation as a single operation. / 指数分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the exponential log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて指数分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> rate, ReadOnlyVectorSpan<double> observations)` | Records the sum of exponential log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、指数分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode rate, ScalarNode x)` | Records the exponential log survival probability and its derivatives. / 指数分布の対数生存確率とその微分を記録します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> observations)` | Evaluates the exponential log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、指数分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> rate, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the exponential log survival probability for each observation as a single operation. / 指数分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the exponential log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて指数分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `readonly struct FDistribution`
+
+Represents the Fisher–Snedecor F-distribution `F(d₁, d₂)`. / F 分布 `F(d₁, d₂)` を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `FDistribution(double numeratorDegreesOfFreedom, double denominatorDegreesOfFreedom)` | Initializes a new instance of `FDistribution` with the specified degrees of freedom. / 分子・分母の自由度を指定して `FDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double DenominatorDegreesOfFreedom { get; }` | Gets the denominator degrees of freedom `d₂`. / 分母の自由度 `d₂` を取得します。 |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double NumeratorDegreesOfFreedom { get; }` | Gets the numerator degrees of freedom `d₁`. / 分子の自由度 `d₁` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Records the sum of F distribution log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、F 分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ScalarNode x)` | Records the F log cumulative probability and its derivatives. / F 分布の対数累積確率とその微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> numeratorDegreesOfFreedom, ScalarSet<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Evaluates the F distribution log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、F 分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the F distribution log cumulative probability for each observation as a single operation. / F 分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> numeratorDegreesOfFreedom, ScalarSet<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the F distribution log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてF 分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of F distribution log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、F 分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the F distribution log interval probability `ln(F(u) - F(l))` and its derivatives with respect to the limits. / F 分布の区間確率の対数 `ln(F(u) - F(l))` と端点に関する微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> numeratorDegreesOfFreedom, ScalarSet<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the F distribution log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、F 分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the F distribution log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / F 分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> numeratorDegreesOfFreedom, ScalarSet<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the F distribution log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いてF 分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Records the sum of F distribution log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、F 分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom, VectorNode<double> x)` | Records the sum of F distribution log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点における F 分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ScalarNode x)` | Records the F log density and its derivatives. / F 分布の対数密度とその微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Records the F log likelihood of independent observations as a single operation. / F 分布の対数尤度を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom, VectorNode<double> x)` | Records the F distribution log density at each differentiable variate as a single operation. / 微分対象の各評価点における F 分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> numeratorDegreesOfFreedom, ScalarSet<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Evaluates the F distribution log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、F 分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the F distribution log density for each observation as a single operation. / F 分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> numeratorDegreesOfFreedom, ScalarSet<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the F distribution log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてF 分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Records the sum of F distribution log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、F 分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ScalarNode x)` | Records the F log survival probability and its derivatives. / F 分布の対数生存確率とその微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> numeratorDegreesOfFreedom, ScalarSet<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations)` | Evaluates the F distribution log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、F 分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the F distribution log survival probability for each observation as a single operation. / F 分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> numeratorDegreesOfFreedom, ScalarSet<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the F distribution log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてF 分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `readonly struct GammaDistribution`
+
+Represents the gamma distribution parameterized by shape `k` and scale `θ` on `[0, ∞)`. / 形状 `k` と尺度 `θ` でパラメーター化された `[0, ∞)` 上のガンマ分布を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `GammaDistribution(double shape, double scale)` | Initializes a new instance of `GammaDistribution` with the specified shape and scale. / 形状および尺度パラメーターを指定して `GammaDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Rate { get; }` | Gets the rate parameter `1/θ`. / 率パラメーター `1/θ` を取得します。 |
+| `double Scale { get; }` | Gets the scale parameter `θ`. / 尺度パラメーター `θ` を取得します。 |
+| `double Shape { get; }` | Gets the shape parameter `k`. / 形状パラメーター `k` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `static GammaDistribution FromShapeRate(double shape, double rate)` | Creates a `GammaDistribution` from shape `k` and rate `β = 1/θ`. / 形状 `k` と率 `β = 1/θ` を指定して `GammaDistribution` を生成します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of gamma log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ガンマ分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode shape, ScalarNode scale, ScalarNode x)` | Records the gamma log cumulative probability and its derivatives. / ガンマ分布の対数累積確率とその微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the gamma log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ガンマ分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the gamma log cumulative probability for each observation as a single operation. / ガンマ分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the gamma log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてガンマ分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of gamma log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、ガンマ分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode shape, ScalarNode scale, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the gamma log interval probability `ln(F(u) - F(l))` and its derivatives. / ガンマ分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the gamma log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、ガンマ分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the gamma log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / ガンマ分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the gamma log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いてガンマ分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of gamma log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ガンマ分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> shape, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the sum of gamma log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点におけるガンマ分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode shape, ScalarNode scale, ScalarNode x)` | Records the gamma log density and its derivatives. / ガンマ分布の対数密度とその微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode shape, ScalarNode scale, ReadOnlyVectorSpan<double> observations)` | Records the gamma log likelihood of independent observations as a single operation. / ガンマ分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the gamma log density at each differentiable variate as a single operation. / 微分対象の各評価点におけるガンマ分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the gamma log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ガンマ分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the gamma log density for each observation as a single operation. / ガンマ分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the gamma log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてガンマ分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of gamma log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ガンマ分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode shape, ScalarNode scale, ScalarNode x)` | Records the gamma log survival probability and its derivatives. / ガンマ分布の対数生存確率とその微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the gamma log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ガンマ分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the gamma log survival probability for each observation as a single operation. / ガンマ分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the gamma log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてガンマ分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `readonly struct GeometricDistribution`
+
+Represents the geometric distribution for the number of failures before the first success. / 初めて成功するまでの失敗回数を表す幾何分布です。
+
+- 継承・実装: `IDiscreteDistribution`, `IUnivariateDistribution<long>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `GeometricDistribution(double probability)` | Initializes a new instance of `GeometricDistribution` with the specified success probability. / 成功確率を指定して `GeometricDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `long Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Probability { get; }` | Gets the per-trial success probability `p`. / 各試行の成功確率 `p` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `long SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `long SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(long k)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ k)`. / 累積分布関数（CDF）`P(X ≤ k)` を評価します。 |
+| `long InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `long InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `long InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `long InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(long k)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ k)`. / 累積分布関数の自然対数 `ln P(X ≤ k)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<long> k)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of geometric log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、幾何分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode probability, long k)` | Records the geometric log cumulative probability and its derivatives. / 幾何分布の対数累積確率とその微分を記録します。 |
+| `void LogCdf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations)` | Evaluates the geometric log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、幾何分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the geometric log cumulative probability for each observation as a single operation. / 幾何分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the geometric log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて幾何分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogPmf(long k)` | Evaluates the natural logarithm of the probability mass function at the specified integer. / 指定した整数点で確率質量関数の自然対数を評価します。 |
+| `Vector<double> LogPmf(ReadOnlyVectorSpan<long> k)` | Evaluates the log probability mass at each point. / 各評価点で確率質量関数の自然対数を評価します。 |
+| `static ScalarNode LogPmf(ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of geometric log masses with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、幾何分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPmf(ScalarNode probability, long k)` | Records the geometric log mass and its derivatives. / 幾何分布の対数質量とその微分を記録します。 |
+| `static ScalarNode LogPmf(ScalarNode probability, ReadOnlyVectorSpan<long> observations)` | Records the geometric log likelihood of independent observations as a single operation. / 幾何分布の対数尤度を 1 回の演算として記録します。 |
+| `void LogPmf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log probability mass at each point and writes the results to the destination. / 各評価点で確率質量関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogPmfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations)` | Evaluates the geometric log probability mass for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、幾何分布の観測ごとの対数確率質量を評価します。 |
+| `static VectorNode<double> LogPmfPointwise(ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the geometric log mass for each observation as a single operation. / 幾何分布の観測ごとの対数確率質量を 1 回の演算として記録します。 |
+| `static void LogPmfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the geometric log probability mass for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて幾何分布の観測ごとの対数確率質量を評価し、出力先へ書き込みます。 |
+| `double LogSf(long k)` | Evaluates the natural logarithm of the survival function, `ln P(X > k)`. / 生存関数の自然対数 `ln P(X > k)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<long> k)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of geometric log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、幾何分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode probability, long k)` | Records the geometric log survival probability and its derivatives. / 幾何分布の対数生存確率とその微分を記録します。 |
+| `void LogSf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations)` | Evaluates the geometric log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、幾何分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the geometric log survival probability for each observation as a single operation. / 幾何分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the geometric log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて幾何分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pmf(long k)` | Evaluates the probability mass function (PMF) at the specified integer. / 指定した整数点で確率質量関数（PMF）を評価します。 |
+| `long Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<long> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(long k)` | Evaluates the survival function, `P(X > k)`. / 生存関数（上側累積確率）`P(X > k)` を評価します。 |
+
+### `readonly struct GumbelDistribution`
+
+Represents the Gumbel (Type I extreme value for maxima) distribution with location `μ` and scale `β`. / 位置 `μ`、尺度 `β` を持つガンベル分布（最大値の I 型極値分布）を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `GumbelDistribution(double location, double scale)` | Initializes a new instance of `GumbelDistribution` with the specified location and scale. / 位置および尺度パラメーターを指定して `GumbelDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Location { get; }` | Gets the location parameter `μ`. / 位置パラメーター `μ` を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Scale { get; }` | Gets the scale parameter `β`. / 尺度パラメーター `β` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Gumbel log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ガンベル分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Gumbel log cumulative probability and its derivatives. / ガンベル分布の対数累積確率とその微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Gumbel log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ガンベル分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Gumbel log cumulative probability for each observation as a single operation. / ガンベル分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Gumbel log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてガンベル分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of Gumbel log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、ガンベル分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode location, ScalarNode scale, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the Gumbel log interval probability `ln(F(u) - F(l))` and its derivatives. / ガンベル分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the Gumbel log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、ガンベル分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the Gumbel log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / ガンベル分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the Gumbel log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いてガンベル分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Gumbel log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ガンベル分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> location, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the sum of Gumbel log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点におけるガンベル分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Gumbel log density and its derivatives. / ガンベル分布の対数密度とその微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode location, ScalarNode scale, ReadOnlyVectorSpan<double> observations)` | Records the Gumbel log likelihood of independent observations as a single operation. / ガンベル分布の対数尤度を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the Gumbel log density at each differentiable variate as a single operation. / 微分対象の各評価点におけるガンベル分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Gumbel log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ガンベル分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Gumbel log density for each observation as a single operation. / ガンベル分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Gumbel log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてガンベル分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Gumbel log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ガンベル分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Gumbel log survival probability and its derivatives. / ガンベル分布の対数生存確率とその微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Gumbel log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ガンベル分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Gumbel log survival probability for each observation as a single operation. / ガンベル分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Gumbel log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてガンベル分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `interface IContinuousDistribution`
+
+Represents a continuous univariate probability distribution. / 連続値をとる 1 変量の確率分布を表します。
+
+- 継承・実装: `IUnivariateDistribution<double>`
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+
+### `interface IDiscreteDistribution`
+
+Represents a discrete univariate probability distribution over integers. / 整数値をとる 1 変量の離散確率分布を表します。
+
+- 継承・実装: `IUnivariateDistribution<long>`
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double LogPmf(long k)` | Evaluates the natural logarithm of the probability mass function at the specified integer. / 指定した整数点で確率質量関数の自然対数を評価します。 |
+| `double Pmf(long k)` | Evaluates the probability mass function (PMF) at the specified integer. / 指定した整数点で確率質量関数（PMF）を評価します。 |
+
+### `interface IMatrixContinuousDistribution`
+
+Represents a continuous probability distribution over matrices. / 行列値をとる連続確率分布を表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Columns { get; }` | Gets the number of columns of the random matrix. / 確率行列の列数を取得します。 |
+| `int Rows { get; }` | Gets the number of rows of the random matrix. / 確率行列の行数を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Matrix<double> GetMean()` | Computes the mean matrix of the distribution. / 分布の平均行列を計算します。 |
+| `double LogPdf(ReadOnlyMatrixSpan<double> x)` | Evaluates the natural logarithm of the probability density function at the specified matrix. / 指定した行列で確率密度関数の自然対数を評価します。 |
+| `double Pdf(ReadOnlyMatrixSpan<double> x)` | Evaluates the probability density function (PDF) at the specified matrix. / 指定した行列で確率密度関数（PDF）を評価します。 |
+| `void Sample(IRandomSource random, MatrixSpan<double> destination)` | Draws a single random matrix from the distribution and writes it to the destination. / 分布に従って標本行列を 1 個生成し、出力先へ書き込みます。 |
+
+### `interface IMultivariateContinuousDistribution`
+
+Represents a continuous multivariate probability distribution over real vectors. / 実数ベクトルをとる多変量連続確率分布を表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Dimension { get; }` | Gets the dimension (length of the random vector). / 次元（確率ベクトルの長さ）を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Matrix<double> GetCovariance()` | Computes the covariance matrix of the distribution. / 分布の共分散行列を計算します。 |
+| `Vector<double> GetMean()` | Computes the mean vector of the distribution. / 分布の平均ベクトルを計算します。 |
+| `double LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the natural logarithm of the probability density function at the specified vector. / 指定したベクトルで確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyMatrixSpan<double> x, VectorSpan<double> destination)` | Evaluates the natural logarithm of the probability density function for each column of the input matrix. / 入力行列の各列を評価点として、確率密度関数の自然対数を計算します。 |
+| `double Pdf(ReadOnlyVectorSpan<double> x)` | Evaluates the probability density function (PDF) at the specified vector. / 指定したベクトルで確率密度関数（PDF）を評価します。 |
+| `void Sample(IRandomSource random, VectorSpan<double> destination)` | Draws a single random vector from the distribution and writes it to the destination. / 分布に従って標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+| `void Sample(IRandomSource random, MatrixSpan<double> destination)` | Draws random vectors from the distribution and writes one sample per column of the destination matrix. / 分布に従って標本ベクトルを生成し、出力先行列の各列に 1 個ずつ書き込みます。 |
+
+### `interface IMultivariateDiscreteDistribution`
+
+Represents a discrete multivariate probability distribution over integer vectors. / 整数ベクトルをとる多変量離散確率分布を表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Dimension { get; }` | Gets the dimension (length of the random vector). / 次元（確率ベクトルの長さ）を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Matrix<double> GetCovariance()` | Computes the covariance matrix of the distribution. / 分布の共分散行列を計算します。 |
+| `Vector<double> GetMean()` | Computes the mean vector of the distribution. / 分布の平均ベクトルを計算します。 |
+| `double LogPmf(ReadOnlyVectorSpan<long> x)` | Evaluates the natural logarithm of the probability mass function at the specified integer vector. / 指定した整数ベクトルで確率質量関数の自然対数を評価します。 |
+| `void LogPmf(ReadOnlyMatrixSpan<long> x, VectorSpan<double> destination)` | Evaluates the natural logarithm of the probability mass function for each column of the input matrix. / 入力行列の各列を評価点として、確率質量関数の自然対数を計算します。 |
+| `double Pmf(ReadOnlyVectorSpan<long> x)` | Evaluates the probability mass function (PMF) at the specified integer vector. / 指定した整数ベクトルで確率質量関数（PMF）を評価します。 |
+| `void Sample(IRandomSource random, VectorSpan<long> destination)` | Draws a single random integer vector from the distribution and writes it to the destination. / 分布に従って整数標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+| `void Sample(IRandomSource random, MatrixSpan<long> destination)` | Draws random integer vectors from the distribution and writes one sample per column of the destination matrix. / 分布に従って整数標本ベクトルを生成し、出力先行列の各列に 1 個ずつ書き込みます。 |
+
+### `interface IUnivariateDistribution<TValue>`
+
+Represents a univariate probability distribution. / 1 変量の確率分布を表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `TValue Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `TValue SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `TValue SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(TValue x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `TValue InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `TValue InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `TValue InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `TValue InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(TValue x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `double LogSf(TValue x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `TValue Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<TValue> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(TValue x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `readonly struct InverseGammaDistribution`
+
+Represents the inverse gamma distribution with shape `α` and scale `β` on `(0, ∞)`, where `1/X` follows a gamma distribution with shape `α` and rate `β`. / 形状 `α`、尺度 `β` を持つ `(0, ∞)` 上の逆ガンマ分布（`1/X` が形状 `α`、率 `β` のガンマ分布に従う分布）を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `InverseGammaDistribution(double shape, double scale)` | Initializes a new instance of `InverseGammaDistribution` with the specified shape and scale. / 形状および尺度パラメーターを指定して `InverseGammaDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Scale { get; }` | Gets the scale parameter `β`. / 尺度パラメーター `β` を取得します。 |
+| `double Shape { get; }` | Gets the shape parameter `α`. / 形状パラメーター `α` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of inverse gamma log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、逆ガンマ分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode shape, ScalarNode scale, ScalarNode x)` | Records the inverse gamma log cumulative probability and its derivatives. / 逆ガンマ分布の対数累積確率とその微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the inverse gamma log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、逆ガンマ分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the inverse gamma log cumulative probability for each observation as a single operation. / 逆ガンマ分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the inverse gamma log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて逆ガンマ分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of inverse gamma log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、逆ガンマ分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode shape, ScalarNode scale, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the inverse gamma log interval probability `ln(F(u) - F(l))` and its derivatives. / 逆ガンマ分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the inverse gamma log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、逆ガンマ分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the inverse gamma log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / 逆ガンマ分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the inverse gamma log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いて逆ガンマ分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of inverse gamma log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、逆ガンマ分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> shape, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the sum of inverse gamma log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点における逆ガンマ分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode shape, ScalarNode scale, ScalarNode x)` | Records the inverse gamma log density and its derivatives. / 逆ガンマ分布の対数密度とその微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode shape, ScalarNode scale, ReadOnlyVectorSpan<double> observations)` | Records the inverse gamma log likelihood of independent observations as a single operation. / 逆ガンマ分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the inverse gamma log density at each differentiable variate as a single operation. / 微分対象の各評価点における逆ガンマ分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the inverse gamma log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、逆ガンマ分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the inverse gamma log density for each observation as a single operation. / 逆ガンマ分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the inverse gamma log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて逆ガンマ分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of inverse gamma log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、逆ガンマ分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode shape, ScalarNode scale, ScalarNode x)` | Records the inverse gamma log survival probability and its derivatives. / 逆ガンマ分布の対数生存確率とその微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the inverse gamma log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、逆ガンマ分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the inverse gamma log survival probability for each observation as a single operation. / 逆ガンマ分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the inverse gamma log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて逆ガンマ分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `class InverseWishartDistribution`
+
+Represents the inverse Wishart distribution `W⁻¹_p(ν, Ψ)` over symmetric positive definite `p × p` matrices, where `X⁻¹ ~ W_p(ν, Ψ⁻¹)`. / 対称正定値 `p × p` 行列上の逆ウィシャート分布 `W⁻¹_p(ν, Ψ)`（`X⁻¹ ~ W_p(ν, Ψ⁻¹)`）を表します。
+
+- 継承・実装: `IMatrixContinuousDistribution`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `InverseWishartDistribution(double degreesOfFreedom, ReadOnlyMatrixSpan<double> scale)` | Initializes a new instance of `InverseWishartDistribution` with the specified degrees of freedom and scale matrix. / 自由度と尺度行列を指定して `InverseWishartDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double DegreesOfFreedom { get; }` | Gets the degrees of freedom `ν`. / 自由度 `ν` を取得します。 |
+| `int Dimension { get; }` | Gets the matrix dimension `p` (samples are `p × p` matrices). / 行列の次元 `p`（確率変数は `p × p` 行列）を取得します。 |
+| `ReadOnlyMatrixSpan<double> Scale { get; }` | Gets a read-only view of the symmetric scale matrix `Ψ`. / 対称尺度行列 `Ψ` の読み取り専用ビューを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Matrix<double> GetMean()` | Computes the mean matrix of the distribution. / 分布の平均行列を計算します。 |
+| `Matrix<double> GetVariance()` | Computes the elementwise variance matrix of the distribution. / 分布の各成分の分散行列を計算します。 |
+| `double LogPdf(ReadOnlyMatrixSpan<double> x)` | Evaluates the natural logarithm of the probability density function at the specified matrix. / 指定した行列で確率密度関数の自然対数を評価します。 |
+| `double Pdf(ReadOnlyMatrixSpan<double> x)` | Evaluates the probability density function (PDF) at the specified matrix. / 指定した行列で確率密度関数（PDF）を評価します。 |
+| `void Sample(IRandomSource random, MatrixSpan<double> destination)` | Draws a single random matrix from the distribution and writes it to the destination. / 分布に従って標本行列を 1 個生成し、出力先へ書き込みます。 |
+
+### `readonly struct LaplaceDistribution`
+
+Represents the Laplace (double exponential) distribution with location `μ` and scale `b`. / 位置 `μ`、尺度 `b` を持つラプラス分布（二重指数分布）を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `LaplaceDistribution(double location, double scale)` | Initializes a new instance of `LaplaceDistribution` with the specified location and scale. / 位置および尺度パラメーターを指定して `LaplaceDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Location { get; }` | Gets the location parameter `μ`. / 位置パラメーター `μ` を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Scale { get; }` | Gets the scale parameter `b`. / 尺度パラメーター `b` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Laplace log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ラプラス分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Laplace log cumulative probability and its derivatives. / ラプラス分布の対数累積確率とその微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Laplace log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ラプラス分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Laplace log cumulative probability for each observation as a single operation. / ラプラス分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Laplace log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてラプラス分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of Laplace log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、ラプラス分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode location, ScalarNode scale, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the Laplace log interval probability `ln(F(u) - F(l))` and its derivatives. / ラプラス分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the Laplace log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、ラプラス分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the Laplace log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / ラプラス分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the Laplace log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いてラプラス分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Laplace log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ラプラス分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> location, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the sum of Laplace log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点におけるラプラス分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Laplace log density and its derivatives. / ラプラス分布の対数密度とその微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode location, ScalarNode scale, ReadOnlyVectorSpan<double> observations)` | Records the Laplace log likelihood of independent observations as a single operation. / ラプラス分布の対数尤度を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the Laplace log density at each differentiable variate as a single operation. / 微分対象の各評価点におけるラプラス分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Laplace log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ラプラス分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Laplace log density for each observation as a single operation. / ラプラス分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Laplace log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてラプラス分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Laplace log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ラプラス分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Laplace log survival probability and its derivatives. / ラプラス分布の対数生存確率とその微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Laplace log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ラプラス分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Laplace log survival probability for each observation as a single operation. / ラプラス分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Laplace log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてラプラス分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `class LkjCorrelationDistribution`
+
+Represents the Lewandowski–Kurowicka–Joe (LKJ) distribution over `d × d` correlation matrices. / `d × d` 相関行列上の LKJ（Lewandowski–Kurowicka–Joe）分布を表します。
+
+- 継承・実装: `IMatrixContinuousDistribution`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `LkjCorrelationDistribution(int dimension, double shape)` | Initializes a new instance of `LkjCorrelationDistribution` with the specified dimension and shape parameter. / 次元と形状パラメーターを指定して `LkjCorrelationDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Dimension { get; }` | Gets the dimension `d` of the correlation matrix. / 相関行列の次元 `d` を取得します。 |
+| `double Shape { get; }` | Gets the shape parameter `η`. / 形状パラメーター `η` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Matrix<double> GetMean()` | Computes the mean matrix of the distribution. / 分布の平均行列を計算します。 |
+| `double LogPdf(ReadOnlyMatrixSpan<double> x)` | Evaluates the natural logarithm of the probability density function at the specified matrix. / 指定した行列で確率密度関数の自然対数を評価します。 |
+| `static ScalarNode LogPdf(int dimension, ScalarNode shape, ReadOnlySpan<ScalarNode> correlations)` | Records the LKJ log density of a correlation matrix and its derivatives. / 相関行列に対する LKJ 分布の対数密度とその微分を記録します。 |
+| `static ScalarNode LogPdfCholesky(int dimension, ScalarNode shape, ReadOnlySpan<ScalarNode> lowerFactor)` | Records the LKJ log density in its correlation Cholesky coordinates. / 相関行列の Cholesky 因子を座標とする LKJ 分布の対数密度とその微分を記録します。 |
+| `double Pdf(ReadOnlyMatrixSpan<double> x)` | Evaluates the probability density function (PDF) at the specified matrix. / 指定した行列で確率密度関数（PDF）を評価します。 |
+| `void Sample(IRandomSource random, MatrixSpan<double> destination)` | Draws a single random matrix from the distribution and writes it to the destination. / 分布に従って標本行列を 1 個生成し、出力先へ書き込みます。 |
+
+### `readonly struct LocationScaleDistribution<TDistribution>`
+
+Represents a location-scale transformation `X = μ + σY` of a continuous distribution. / 連続分布に位置・尺度変換 `X = μ + σY` を適用した分布を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `LocationScaleDistribution(TDistribution distribution, double location, double scale)` | Initializes a new instance of `LocationScaleDistribution`. / 元の分布と位置・尺度パラメーターを指定して `LocationScaleDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `TDistribution Distribution { get; }` | Gets the underlying distribution. / 元の連続分布を取得します。 |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Location { get; }` | Gets the location parameter `μ`. / 位置パラメーター `μ` を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Scale { get; }` | Gets the scale parameter `σ`. / 尺度パラメーター `σ` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `readonly struct LogNormalDistribution`
+
+Represents the log-normal distribution where `ln X ~ N(μ, σ²)`. / `ln X ~ N(μ, σ²)` を満たす対数正規分布を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `LogNormalDistribution(double mu, double sigma)` | Initializes a new instance of `LogNormalDistribution` with the mean and standard deviation of the underlying normal distribution. / 対数変換後の正規分布の平均と標準偏差を指定して `LogNormalDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Mu { get; }` | Gets the mean `μ` of `ln X`. / `ln X` の平均 `μ` を取得します。 |
+| `double Sigma { get; }` | Gets the standard deviation `σ` of `ln X`. / `ln X` の標準偏差 `σ` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> mu, ScalarSetNode<double> sigma, ReadOnlyVectorSpan<double> observations)` | Records the sum of lognormal log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、対数正規分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode mu, ScalarNode sigma, ScalarNode x)` | Records the lognormal log cumulative probability and its derivatives. / 対数正規分布の対数累積確率とその微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> mu, ScalarSet<double> sigma, ReadOnlyVectorSpan<double> observations)` | Evaluates the lognormal log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、対数正規分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> mu, ScalarSetNode<double> sigma, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the lognormal log cumulative probability for each observation as a single operation. / 対数正規分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> mu, ScalarSet<double> sigma, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the lognormal log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて対数正規分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> mu, ScalarSetNode<double> sigma, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of lognormal log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、対数正規分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode mu, ScalarNode sigma, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the lognormal log interval probability `ln(F(u) - F(l))` and its derivatives. / 対数正規分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> mu, ScalarSet<double> sigma, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the lognormal log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、対数正規分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> mu, ScalarSetNode<double> sigma, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the lognormal log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / 対数正規分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> mu, ScalarSet<double> sigma, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the lognormal log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いて対数正規分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> mu, ScalarSetNode<double> sigma, ReadOnlyVectorSpan<double> observations)` | Records the sum of lognormal log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、対数正規分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> mu, ScalarSetNode<double> sigma, VectorNode<double> x)` | Records the sum of lognormal log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点における対数正規分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode mu, ScalarNode sigma, ScalarNode x)` | Records the lognormal log density and its derivatives. / 対数正規分布の対数密度とその微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode mu, ScalarNode sigma, ReadOnlyVectorSpan<double> observations)` | Records the lognormal log likelihood of independent observations as a single operation. / 対数正規分布の対数尤度を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> mu, ScalarSetNode<double> sigma, VectorNode<double> x)` | Records the lognormal log density at each differentiable variate as a single operation. / 微分対象の各評価点における対数正規分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> mu, ScalarSet<double> sigma, ReadOnlyVectorSpan<double> observations)` | Evaluates the lognormal log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、対数正規分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> mu, ScalarSetNode<double> sigma, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the lognormal log density for each observation as a single operation. / 対数正規分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> mu, ScalarSet<double> sigma, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the lognormal log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて対数正規分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> mu, ScalarSetNode<double> sigma, ReadOnlyVectorSpan<double> observations)` | Records the sum of lognormal log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、対数正規分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode mu, ScalarNode sigma, ScalarNode x)` | Records the lognormal log survival probability and its derivatives. / 対数正規分布の対数生存確率とその微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> mu, ScalarSet<double> sigma, ReadOnlyVectorSpan<double> observations)` | Evaluates the lognormal log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、対数正規分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> mu, ScalarSetNode<double> sigma, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the lognormal log survival probability for each observation as a single operation. / 対数正規分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> mu, ScalarSet<double> sigma, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the lognormal log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて対数正規分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `readonly struct LogisticDistribution`
+
+Represents the logistic distribution with location `μ` and scale `s`. / 位置 `μ`、尺度 `s` を持つロジスティック分布を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `LogisticDistribution(double location, double scale)` | Initializes a new instance of `LogisticDistribution` with the specified location and scale. / 位置および尺度パラメーターを指定して `LogisticDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Location { get; }` | Gets the location parameter `μ`. / 位置パラメーター `μ` を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Scale { get; }` | Gets the scale parameter `s`. / 尺度パラメーター `s` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of logistic log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ロジスティック分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the logistic log cumulative probability and its derivatives. / ロジスティック分布の対数累積確率とその微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the logistic log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ロジスティック分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the logistic log cumulative probability for each observation as a single operation. / ロジスティック分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the logistic log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてロジスティック分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of logistic log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、ロジスティック分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode location, ScalarNode scale, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the logistic log interval probability `ln(F(u) - F(l))` and its derivatives. / ロジスティック分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the logistic log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、ロジスティック分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the logistic log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / ロジスティック分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the logistic log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いてロジスティック分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of logistic log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ロジスティック分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> location, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the sum of logistic log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点におけるロジスティック分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the logistic log density and its derivatives. / ロジスティック分布の対数密度とその微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode location, ScalarNode scale, ReadOnlyVectorSpan<double> observations)` | Records the logistic log likelihood of independent observations as a single operation. / ロジスティック分布の対数尤度を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the logistic log density at each differentiable variate as a single operation. / 微分対象の各評価点におけるロジスティック分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the logistic log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ロジスティック分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the logistic log density for each observation as a single operation. / ロジスティック分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the logistic log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてロジスティック分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of logistic log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ロジスティック分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the logistic log survival probability and its derivatives. / ロジスティック分布の対数生存確率とその微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the logistic log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ロジスティック分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the logistic log survival probability for each observation as a single operation. / ロジスティック分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the logistic log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてロジスティック分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `class MatrixNormalDistribution`
+
+Represents the matrix normal distribution `MN(M, U, V)` with row covariance `U` and column covariance `V`. / 行共分散 `U` と列共分散 `V` を持つ行列正規分布 `MN(M, U, V)` を表します。
+
+- 継承・実装: `IMatrixContinuousDistribution`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `MatrixNormalDistribution(ReadOnlyMatrixSpan<double> mean, ReadOnlyMatrixSpan<double> rowCovariance, ReadOnlyMatrixSpan<double> columnCovariance)` | Initializes a new instance of `MatrixNormalDistribution` with the specified mean, row covariance, and column covariance. / 平均行列、行共分散行列、および列共分散行列を指定して `MatrixNormalDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `ReadOnlyMatrixSpan<double> ColumnCovariance { get; }` | Gets a read-only view of the symmetric column covariance matrix `V`. / 対称な列共分散行列 `V` の読み取り専用ビューを取得します。 |
+| `int Columns { get; }` | Gets the number of columns of the random matrix. / 確率行列の列数を取得します。 |
+| `ReadOnlyMatrixSpan<double> Mean { get; }` | Gets a read-only view of the mean matrix `M`. / 平均行列 `M` の読み取り専用ビューを取得します。 |
+| `ReadOnlyMatrixSpan<double> RowCovariance { get; }` | Gets a read-only view of the symmetric row covariance matrix `U`. / 対称な行共分散行列 `U` の読み取り専用ビューを取得します。 |
+| `int Rows { get; }` | Gets the number of rows of the random matrix. / 確率行列の行数を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Matrix<double> GetMean()` | Computes the mean matrix of the distribution. / 分布の平均行列を計算します。 |
+| `double LogPdf(ReadOnlyMatrixSpan<double> x)` | Evaluates the natural logarithm of the probability density function at the specified matrix. / 指定した行列で確率密度関数の自然対数を評価します。 |
+| `double Pdf(ReadOnlyMatrixSpan<double> x)` | Evaluates the probability density function (PDF) at the specified matrix. / 指定した行列で確率密度関数（PDF）を評価します。 |
+| `void Sample(IRandomSource random, MatrixSpan<double> destination)` | Draws a single random matrix from the distribution and writes it to the destination. / 分布に従って標本行列を 1 個生成し、出力先へ書き込みます。 |
+
+### `class MultinomialDistribution`
+
+Represents the multinomial distribution `Mult(n, p)` for category counts across `n` independent trials. / `n` 回の独立試行における各結果の出現回数を表す多項分布 `Mult(n, p)` です。
+
+- 継承・実装: `IMultivariateDiscreteDistribution`
+
+**フィールド・定数**
+
+| メンバー | 説明 |
+| --- | --- |
+| `const long MaxTrials` | The maximum supported number of trials (`2⁵³`, matching `MaxTrials`). / サポートされる試行回数の上限（`2⁵³`、`MaxTrials` と同一）。 |
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `MultinomialDistribution(long trials, ReadOnlySpan<double> probabilities)` | Initializes a new instance of `MultinomialDistribution` with the specified trial count and category probabilities. / 試行回数と各結果の確率を指定して `MultinomialDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Dimension { get; }` | Gets the dimension (length of the random vector). / 次元（確率ベクトルの長さ）を取得します。 |
+| `ReadOnlySpan<double> Probabilities { get; }` | Gets a read-only span of the normalized outcome probabilities `p`. / 正規化された各結果の確率 `p` の読み取り専用スパンを取得します。 |
+| `long Trials { get; }` | Gets the number of trials `n`. / 試行回数 `n` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Matrix<double> GetCovariance()` | Computes the covariance matrix of the distribution. / 分布の共分散行列を計算します。 |
+| `Vector<double> GetMean()` | Computes the mean vector of the distribution. / 分布の平均ベクトルを計算します。 |
+| `double LogPmf(ReadOnlyVectorSpan<long> x)` | Evaluates the natural logarithm of the probability mass function at the specified integer vector. / 指定した整数ベクトルで確率質量関数の自然対数を評価します。 |
+| `void LogPmf(ReadOnlyMatrixSpan<long> x, VectorSpan<double> destination)` | Evaluates the natural logarithm of the probability mass function for each column of the input matrix. / 入力行列の各列を評価点として、確率質量関数の自然対数を計算します。 |
+| `double Pmf(ReadOnlyVectorSpan<long> x)` | Evaluates the probability mass function (PMF) at the specified integer vector. / 指定した整数ベクトルで確率質量関数（PMF）を評価します。 |
+| `void Sample(IRandomSource random, VectorSpan<long> destination)` | Draws a single random integer vector from the distribution and writes it to the destination. / 分布に従って整数標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+| `void Sample(IRandomSource random, MatrixSpan<long> destination)` | Draws a single random integer vector from the distribution and writes it to the destination. / 分布に従って整数標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+
+### `static class MultivariateDistributionExtensions`
+
+Provides allocating convenience overloads for multivariate and matrix distributions. / 多変量分布および行列値分布に対して、結果を新規確保して返す拡張メソッドを提供します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static Vector<double> LogPdf(IMultivariateContinuousDistribution distribution, ReadOnlyMatrixSpan<double> x)` | Evaluates the natural logarithm of the probability density function for each column of the input matrix. / 入力行列の各列を評価点として、確率密度関数の自然対数を計算します。 |
+| `static Vector<double> LogPmf(IMultivariateDiscreteDistribution distribution, ReadOnlyMatrixSpan<long> x)` | Evaluates the natural logarithm of the probability mass function for each column of the input matrix. / 入力行列の各列を評価点として、確率質量関数の自然対数を計算します。 |
+| `static Vector<double> Sample(IMultivariateContinuousDistribution distribution, IRandomSource random)` | Draws a single random vector from the distribution. / 分布に従って標本ベクトルを 1 個生成します。 |
+| `static Vector<long> Sample(IMultivariateDiscreteDistribution distribution, IRandomSource random)` | Draws a single random integer vector from the distribution. / 分布に従って整数標本ベクトルを 1 個生成します。 |
+| `static Matrix<double> Sample(IMatrixContinuousDistribution distribution, IRandomSource random)` | Draws a single random matrix from the distribution. / 分布に従って標本行列を 1 個生成します。 |
+| `static Matrix<double> Sample(IMultivariateContinuousDistribution distribution, IRandomSource random, int count)` | Draws multiple random vectors from the distribution. / 分布に従って複数の標本ベクトルを生成します。 |
+| `static Matrix<long> Sample(IMultivariateDiscreteDistribution distribution, IRandomSource random, int count)` | Draws multiple random integer vectors from the distribution. / 分布に従って複数の整数標本ベクトルを生成します。 |
+
+### `class MultivariateNormalDistribution`
+
+Represents the multivariate normal (Gaussian) distribution `N(μ, Σ)`. / 多変量正規分布（ガウス分布）`N(μ, Σ)` を表します。
+
+- 継承・実装: `IMultivariateContinuousDistribution`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `MultivariateNormalDistribution(ReadOnlyVectorSpan<double> mean, ReadOnlyMatrixSpan<double> covariance)` | Initializes a new instance of `MultivariateNormalDistribution` with the specified mean vector and covariance matrix. / 平均ベクトルと共分散行列を指定して `MultivariateNormalDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `ReadOnlyMatrixSpan<double> CholeskyFactor { get; }` | Gets a read-only view of the lower-triangular Cholesky factor `L` (with zeros in the strictly upper triangle). / 共分散行列の下三角コレスキー因子 `L`（狭義上三角は 0）の読み取り専用ビューを取得します。 |
+| `ReadOnlyMatrixSpan<double> Covariance { get; }` | Gets a read-only view of the symmetric covariance matrix `Σ`. / 対称共分散行列 `Σ` の読み取り専用ビューを取得します。 |
+| `int Dimension { get; }` | Gets the dimension (length of the random vector). / 次元（確率ベクトルの長さ）を取得します。 |
+| `double LogDeterminant { get; }` | Gets the natural logarithm of the covariance determinant, `ln det Σ = 2 Σᵢ ln lᵢᵢ`. / 共分散行列の行列式の自然対数 `ln det Σ = 2 Σᵢ ln lᵢᵢ` を取得します。 |
+| `ReadOnlyVectorSpan<double> Mean { get; }` | Gets a read-only view of the mean vector `μ`. / 平均ベクトル `μ` の読み取り専用ビューを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `IntegrationResult Cdf(ReadOnlyVectorSpan<double> upper, IntegrationOptions options = null)` | Computes the multivariate cumulative distribution function `P(X ≤ upper)` via numerical integration. / 指定した点までの多変量累積確率 `P(X ≤ upper)` を数値積分で計算します。 |
+| `static MultivariateNormalDistribution FromCholeskyFactor(ReadOnlyVectorSpan<double> mean, ReadOnlyMatrixSpan<double> lowerFactor)` | Creates a `MultivariateNormalDistribution` from a mean vector and lower-triangular Cholesky factor `L` such that `Σ = LLᵀ`. / 平均ベクトルと下三角コレスキー因子 `L`（`Σ = LLᵀ`）から `MultivariateNormalDistribution` を生成します。 |
+| `Matrix<double> GetCovariance()` | Computes the covariance matrix of the distribution. / 分布の共分散行列を計算します。 |
+| `Vector<double> GetMean()` | Computes the mean vector of the distribution. / 分布の平均ベクトルを計算します。 |
+| `double LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the natural logarithm of the probability density function at the specified vector. / 指定したベクトルで確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyMatrixSpan<double> x, VectorSpan<double> destination)` | Evaluates the natural logarithm of the probability density function for each column of the input matrix. / 入力行列の各列を評価点として、確率密度関数の自然対数を計算します。 |
+| `static ScalarNode LogPdfCholesky(ReadOnlySpan<ScalarNode> mean, ReadOnlySpan<ScalarNode> lowerFactor, ReadOnlySpan<ScalarNode> x)` | Records a multivariate normal log density parameterized by the covariance Cholesky factor. / 共分散の Cholesky 因子を指定し、多変量正規分布の対数密度とその微分を記録します。 |
+| `double Pdf(ReadOnlyVectorSpan<double> x)` | Evaluates the probability density function (PDF) at the specified vector. / 指定したベクトルで確率密度関数（PDF）を評価します。 |
+| `IntegrationResult Probability(ReadOnlyVectorSpan<double> lower, ReadOnlyVectorSpan<double> upper, IntegrationOptions options = null)` | Computes the hyperrectangle probability `P(lower < X ≤ upper)` via numerical integration. / 指定した超直方体に入る確率 `P(lower < X ≤ upper)` を数値積分で計算します。 |
+| `void Sample(IRandomSource random, VectorSpan<double> destination)` | Draws a single random vector from the distribution and writes it to the destination. / 分布に従って標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+| `void Sample(IRandomSource random, MatrixSpan<double> destination)` | Draws a single random vector from the distribution and writes it to the destination. / 分布に従って標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+
+### `class MultivariateStudentTDistribution`
+
+Represents the multivariate Student's t-distribution `X = μ + Lz √(ν/V)` with degrees of freedom `ν`, location `μ`, and scale matrix `S = LLᵀ`. / 自由度 `ν`、位置 `μ`、尺度行列 `S = LLᵀ` を持つ多変量 t 分布（`X = μ + Lz √(ν/V)`）を表します。
+
+- 継承・実装: `IMultivariateContinuousDistribution`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `MultivariateStudentTDistribution(double degreesOfFreedom, ReadOnlyVectorSpan<double> location, ReadOnlyMatrixSpan<double> scale)` | Initializes a new instance of `MultivariateStudentTDistribution` with the specified degrees of freedom, location vector, and scale matrix. / 自由度、位置ベクトル、および尺度行列を指定して `MultivariateStudentTDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `ReadOnlyMatrixSpan<double> CholeskyFactor { get; }` | Gets a read-only view of the lower-triangular Cholesky factor `L` of `Scale` (with zeros in the strictly upper triangle). / `Scale` の下三角コレスキー因子 `L`（狭義上三角は 0）の読み取り専用ビューを取得します。 |
+| `double DegreesOfFreedom { get; }` | Gets the degrees of freedom `ν`. / 自由度 `ν` を取得します。 |
+| `int Dimension { get; }` | Gets the dimension (length of the random vector). / 次元（確率ベクトルの長さ）を取得します。 |
+| `ReadOnlyVectorSpan<double> Location { get; }` | Gets a read-only view of the location vector `μ`. / 位置ベクトル `μ` の読み取り専用ビューを取得します。 |
+| `ReadOnlyMatrixSpan<double> Scale { get; }` | Gets a read-only view of the symmetric scale matrix `S` (distinct from the covariance matrix). / 対称な尺度行列 `S`（共分散行列とは異なります）の読み取り専用ビューを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `IntegrationResult Cdf(ReadOnlyVectorSpan<double> upper, IntegrationOptions options = null)` | Computes the multivariate cumulative distribution function `P(X ≤ upper)` via numerical integration. / 指定した点までの多変量累積確率 `P(X ≤ upper)` を数値積分で計算します。 |
+| `static MultivariateStudentTDistribution FromCholeskyFactor(double degreesOfFreedom, ReadOnlyVectorSpan<double> location, ReadOnlyMatrixSpan<double> lowerFactor)` | Creates a `MultivariateStudentTDistribution` from degrees of freedom, location vector, and lower-triangular Cholesky factor `L` such that `S = LLᵀ`. / 自由度、位置ベクトル、および下三角コレスキー因子 `L`（`S = LLᵀ`）から `MultivariateStudentTDistribution` を生成します。 |
+| `Matrix<double> GetCovariance()` | Computes the covariance matrix of the distribution. / 分布の共分散行列を計算します。 |
+| `Vector<double> GetMean()` | Computes the mean vector of the distribution. / 分布の平均ベクトルを計算します。 |
+| `double LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the natural logarithm of the probability density function at the specified vector. / 指定したベクトルで確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyMatrixSpan<double> x, VectorSpan<double> destination)` | Evaluates the natural logarithm of the probability density function for each column of the input matrix. / 入力行列の各列を評価点として、確率密度関数の自然対数を計算します。 |
+| `double Pdf(ReadOnlyVectorSpan<double> x)` | Evaluates the probability density function (PDF) at the specified vector. / 指定したベクトルで確率密度関数（PDF）を評価します。 |
+| `IntegrationResult Probability(ReadOnlyVectorSpan<double> lower, ReadOnlyVectorSpan<double> upper, IntegrationOptions options = null)` | Computes the hyperrectangle probability `P(lower < X ≤ upper)` via numerical integration. / 指定した超直方体に入る確率 `P(lower < X ≤ upper)` を数値積分で計算します。 |
+| `void Sample(IRandomSource random, VectorSpan<double> destination)` | Draws a single random vector from the distribution and writes it to the destination. / 分布に従って標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+| `void Sample(IRandomSource random, MatrixSpan<double> destination)` | Draws a single random vector from the distribution and writes it to the destination. / 分布に従って標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+
+### `readonly struct NegativeBinomialDistribution`
+
+Represents the negative binomial distribution for the number of failures before `r` successes. / `r` 回の成功に至るまでの失敗回数を表す負の二項分布です。
+
+- 継承・実装: `IDiscreteDistribution`, `IUnivariateDistribution<long>`
+
+**フィールド・定数**
+
+| メンバー | 説明 |
+| --- | --- |
+| `const double MaxSuccesses` | The maximum supported value for `Successes` (`2⁵²`, keeping `r + k` representable in `Double`). / `Successes` の上限（`2⁵²`。`r + k` を `Double` で扱うための範囲）。 |
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `NegativeBinomialDistribution(double successes, double probability)` | Initializes a new instance of `NegativeBinomialDistribution` with the specified success count and success probability. / 成功回数と成功確率を指定して `NegativeBinomialDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `long Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Probability { get; }` | Gets the per-trial success probability `p`. / 各試行の成功確率 `p` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double Successes { get; }` | Gets the success count (shape) parameter `r`. / 成功回数（形状）パラメーター `r` を取得します。 |
+| `long SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `long SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(long k)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ k)`. / 累積分布関数（CDF）`P(X ≤ k)` を評価します。 |
+| `static NegativeBinomialDistribution FromMean(double mean, double successes)` | Creates a `NegativeBinomialDistribution` from mean `μ` and dispersion shape `r` (variance `μ + μ²/r`). / 平均 `μ` と形状パラメーター `r`（分散 `μ + μ²/r`）から `NegativeBinomialDistribution` を生成します。 |
+| `long InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `long InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `long InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `long InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(long k)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ k)`. / 累積分布関数の自然対数 `ln P(X ≤ k)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<long> k)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> successes, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of negative binomial log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、負の二項分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode successes, ScalarNode probability, long k)` | Records the negative binomial log cumulative probability and its derivatives. / 負の二項分布の対数累積確率とその微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> successes, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations)` | Evaluates the negative binomial log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、負の二項分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> successes, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the negative binomial log cumulative probability for each observation as a single operation. / 負の二項分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> successes, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the negative binomial log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて負の二項分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogPmf(long k)` | Evaluates the natural logarithm of the probability mass function at the specified integer. / 指定した整数点で確率質量関数の自然対数を評価します。 |
+| `Vector<double> LogPmf(ReadOnlyVectorSpan<long> k)` | Evaluates the log probability mass at each point. / 各評価点で確率質量関数の自然対数を評価します。 |
+| `void LogPmf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log probability mass at each point and writes the results to the destination. / 各評価点で確率質量関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPmf(ScalarSetNode<double> successes, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of negative binomial log masses with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、負の二項分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPmf(ScalarNode successes, ScalarNode probability, long k)` | Records the negative binomial log mass and its derivatives. / 負の二項分布の対数質量とその微分を記録します。 |
+| `static ScalarNode LogPmf(ScalarNode successes, ScalarNode probability, ReadOnlyVectorSpan<long> observations)` | Records the negative binomial log likelihood of independent observations as a single operation. / 負の二項分布の対数尤度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPmfPointwise(ScalarSet<double> successes, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations)` | Evaluates the negative binomial log probability mass for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、負の二項分布の観測ごとの対数確率質量を評価します。 |
+| `static VectorNode<double> LogPmfPointwise(ScalarSetNode<double> successes, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the negative binomial log mass for each observation as a single operation. / 負の二項分布の観測ごとの対数確率質量を 1 回の演算として記録します。 |
+| `static void LogPmfPointwise(ScalarSet<double> successes, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the negative binomial log probability mass for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて負の二項分布の観測ごとの対数確率質量を評価し、出力先へ書き込みます。 |
+| `double LogSf(long k)` | Evaluates the natural logarithm of the survival function, `ln P(X > k)`. / 生存関数の自然対数 `ln P(X > k)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<long> k)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> successes, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations)` | Records the sum of negative binomial log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、負の二項分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode successes, ScalarNode probability, long k)` | Records the negative binomial log survival probability and its derivatives. / 負の二項分布の対数生存確率とその微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> successes, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations)` | Evaluates the negative binomial log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、負の二項分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> successes, ScalarSetNode<double> probability, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the negative binomial log survival probability for each observation as a single operation. / 負の二項分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> successes, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the negative binomial log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて負の二項分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pmf(long k)` | Evaluates the probability mass function (PMF) at the specified integer. / 指定した整数点で確率質量関数（PMF）を評価します。 |
+| `long Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<long> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(long k)` | Evaluates the survival function, `P(X > k)`. / 生存関数（上側累積確率）`P(X > k)` を評価します。 |
+
+### `class NegativeMultinomialDistribution`
+
+Represents the negative multinomial distribution for category failure counts before `r` successes. / `r` 回の成功に至るまでの種類別失敗回数を表す負の多項分布です。
+
+- 継承・実装: `IMultivariateDiscreteDistribution`
+
+**フィールド・定数**
+
+| メンバー | 説明 |
+| --- | --- |
+| `const double MaxSuccesses` | The maximum supported value for `Successes` (`2⁵²`, matching `MaxSuccesses`). / `Successes` の上限（`2⁵²`、`MaxSuccesses` と同一）。 |
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `NegativeMultinomialDistribution(double successes, double successProbability, ReadOnlySpan<double> failureProbabilities)` | Initializes a new instance of `NegativeMultinomialDistribution` with the specified success count, success probability, and failure probabilities. / 成功回数、成功確率、および種類別の失敗確率を指定して `NegativeMultinomialDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `int Dimension { get; }` | Gets the dimension (length of the random vector). / 次元（確率ベクトルの長さ）を取得します。 |
+| `ReadOnlySpan<double> FailureProbabilities { get; }` | Gets a read-only span of the normalized failure probabilities `p`. / 正規化された各種類の失敗確率 `p` の読み取り専用スパンを取得します。 |
+| `double SuccessProbability { get; }` | Gets the normalized success probability `p₀`. / 正規化された成功確率 `p₀` を取得します。 |
+| `double Successes { get; }` | Gets the success count (shape) parameter `r`. / 成功回数（形状）パラメーター `r` を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Matrix<double> GetCovariance()` | Computes the covariance matrix of the distribution. / 分布の共分散行列を計算します。 |
+| `Vector<double> GetMean()` | Computes the mean vector of the distribution. / 分布の平均ベクトルを計算します。 |
+| `double LogPmf(ReadOnlyVectorSpan<long> x)` | Evaluates the natural logarithm of the probability mass function at the specified integer vector. / 指定した整数ベクトルで確率質量関数の自然対数を評価します。 |
+| `void LogPmf(ReadOnlyMatrixSpan<long> x, VectorSpan<double> destination)` | Evaluates the natural logarithm of the probability mass function for each column of the input matrix. / 入力行列の各列を評価点として、確率質量関数の自然対数を計算します。 |
+| `double Pmf(ReadOnlyVectorSpan<long> x)` | Evaluates the probability mass function (PMF) at the specified integer vector. / 指定した整数ベクトルで確率質量関数（PMF）を評価します。 |
+| `void Sample(IRandomSource random, VectorSpan<long> destination)` | Draws a single random integer vector from the distribution and writes it to the destination. / 分布に従って整数標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+| `void Sample(IRandomSource random, MatrixSpan<long> destination)` | Draws a single random integer vector from the distribution and writes it to the destination. / 分布に従って整数標本ベクトルを 1 個生成し、出力先へ書き込みます。 |
+
+### `readonly struct NormalDistribution`
+
+Represents the normal (Gaussian) distribution `N(μ, σ²)`. / 正規分布（ガウス分布）`N(μ, σ²)` を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `NormalDistribution(double mean, double standardDeviation)` | Initializes a new instance of `NormalDistribution` with the specified mean and standard deviation. / 平均と標準偏差を指定して `NormalDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `static NormalDistribution Standard { get; }` | Gets the standard normal distribution `N(0, 1)`. / 標準正規分布 `N(0, 1)` を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation, ReadOnlyVectorSpan<double> observations)` | Records the sum of normal log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、正規分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode mean, ScalarNode standardDeviation, ScalarNode x)` | Records the normal log cumulative probability and its derivatives with respect to the mean, standard deviation, and variate. / 正規分布の対数累積確率と、平均・標準偏差・評価点に関する微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> mean, ScalarSet<double> standardDeviation, ReadOnlyVectorSpan<double> observations)` | Evaluates the normal log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、正規分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the normal log cumulative probability for each observation as a single operation. / 正規分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> mean, ScalarSet<double> standardDeviation, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the normal log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて正規分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of normal log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、正規分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode mean, ScalarNode standardDeviation, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the normal log interval probability `ln(F(u) - F(l))` and its derivatives. / 正規分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> mean, ScalarSet<double> standardDeviation, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the normal log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、正規分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the normal log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / 正規分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> mean, ScalarSet<double> standardDeviation, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the normal log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いて正規分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation, ReadOnlyVectorSpan<double> observations)` | Records the sum of normal log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、正規分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation, VectorNode<double> x)` | Records the sum of normal log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点における正規分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode mean, ScalarNode standardDeviation, ScalarNode x)` | Records the normal log density and its derivatives with respect to the mean, standard deviation, and variate. / 正規分布の対数密度と、平均・標準偏差・評価点に関する微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode mean, ScalarNode standardDeviation, ReadOnlyVectorSpan<double> observations)` | Records the normal log likelihood of independent observations as a single operation. / 正規分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation, VectorNode<double> x)` | Records the normal log density at each differentiable variate as a single operation. / 微分対象の各評価点における正規分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> mean, ScalarSet<double> standardDeviation, ReadOnlyVectorSpan<double> observations)` | Evaluates the normal log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、正規分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the normal log density for each observation as a single operation. / 正規分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> mean, ScalarSet<double> standardDeviation, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the normal log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて正規分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation, ReadOnlyVectorSpan<double> observations)` | Records the sum of normal log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、正規分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode mean, ScalarNode standardDeviation, ScalarNode x)` | Records the normal log survival probability and its derivatives with respect to the mean, standard deviation, and variate. / 正規分布の対数上側確率と、平均・標準偏差・評価点に関する微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> mean, ScalarSet<double> standardDeviation, ReadOnlyVectorSpan<double> observations)` | Evaluates the normal log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、正規分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> mean, ScalarSetNode<double> standardDeviation, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the normal log survival probability for each observation as a single operation. / 正規分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> mean, ScalarSet<double> standardDeviation, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the normal log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて正規分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `readonly struct PoissonDistribution`
+
+Represents the Poisson distribution with rate (mean) `λ`. / 平均（発生率）`λ` を持つポアソン分布を表します。
+
+- 継承・実装: `IDiscreteDistribution`, `IUnivariateDistribution<long>`
+
+**フィールド・定数**
+
+| メンバー | 説明 |
+| --- | --- |
+| `const double MaxRate` | The maximum supported rate (`10¹⁸`, keeping samples within `Int64` range). / サポートされる平均の上限（`10¹⁸`、標本が `Int64` に収まる範囲）。 |
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `PoissonDistribution(double rate)` | Initializes a new instance of `PoissonDistribution` with the specified rate. / 平均（率）パラメーターを指定して `PoissonDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `long Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Rate { get; }` | Gets the rate (mean) parameter `λ`. / 平均（率）パラメーター `λ` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `long SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `long SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(long k)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ k)`. / 累積分布関数（CDF）`P(X ≤ k)` を評価します。 |
+| `long InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `long InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `long InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `long InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(long k)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ k)`. / 累積分布関数の自然対数 `ln P(X ≤ k)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<long> k)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> rate, ReadOnlyVectorSpan<long> observations)` | Records the sum of Poisson log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ポアソン分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode rate, long k)` | Records the Poisson log cumulative probability and its derivatives. / ポアソン分布の対数累積確率とその微分を記録します。 |
+| `void LogCdf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<long> observations)` | Evaluates the Poisson log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ポアソン分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> rate, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the Poisson log cumulative probability for each observation as a single operation. / ポアソン分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the Poisson log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてポアソン分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogPmf(long k)` | Evaluates the natural logarithm of the probability mass function at the specified integer. / 指定した整数点で確率質量関数の自然対数を評価します。 |
+| `Vector<double> LogPmf(ReadOnlyVectorSpan<long> k)` | Evaluates the log probability mass at each point. / 各評価点で確率質量関数の自然対数を評価します。 |
+| `static ScalarNode LogPmf(ScalarSetNode<double> rate, ReadOnlyVectorSpan<long> observations)` | Records the sum of Poisson log masses with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ポアソン分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPmf(ScalarNode rate, long k)` | Records the Poisson log mass and its derivatives. / ポアソン分布の対数質量とその微分を記録します。 |
+| `static ScalarNode LogPmf(ScalarNode rate, ReadOnlyVectorSpan<long> observations)` | Records the Poisson log likelihood of independent observations as a single operation. / ポアソン分布の対数尤度を 1 回の演算として記録します。 |
+| `void LogPmf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log probability mass at each point and writes the results to the destination. / 各評価点で確率質量関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogPmfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<long> observations)` | Evaluates the Poisson log probability mass for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ポアソン分布の観測ごとの対数確率質量を評価します。 |
+| `static VectorNode<double> LogPmfPointwise(ScalarSetNode<double> rate, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the Poisson log mass for each observation as a single operation. / ポアソン分布の観測ごとの対数確率質量を 1 回の演算として記録します。 |
+| `static void LogPmfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the Poisson log probability mass for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてポアソン分布の観測ごとの対数確率質量を評価し、出力先へ書き込みます。 |
+| `double LogSf(long k)` | Evaluates the natural logarithm of the survival function, `ln P(X > k)`. / 生存関数の自然対数 `ln P(X > k)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<long> k)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> rate, ReadOnlyVectorSpan<long> observations)` | Records the sum of Poisson log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ポアソン分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode rate, long k)` | Records the Poisson log survival probability and its derivatives. / ポアソン分布の対数生存確率とその微分を記録します。 |
+| `void LogSf(ReadOnlyVectorSpan<long> k, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<long> observations)` | Evaluates the Poisson log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ポアソン分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> rate, ReadOnlyVectorSpan<long> observations, Tape tape = null)` | Records the Poisson log survival probability for each observation as a single operation. / ポアソン分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination)` | Evaluates the Poisson log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてポアソン分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pmf(long k)` | Evaluates the probability mass function (PMF) at the specified integer. / 指定した整数点で確率質量関数（PMF）を評価します。 |
+| `long Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<long> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(long k)` | Evaluates the survival function, `P(X > k)`. / 生存関数（上側累積確率）`P(X > k)` を評価します。 |
+
+### `readonly ref struct ScalarSet<T>`
+
+Represents a shared scalar or a read-only vector containing one scalar per point. / 全点で共通のスカラー、または点ごとのスカラーを格納する読み取り専用ベクトルを表します。
+
+**演算子**
+
+`implicit operator ScalarSet<T>(ReadOnlyVectorSpan<T> values)` / `implicit operator ScalarSet<T>(T value)` / `implicit operator ScalarSet<T>(Vector<T> values)` / `implicit operator ScalarSet<T>(VectorSpan<T> values)`
+
+### `readonly struct StudentTDistribution`
+
+Represents the location-scale Student's t-distribution `X = μ + σT`, where `T` has `ν` degrees of freedom. / 位置・尺度付きスチューデントの t 分布（`X = μ + σT`、`T` は自由度 `ν` の標準 t 分布）を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `StudentTDistribution(double degreesOfFreedom, double location = 0, double scale = 1)` | Initializes a new instance of `StudentTDistribution` with the specified degrees of freedom, location, and scale. / 自由度・位置・尺度を指定して `StudentTDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double DegreesOfFreedom { get; }` | Gets the degrees of freedom `ν`. / 自由度 `ν` を取得します。 |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Location { get; }` | Gets the location parameter `μ`. / 位置パラメーター `μ` を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Scale { get; }` | Gets the scale parameter `σ`. / 尺度パラメーター `σ` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Student's t log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、スチューデントの t 分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode degreesOfFreedom, ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Student's t log cumulative probability and its derivatives with respect to the location, scale, and variate. / スチューデントの t 分布の対数累積確率と、位置・尺度・評価点に関する微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Student's t log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、スチューデントの t 分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Student's t log cumulative probability for each observation as a single operation. / スチューデントの t 分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Student's t log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてスチューデントの t 分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of Student's t log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、スチューデントの t 分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode degreesOfFreedom, ScalarNode location, ScalarNode scale, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the Student's t log interval probability `ln(F(u) - F(l))` and its derivatives. / スチューデントの t 分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the Student's t log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、スチューデントの t 分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the Student's t log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / スチューデントの t 分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the Student's t log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いてスチューデントの t 分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Student's t log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、スチューデントの t 分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the sum of Student's t log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点におけるスチューデントの t 分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode degreesOfFreedom, ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Student's t log density and its derivatives with respect to the degrees of freedom, location, scale, and variate. / スチューデントの t 分布の対数密度と、自由度・位置・尺度・評価点に関する微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode degreesOfFreedom, ScalarNode location, ScalarNode scale, ReadOnlyVectorSpan<double> observations)` | Records the Student's t log likelihood of independent observations as a single operation. / スチューデントの t 分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the Student's t log density at each differentiable variate as a single operation. / 微分対象の各評価点におけるスチューデントの t 分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Student's t log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、スチューデントの t 分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Student's t log density for each observation as a single operation. / スチューデントの t 分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Student's t log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてスチューデントの t 分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Student's t log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、スチューデントの t 分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode degreesOfFreedom, ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Student's t log survival probability and its derivatives with respect to the location, scale, and variate. / スチューデントの t 分布の対数生存確率と、位置・尺度・評価点に関する微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Student's t log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、スチューデントの t 分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Student's t log survival probability for each observation as a single operation. / スチューデントの t 分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Student's t log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてスチューデントの t 分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `readonly struct TruncatedDistribution<TDistribution>`
+
+Represents a continuous distribution conditioned (truncated) to a specified interval. / 連続分布を指定した区間に制限した切断分布（条件付き分布）を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `TruncatedDistribution(TDistribution distribution, double lower, double upper)` | Initializes a new instance of `TruncatedDistribution`. / 元の分布と切断区間を指定して `TruncatedDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `TDistribution Distribution { get; }` | Gets the underlying distribution. / 元の連続分布を取得します。 |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double LogProbability { get; }` | Gets the natural logarithm of the probability that the underlying distribution falls within the truncation interval. / 元の分布において切断区間内に入る確率の自然対数を取得します。 |
+| `double LowerBound { get; }` | Gets the specified lower bound `a` (for the effective support lower bound, see `SupportMinimum`). / 指定された下限 `a` を取得します（実際の台の下限は `SupportMinimum` を参照してください）。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Probability { get; }` | Gets the probability that the underlying distribution falls within the truncation interval. / 元の分布において切断区間内に入る確率を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double UpperBound { get; }` | Gets the specified upper bound `b` (for the effective support upper bound, see `SupportMaximum`). / 指定された上限 `b` を取得します（実際の台の上限は `SupportMaximum` を参照してください）。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `readonly struct UniformDistribution`
+
+Represents the continuous uniform distribution `U(a, b)` on `[a, b]`. / `[a, b]` 上の連続一様分布 `U(a, b)` を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `UniformDistribution(double lower, double upper)` | Initializes a new instance of `UniformDistribution` over the specified interval. / 区間の下端と上端を指定して `UniformDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Lower { get; }` | Gets the lower bound `a`. / 下端 `a` を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Upper { get; }` | Gets the upper bound `b`. / 上端 `b` を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> lower, ScalarSetNode<double> upper, ReadOnlyVectorSpan<double> observations)` | Records the sum of uniform log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、一様分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode lower, ScalarNode upper, ScalarNode x)` | Records the uniform log cumulative probability and its derivatives. / 一様分布の対数累積確率とその微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> lower, ScalarSet<double> upper, ReadOnlyVectorSpan<double> observations)` | Evaluates the uniform log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、一様分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> lower, ScalarSetNode<double> upper, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the uniform log cumulative probability for each observation as a single operation. / 一様分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> lower, ScalarSet<double> upper, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the uniform log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて一様分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> lower, ScalarSetNode<double> upper, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of uniform log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、一様分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode lower, ScalarNode upper, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the uniform log interval probability `ln(F(u) - F(l))` and its derivatives. / 一様分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> lower, ScalarSet<double> upper, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the uniform log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、一様分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> lower, ScalarSetNode<double> upper, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the uniform log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / 一様分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> lower, ScalarSet<double> upper, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the uniform log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いて一様分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> lower, ScalarSetNode<double> upper, ReadOnlyVectorSpan<double> observations)` | Records the sum of uniform log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、一様分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> lower, ScalarSetNode<double> upper, VectorNode<double> x)` | Records the sum of uniform log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点における一様分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode lower, ScalarNode upper, ScalarNode x)` | Records the uniform log density and its derivatives. / 一様分布の対数密度とその微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode lower, ScalarNode upper, ReadOnlyVectorSpan<double> observations)` | Records the uniform log likelihood of independent observations as a single operation. / 一様分布の対数尤度を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> lower, ScalarSetNode<double> upper, VectorNode<double> x)` | Records the uniform log density at each differentiable variate as a single operation. / 微分対象の各評価点における一様分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> lower, ScalarSet<double> upper, ReadOnlyVectorSpan<double> observations)` | Evaluates the uniform log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、一様分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> lower, ScalarSetNode<double> upper, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the uniform log density for each observation as a single operation. / 一様分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> lower, ScalarSet<double> upper, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the uniform log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて一様分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> lower, ScalarSetNode<double> upper, ReadOnlyVectorSpan<double> observations)` | Records the sum of uniform log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、一様分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode lower, ScalarNode upper, ScalarNode x)` | Records the uniform log survival probability and its derivatives. / 一様分布の対数生存確率とその微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> lower, ScalarSet<double> upper, ReadOnlyVectorSpan<double> observations)` | Evaluates the uniform log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、一様分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> lower, ScalarSetNode<double> upper, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the uniform log survival probability for each observation as a single operation. / 一様分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> lower, ScalarSet<double> upper, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the uniform log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いて一様分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `readonly struct WeibullDistribution`
+
+Represents the Weibull distribution with shape `k` and scale `λ` on `[0, ∞)`. / 形状 `k`、尺度 `λ` を持つ `[0, ∞)` 上のワイブル分布を表します。
+
+- 継承・実装: `IContinuousDistribution`, `IUnivariateDistribution<double>`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `WeibullDistribution(double shape, double scale)` | Initializes a new instance of `WeibullDistribution` with the specified shape and scale. / 形状および尺度パラメーターを指定して `WeibullDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Entropy { get; }` | Gets the entropy of the distribution in nats. / 分布のエントロピー（単位: nat）を取得します。 |
+| `double ExcessKurtosis { get; }` | Gets the excess kurtosis of the distribution. / 分布の超過尖度を取得します。 |
+| `double Mean { get; }` | Gets the mean (expected value) of the distribution. / 分布の平均（期待値）を取得します。 |
+| `double Median { get; }` | Gets the median of the distribution. / 分布の中央値を取得します。 |
+| `double Scale { get; }` | Gets the scale parameter `λ`. / 尺度パラメーター `λ` を取得します。 |
+| `double Shape { get; }` | Gets the shape parameter `k`. / 形状パラメーター `k` を取得します。 |
+| `double Skewness { get; }` | Gets the skewness of the distribution. / 分布の歪度を取得します。 |
+| `double StandardDeviation { get; }` | Gets the standard deviation of the distribution. / 分布の標準偏差を取得します。 |
+| `double SupportMaximum { get; }` | Gets the upper bound of the distribution's support. / 分布の台の上限を取得します。 |
+| `double SupportMinimum { get; }` | Gets the lower bound of the distribution's support. / 分布の台の下限を取得します。 |
+| `double Variance { get; }` | Gets the variance of the distribution. / 分布の分散を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `double Cdf(double x)` | Evaluates the cumulative distribution function (CDF), `P(X ≤ x)`. / 累積分布関数（CDF）`P(X ≤ x)` を評価します。 |
+| `double InverseCdf(double p)` | Computes the quantile corresponding to the specified cumulative probability. / 指定した累積確率に対応する分位点を計算します。 |
+| `double InverseLogCdf(double logP)` | Computes the quantile corresponding to the specified log cumulative probability. / 指定した対数累積確率に対応する分位点を計算します。 |
+| `double InverseLogSf(double logQ)` | Computes the quantile corresponding to the specified log upper-tail probability. / 指定した対数上側確率に対応する分位点を計算します。 |
+| `double InverseSf(double q)` | Computes the quantile corresponding to the specified upper-tail probability. / 指定した上側確率に対応する分位点を計算します。 |
+| `double LogCdf(double x)` | Evaluates the natural logarithm of the cumulative distribution function, `ln P(X ≤ x)`. / 累積分布関数の自然対数 `ln P(X ≤ x)` を評価します。 |
+| `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
+| `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogCdf(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Weibull log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ワイブル分布の対数累積確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogCdf(ScalarNode shape, ScalarNode scale, ScalarNode x)` | Records the Weibull log cumulative probability and its derivatives. / ワイブル分布の対数累積確率とその微分を記録します。 |
+| `static Vector<double> LogCdfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Weibull log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ワイブル分布の観測ごとの対数累積確率を評価します。 |
+| `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Weibull log cumulative probability for each observation as a single operation. / ワイブル分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
+| `static void LogCdfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Weibull log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてワイブル分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
+| `double LogIntervalProbability(double lowerLimit, double upperLimit)` | Evaluates the natural logarithm of the probability that the variate lies between two limits, `ln(F(u) - F(l))`. / 確率変数が 2 つの端点の間に入る確率の自然対数 `ln(F(u) - F(l))` を評価します。 |
+| `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogIntervalProbability(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of Weibull log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、ワイブル分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode shape, ScalarNode scale, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the Weibull log interval probability `ln(F(u) - F(l))` and its derivatives. / ワイブル分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
+| `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the Weibull log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、ワイブル分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
+| `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the Weibull log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / ワイブル分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
+| `static void LogIntervalProbabilityPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the Weibull log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いてワイブル分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
+| `double LogPdf(double x)` | Evaluates the natural logarithm of the probability density function at the specified point. / 指定した点で確率密度関数の自然対数を評価します。 |
+| `Vector<double> LogPdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log density at each point. / 各評価点で確率密度関数の自然対数を評価します。 |
+| `void LogPdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log density at each point and writes the results to the destination. / 各評価点で確率密度関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Weibull log densities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ワイブル分布の対数尤度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarSetNode<double> shape, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the sum of Weibull log densities at differentiable variates with shared or per-point parameters as a single operation. / 共通または点ごとのパラメータを用いて、微分対象の評価点におけるワイブル分布の対数密度の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogPdf(ScalarNode shape, ScalarNode scale, ScalarNode x)` | Records the Weibull log density and its derivatives. / ワイブル分布の対数密度とその微分を記録します。 |
+| `static ScalarNode LogPdf(ScalarNode shape, ScalarNode scale, ReadOnlyVectorSpan<double> observations)` | Records the Weibull log likelihood of independent observations as a single operation. / ワイブル分布の対数尤度を 1 回の演算として記録します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, VectorNode<double> x)` | Records the Weibull log density at each differentiable variate as a single operation. / 微分対象の各評価点におけるワイブル分布の対数密度を 1 回の演算として記録します。 |
+| `static Vector<double> LogPdfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Weibull log density for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ワイブル分布の観測ごとの対数密度を評価します。 |
+| `static VectorNode<double> LogPdfPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Weibull log density for each observation as a single operation. / ワイブル分布の観測ごとの対数密度を 1 回の演算として記録します。 |
+| `static void LogPdfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Weibull log density for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてワイブル分布の観測ごとの対数密度を評価し、出力先へ書き込みます。 |
+| `double LogSf(double x)` | Evaluates the natural logarithm of the survival function, `ln P(X > x)`. / 生存関数の自然対数 `ln P(X > x)` を評価します。 |
+| `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
+| `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
+| `static ScalarNode LogSf(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Weibull log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ワイブル分布の対数生存確率の合計を 1 回の演算として記録します。 |
+| `static ScalarNode LogSf(ScalarNode shape, ScalarNode scale, ScalarNode x)` | Records the Weibull log survival probability and its derivatives. / ワイブル分布の対数生存確率とその微分を記録します。 |
+| `static Vector<double> LogSfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Weibull log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ワイブル分布の観測ごとの対数生存確率を評価します。 |
+| `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> shape, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Weibull log survival probability for each observation as a single operation. / ワイブル分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
+| `static void LogSfPointwise(ScalarSet<double> shape, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Weibull log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてワイブル分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
+| `double Pdf(double x)` | Evaluates the probability density function (PDF) at the specified point. / 指定した点で確率密度関数（PDF）を評価します。 |
+| `double Sample(IRandomSource random)` | Draws a single random sample from the distribution. / 分布に従って標本を 1 個生成します。 |
+| `void Sample(IRandomSource random, Span<double> destination)` | Fills a span with random samples drawn from the distribution. / 分布に従って生成した標本をスパンに書き込みます。 |
+| `double Sf(double x)` | Evaluates the survival function (complementary CDF), `P(X > x)`. / 生存関数（上側累積確率）`P(X > x)` を評価します。 |
+
+### `class WishartDistribution`
+
+Represents the Wishart distribution `W_p(ν, Σ)` over symmetric positive definite `p × p` matrices. / 対称正定値 `p × p` 行列上のウィシャート分布 `W_p(ν, Σ)` を表します。
+
+- 継承・実装: `IMatrixContinuousDistribution`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `WishartDistribution(double degreesOfFreedom, ReadOnlyMatrixSpan<double> scale)` | Initializes a new instance of `WishartDistribution` with the specified degrees of freedom and scale matrix. / 自由度と尺度行列を指定して `WishartDistribution` を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double DegreesOfFreedom { get; }` | Gets the degrees of freedom `ν`. / 自由度 `ν` を取得します。 |
+| `int Dimension { get; }` | Gets the matrix dimension `p` (samples are `p × p` matrices). / 行列の次元 `p`（確率変数は `p × p` 行列）を取得します。 |
+| `ReadOnlyMatrixSpan<double> Scale { get; }` | Gets a read-only view of the symmetric scale matrix `Σ`. / 対称尺度行列 `Σ` の読み取り専用ビューを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Matrix<double> GetMean()` | Computes the mean matrix of the distribution. / 分布の平均行列を計算します。 |
+| `Matrix<double> GetVariance()` | Computes the elementwise variance matrix of the distribution. / 分布の各成分の分散行列を計算します。 |
+| `double LogPdf(ReadOnlyMatrixSpan<double> x)` | Evaluates the natural logarithm of the probability density function at the specified matrix. / 指定した行列で確率密度関数の自然対数を評価します。 |
+| `static ScalarNode LogPdf(int order, ScalarNode degreesOfFreedom, ReadOnlySpan<ScalarNode> scale, ReadOnlySpan<ScalarNode> x)` | Records the Wishart log density and its derivatives. / ウィシャート分布の対数密度とその微分を記録します。 |
+| `double Pdf(ReadOnlyMatrixSpan<double> x)` | Evaluates the probability density function (PDF) at the specified matrix. / 指定した行列で確率密度関数（PDF）を評価します。 |
+| `void Sample(IRandomSource random, MatrixSpan<double> destination)` | Draws a single random matrix from the distribution and writes it to the destination. / 分布に従って標本行列を 1 個生成し、出力先へ書き込みます。 |
 

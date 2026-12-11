@@ -1,7 +1,7 @@
 # 線形代数と行列分解
 
-Tuna の線形代数機能は、`XMath` のワンショット関数、各種行列分解クラス、および低レベル BLAS ルーチン（`Blas`）で構成されています。
-行列分解は現在 `double` を対象としています。
+線形代数は、`XMath` で実行可能なワンショット関数、各種行列分解クラス、および低レベル BLAS ルーチン（`Blas`）が利用可能です。
+行列分解は `double` のみが対象です。
 
 ```csharp
 using Tuna;
@@ -63,7 +63,7 @@ double[] singularValues = svd.Values; // 降順
 
 ## 分解オブジェクトの再利用（`Recompute`）
 
-最適化ループや MCMC などで同じサイズ（またはそれ以下）の行列を繰り返し分解する場合、`Recompute` を使うと内部バッファを再利用してヒープ割り当てを抑えられます。
+最適化ループやサンプリングの反復などで同じサイズ（またはそれ以下）の行列を繰り返し分解する場合、`Recompute` を使うと内部バッファを再利用してヒープ割り当てを抑えられます。
 
 ```csharp
 var chol = K.Cholesky();
@@ -87,7 +87,7 @@ Tensor<double> rotated = Multiply(M.Broadcast(B.Matrices.Count), B);
 // 行列番号の軸に沿って総和を計算
 Matrix<double> total = XMath.SumMatrices(C);
 
-// バッチ Cholesky 分解（各スライスの結果は単体 Cholesky とビット単位で一致）
+// バッチ Cholesky 分解（各スライスの結果は単体 Cholesky と丸め結果まで完全に一致）
 var batchChol = BatchCholeskyDecomposition.Compute(KTensor);
 Vector<double> logDets = batchChol.LogDeterminants();
 Matrix<double> solutions = batchChol.Solve(rhsMatrix); // 第 k 列が第 k 行列の右辺
@@ -96,4 +96,4 @@ Matrix<double> solutions = batchChol.Solve(rhsMatrix); // 第 k 列が第 k 行�
 ## 並列度とアルゴリズム設定（`LinearAlgebraSettings`）
 
 `LinearAlgebraSettings.MaxDegreeOfParallelism` で線形代数カーネル（BLAS・分解・並列縮約）が使用する最大スレッド数を制御できます（既定は物理コア数ベース）。
-また、`LinearAlgebraSettings.TwoStageReduction` で大規模対称行列の二段階三重対角化（固有値のみ計算時）の有効・無効を切り替えられます。
+また、`LinearAlgebraSettings.TwoStageReduction` で、対称行列の固有値分解と特異値分解に二段階縮約を使う条件を指定できます。

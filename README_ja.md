@@ -7,14 +7,14 @@
 
 **T**iny **U**tilities for **N**umerical **A**nalysis — .NET 10 向けの、純 C#・SIMD 最適化数値計算ライブラリです。
 
-Tuna はネイティブ依存なしで高速な線形代数・特殊関数・決定的な疑似乱数 / 準乱数を提供し、目的に応じて統計・信号処理・最適化・数値積分・自動微分・MCMC・ニューラルネットワークの拡張パッケージを組み合わせて利用できます。
+Tuna はネイティブ依存なしで高速な線形代数・特殊関数・決定的な疑似乱数 / 準乱数を提供し、確率分布・信号処理・数値積分・最適化・逆モード自動微分まで 1 つのパッケージで利用できます。
 
 ## 主な特徴
 
 - **純 C#・ネイティブ依存なし**: SIMD 最適化したカーネルを純 C# で実装しており、ネイティブの BLAS / LAPACK バイナリを配置せずに .NET 10 環境でそのまま動作します。
 - **ゼロコピービュー（`readonly ref struct`）**: 転置（`A.T`）、スライス（`A[1..3, ..]`）、行・列・対角ビュー、および明示的なブロードキャスト（`v.Broadcast(cols)`）をメモリアロケーションなしで扱えます。
-- **アロケーションを抑えられる API 設計**: `XMath` の要素別演算や線形代数演算では、結果を新規確保するオーバーロード、`destination` を受け取るオーバーロード、`XMath.InPlace` によるインプレース版を一貫して提供しています。行列分解も内部バッファを再利用した再計算（`Recompute`）に対応します。
-- **モジュール化されたパッケージ構成**: コアパッケージ `Tuna` を基盤とし、用途に応じた拡張パッケージ（`Tuna.*`）だけを選択して利用できます。
+- **アロケーションを抑えられる API 設計**: `XMath` の要素別演算や線形代数演算では、結果を新規割り当てするオーバーロード、`destination` を受け取るオーバーロード、`XMath.InPlace` によるインプレース版を一貫して提供しています。行列分解も内部バッファを再利用した再計算（`Recompute`）に対応します。
+- **単一パッケージと名前空間による整理**: すべての機能を 1 つのパッケージ `Tuna` で提供します。分野ごとに名前空間（`Tuna.Statistics.Distributions`・`Tuna.SignalProcessing`・`Tuna.Differentiation` など）が分かれており、IntelliSense にはインポートした名前空間の型だけが表示されます。
 
 ## インストール
 
@@ -24,30 +24,18 @@ Tuna はネイティブ依存なしで高速な線形代数・特殊関数・決
 dotnet add package Tuna
 ```
 
-必要に応じて拡張パッケージを追加します。
+## 名前空間の構成
 
-```bash
-dotnet add package Tuna.Statistics
-dotnet add package Tuna.SignalProcessing
-dotnet add package Tuna.Optimization
-dotnet add package Tuna.Integration
-dotnet add package Tuna.Differentiation
-dotnet add package Tuna.Probabilistic
-dotnet add package Tuna.NeuralNetwork
-```
-
-## パッケージ構成
-
-| パッケージ | NuGet | 主な機能 |
-| --- | --- | --- |
-| [`Tuna`](src/Tuna) | [![NuGet](https://img.shields.io/nuget/v/Tuna)](https://www.nuget.org/packages/Tuna) | コア: `Vector<T>`・`Matrix<T>`・`Tensor<T>`、`XMath`、BLAS・行列分解（LU / Cholesky / QR / 固有値 / SVD）、特殊関数、疑似乱数・準乱数 |
-| [`Tuna.Statistics`](src/Tuna.Statistics) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Statistics)](https://www.nuget.org/packages/Tuna.Statistics) | 連続・離散・多変量の確率分布（PDF / CDF / 分位点 / サンプリング） |
-| [`Tuna.SignalProcessing`](src/Tuna.SignalProcessing) | [![NuGet](https://img.shields.io/nuget/v/Tuna.SignalProcessing)](https://www.nuget.org/packages/Tuna.SignalProcessing) | 1D/2D FFT、実数 FFT、DCT / DST、畳み込み、相関、離散 / 連続ウェーブレット変換 |
-| [`Tuna.Optimization`](src/Tuna.Optimization) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Optimization)](https://www.nuget.org/packages/Tuna.Optimization) | L-BFGS / L-BFGS-B、SGD / Adam / AdamW、近接勾配法（FISTA / ADMM）、大域最適化、遺伝的アルゴリズム |
-| [`Tuna.Integration`](src/Tuna.Integration) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Integration)](https://www.nuget.org/packages/Tuna.Integration) | 1 次元適応数値積分、多次元適応積分、準モンテカルロ積分 |
-| [`Tuna.Differentiation`](src/Tuna.Differentiation) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Differentiation)](https://www.nuget.org/packages/Tuna.Differentiation) | テープベースの逆モード自動微分（スカラー・ベクトル・行列・テンソル・行列分解） |
-| [`Tuna.Probabilistic`](src/Tuna.Probabilistic) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Probabilistic)](https://www.nuget.org/packages/Tuna.Probabilistic) | MCMC サンプラー（HMC / NUTS / スライス / アンサンブル / レプリカ交換）、収束診断（$\hat{R}$, ESS, MCSE）、信用区間（分位点, HDI）、モデル評価（PSIS-LOO, WAIC） |
-| [`Tuna.NeuralNetwork`](src/Tuna.NeuralNetwork) | [![NuGet](https://img.shields.io/nuget/v/Tuna.NeuralNetwork)](https://www.nuget.org/packages/Tuna.NeuralNetwork) | 2D 畳み込み・プーリング・Dropout、Mamba ブロック、正規化層、SafeTensors 読み取り |
+| 名前空間 | 主な機能 |
+| --- | --- |
+| `Tuna` | `XMath`（要素別演算・縮約、`XMath.Special` の特殊関数、`XMath.Constants` の数学定数）、ユーザー定義演算の演算子インターフェースと Source Generator 属性 |
+| `Tuna.LinearAlgebra` | `Vector<T>`・`Matrix<T>`・`Tensor<T>` とゼロコピービュー、BLAS、行列分解（LU / Cholesky / QR / 固有値 / SVD） |
+| `Tuna.RandomSource` / `Tuna.QuasiRandom` | 並列ストリームに対応した決定的な疑似乱数（PCG64 DXSM・Philox）、Sobol 列 |
+| `Tuna.Statistics.Distributions` | 連続・離散・多変量の確率分布（PDF / CDF / 分位点 / サンプリング）と対数密度の自動微分 |
+| `Tuna.SignalProcessing` | 1D/2D FFT、実数 FFT、DCT / DST、畳み込み、相関、離散 / 連続ウェーブレット変換 |
+| `Tuna.Integration` | 1 次元適応数値積分、多次元適応積分、準モンテカルロ積分 |
+| `Tuna.Optimization` | L-BFGS / L-BFGS-B（`.Gradient`）、SGD / Adam / AdamW と学習率スケジュール（`.Stochastic`）、近接勾配法 FISTA / ADMM（`.Proximal`） |
+| `Tuna.Differentiation` | テープベースの逆モード自動微分（スカラー・ベクトル・行列・テンソル・行列分解） |
 
 ## クイックスタート
 
@@ -86,7 +74,7 @@ XMath.Subtract(A, rowMeans.Broadcast(A.Columns), A); // 列ごとに中心化（
 var v = new Vector<double>([0.0, 1.0, 2.0]);
 var buffer = new Vector<double>(v.Length);
 
-Vector<double> y = XMath.Exp(v);     // 1. 結果を新規確保
+Vector<double> y = XMath.Exp(v);     // 1. 結果を新規割り当て
 XMath.Exp(v, buffer);                // 2. 既存の destination バッファへ書き込み
 XMath.InPlace.Exp(v);                // 3. インプレース更新
 ```
@@ -104,7 +92,7 @@ var rng = new Pcg64DxsmRandom(seed: 42);
 double u = rng.NextDouble();
 ```
 
-### 拡張パッケージの例（逆モード自動微分）
+### 逆モード自動微分
 
 ```csharp
 using Tuna;
@@ -136,7 +124,7 @@ double dydx = tape.GetGradient(x); // cos(2) + 4
 - [線形代数と行列分解](documents/linear-algebra.md)
 - [`XMath.Special` の使い方](documents/special-functions.md)
 - [疑似乱数と準乱数](documents/random.md)
-- [拡張パッケージの概要](documents/extensions.md)
+- [機能領域の概要（確率分布・信号処理・最適化・数値積分・自動微分）](documents/feature-areas.md)
 - [確率分布の自動微分](documents/distribution-differentiation.md)
 - [付録: メモリ割り当ての回避とパフォーマンス](documents/appendix/performance-and-memory.md)
 - [設計文書](documents/design/README.md)

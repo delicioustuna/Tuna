@@ -360,7 +360,7 @@ public class ParallelAllocationTests
     // 並列の作業の中（入れ子で逐次に実行する行列積も含む）で借りる配列は、作業を実行するスロットごとの置き場から出すので、
     // どのスレッドがどの作業を受け持っても、同じ分解し直しを2回した後は置き場が足りなくならず、確保しない。共有の ArrayPool から借りていたときは、
     // 並列数 4 の 300 × 200 の特異値分解・300 次の対称固有値分解を 300 回くり返すと、1 プロセスでおよそ1回、16 KB などの配列を確保していた。
-    // gen2 の GC の後に置き場を片付けても（使っている配列は手放さない）足りなくならない。
+    // gen2 の GC の後に置き場を片付けても（メモリが逼迫していなければ、使っている配列は手放さない）足りなくならない。
     [Fact]
     public void RepeatedParallelRecomputeNeverRunsShortOfWorkArrays()
     {
@@ -603,36 +603,56 @@ public class ParallelAllocationTests
     // 2回呼んで準備し、gen2 の GC で置き場の片付けを起こしてから、1回ずつ、並列の作業の中で置き場が足りなかった回と、
     // 呼んだスレッドが確保した回（数える直前に gen0 の GC を入れる）を数える。置き場が足りなかった回は 0 でなければならない。
     // 確保は、段階的コンパイルが最適化し直すときの一度きりの確保（12 KB ほど。置き場とは関係ない）がまれに入るので、2回以上で失敗とする。
+    // システムのメモリが逼迫していると、gen2 の GC の後に置き場をすべて手放す（ArrayPool<T>.Shared と同じ。このテストの GC でも起こる）。
+    // 呼び出しの途中で手放すと次の呼び出しまで足りなくなるので、1つ前の呼び出しの開始からその呼び出しの終了までにすべて手放していたら数えない。
+    // 足りない分は ArrayPool<T>.Shared から借りて置き場に移すので、呼んだスレッドが作業の外で借りる配列はさらに次の呼び出しで確保することがある。
+    // また ArrayPool<T>.Shared は gen2 の GC の後すぐに手放す（置き場の片付けは区間の後に回すことがある）ので、確保は、
+    // 2つ前の呼び出しの開始からその呼び出しの終了までに gen2 の GC があったか、すべて手放していたら数えない。
     private static void AssertNoShortageInAnyCall(Action call, int calls)
     {
-        var shortages = typeof(Matrix<double>).Assembly.GetType("Tuna.LinearAlgebra.WorkArrayPools")!
-            .GetProperty("Shortages", BindingFlags.Static | BindingFlags.NonPublic)!.GetMethod!.CreateDelegate<Func<long>>();
+        var pools = typeof(Matrix<double>).Assembly.GetType("Tuna.LinearAlgebra.WorkArrayPools")!;
+        var shortages = pools.GetProperty("Shortages", BindingFlags.Static | BindingFlags.NonPublic)!.GetMethod!.CreateDelegate<Func<long>>();
+        var trimsAll = pools.GetProperty("TrimsAll", BindingFlags.Static | BindingFlags.NonPublic)!.GetMethod!.CreateDelegate<Func<long>>();
+        // 2つ前・1つ前の呼び出しを始めたときの、gen2 の GC の回数とすべて手放した回数
+        (int collections2, long trims2) = (GC.CollectionCount(2), trimsAll());
         call();
+        (int collections1, long trims1) = (GC.CollectionCount(2), trimsAll());
         call();
         GC.Collect();
         GC.WaitForPendingFinalizers();
         var shortCalls = new List<int>();
         var allocated = new List<string>();
+        var trimmedCalls = new List<int>();
         for (int i = 0; i < calls; i++)
         {
             GC.Collect(0, GCCollectionMode.Forced, blocking: true);
             long count = shortages();
+            long trims = trimsAll();
+            int collections = GC.CollectionCount(2);
             long before = GC.GetAllocatedBytesForCurrentThread();
             call();
             long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
-            if (shortages() != count)
+            bool shortage = shortages() != count;
+            if (trimsAll() != trims1)
+            {
+                trimmedCalls.Add(i + 3);
+            }
+            else if (shortage)
             {
                 shortCalls.Add(i + 3);
             }
 
-            if (bytes != 0)
+            if (bytes != 0 && GC.CollectionCount(2) == collections2 && trimsAll() == trims2)
             {
                 allocated.Add($"call {i + 3}: {bytes} B");
             }
+
+            (collections2, trims2, collections1, trims1) = (collections1, trims1, collections, trims);
         }
 
-        Assert.True(shortCalls.Count == 0, $"short of work arrays in calls {string.Join(", ", shortCalls)}");
-        Assert.True(allocated.Count <= 1, string.Join(", ", allocated));
+        string excluded = trimmedCalls.Count == 0 ? "" : $" (not counted after trimming all: calls {string.Join(", ", trimmedCalls)})";
+        Assert.True(shortCalls.Count == 0, $"short of work arrays in calls {string.Join(", ", shortCalls)}{excluded}");
+        Assert.True(allocated.Count <= 1, string.Join(", ", allocated) + excluded);
     }
 
     private static void WithThreads(int threads, Action action)

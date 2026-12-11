@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- 拡張 Tuna.Optimization（最適化）のテスト。コアのテスト（Tuna.Tests）はこの拡張を参照しない。 -->
+  <!-- 最適化（名前空間 Tuna.Optimization の共通型と、下位の Gradient・Proximal・Stochastic）のテスト。 -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Tuna.Optimization\Tuna.Optimization.csproj" />
+    <ProjectReference Include="..\..\src\Tuna\Tuna.csproj" />
   </ItemGroup>
 
 </Project>

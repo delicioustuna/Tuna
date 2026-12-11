@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- 拡張 Tuna.SignalProcessing（FFT・ウェーブレット・畳み込み）のテスト。コアのテスト（Tuna.Tests）はこの拡張を参照しない。 -->
+  <!-- Tuna の信号処理（名前空間 Tuna.SignalProcessing：FFT・ウェーブレット・畳み込み）のテスト。 -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Tuna.SignalProcessing\Tuna.SignalProcessing.csproj" />
+    <ProjectReference Include="..\..\src\Tuna\Tuna.csproj" />
   </ItemGroup>
 
 </Project>

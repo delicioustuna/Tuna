@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- 拡張 Tuna.Integration（数値積分）のテスト。コアのテスト（Tuna.Tests）はこの拡張を参照しない。 -->
+  <!-- Tuna の数値積分（名前空間 Tuna.Integration）のテスト。 -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Tuna.Integration\Tuna.Integration.csproj" />
+    <ProjectReference Include="..\..\src\Tuna\Tuna.csproj" />
   </ItemGroup>
 
 </Project>

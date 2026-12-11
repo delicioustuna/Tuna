@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- コア Tuna のテスト。拡張（Tuna.SignalProcessing・Tuna.Probabilistic）は参照せず、コアだけでビルド・検証できることを保つ。 -->
+  <!-- Tuna 本体の線形代数・特殊関数・乱数・準乱数・XMath のテスト。Tuna だけを参照してビルド・検証できることを保つ。 -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

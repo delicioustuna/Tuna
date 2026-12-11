@@ -16,7 +16,7 @@ public sealed partial class OperationsGenerator
         string? derivative = NamedString(attribute, "Derivative");
         string[]? partials = NamedStrings(attribute, "PartialDerivatives");
         if ((derivative is null && partials is null) ||
-            compilation.GetTypeByMetadataName("Tuna.Differentiation.ScalarNode") is not { ContainingAssembly.Name: "Tuna.Differentiation" })
+            compilation.GetTypeByMetadataName("Tuna.Differentiation.ScalarNode") is not { ContainingAssembly.Name: "Tuna" })
         {
             return null;
         }

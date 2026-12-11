@@ -6,8 +6,8 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
-    <Description>Numerical computing library for .NET 10 providing vectors, matrices, tensors, linear algebra, special functions, and random/quasi-random generators.</Description>
-    <PackageTags>numerics;math;linear-algebra;special-functions;random;simd;dotnet</PackageTags>
+    <Description>Numerical computing library for .NET 10 providing vectors, matrices, tensors, linear algebra, special functions, random/quasi-random generators, probability distributions, numerical integration, signal processing (FFT, wavelets, convolution), gradient-based, proximal, and stochastic optimization, and tape-based reverse-mode automatic differentiation.</Description>
+    <PackageTags>numerics;math;linear-algebra;special-functions;random;statistics;distributions;integration;fft;wavelet;optimization;automatic-differentiation;autodiff;simd;dotnet</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,22 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!--
-      拡張 Tuna.SignalProcessing（FFT・ウェーブレット・畳み込み）だけに、ビューの内部表現（Reference・Stride・TryGetDense など）、
-      初期化しない確保（Uninitialized）、並列化の方針（Parallelism）、重なりの判定（StridedLayout）を見せる（本体と同じ計算経路を使うため）。
-    -->
-    <InternalsVisibleTo Include="Tuna.SignalProcessing" />
-    <!--
-      統計の拡張（Tuna.Statistics）の確率分布は、特殊関数の安定な評価の部品（LogGammaPrefix・BetaPrefix・Log1pmx・StirlingCorrection など）を使う。
-      最適化（Tuna.Optimization）は、配列を包む行列（Matrix.Wrap）とビューの間隔（Stride）を使う。同じく friend assembly にする。
-    -->
-    <InternalsVisibleTo Include="Tuna.Statistics" />
-    <InternalsVisibleTo Include="Tuna.Optimization" />
-    <!--
-      ニューラルネットワークの拡張（Tuna.NeuralNetwork）は、並列化の方針（Parallelism。1フレームに数十回ある短い並列区間を、
-      スピン待ちの作業スレッドで回し、入れ子の行列積を逐次にする）と、ビューの内部表現（Reference・Stride）・重なりの判定を使う。
-    -->
-    <InternalsVisibleTo Include="Tuna.NeuralNetwork" />
+    <!-- 自動微分のテストは、点ごとの演算の内部インターフェース（IPointwiseOperation）とその入出力の型を直接使って検証する。 -->
+    <InternalsVisibleTo Include="Tuna.Differentiation.Tests" />
   </ItemGroup>
 
   <ItemGroup>

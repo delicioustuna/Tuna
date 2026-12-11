@@ -7,14 +7,14 @@
 
 **T**iny **U**tilities for **N**umerical **A**nalysis — A pure C#, SIMD-accelerated numerical computing library for .NET 10.
 
-Tuna provides fast linear algebra, special functions, and deterministic random/quasi-random generators with zero native dependencies, alongside modular extension packages for statistics, signal processing, optimization, integration, automatic differentiation, MCMC, and neural networks.
+Tuna provides fast linear algebra, special functions, and deterministic random/quasi-random generators with zero native dependencies, together with probability distributions, signal processing, numerical integration, optimization, and reverse-mode automatic differentiation—all in a single package.
 
 ## Key Features
 
 - **Pure C# & Zero Native Dependencies**: Runs anywhere .NET 10 runs, with SIMD-accelerated kernels and no native BLAS/LAPACK binaries to deploy.
 - **Zero-Copy Views (`readonly ref struct`)**: Transpose (`A.T`), slice (`A[1..3, ..]`), row/column/diagonal views, and explicit zero-copy broadcasting (`v.Broadcast(cols)`) without allocating.
 - **Allocation-Aware API**: Elementwise and linear algebra operations in `XMath` provide allocating, `destination`-based, and `XMath.InPlace` overloads—plus reusable decomposition buffers (`Recompute`).
-- **Modular Packages**: Use `Tuna` for core numerics, and combine domain-specific `Tuna.*` packages as needed.
+- **Single Package, Organized by Namespace**: One `Tuna` package covers every feature. Each domain has its own namespace (`Tuna.Statistics.Distributions`, `Tuna.SignalProcessing`, `Tuna.Differentiation`, ...), so IntelliSense only shows types from the namespaces you import.
 
 ## Installation
 
@@ -24,30 +24,18 @@ This library is distributed via [NuGet](https://www.nuget.org/packages/Tuna) (re
 dotnet add package Tuna
 ```
 
-Add optional extension packages as needed:
+## Namespaces
 
-```bash
-dotnet add package Tuna.Statistics
-dotnet add package Tuna.SignalProcessing
-dotnet add package Tuna.Optimization
-dotnet add package Tuna.Integration
-dotnet add package Tuna.Differentiation
-dotnet add package Tuna.Probabilistic
-dotnet add package Tuna.NeuralNetwork
-```
-
-## Packages
-
-| Package | NuGet | Description |
-| --- | --- | --- |
-| [`Tuna`](src/Tuna) | [![NuGet](https://img.shields.io/nuget/v/Tuna)](https://www.nuget.org/packages/Tuna) | Core package: `Vector<T>`, `Matrix<T>`, `Tensor<T>`, `XMath`, BLAS & decompositions (LU/Cholesky/QR/Eigen/SVD), special functions, PRNG/QRNG |
-| [`Tuna.Statistics`](src/Tuna.Statistics) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Statistics)](https://www.nuget.org/packages/Tuna.Statistics) | Continuous, discrete, and multivariate probability distributions (PDF/CDF/quantiles/sampling) |
-| [`Tuna.SignalProcessing`](src/Tuna.SignalProcessing) | [![NuGet](https://img.shields.io/nuget/v/Tuna.SignalProcessing)](https://www.nuget.org/packages/Tuna.SignalProcessing) | 1D/2D FFT, real FFT, DCT/DST, convolution, correlation, and discrete/continuous wavelets |
-| [`Tuna.Optimization`](src/Tuna.Optimization) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Optimization)](https://www.nuget.org/packages/Tuna.Optimization) | L-BFGS / L-BFGS-B, SGD / Adam / AdamW, proximal methods (FISTA/ADMM), global optimization, genetic algorithms |
-| [`Tuna.Integration`](src/Tuna.Integration) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Integration)](https://www.nuget.org/packages/Tuna.Integration) | 1D adaptive quadrature, multidimensional cubature, and quasi-Monte Carlo integration |
-| [`Tuna.Differentiation`](src/Tuna.Differentiation) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Differentiation)](https://www.nuget.org/packages/Tuna.Differentiation) | Tape-based reverse-mode automatic differentiation for scalars, vectors, matrices, tensors, and decompositions |
-| [`Tuna.Probabilistic`](src/Tuna.Probabilistic) | [![NuGet](https://img.shields.io/nuget/v/Tuna.Probabilistic)](https://www.nuget.org/packages/Tuna.Probabilistic) | MCMC samplers (HMC, NUTS, slice, ensemble, parallel tempering), convergence diagnostics ($\hat{R}$, ESS, MCSE), credible intervals (quantiles, HDI), and model evaluation (PSIS-LOO, WAIC) |
-| [`Tuna.NeuralNetwork`](src/Tuna.NeuralNetwork) | [![NuGet](https://img.shields.io/nuget/v/Tuna.NeuralNetwork)](https://www.nuget.org/packages/Tuna.NeuralNetwork) | 2D convolution and pooling, dropout, Mamba blocks, normalization layers, and SafeTensors reader |
+| Namespace | Description |
+| --- | --- |
+| `Tuna` | `XMath` (elementwise operations, reductions, special functions via `XMath.Special`, mathematical constants via `XMath.Constants`), plus operator interfaces and Source Generator attributes for custom operations |
+| `Tuna.LinearAlgebra` | `Vector<T>`, `Matrix<T>`, `Tensor<T>` and their zero-copy views, BLAS, and decompositions (LU / Cholesky / QR / Eigen / SVD) |
+| `Tuna.RandomSource` / `Tuna.QuasiRandom` | Deterministic PRNGs (PCG64 DXSM, Philox) with parallel streams, and Sobol' sequences |
+| `Tuna.Statistics.Distributions` | Continuous, discrete, and multivariate probability distributions (PDF / CDF / quantiles / sampling), including automatic differentiation of log densities |
+| `Tuna.SignalProcessing` | 1D/2D FFT, real FFT, DCT/DST, convolution, correlation, and discrete/continuous wavelets |
+| `Tuna.Integration` | 1D adaptive quadrature, multidimensional cubature, and quasi-Monte Carlo integration |
+| `Tuna.Optimization` | L-BFGS / L-BFGS-B (`.Gradient`), SGD / Adam / AdamW and learning rate schedules (`.Stochastic`), and proximal methods FISTA / ADMM (`.Proximal`) |
+| `Tuna.Differentiation` | Tape-based reverse-mode automatic differentiation for scalars, vectors, matrices, tensors, and decompositions |
 
 ## Quick Start
 
@@ -104,7 +92,7 @@ var rng = new Pcg64DxsmRandom(seed: 42);
 double u = rng.NextDouble();
 ```
 
-### Extension Packages (e.g. Reverse-Mode Autodiff)
+### Reverse-Mode Automatic Differentiation
 
 ```csharp
 using Tuna;
@@ -136,7 +124,7 @@ Detailed guides, design notes, and generated API references are available in [`d
 - [Linear Algebra & Matrix Decompositions](documents/linear-algebra.md)
 - [Special Functions (`XMath.Special`)](documents/special-functions.md)
 - [Random & Quasi-Random Generators](documents/random.md)
-- [Extension Packages Overview](documents/extensions.md)
+- [Feature Areas Overview (Statistics, Signal Processing, Optimization, Integration, Autodiff)](documents/feature-areas.md)
 - [Automatic Differentiation of Probability Distributions](documents/distribution-differentiation.md)
 - [Performance & Memory Optimization](documents/appendix/performance-and-memory.md)
 - [Design Notes](documents/design/README.md)

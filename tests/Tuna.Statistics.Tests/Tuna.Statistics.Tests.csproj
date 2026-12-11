@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- 拡張 Tuna.Statistics（確率分布など）のテスト。コアのテスト（Tuna.Tests）はこの拡張を参照しない。 -->
+  <!-- 確率分布（名前空間 Tuna.Statistics.Distributions）のテスト。 -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Tuna.Statistics\Tuna.Statistics.csproj" />
+    <ProjectReference Include="..\..\src\Tuna\Tuna.csproj" />
   </ItemGroup>
 
 </Project>

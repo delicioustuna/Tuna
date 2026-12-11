@@ -21,9 +21,8 @@ namespace Tuna;
 /// ベクトル・行列向けに結果を新規確保するオーバーロードと <c>destination</c> を受け取るオーバーロード（引数の順序を保持）、単一入力向けの入れ子クラス <c>InPlace</c>、<c>XMath.Map</c> または <c>XMath.Zip</c> に渡せる演算子構造体、および <c>E</c> がジェネリックな場合の型推論オーバーロードを生成します。
 /// 同じメソッドに複数の属性を付ける場合は、それぞれ異なる <see cref="OperatorName"/> を指定してください。
 /// </para>
-/// <para>When the compilation references Tuna.Differentiation, specifying <see cref="Derivative"/> or <see cref="PartialDerivatives"/> generates node overloads for differentiation. Extra parameters are treated as constants.</para>
-/// <para>Tuna.Differentiation を参照するプロジェクトでは、<see cref="Derivative"/> または <see cref="PartialDerivatives"/> を指定すると自動微分ノードを受け取るオーバーロードも生成します。追加の引数は定数として扱います。
-/// </para>
+/// <para>Specifying <see cref="Derivative"/> or <see cref="PartialDerivatives"/> also generates overloads that accept reverse-mode automatic differentiation nodes (<c>Tuna.Differentiation</c>). Extra parameters are treated as constants.</para>
+/// <para><see cref="Derivative"/> または <see cref="PartialDerivatives"/> を指定すると、逆モード自動微分のノード（<c>Tuna.Differentiation</c>）を受け取るオーバーロードも生成します。追加の引数は定数として扱います。</para>
 /// <example>
 /// <code>
 /// [ElementwiseOperation(Over = [nameof(x)])]

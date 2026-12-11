@@ -17,9 +17,7 @@ public static class LinearAlgebraSettings
     /// <value>The maximum degree of parallelism. Defaults to the number of physical CPU cores available to the process (or <see cref="Environment.ProcessorCount"/> if unavailable); set to 1 to force single-threaded execution. / 最大並列度。既定値はプロセスが利用可能な物理コア数（取得できない場合は <see cref="Environment.ProcessorCount"/>）。1 を設定すると常に単一スレッドで実行します。</value>
     /// <remarks>
     /// <para>The effective thread count is capped at <see cref="Environment.ProcessorCount"/> observed at process startup. Small matrices run single-threaded regardless of this setting, and concurrent callers that cannot acquire worker threads fall back to single-threaded execution.</para>
-    /// <para>Because parallel reduction order affects floating-point rounding in decompositions such as Cholesky, eigendecomposition, and SVD, set an explicit value if bit-for-bit reproducibility across machines with different core counts is required.</para>
     /// <para>実際に使用されるスレッド数はプロセス起動時の <see cref="Environment.ProcessorCount"/> が上限となります。小さな行列は設定にかかわらず単一スレッドで実行され、複数スレッドから同時に呼び出されて作業スレッドを確保できない場合も単一スレッドにフォールバックします。</para>
-    /// <para>コレスキー分解・固有値分解・特異値分解の結果は並列数によって丸め誤差の範囲で変化するため、コア数の異なる環境間でビット単位の再現性が必要な場合は同じ値を明示的に設定してください。</para>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The value is less than 1. / 設定値が 1 未満の場合。</exception>
     public static int MaxDegreeOfParallelism

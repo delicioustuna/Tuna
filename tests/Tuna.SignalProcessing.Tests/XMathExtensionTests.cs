@@ -4,7 +4,7 @@ using Tuna.SignalProcessing;
 namespace Tuna.Tests.SignalProcessing;
 
 /// <summary>
-/// 拡張の畳み込み・相関を、コアの入口 <see cref="XMath"/> の静的拡張メンバー（C# 14）として呼べることを確かめる。
+/// 名前空間 Tuna.SignalProcessing の畳み込み・相関を、コアの入口 <see cref="XMath"/> の静的拡張メンバー（C# 14）として呼べることを確かめる。
 /// このファイルは <c>using static</c> を使わず、利用者が <c>XMath.Convolve(...)</c> と型名で書く場合と同じ名前解決を通す。
 /// </summary>
 [Trait("SignalProcessing", "Extension")]
@@ -64,14 +64,15 @@ public class XMathExtensionTests
     }
 
     [Fact]
-    public void CoreDoesNotReferenceTheExtension()
+    public void ConvolutionIsAnExtensionMemberInTheSignalProcessingNamespace()
     {
-        // コアの入口に Convolve の実体はなく、コアのアセンブリはこの拡張を参照しない（依存は拡張からコアへの一方向）
-        Assert.DoesNotContain(typeof(XMath).GetMethods(), m => m.Name is "Convolve" or "Correlate" or "AutoCorrelate");
-        Assert.DoesNotContain(typeof(XMath).Assembly.GetReferencedAssemblies(), a => a.Name == typeof(XMathExtensions).Assembly.GetName().Name);
-        Assert.Equal("Tuna.SignalProcessing", typeof(Fourier).Assembly.GetName().Name);
-        Assert.Equal("Tuna.SignalProcessing", typeof(Wavelets).Assembly.GetName().Name);
-        // 公開する型の名前空間はアセンブリ名から始める
-        Assert.All(typeof(XMathExtensions).Assembly.GetExportedTypes(), t => Assert.Equal("Tuna.SignalProcessing", t.Namespace));
+        // 信号処理は Tuna 本体に含まれるが、畳み込み・相関は XMath 自体のメソッドではなく、名前空間 Tuna.SignalProcessing の静的拡張メンバーにする
+        // （using Tuna.SignalProcessing; を書いたときだけ XMath.Convolve が見える）
+        Assert.DoesNotContain(typeof(XMath).GetMethods(), m => m.Name is "Convolve" or "Correlate" or "AutoCorrelate" or "ColumnAutoCorrelations");
+        Assert.Equal("Tuna.SignalProcessing", typeof(XMathExtensions).Namespace);
+        Assert.All([typeof(Fourier), typeof(Wavelets), typeof(XMathExtensions)], t => Assert.Same(typeof(XMath).Assembly, t.Assembly));
+        // 信号処理の公開型は名前空間 Tuna.SignalProcessing に置き、下位の名前空間を作らない
+        Assert.All(typeof(XMath).Assembly.GetExportedTypes().Where(t => t.Namespace?.StartsWith("Tuna.SignalProcessing", StringComparison.Ordinal) == true),
+            t => Assert.Equal("Tuna.SignalProcessing", t.Namespace));
     }
 }

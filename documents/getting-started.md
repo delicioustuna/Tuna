@@ -11,7 +11,7 @@ using Tuna.LinearAlgebra;
 ```
 
 > **補足: `using static Tuna.XMath;` の使い分け**
-> コア `Tuna` の数式だけを短く書きたい場合は `using static Tuna.XMath;` が便利です。ただし、拡張パッケージ（`Tuna.Differentiation`・`Tuna.SignalProcessing`・`Tuna.NeuralNetwork`）が `XMath` に追加するメンバーは C# の仕様上 `using static` でインポートされないため、拡張パッケージを併用するときは `XMath.Sum(...)`・`XMath.Linear(...)` のように `XMath.` を付けて呼び出してください。
+> `XMath` の数式だけを短く書きたい場合は `using static Tuna.XMath;` が便利です。ただし、名前空間 `Tuna.Differentiation`・`Tuna.SignalProcessing` が `XMath` に追加するメンバーは C# の仕様上 `using static` でインポートされないため、これらを併用するときは `XMath.Sum(...)`・`XMath.Convolve(...)` のように `XMath.` を付けて呼び出してください。
 
 ## コンテナ型（`Vector<T>`・`Matrix<T>`・`Tensor<T>`）
 

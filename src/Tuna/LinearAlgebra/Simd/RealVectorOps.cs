@@ -330,7 +330,8 @@ internal static class RealVectorOps
             return -1;
         }
 
-        // 最大値を SIMD で求め、その値を持つ最初の添字を探す（NaN は別扱い）
+        // 最大値を SIMD で求め、その値を持つ最初の添字を探す。Vector*.Max と T.MaxMagnitude は NaN を伝播するので、
+        // NaN があれば max も NaN になり、位置によらず最初の NaN を返す（NaN を無視する MaxMagnitudeNumber は使えない）。
         ref T px = ref MemoryMarshal.GetReference(x);
         int i = 0;
         T max = T.Zero;
@@ -345,7 +346,7 @@ internal static class RealVectorOps
 
             for (int k = 0; k < w; k++)
             {
-                max = T.MaxMagnitudeNumber(max, vm.GetElement(k));
+                max = T.MaxMagnitude(max, vm.GetElement(k));
             }
         }
         else if (Vector256.IsHardwareAccelerated && Vector256<T>.IsSupported && n >= Vector256<T>.Count)
@@ -359,24 +360,29 @@ internal static class RealVectorOps
 
             for (int k = 0; k < w; k++)
             {
-                max = T.MaxMagnitudeNumber(max, vm.GetElement(k));
+                max = T.MaxMagnitude(max, vm.GetElement(k));
             }
         }
 
         for (; i < n; i++)
         {
-            max = T.MaxMagnitudeNumber(max, T.Abs(Unsafe.Add(ref px, i)));
+            max = T.MaxMagnitude(max, T.Abs(Unsafe.Add(ref px, i)));
+        }
+
+        if (T.IsNaN(max))
+        {
+            for (int j = 0; j < n; j++)
+            {
+                if (T.IsNaN(Unsafe.Add(ref px, j)))
+                {
+                    return j;
+                }
+            }
         }
 
         for (int j = 0; j < n; j++)
         {
-            T v = Unsafe.Add(ref px, j);
-            if (T.IsNaN(v))
-            {
-                return j;
-            }
-
-            if (T.Abs(v) == max)
+            if (T.Abs(Unsafe.Add(ref px, j)) == max)
             {
                 return j;
             }

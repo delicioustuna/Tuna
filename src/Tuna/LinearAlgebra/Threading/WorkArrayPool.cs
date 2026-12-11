@@ -331,6 +331,9 @@ internal static class WorkArrayPools
     /// </summary>
     private static long shortages;
 
+    // メモリが逼迫していて、すべての区分の配列を手放した回数
+    private static long trimsAll;
+
     /// <summary>
     /// 片付けを次の区間の後に回したら 1（2 ならメモリが逼迫していて、すべて手放す）
     /// </summary>
@@ -391,6 +394,9 @@ internal static class WorkArrayPools
     /// 作業の中で置き場が足りなかった回数
     /// </summary>
     internal static long Shortages => Interlocked.Read(ref shortages);
+
+    // テストが、メモリの逼迫ですべて手放した前後の呼び出しを、置き場が足りなかった回を数える対象から外すのに使う。
+    internal static long TrimsAll => Interlocked.Read(ref trimsAll);
 
     internal static void ReportShortage()
     {
@@ -488,6 +494,12 @@ internal static class WorkArrayPools
     {
         lock (Pools)
         {
+            // 手放す前に数える（手放したために足りなかった回を数えたテストが、この回数の増分も必ず見るように）
+            if (all)
+            {
+                Interlocked.Increment(ref trimsAll);
+            }
+
             foreach (var pool in Pools)
             {
                 pool.Trim(now, all);

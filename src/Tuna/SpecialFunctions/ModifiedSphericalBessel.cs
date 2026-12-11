@@ -112,8 +112,8 @@ public static partial class XMath
         /// <param name="x">The non-negative argument (<c>x ≥ 0</c>). / 非負の引数（<c>x ≥ 0</c>）。</param>
         /// <returns>The value of <c>kₙ(x)</c>, or <see cref="double.NaN"/> if <paramref name="x"/> &lt; 0 or <see cref="double.NaN"/>. / <c>kₙ(x)</c> の値。<paramref name="x"/> &lt; 0 または <see cref="double.NaN"/> の場合は <see cref="double.NaN"/>。</returns>
         /// <remarks>
-        /// <para>Follows the DLMF normalization <c>kₙ(x) = √(π / (2x)) K_(n+1/2)(x)</c> (matching SciPy's <c>spherical_kn</c>), which differs by a factor of <c>π / 2</c> from the <c>√(2 / (πx)) K_(n+1/2)(x)</c> convention. Returns <see cref="double.PositiveInfinity"/> at <c>x = 0</c> and <c>0</c> at <c>x = +∞</c>.</para>
-        /// <para>正規化は DLMF（SciPy の <c>spherical_kn</c> と同じ <c>kₙ(x) = √(π / (2x)) K_(n+1/2)(x)</c>）に従います。<c>√(2 / (πx)) K_(n+1/2)(x)</c> の定義とは <c>π / 2</c> 倍異なります。<c>x = 0</c> では <see cref="double.PositiveInfinity"/>、<c>x = +∞</c> では <c>0</c> を返します。</para>
+        /// <para>Follows the DLMF normalization <c>kₙ(x) = √(π / (2x)) K_(n+1/2)(x)</c>, which differs by a factor of <c>π / 2</c> from the <c>√(2 / (πx)) K_(n+1/2)(x)</c> convention. Returns <see cref="double.PositiveInfinity"/> at <c>x = 0</c> and <c>0</c> at <c>x = +∞</c>.</para>
+        /// <para>正規化は DLMF の定義 <c>kₙ(x) = √(π / (2x)) K_(n+1/2)(x)</c> に従います。<c>√(2 / (πx)) K_(n+1/2)(x)</c> の定義とは <c>π / 2</c> 倍異なります。<c>x = 0</c> では <see cref="double.PositiveInfinity"/>、<c>x = +∞</c> では <c>0</c> を返します。</para>
         /// </remarks>
         /// <seealso href="https://dlmf.nist.gov/10.47.E9"/>
         public static double ModifiedSphericalBesselK(int n, double x)

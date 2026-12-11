@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Tuna.Differentiation;
 using Tuna.Generators;
 using Tuna.LinearAlgebra;
 using DoubleVector = Tuna.LinearAlgebra.Vector<double>;
@@ -88,10 +89,83 @@ public class GeneratedOperationsTests
     }
 
     [Fact]
-    public void DerivativeMetadataDoesNotRequireTheDifferentiationAssembly()
+    public void DerivativeGeneratesNodeOverloadsWithTunaAlone()
     {
-        // スカラーメソッドに加え、ベクトルと行列それぞれに新規割り当てと destination を受け取るオーバーロードがある。
-        Assert.Equal(5, typeof(Activations).GetMethods().Count(m => m.Name == nameof(Activations.Softplus)));
+        // 自動微分は Tuna 本体にあるので、Tuna だけを参照するプロジェクトでも Derivative からノードを受け取るオーバーロードが生成される。
+        // スカラーメソッド、ベクトルと行列それぞれの新規割り当てと destination を受け取るオーバーロード、スカラー・ベクトル・行列のノードを受け取るオーバーロード
+        var softplus = typeof(Activations).GetMethods().Where(m => m.Name == nameof(Activations.Softplus)).ToArray();
+        Assert.Equal(8, softplus.Length);
+        Assert.Equal(3, softplus.Count(m => m.ReturnType.Namespace == "Tuna.Differentiation" && m.ReturnType.Assembly == typeof(XMath).Assembly));
+
+        var tape = new Tape();
+        var x = tape.Leaf(0.5);
+        var y = Activations.Softplus(x);
+        tape.Backward(y);
+        Assert.Equal(SoftplusOf(0.5), y.Value);
+        Assert.Equal(1 / (1 + Math.Exp(-0.5)), tape.GetGradient(x));
+
+        tape.Reset();
+        var v = tape.Leaf(new DoubleVector([-1, 2]));
+        tape.Backward(XMath.Sum(Activations.Softplus(v)));
+        Assert.Equal(new[] { 1 / (1 + Math.Exp(1)), 1 / (1 + Math.Exp(-2)) }, tape.GetGradient(v).ToArray());
+    }
+
+    [Fact]
+    public void DerivativeNodeOverloadsCompileAgainstTheTunaAssembly()
+    {
+        // 生成器は、Tuna アセンブリの Tuna.Differentiation.ScalarNode を見つけたときだけ自動微分のオーバーロードを生成する。
+        // 利用者のプロジェクトが Tuna だけを参照する構成で、Derivative と PartialDerivatives の両方からスカラー・ベクトル・行列のノード版が生成されることを固定する
+        const string source = """
+            using Tuna;
+            using Tuna.Differentiation;
+            using Tuna.LinearAlgebra;
+            public static partial class UserFunctions
+            {
+                [ElementwiseOperation(Derivative = nameof(SquareDerivative))]
+                public static double Square(double x) => x * x;
+                private static double SquareDerivative(double x, double result) => 2 * x;
+
+                [ElementwiseOperation(Over = ["x", "y"], PartialDerivatives = [nameof(ProductX), nameof(ProductY)])]
+                public static double Product(double x, double y) => x * y;
+                private static double ProductX(double x, double y, double result) => y;
+                private static double ProductY(double x, double y, double result) => x;
+            }
+            public static class Consumer
+            {
+                public static void Run()
+                {
+                    var tape = new Tape();
+                    ScalarNode s = UserFunctions.Square(tape.Leaf(3.0));
+                    ScalarNode p = UserFunctions.Product(s, tape.Leaf(2.0));
+                    VectorNode<double> v = UserFunctions.Product(tape.Leaf(new Vector<double>(2)), tape.Leaf(new Vector<double>(2)));
+                    MatrixNode<double> m = UserFunctions.Square(tape.Leaf(new Matrix<double>(2, 2)));
+                    tape.Backward(p);
+                }
+            }
+            """;
+        // Tuna.* のアセンブリは Tuna だけを参照する
+        var references = AppDomain.CurrentDomain.GetAssemblies()
+            .Where(a => !a.IsDynamic && a.Location.Length > 0 && !a.GetName().Name!.StartsWith("Tuna", StringComparison.Ordinal))
+            .Select(a => a.Location)
+            .Append(typeof(XMath).Assembly.Location)
+            .Distinct()
+            .Select(location => MetadataReference.CreateFromFile(location));
+        var compilation = CSharpCompilation.Create("User", [CSharpSyntaxTree.ParseText(source)], references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        CSharpGeneratorDriver.Create(new OperationsGenerator())
+            .RunGeneratorsAndUpdateCompilation(compilation, out var output, out ImmutableArray<Diagnostic> diagnostics);
+        Assert.Empty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
+        Assert.Empty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
+        Assert.Equal(["Tuna"], output.ReferencedAssemblyNames.Select(a => a.Name).Where(n => n.StartsWith("Tuna", StringComparison.Ordinal)));
+        Assert.Equal("Tuna", output.GetTypeByMetadataName("Tuna.Differentiation.ScalarNode")!.ContainingAssembly.Name);
+        var functions = output.GetTypeByMetadataName("UserFunctions")!;
+        foreach (string name in new[] { "Square", "Product" })
+        {
+            var returnTypes = functions.GetMembers(name).OfType<IMethodSymbol>().Select(m => m.ReturnType.Name).ToArray();
+            Assert.Contains("ScalarNode", returnTypes);
+            Assert.Contains("VectorNode", returnTypes);
+            Assert.Contains("MatrixNode", returnTypes);
+        }
     }
 
     [Fact]
@@ -302,6 +376,73 @@ public class GeneratedOperationsTests
         var files = output.SyntaxTrees.Select(t => Path.GetFileName(t.FilePath))
             .Where(name => name.StartsWith("global.CustomExtensions.Extension_Vector_", StringComparison.Ordinal)).ToArray();
         Assert.Equal(3, files.Length);
+        Assert.Equal(files.Length, files.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+    }
+
+    [Fact]
+    public void SameNamedClassesInDifferentNamespacesGetDistinctFiles()
+    {
+        // 1 つのアセンブリに名前空間だけが違う同名のクラスがあり（Tuna.SignalProcessing.XMathExtensions と Tuna.Differentiation.XMathExtensions など）、
+        // 同じ拡張ブロックの宣言で生成器の属性を使っても、生成ファイル名に名前空間が入るので AddSource は衝突しない（CS8785）
+        const string source = """
+            using Gradients;
+            using Signals;
+            using Tuna;
+            using Tuna.LinearAlgebra;
+            namespace Signals
+            {
+                public static partial class XMathExtensions
+                {
+                    extension(XMath)
+                    {
+                        [InferenceOverloads]
+                        public static Vector<T> Twice<T>(ReadOnlyVectorSpan<T> x) where T : unmanaged, System.Numerics.INumberBase<T> =>
+                            throw new System.NotImplementedException();
+                    }
+
+                    [ElementwiseOperation]
+                    public static double Half(double x) => x / 2;
+                }
+            }
+            namespace Gradients
+            {
+                public static partial class XMathExtensions
+                {
+                    extension(XMath)
+                    {
+                        [InferenceOverloads]
+                        public static Vector<T> Thrice<T>(ReadOnlyVectorSpan<T> x) where T : unmanaged, System.Numerics.INumberBase<T> =>
+                            throw new System.NotImplementedException();
+                    }
+
+                    [ElementwiseOperation]
+                    public static double Third(double x) => x / 3;
+                }
+            }
+            public static class Consumer
+            {
+                public static void Run()
+                {
+                    var x = new Vector<double>(3);
+                    var m = new Matrix<double>(2, 3);
+                    Vector<double> a = XMath.Twice(m.Row(0));
+                    Vector<double> b = XMath.Thrice(m.Row(0));
+                    Vector<double> c = Signals.XMathExtensions.Half(x);
+                    Vector<double> d = Gradients.XMathExtensions.Third(x);
+                }
+            }
+            """;
+        var (diagnostics, output) = RunGenerator(source);
+        Assert.Empty(diagnostics);
+        Assert.Empty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
+        string[] files = [.. output.SyntaxTrees.Select(t => Path.GetFileName(t.FilePath)).Where(name => name.EndsWith(".g.cs", StringComparison.Ordinal))];
+        foreach (string ns in new[] { "Signals", "Gradients" })
+        {
+            Assert.Contains(files, name => name.StartsWith($"{ns}.XMathExtensions.Extension_XMath_", StringComparison.Ordinal)
+                && name.EndsWith(".InferenceOverloads.g.cs", StringComparison.Ordinal));
+            Assert.Contains($"{ns}.XMathExtensions.ElementwiseOperation.g.cs", files);
+        }
+
         Assert.Equal(files.Length, files.Distinct(StringComparer.OrdinalIgnoreCase).Count());
     }
 

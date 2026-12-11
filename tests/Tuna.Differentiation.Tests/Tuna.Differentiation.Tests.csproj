@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- 逆モード自動微分 Tuna.Differentiation のテスト。コアのテストはこの拡張を参照しない。 -->
+  <!-- 逆モード自動微分（名前空間 Tuna.Differentiation）のテスト。 -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Tuna.Differentiation\Tuna.Differentiation.csproj" />
+    <ProjectReference Include="..\..\src\Tuna\Tuna.csproj" />
     <ProjectReference Include="..\..\src\Tuna.Generators\Tuna.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
   </ItemGroup>
 

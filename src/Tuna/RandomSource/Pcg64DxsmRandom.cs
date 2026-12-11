@@ -23,9 +23,9 @@ public readonly record struct Pcg64DxsmState(UInt128 State, UInt128 Increment, i
 /// </summary>
 /// <remarks>
 /// <para>Implements the PCG CM DXSM 128/64 algorithm with a period of <c>2¹²⁸</c>, applying the DXSM output permutation to the pre-update state (<see href="https://numpy.org/doc/stable/reference/random/bit_generators/pcg64dxsm.html">algorithm specification</see>).</para>
-/// <para>Seeding uses a library-specific SHA-256 expansion of the seed and stream ID, so numeric seeds produce different sequences from NumPy's <c>PCG64DXSM</c>. All public members are thread-safe via per-instance locking.</para>
+/// <para>Seeding uses a library-specific SHA-256 expansion of the seed and stream ID, so numeric seeds produce different sequences from other <c>PCG64DXSM</c> implementations. All public members are thread-safe via per-instance locking.</para>
 /// <para>周期 <c>2¹²⁸</c> の PCG CM DXSM 128/64 アルゴリズムを実装し、状態更新前の値に DXSM 出力変換を適用します（<see href="https://numpy.org/doc/stable/reference/random/bit_generators/pcg64dxsm.html">アルゴリズム仕様</see>）。</para>
-/// <para>シードとストリーム ID の展開には本ライブラリ固有の SHA-256 ベースの初期化を使用するため、同一の数値シードであっても NumPy の <c>PCG64DXSM</c> とは異なる乱数列になります。公開メンバーはすべてインスタンス単位のロックによりスレッドセーフです。</para>
+/// <para>シードとストリーム ID の展開には本ライブラリ固有の SHA-256 ベースの初期化を使用するため、同一の数値シードであっても他ライブラリの <c>PCG64DXSM</c> とは異なる乱数列になります。公開メンバーはすべてインスタンス単位のロックによりスレッドセーフです。</para>
 /// </remarks>
 public sealed class Pcg64DxsmRandom : RandomGenerator
 {

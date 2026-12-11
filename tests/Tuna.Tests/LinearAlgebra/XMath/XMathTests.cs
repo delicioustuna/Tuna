@@ -386,15 +386,34 @@ public class XMathTests
     [Fact]
     public void CoreReferencesNoExtension()
     {
-        // コアは拡張（FFT・ウェーブレット・畳み込みの Tuna.SignalProcessing、確率分布などの統計の Tuna.Statistics、
-        // 最適化の Tuna.Optimization、推論の Tuna.Probabilistic、数値積分の Tuna.Integration、自動微分の Tuna.Differentiation）を参照せず、それらの型も含まない。
-        // 畳み込みは拡張が XMath への静的拡張メンバーとして足すので、コアの XMath 自体には Convolve がない
+        // 公開パッケージ Tuna は単一アセンブリで、数値積分・信号処理・確率分布・最適化の共通型・勾配法・近接法・確率的勾配法・逆モード自動微分を含む。
+        // ほかの Tuna.* アセンブリを参照せず、公開を終えた旧パッケージの名前空間（推論、ニューラルネットワーク、大域的最適化、遺伝的アルゴリズム）の型も含まない
         Assert.DoesNotContain(typeof(XMath).Assembly.GetReferencedAssemblies(), a => a.Name!.StartsWith("Tuna", StringComparison.Ordinal));
-        Assert.DoesNotContain(typeof(XMath).GetMethods(), m => m.Name is "Convolve" or "Correlate" or "AutoCorrelate" or "ColumnAutoCorrelations");
-        // 拡張の型は拡張のアセンブリ名から始まる名前空間にあるので、コアにはその名前空間がない
-        string[] extensions = ["Tuna.SignalProcessing", "Tuna.Statistics", "Tuna.Optimization", "Tuna.Probabilistic", "Tuna.Integration", "Tuna.Differentiation"];
+        string[] extensions = ["Tuna.Probabilistic", "Tuna.NeuralNetwork", "Tuna.Optimization.Global", "Tuna.Optimization.Evolutionary"];
         Assert.DoesNotContain(typeof(XMath).Assembly.GetTypes(), t => t.Namespace is { } ns
             && extensions.Any(e => ns == e || ns.StartsWith(e + ".", StringComparison.Ordinal)));
-        Assert.DoesNotContain(typeof(XMath).Assembly.GetTypes(), t => t.Name is "Fourier" or "Wavelets" or "XMathExtensions");
+        // 公開型はすべて決めた名前空間のいずれかに属する
+        string[] namespaces = ["Tuna", "Tuna.LinearAlgebra", "Tuna.RandomSource", "Tuna.QuasiRandom", "Tuna.Integration", "Tuna.SignalProcessing",
+            "Tuna.Statistics.Distributions", "Tuna.Optimization", "Tuna.Optimization.Gradient", "Tuna.Optimization.Proximal",
+            "Tuna.Optimization.Stochastic", "Tuna.Differentiation"];
+        Assert.All(typeof(XMath).Assembly.GetExportedTypes(), t => Assert.Contains(t.Namespace, namespaces));
+        // 決めた名前空間のどれにも公開型がある（統合した名前空間が抜けていない）
+        Assert.All(namespaces, ns => Assert.Contains(typeof(XMath).Assembly.GetExportedTypes(), t => t.Namespace == ns));
+        // 畳み込みは名前空間 Tuna.SignalProcessing の静的拡張メンバーなので、XMath 自体には Convolve がない
+        Assert.DoesNotContain(typeof(XMath).GetMethods(), m => m.Name is "Convolve" or "Correlate" or "AutoCorrelate" or "ColumnAutoCorrelations");
+    }
+
+    [Fact]
+    public void CoreExposesInternalsOnlyToTests()
+    {
+        // 内部を公開する先は公開テストの Tuna.Differentiation.Tests だけ。開発用のビルドでだけ、Tuna を内部まで使う
+        // 非公開のアセンブリ Tuna.NeuralNetwork が加わる（公開ビルドでは加わらないので、ここでは両方の状態を許す）
+        string[] friends = typeof(XMath).Assembly.GetCustomAttributes(typeof(System.Runtime.CompilerServices.InternalsVisibleToAttribute), inherit: false)
+            .Cast<System.Runtime.CompilerServices.InternalsVisibleToAttribute>()
+            .Select(a => a.AssemblyName.Split(',')[0].Trim())
+            .ToArray();
+        string[] allowed = ["Tuna.Differentiation.Tests", "Tuna.NeuralNetwork"];
+        Assert.Contains("Tuna.Differentiation.Tests", friends);
+        Assert.All(friends, f => Assert.Contains(f, allowed));
     }
 }
