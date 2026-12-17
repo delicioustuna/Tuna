@@ -962,7 +962,7 @@ internal static partial class StridedKernels
     {
         RequireNotEmpty(x.Rows, nameof(x));
         RequireNotEmpty(x.Columns, nameof(x));
-        if (x.TryGetDense(out var data))
+        if (x.TryGetContiguousSpan(out var data))
         {
             int index = IndexOfExtremum<T, TOperator>(new ReadOnlyVectorSpan<T>(data));
             return (index % x.Rows, index / x.Rows);

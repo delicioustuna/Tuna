@@ -76,6 +76,39 @@ Matrix<double> kept = A[0..2, ..].ToMatrix();
 
 ビューは `ref struct` のためフィールドや非同期メソッドをまたいで保持できませんが、そのまま `XMath` の引数や演算子に渡せます。
 
+## コレクション・外部メモリとの受け渡し
+
+`List<T>` や LINQ の結果からは静的ファクトリで作成します。行列とテンソルでは要素の並び順をメソッド名で明示します。
+
+```csharp
+var v = Vector<double>.FromEnumerable(samples);                       // List<double> などからコピー
+var M = Matrix<double>.FromRowMajor(2, 3, values.Select(x => x * 2)); // 行優先に列挙される要素から作成
+var B = Tensor<double>.FromMatrices(matrixList);                      // 同じ形状の行列を第 3 軸に並べる
+```
+
+ベクトルとベクトルビューは `foreach` でアロケーションなしに列挙できます。行列は走査順を明示するため要素を直接は列挙せず、`ColumnVectors` / `RowVectors` で列または行のビューを列挙します。コンテナは `IEnumerable<T>` を実装しないので、総和や最大値には LINQ ではなく `XMath.Sum` などを使います。
+
+```csharp
+foreach (ref double x in v)
+{
+    x = Math.Max(x, 0); // ref で受けると要素を書き換えられる
+}
+
+foreach (VectorSpan<double> column in X.ColumnVectors)
+{
+    XMath.InPlace.Divide(column, XMath.Norm(column)); // 各列（データ点）を正規化
+}
+```
+
+ネイティブコードや GPU へ渡すときは、`TryGetContiguousSpan` でビューがコピーなしの連続領域（ベクトルはストライド 1、行列・テンソルは列優先で隙間なし、および空のビュー）として扱えるかを確認します。転置・部分スライス・ブロードキャストなどで `false` になる場合は、`ToMatrix()` 等で明示的に詰めてコピーしてください。
+
+```csharp
+if (!view.TryGetContiguousSpan(out ReadOnlySpan<double> span))
+{
+    span = view.ToMatrix().AsSpan(); // 連続でないビューは詰めてコピーする
+}
+```
+
 ## 演算子と複合代入
 
 標準の算術演算子は新しいコンテナを返します。ビューをそのまま式に混ぜて書くことができます。

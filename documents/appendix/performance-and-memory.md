@@ -26,6 +26,7 @@ for (int iter = 0; iter < 10_000; iter++)
 
 - `A.T`（転置）、`A[r0..r1, c0..c1]`（部分行列）、`A.Column(j)` / `A.Row(i)` / `A.Diagonal()`、`v.Broadcast(cols)`、`v.BroadcastRows(rows)` はすべて `readonly ref struct` のビューを返し、**ヒープ割り当て・データコピーを行いません**。
 - `XMath.Multiply(A.T, B, C)` のように転置ビューを渡すと、内部の GEMM カーネルが転置フラグとして直接処理するため、転置行列の実体化は不要です。
+- ネイティブコードや GPU へ渡す場合は、`TryGetContiguousSpan` で列優先に隙間なく並ぶビューの要素をコピーなしの `Span<T>` として取り出せます。
 - **列優先の局所性**: `Matrix<T>` は列優先（column-major）です。`A.Column(j)` はメモリ上で連続（ストライド 1）になり SIMD 最適化が最大限に効きます。一方 `A.Row(i)` はストライド `Rows` になります。頻繁に走査する軸を列側に配置（1 列 = 1 点）するとキャッシュ効率が上がります。
 
 ## 3. 行列分解オブジェクトの再利用（`Recompute`）

@@ -6,7 +6,7 @@ namespace Tuna.Optimization.Proximal;
 /// Represents the identically zero function, whose proximal operator is the identity mapping.
 /// <para>恒等的に 0 を返す関数を表します（近接写像は恒等写像です）。ADMM で一方の項が存在しない場合などに使用します。</para>
 /// </summary>
-public sealed class ZeroFunction : IProximalOperator
+public sealed class ZeroFunction : IProximalOperator, ISeparableSubdifferential
 {
     /// <inheritdoc/>
     public void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)
@@ -17,6 +17,17 @@ public sealed class ZeroFunction : IProximalOperator
 
     /// <inheritdoc/>
     public double Evaluate(ReadOnlyVectorSpan<double> x) => 0;
+
+    double ISeparableSubdifferential.StationarityResidual(ReadOnlySpan<double> x, ReadOnlySpan<double> gradient)
+    {
+        double residual = 0;
+        foreach (double g in gradient)
+        {
+            residual = Math.Max(residual, Math.Abs(g));
+        }
+
+        return residual;
+    }
 }
 
 /// <summary>
@@ -27,7 +38,7 @@ public sealed class ZeroFunction : IProximalOperator
 /// <para>Its proximal operator is componentwise soft thresholding <c>sign(v) max(|v| − tλwᵢ, 0)</c>.</para>
 /// <para>近接写像は成分ごとの軟判定しきい値処理 <c>sign(v) max(|v| − tλwᵢ, 0)</c> です。</para>
 /// </remarks>
-public sealed class L1Penalty : IProximalOperator
+public sealed class L1Penalty : IProximalOperator, ISeparableSubdifferential
 {
     private readonly double lambda;
     private readonly double[]? weights;
@@ -105,6 +116,18 @@ public sealed class L1Penalty : IProximalOperator
 
         return lambda * sum;
     }
+
+    double ISeparableSubdifferential.StationarityResidual(ReadOnlySpan<double> x, ReadOnlySpan<double> gradient)
+    {
+        double residual = 0;
+        for (int i = 0; i < x.Length; i++)
+        {
+            double slope = weights is null ? lambda : lambda * weights[i];
+            residual = Math.Max(residual, Subdifferentials.Symmetric(x[i], gradient[i], slope, slope));
+        }
+
+        return residual;
+    }
 }
 
 /// <summary>
@@ -115,7 +138,7 @@ public sealed class L1Penalty : IProximalOperator
 /// <para>Its proximal operator applies soft thresholding with threshold <c>tλ₁</c> scaled by <c>1 / (1 + tλ₂)</c>.</para>
 /// <para>近接写像は、しきい値 <c>tλ₁</c> の軟判定しきい値処理に係数 <c>1 / (1 + tλ₂)</c> を掛けたものです。</para>
 /// </remarks>
-public sealed class ElasticNetPenalty : IProximalOperator
+public sealed class ElasticNetPenalty : IProximalOperator, ISeparableSubdifferential
 {
     /// <summary>
     /// Initializes an elastic net penalty with the specified L1 and squared-L2 coefficients.
@@ -156,6 +179,17 @@ public sealed class ElasticNetPenalty : IProximalOperator
     {
         double norm = ProximalKernels.Norm2(x);
         return L1 * ProximalKernels.SumAbs(x) + 0.5 * L2 * norm * norm;
+    }
+
+    double ISeparableSubdifferential.StationarityResidual(ReadOnlySpan<double> x, ReadOnlySpan<double> gradient)
+    {
+        double residual = 0;
+        for (int i = 0; i < x.Length; i++)
+        {
+            residual = Math.Max(residual, Subdifferentials.Symmetric(x[i], gradient[i] + L2 * x[i], L1, L1));
+        }
+
+        return residual;
     }
 }
 
@@ -284,10 +318,7 @@ internal static class ProximalChecks
 
     public static void Check(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination, int dimension = -1)
     {
-        if (!(step > 0))
-        {
-            throw new ArgumentOutOfRangeException(nameof(step), "The step must be positive.");
-        }
+        Positive(step, nameof(step));
 
         if (destination.Length != v.Length)
         {
@@ -310,6 +341,14 @@ internal static class ProximalChecks
         if (!(value >= 0 && double.IsFinite(value)))
         {
             throw new ArgumentOutOfRangeException(name, "The value must be non-negative and finite.");
+        }
+    }
+
+    public static void Positive(double value, string name)
+    {
+        if (!(value > 0 && double.IsFinite(value)))
+        {
+            throw new ArgumentOutOfRangeException(name, "The value must be positive and finite.");
         }
     }
 

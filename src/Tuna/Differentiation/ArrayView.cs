@@ -50,6 +50,49 @@ internal readonly struct ArrayView(int slot, int rowStart, int columnStart, int 
 
     public ArrayView Repeat(int count, bool asRows) => Repeat(RowStart, RowCount, count, asRows);
 
+    // Vector views of a logical row, column, or main diagonal, valid when the elements are consecutive in storage
+    // (storageRows is the row count of the slot). A line through a one-row slot extends past the stored rows and is addressed
+    // by its offset alone; empty lines are always valid because empty views are clamped to offset 0.
+    public bool TryRow(int row, int storageRows, out ArrayView line)
+    {
+        if (Broadcast)
+        {
+            // Every logical row of a row-broadcast view is the source vector.
+            line = Line(RowStart, ColumnStart, RowCount);
+            return Transposed;
+        }
+
+        line = Transposed ? Line(RowStart, ColumnStart + row, RowCount) : Line(RowStart + row, ColumnStart, ColumnCount);
+        return Transposed || line.RowCount <= 1 || storageRows == 1;
+    }
+
+    public bool TryColumn(int column, int storageRows, out ArrayView line)
+    {
+        if (Broadcast)
+        {
+            line = Line(RowStart, ColumnStart, RowCount);
+            return !Transposed;
+        }
+
+        line = Transposed ? Line(RowStart + column, ColumnStart, ColumnCount) : Line(RowStart, ColumnStart + column, RowCount);
+        return !Transposed || line.RowCount <= 1 || storageRows == 1;
+    }
+
+    public bool TryDiagonal(out ArrayView line)
+    {
+        // Element (k, k) of a broadcast view is element k of the source vector in either orientation.
+        line = Line(RowStart, ColumnStart, Math.Min(Rows, Columns));
+        return Broadcast || line.RowCount <= 1;
+    }
+
+    public ArrayView Element(int row, int column)
+    {
+        ArrayView element = Slice(row..(row + 1), column..(column + 1));
+        return Line(element.RowStart, element.ColumnStart, 1);
+    }
+
+    private ArrayView Line(int rowStart, int columnStart, int length) => new(Slot, rowStart, columnStart, length, 1, false);
+
     private ArrayView Repeat(int start, int length, int count, bool asRows) => new(Slot, start, ColumnStart, length, count, asRows, count > 1);
 }
 
@@ -116,6 +159,10 @@ internal enum ArrayOperation : byte
 
     SumOfSquares,
     Mean,
+    Norm,
+    Norm1,
+    Variance,
+    StandardDeviation,
     LogSumExp,
 
     ColumnSums,
@@ -126,6 +173,12 @@ internal enum ArrayOperation : byte
     RowMeans,
     ColumnLogSumExp,
     RowLogSumExp,
+    ColumnNorms,
+    RowNorms,
+    ColumnVariances,
+    RowVariances,
+    ColumnStandardDeviations,
+    RowStandardDeviations,
 
     ColumnSoftmax,
     RowSoftmax,
@@ -170,8 +223,16 @@ internal enum ArrayOperation : byte
     PointwiseVector,
 }
 
+internal static class ArrayOperations
+{
+    public static bool ReducesColumns(ArrayOperation operation) => operation is ArrayOperation.ColumnSums or ArrayOperation.ColumnSumsOfSquares
+        or ArrayOperation.ColumnMeans or ArrayOperation.ColumnLogSumExp or ArrayOperation.ColumnNorms or ArrayOperation.ColumnVariances
+        or ArrayOperation.ColumnStandardDeviations;
+}
+
 // Position is the scalar nodeCount when recorded; backward processes this record before scalar node Position - 1.
-// Scalar holds the unrounded parameter (e.g. a scalar operand, activation parameter, or retained SVD rank). ScalarInput holds either
+// Scalar holds the unrounded parameter (e.g. a scalar operand, activation parameter, retained SVD rank, stored Euclidean norm, or
+// degrees-of-freedom correction). ScalarInput holds either
 // a scalar node index (-1 if constant), a cached forward slot (losses) or a decomposition or user-operation index.
 internal struct ArrayRecord
 {

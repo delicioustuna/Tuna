@@ -175,7 +175,7 @@ internal static partial class StridedKernels
         }
 
         // 列優先で連続な入力は、要素ごとの写しを通さずにまとめて写す（Compute が配列を写すのと同じ速さにする）
-        if (a.TryGetDense(out var dense))
+        if (a.TryGetContiguousSpan(out var dense))
         {
             dense.CopyTo(storage);
             return;

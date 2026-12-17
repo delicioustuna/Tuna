@@ -177,4 +177,71 @@ public readonly struct TensorNode<TElement> where TElement : unmanaged, IFloatin
     /// <exception cref="OverflowException">The output element count or flattened column count exceeds <see cref="int.MaxValue"/>. / 出力の要素数またはフラットな列数が <see cref="int.MaxValue"/> を超える場合。</exception>
     /// <exception cref="InvalidOperationException">An input is stale, inputs belong to different tapes, or recording requires a reset. / 入力が古い世代、別のテープに属する、または記録にリセットが必要な場合。</exception>
     public static TensorNode<TElement> operator *(TensorNode<TElement> a, TensorNode<TElement> b) => XMath.Multiply(a, b);
+
+    /// <summary>
+    /// Computes the elementwise sum <c>x + y</c>.
+    /// <para>要素ごとの和 <c>x + y</c> を計算します。</para>
+    /// </summary>
+    /// <param name="x">The left operand. / 左辺。</param>
+    /// <param name="y">The right operand. / 右辺。</param>
+    /// <returns>The elementwise sum. / 要素ごとの和。</returns>
+    /// <exception cref="ArgumentException">The shapes of <paramref name="x"/> and <paramref name="y"/> differ. / 形状が一致しない場合。</exception>
+    /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is uninitialized or stale, the nodes belong to different tapes, or recording requires a reset. / ノードが未初期化または古い世代の場合、異なるテープに属する場合、または記録にリセットが必要な場合。</exception>
+    public static TensorNode<TElement> operator +(TensorNode<TElement> x, TensorNode<TElement> y) => XMath.Add(x, y);
+
+    /// <summary>
+    /// Computes the elementwise difference <c>x - y</c>.
+    /// <para>要素ごとの差 <c>x - y</c> を計算します。</para>
+    /// </summary>
+    /// <param name="x">The left operand. / 左辺。</param>
+    /// <param name="y">The right operand. / 右辺。</param>
+    /// <returns>The elementwise difference. / 要素ごとの差。</returns>
+    /// <exception cref="ArgumentException">The shapes of <paramref name="x"/> and <paramref name="y"/> differ. / 形状が一致しない場合。</exception>
+    /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is uninitialized or stale, the nodes belong to different tapes, or recording requires a reset. / ノードが未初期化または古い世代の場合、異なるテープに属する場合、または記録にリセットが必要な場合。</exception>
+    public static TensorNode<TElement> operator -(TensorNode<TElement> x, TensorNode<TElement> y) => XMath.Subtract(x, y);
+
+    /// <summary>
+    /// Negates each element of <paramref name="x"/>.
+    /// <para><paramref name="x"/> の各要素の符号を反転します。</para>
+    /// </summary>
+    /// <param name="x">The input tensor node. / 入力テンソルノード。</param>
+    /// <returns>The negated tensor <c>-x</c>. / 符号反転したテンソル <c>-x</c>。</returns>
+    /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+    /// <exception cref="InvalidOperationException">The node is uninitialized or stale, or recording requires a reset. / ノードが未初期化または古い世代の場合、または記録にリセットが必要な場合。</exception>
+    public static TensorNode<TElement> operator -(TensorNode<TElement> x) => XMath.Negate(x);
+
+    /// <summary>
+    /// Multiplies each element of a tensor by a scalar (<c>x * s</c>).
+    /// <para>テンソルの各要素にスカラーを掛けます（<c>x * s</c>）。</para>
+    /// </summary>
+    /// <param name="x">The tensor operand. / テンソルの被演算子。</param>
+    /// <param name="s">The scalar operand. / スカラーの被演算子。</param>
+    /// <returns>The scaled tensor <c>x * s</c>. / スカラー倍したテンソル <c>x * s</c>。</returns>
+    /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is uninitialized or stale, the nodes belong to different tapes, or recording requires a reset. / ノードが未初期化または古い世代の場合、異なるテープに属する場合、または記録にリセットが必要な場合。</exception>
+    public static TensorNode<TElement> operator *(TensorNode<TElement> x, ScalarNode s) => XMath.Multiply(x, s);
+
+    /// <summary>
+    /// Multiplies a scalar by each element of a tensor (<c>s * x</c>).
+    /// <para>スカラーをテンソルの各要素に掛けます（<c>s * x</c>）。</para>
+    /// </summary>
+    /// <param name="s">The scalar operand. / スカラーの被演算子。</param>
+    /// <param name="x">The tensor operand. / テンソルの被演算子。</param>
+    /// <returns>The scaled tensor <c>s * x</c>. / スカラー倍したテンソル <c>s * x</c>。</returns>
+    /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is uninitialized or stale, the nodes belong to different tapes, or recording requires a reset. / ノードが未初期化または古い世代の場合、異なるテープに属する場合、または記録にリセットが必要な場合。</exception>
+    public static TensorNode<TElement> operator *(ScalarNode s, TensorNode<TElement> x) => XMath.Multiply(x, s);
+
+    /// <summary>
+    /// Divides each element of a tensor by a scalar (<c>x / s</c>).
+    /// <para>テンソルの各要素をスカラーで割ります（<c>x / s</c>）。</para>
+    /// </summary>
+    /// <param name="x">The tensor dividend. / 被除数のテンソル。</param>
+    /// <param name="s">The scalar divisor. / 除数のスカラー。</param>
+    /// <returns>The scaled tensor <c>x / s</c>. / スカラーで割ったテンソル <c>x / s</c>。</returns>
+    /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+    /// <exception cref="InvalidOperationException">A node is uninitialized or stale, the nodes belong to different tapes, or recording requires a reset. / ノードが未初期化または古い世代の場合、異なるテープに属する場合、または記録にリセットが必要な場合。</exception>
+    public static TensorNode<TElement> operator /(TensorNode<TElement> x, ScalarNode s) => XMath.Divide(x, s);
 }

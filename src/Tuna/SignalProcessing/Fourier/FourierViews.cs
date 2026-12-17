@@ -45,7 +45,7 @@ internal static class FourierViews
             return;
         }
 
-        if (x.TryGetDense(out var xs) && destination.TryGetDense(out var ds))
+        if (x.TryGetContiguousSpan(out var xs) && destination.TryGetContiguousSpan(out var ds))
         {
             Complex[] work = Rent(plan.WorkLength(rows));
             plan.Execute<TD>(ref MemoryMarshal.GetReference(Writable(xs)), ref MemoryMarshal.GetReference(ds), work, rows);
@@ -133,7 +133,7 @@ internal static class FourierViews
             return;
         }
 
-        if (x.TryGetDense(out var xs) && destination.TryGetDense(out var ds))
+        if (x.TryGetContiguousSpan(out var xs) && destination.TryGetContiguousSpan(out var ds))
         {
             Complex[] work = Rent(plan.ForwardWorkLength(rows));
             plan.ForwardCore(ref MemoryMarshal.GetReference(Writable(xs)), ref MemoryMarshal.GetReference(ds), work, rows);
@@ -226,7 +226,7 @@ internal static class FourierViews
             return;
         }
 
-        if (x.TryGetDense(out var xs) && destination.TryGetDense(out var ds))
+        if (x.TryGetContiguousSpan(out var xs) && destination.TryGetContiguousSpan(out var ds))
         {
             Complex[] work = Rent(plan.InverseWorkLength(rows));
             plan.InverseCore(ref MemoryMarshal.GetReference(Writable(xs)), ref MemoryMarshal.GetReference(ds), work, rows);

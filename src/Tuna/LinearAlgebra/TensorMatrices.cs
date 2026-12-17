@@ -59,14 +59,34 @@ public readonly ref struct ReadOnlyTensorMatrices<TElement> where TElement : unm
         /// Gets the matrix slice at the current position of the enumerator.
         /// <para>列挙子の現在位置にある行列スライスを取得します。</para>
         /// </summary>
-        public readonly ReadOnlyMatrixSpan<TElement> Current => tensor.Matrix(index);
+        /// <exception cref="InvalidOperationException">The enumerator is positioned before the first matrix or after the last matrix. / 列挙子が最初の行列の前、または最後の行列の後にある場合。</exception>
+        public readonly ReadOnlyMatrixSpan<TElement> Current
+        {
+            get
+            {
+                if ((uint)index >= (uint)tensor.MatrixCount)
+                {
+                    DenseStorage.ThrowEnumerationNotInProgress();
+                }
+
+                return tensor.Matrix(index);
+            }
+        }
 
         /// <summary>
         /// Advances the enumerator to the next matrix slice.
         /// <para>列挙子を次の行列スライスへ進めます。</para>
         /// </summary>
         /// <returns><see langword="true"/> if the enumerator successfully advanced to the next matrix; <see langword="false"/> if the enumerator has passed the end. / 次の行列へ進めた場合は <see langword="true"/>、末尾に達した場合は <see langword="false"/>。</returns>
-        public bool MoveNext() => ++index < tensor.MatrixCount;
+        public bool MoveNext()
+        {
+            if (index < tensor.MatrixCount)
+            {
+                index++;
+            }
+
+            return index < tensor.MatrixCount;
+        }
     }
 }
 
@@ -142,13 +162,33 @@ public readonly ref struct TensorMatrices<TElement> where TElement : unmanaged, 
         /// Gets the matrix slice at the current position of the enumerator.
         /// <para>列挙子の現在位置にある行列スライスを取得します。</para>
         /// </summary>
-        public readonly MatrixSpan<TElement> Current => MatrixSpan<TElement>.Writable(tensor.Matrix(index));
+        /// <exception cref="InvalidOperationException">The enumerator is positioned before the first matrix or after the last matrix. / 列挙子が最初の行列の前、または最後の行列の後にある場合。</exception>
+        public readonly MatrixSpan<TElement> Current
+        {
+            get
+            {
+                if ((uint)index >= (uint)tensor.MatrixCount)
+                {
+                    DenseStorage.ThrowEnumerationNotInProgress();
+                }
+
+                return MatrixSpan<TElement>.Writable(tensor.Matrix(index));
+            }
+        }
 
         /// <summary>
         /// Advances the enumerator to the next matrix slice.
         /// <para>列挙子を次の行列スライスへ進めます。</para>
         /// </summary>
         /// <returns><see langword="true"/> if the enumerator successfully advanced to the next matrix; <see langword="false"/> if the enumerator has passed the end. / 次の行列へ進めた場合は <see langword="true"/>、末尾に達した場合は <see langword="false"/>。</returns>
-        public bool MoveNext() => ++index < tensor.MatrixCount;
+        public bool MoveNext()
+        {
+            if (index < tensor.MatrixCount)
+            {
+                index++;
+            }
+
+            return index < tensor.MatrixCount;
+        }
     }
 }

@@ -160,6 +160,44 @@ public static partial class XMath
             return DoubleDoubleAdd(normalization, power);
         }
 
+        // x = e^logX < MinNormal での ln Iₓ(a, b)（v = bx は呼び出し側が x を経由せずに求めた値）。
+        // (1 - t)^(b-1) = e^(-bt)(1 + O(x + bx²)) から Iₓ(a, b) = K P(a, v)（K = Γ(a + b)/(Γ(b) bᵃ)）が相対誤差 ε 未満で成り立つ。
+        // v < ε では P(a, v) ≈ vᵃ/Γ(a + 1) との差が ε 未満なので、K を経由しない先頭項を使う。
+        internal static double LogRegularizedIncompleteBetaBelowMinNormal(double a, double b, double logX, double v)
+        {
+            if (!(v >= MachineEpsilon))
+            {
+                return LogRegularizedIncompleteBetaLeadingTerm(a, b, logX);
+            }
+
+            double logP = LogRegularizedGammaP(a, v);
+            return double.IsNegativeInfinity(logP) ? logP : LogLargeGammaShiftRatio(b, a).Value + logP;
+        }
+
+        // ln K = ln(Γ(b + a)/(Γ(b) bᵃ)) と (∂/∂a, ∂/∂b)（b > 2⁹⁷⁰）。a ≤ 2⁻²⁶b では漸近展開の 2 項
+        // a(a - 1)/(2b) - a(a - 1)(2a - 1)/(12b²) で相対誤差は ε 未満。それ以外はスターリングの公式の差で、
+        // ∂/∂a = ψ(a + b) - ln b と ∂/∂b = ψ(a + b) - ψ(b) - a/b からは 1/b 程度の項を省く。
+        internal static (double Value, double A, double B) LogLargeGammaShiftRatio(double b, double a)
+        {
+            double u = a / b;
+            if (u <= 1.4901161193847656e-8)
+            {
+                double half = 0.5 * u * (a - 1);
+                double correction = (u - 0.5 / b) / 3;
+                return (half * (1 - correction), (a - 0.5 - 0.5 * (u * (a - 1) + 1 / (6 * b))) / b, -half / b * (1 - 2 * correction));
+            }
+
+            double log1pU = Log1p(u);
+            return ((b - 0.5) * log1pU + a * (log1pU - 1) + StirlingCorrection(a + b) - StirlingCorrection(b), log1pU, log1pU - u);
+        }
+
+        // x < MinNormal の極裾の先頭項 ln Iₓ(a, b) ≈ a ln x - ln(a B(a, b))。0 < a ≤ min(1, b) では ln(a B(a, b)) = O(a) を
+        // ln Γ(1 + a) - (ln Γ(a + b) - ln Γ(b)) から求め、ln a + ln B(a, b) の打ち消しで残る絶対誤差 ε|ln a| を避ける。
+        internal static double LogRegularizedIncompleteBetaLeadingTerm(double a, double b, double logX) =>
+            a is > 0 and <= 1 && a <= b
+                ? a * logX - (LogGammaShift(1, a) - LogGammaShift(b, a))
+                : a * logX - Math.Log(a) - LogBeta(a, b);
+
         // ln(xᵃ yᵇ / B(a, b))（y は 1 - x を倍精度に丸めた値）。
         // BetaPrefix と同様に大きな項を解析的に打ち消して対数のまま評価し、x < 1/2 での y の丸め誤差を x から補正する
         internal static double LogBetaPrefix(double a, double b, double x, double y)

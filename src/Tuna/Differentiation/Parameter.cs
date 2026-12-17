@@ -253,6 +253,46 @@ public sealed class ParameterSet<T> : IReadOnlyList<Parameter<T>> where T : unma
     }
 
     /// <summary>
+    /// Copies the values of all parameters into a flat vector.
+    /// <para>すべてのパラメーターの値をフラットなベクトルへコピーします。</para>
+    /// </summary>
+    /// <param name="destination">The destination vector, whose length must equal <see cref="Length"/>. / コピー先のベクトル。長さは <see cref="Length"/> と等しい必要があります。</param>
+    /// <remarks>
+    /// <para>Parameters are laid out in set order, each in the column-major order of <see cref="Parameter{T}.Value"/>. The same layout is used by <see cref="CopyValuesFrom(ReadOnlyVectorSpan{T})"/>, <see cref="CopyGradientsTo(VectorSpan{T})"/>, and <see cref="CopyGradientsFrom(ReadOnlyVectorSpan{T})"/>, so the flat vector can be passed to solvers that take <see cref="VectorSpan{T}"/> and the result written back.</para>
+    /// <para>パラメーターは集合内の順に並び、各パラメーターの中は <see cref="Parameter{T}.Value"/> と同じ列優先の順になります。<see cref="CopyValuesFrom(ReadOnlyVectorSpan{T})"/>、<see cref="CopyGradientsTo(VectorSpan{T})"/>、<see cref="CopyGradientsFrom(ReadOnlyVectorSpan{T})"/> も同じ並びを使うため、<see cref="VectorSpan{T}"/> を受け取るソルバーへフラットなベクトルを渡し、結果を書き戻せます。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentException">The length of <paramref name="destination"/> differs from <see cref="Length"/>, or <paramref name="destination"/> partially overlaps a parameter buffer. / <paramref name="destination"/> の長さが <see cref="Length"/> と異なる場合、またはパラメーターのバッファと部分的に重なる場合。</exception>
+    /// <exception cref="InvalidOperationException"><see cref="Length"/> exceeds <see cref="int.MaxValue"/>. / <see cref="Length"/> が <see cref="int.MaxValue"/> を超える場合。</exception>
+    public void CopyValuesTo(VectorSpan<T> destination) => CopyTo(destination, gradients: false);
+
+    /// <summary>
+    /// Overwrites the values of all parameters from a flat vector.
+    /// <para>フラットなベクトルからすべてのパラメーターの値を上書きします。</para>
+    /// </summary>
+    /// <param name="source">The source vector in the layout of <see cref="CopyValuesTo(VectorSpan{T})"/>, whose length must equal <see cref="Length"/>. / <see cref="CopyValuesTo(VectorSpan{T})"/> と同じ並びのコピー元ベクトル。長さは <see cref="Length"/> と等しい必要があります。</param>
+    /// <exception cref="ArgumentException">The length of <paramref name="source"/> differs from <see cref="Length"/>, or <paramref name="source"/> partially overlaps a parameter buffer. / <paramref name="source"/> の長さが <see cref="Length"/> と異なる場合、またはパラメーターのバッファと部分的に重なる場合。</exception>
+    /// <exception cref="InvalidOperationException"><see cref="Length"/> exceeds <see cref="int.MaxValue"/>. / <see cref="Length"/> が <see cref="int.MaxValue"/> を超える場合。</exception>
+    public void CopyValuesFrom(ReadOnlyVectorSpan<T> source) => CopyFrom(source, gradients: false);
+
+    /// <summary>
+    /// Copies the gradients of all parameters into a flat vector.
+    /// <para>すべてのパラメーターの勾配をフラットなベクトルへコピーします。</para>
+    /// </summary>
+    /// <param name="destination">The destination vector in the layout of <see cref="CopyValuesTo(VectorSpan{T})"/>, whose length must equal <see cref="Length"/>. / <see cref="CopyValuesTo(VectorSpan{T})"/> と同じ並びのコピー先ベクトル。長さは <see cref="Length"/> と等しい必要があります。</param>
+    /// <exception cref="ArgumentException">The length of <paramref name="destination"/> differs from <see cref="Length"/>, or <paramref name="destination"/> partially overlaps a parameter buffer. / <paramref name="destination"/> の長さが <see cref="Length"/> と異なる場合、またはパラメーターのバッファと部分的に重なる場合。</exception>
+    /// <exception cref="InvalidOperationException"><see cref="Length"/> exceeds <see cref="int.MaxValue"/>. / <see cref="Length"/> が <see cref="int.MaxValue"/> を超える場合。</exception>
+    public void CopyGradientsTo(VectorSpan<T> destination) => CopyTo(destination, gradients: true);
+
+    /// <summary>
+    /// Overwrites the gradients of all parameters from a flat vector.
+    /// <para>フラットなベクトルからすべてのパラメーターの勾配を上書きします。</para>
+    /// </summary>
+    /// <param name="source">The source vector in the layout of <see cref="CopyValuesTo(VectorSpan{T})"/>, whose length must equal <see cref="Length"/>. / <see cref="CopyValuesTo(VectorSpan{T})"/> と同じ並びのコピー元ベクトル。長さは <see cref="Length"/> と等しい必要があります。</param>
+    /// <exception cref="ArgumentException">The length of <paramref name="source"/> differs from <see cref="Length"/>, or <paramref name="source"/> partially overlaps a parameter buffer. / <paramref name="source"/> の長さが <see cref="Length"/> と異なる場合、またはパラメーターのバッファと部分的に重なる場合。</exception>
+    /// <exception cref="InvalidOperationException"><see cref="Length"/> exceeds <see cref="int.MaxValue"/>. / <see cref="Length"/> が <see cref="int.MaxValue"/> を超える場合。</exception>
+    public void CopyGradientsFrom(ReadOnlyVectorSpan<T> source) => CopyFrom(source, gradients: true);
+
+    /// <summary>
     /// Returns an enumerator that iterates through the parameters in order.
     /// <para>パラメーターを順に反復処理する列挙子を返します。</para>
     /// </summary>
@@ -260,6 +300,43 @@ public sealed class ParameterSet<T> : IReadOnlyList<Parameter<T>> where T : unma
     public IEnumerator<Parameter<T>> GetEnumerator() => ((IEnumerable<Parameter<T>>)parameters).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private void CopyTo(VectorSpan<T> destination, bool gradients)
+    {
+        RequireFlatLength(destination.Length, nameof(destination));
+        int offset = 0;
+        foreach (var parameter in parameters)
+        {
+            T[] values = gradients ? parameter.GradientArray : parameter.ValueArray;
+            new ReadOnlyVectorSpan<T>(values).CopyTo(destination[offset..(offset + values.Length)]);
+            offset += values.Length;
+        }
+    }
+
+    private void CopyFrom(ReadOnlyVectorSpan<T> source, bool gradients)
+    {
+        RequireFlatLength(source.Length, nameof(source));
+        int offset = 0;
+        foreach (var parameter in parameters)
+        {
+            T[] values = gradients ? parameter.GradientArray : parameter.ValueArray;
+            source[offset..(offset + values.Length)].CopyTo(new VectorSpan<T>(values));
+            offset += values.Length;
+        }
+    }
+
+    private void RequireFlatLength(int length, string parameterName)
+    {
+        if (Length > int.MaxValue)
+        {
+            throw new InvalidOperationException("The total parameter length exceeds the maximum vector length.");
+        }
+
+        if (length != Length)
+        {
+            throw new ArgumentException("The vector length must equal the total parameter length.", parameterName);
+        }
+    }
 }
 
 internal static class TapeElementTypes

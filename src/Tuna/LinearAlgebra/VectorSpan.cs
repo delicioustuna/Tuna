@@ -190,6 +190,35 @@ public readonly ref struct ReadOnlyVectorSpan<T> where T : unmanaged, INumberBas
         return result;
     }
 
+    /// <summary>
+    /// Attempts to get the elements of this view as a single contiguous <see cref="ReadOnlySpan{T}"/> without copying.
+    /// <para>このビューの要素を、コピーせずに 1 つの連続した <see cref="ReadOnlySpan{T}"/> として取得することを試みます。</para>
+    /// </summary>
+    /// <param name="span">When this method returns <see langword="true"/>, a span of length <see cref="Length"/> whose element <c>i</c> is element <c>i</c> of this view (empty for an empty view); otherwise, <see langword="default"/>. / <see langword="true"/> を返す場合は、要素 <c>i</c> がこのビューの要素 <c>i</c> に対応する長さ <see cref="Length"/> のスパン（空のビューでは空のスパン）。それ以外の場合は <see langword="default"/>。</param>
+    /// <returns><see langword="true"/> if <see cref="Length"/> is at most 1 or the stride is 1; otherwise, <see langword="false"/>. / <see cref="Length"/> が 1 以下、またはストライドが 1 の場合は <see langword="true"/>、それ以外の場合は <see langword="false"/>。</returns>
+    /// <remarks>
+    /// <para>Unlike <see cref="Data"/>, which also covers the elements skipped by the stride, the span contains only the elements of this view, so it can be handed to native code or GPU transfers that require contiguous memory. For a strided view, copy the elements with <see cref="ToVector"/> or <see cref="CopyTo(VectorSpan{T})"/>.</para>
+    /// <para>ストライド間のビュー外要素も含む <see cref="Data"/> と異なり、このビューの要素だけを含むため、連続メモリを前提とするネイティブコードや GPU への転送にそのまま渡せます。ストライド付きのビューでは <see cref="ToVector"/> または <see cref="CopyTo(VectorSpan{T})"/> で要素をコピーしてください。</para>
+    /// </remarks>
+    public bool TryGetContiguousSpan(out ReadOnlySpan<T> span)
+    {
+        if (Length <= 1 || Stride == 1)
+        {
+            span = Length == 0 ? default : MemoryMarshal.CreateReadOnlySpan(in reference, Length);
+            return true;
+        }
+
+        span = default;
+        return false;
+    }
+
+    /// <summary>
+    /// Returns an enumerator that iterates through the elements of this view in index order without allocation.
+    /// <para>このビューの要素を添字順にアロケーションなしで列挙する列挙子を返します。</para>
+    /// </summary>
+    /// <returns>An enumerator for the elements of this view. / このビューの要素の列挙子。</returns>
+    public Enumerator GetEnumerator() => new(this);
+
     internal ref readonly T ElementAt(int index) => ref Unsafe.Add(ref Unsafe.AsRef(in reference), (nint)index * Stride);
 
     // Views the vector as a Length x 1 matrix to share elementwise kernel implementations.
@@ -298,6 +327,59 @@ public readonly ref struct ReadOnlyVectorSpan<T> where T : unmanaged, INumberBas
     /// <param name="x">The input vector. / 入力ベクトル。</param>
     /// <returns>A new vector containing <c>a * x</c>. / <c>a * x</c> を格納した新しいベクトル。</returns>
     public static Vector<T> operator *(ReadOnlyMatrixSpan<T> a, ReadOnlyVectorSpan<T> x) => XMath.Multiply(a, x);
+
+    /// <summary>
+    /// Enumerates the elements of a <see cref="ReadOnlyVectorSpan{T}"/> without allocation.
+    /// <para><see cref="ReadOnlyVectorSpan{T}"/> の要素をアロケーションなしで列挙する列挙子です。</para>
+    /// </summary>
+    public ref struct Enumerator
+    {
+        private readonly ref readonly T reference;
+        private readonly int length;
+        private readonly int stride;
+        private int index;
+
+        internal Enumerator(ReadOnlyVectorSpan<T> vector)
+        {
+            reference = ref vector.reference;
+            length = vector.Length;
+            stride = vector.Stride;
+            index = -1;
+        }
+
+        /// <summary>
+        /// Gets a read-only reference to the element at the current position of the enumerator.
+        /// <para>列挙子の現在位置にある要素への読み取り専用参照を取得します。</para>
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The enumerator is positioned before the first element or after the last element. / 列挙子が最初の要素の前、または最後の要素の後にある場合。</exception>
+        public readonly ref readonly T Current
+        {
+            get
+            {
+                if ((uint)index >= (uint)length)
+                {
+                    DenseStorage.ThrowEnumerationNotInProgress();
+                }
+
+                return ref Unsafe.Add(ref Unsafe.AsRef(in reference), (nint)index * stride);
+            }
+        }
+
+        /// <summary>
+        /// Advances the enumerator to the next element.
+        /// <para>列挙子を次の要素へ進めます。</para>
+        /// </summary>
+        /// <returns><see langword="true"/> if the enumerator successfully advanced to the next element; <see langword="false"/> if the enumerator has passed the end. / 次の要素へ進めた場合は <see langword="true"/>、末尾に達した場合は <see langword="false"/>。</returns>
+        public bool MoveNext()
+        {
+            if (index < length)
+            {
+                index++;
+            }
+
+            return index < length;
+        }
+    }
 }
 
 /// <summary>
@@ -471,6 +553,34 @@ public readonly ref struct VectorSpan<T> where T : unmanaged, INumberBase<T>
     /// <returns>A new array containing the copied elements. / 要素をコピーした新しい配列。</returns>
     public T[] ToArray() => AsReadOnly().ToArray();
 
+    /// <summary>
+    /// Attempts to get the elements of this view as a single contiguous <see cref="Span{T}"/> without copying.
+    /// <para>このビューの要素を、コピーせずに 1 つの連続した <see cref="Span{T}"/> として取得することを試みます。</para>
+    /// </summary>
+    /// <param name="span">When this method returns <see langword="true"/>, a span of length <see cref="Length"/> whose element <c>i</c> is element <c>i</c> of this view (empty for an empty view); otherwise, <see langword="default"/>. / <see langword="true"/> を返す場合は、要素 <c>i</c> がこのビューの要素 <c>i</c> に対応する長さ <see cref="Length"/> のスパン（空のビューでは空のスパン）。それ以外の場合は <see langword="default"/>。</param>
+    /// <returns><see langword="true"/> if <see cref="Length"/> is at most 1 or the stride is 1; otherwise, <see langword="false"/>. / <see cref="Length"/> が 1 以下、またはストライドが 1 の場合は <see langword="true"/>、それ以外の場合は <see langword="false"/>。</returns>
+    /// <remarks>
+    /// <para>See <see cref="ReadOnlyVectorSpan{T}.TryGetContiguousSpan(out ReadOnlySpan{T})"/> for how this differs from <see cref="Data"/>.</para>
+    /// <para><see cref="Data"/> との違いは <see cref="ReadOnlyVectorSpan{T}.TryGetContiguousSpan(out ReadOnlySpan{T})"/> を参照してください。</para>
+    /// </remarks>
+    public bool TryGetContiguousSpan(out Span<T> span)
+    {
+        bool contiguous = AsReadOnly().TryGetContiguousSpan(out var readOnly);
+        span = MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(readOnly), readOnly.Length);
+        return contiguous;
+    }
+
+    /// <summary>
+    /// Returns an enumerator that iterates through the elements of this view in index order without allocation.
+    /// <para>このビューの要素を添字順にアロケーションなしで列挙する列挙子を返します。</para>
+    /// </summary>
+    /// <returns>An enumerator for the elements of this view. / このビューの要素の列挙子。</returns>
+    /// <remarks>
+    /// <para><see cref="Enumerator.Current"/> returns a writable reference, so <c>foreach (ref var x in view)</c> updates the elements in place.</para>
+    /// <para><see cref="Enumerator.Current"/> は書き込み可能な参照を返すため、<c>foreach (ref var x in view)</c> で要素をインプレースで更新できます。</para>
+    /// </remarks>
+    public Enumerator GetEnumerator() => new(this);
+
     internal MatrixSpan<T> AsMatrix() => new(ref reference, Length, 1, (int)shape[1], 0);
 
     /// <summary>
@@ -571,4 +681,57 @@ public readonly ref struct VectorSpan<T> where T : unmanaged, INumberBase<T>
     /// <param name="x">The input vector. / 入力ベクトル。</param>
     /// <returns>A new vector containing <c>a * x</c>. / <c>a * x</c> を格納した新しいベクトル。</returns>
     public static Vector<T> operator *(ReadOnlyMatrixSpan<T> a, VectorSpan<T> x) => XMath.Multiply(a, x);
+
+    /// <summary>
+    /// Enumerates the elements of a <see cref="VectorSpan{T}"/> without allocation.
+    /// <para><see cref="VectorSpan{T}"/> の要素をアロケーションなしで列挙する列挙子です。</para>
+    /// </summary>
+    public ref struct Enumerator
+    {
+        private readonly ref T reference;
+        private readonly int length;
+        private readonly int stride;
+        private int index;
+
+        internal Enumerator(VectorSpan<T> vector)
+        {
+            reference = ref vector.reference;
+            length = vector.Length;
+            stride = (int)vector.shape[1];
+            index = -1;
+        }
+
+        /// <summary>
+        /// Gets a writable reference to the element at the current position of the enumerator.
+        /// <para>列挙子の現在位置にある要素への書き込み可能な参照を取得します。</para>
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The enumerator is positioned before the first element or after the last element. / 列挙子が最初の要素の前、または最後の要素の後にある場合。</exception>
+        public readonly ref T Current
+        {
+            get
+            {
+                if ((uint)index >= (uint)length)
+                {
+                    DenseStorage.ThrowEnumerationNotInProgress();
+                }
+
+                return ref Unsafe.Add(ref reference, (nint)index * stride);
+            }
+        }
+
+        /// <summary>
+        /// Advances the enumerator to the next element.
+        /// <para>列挙子を次の要素へ進めます。</para>
+        /// </summary>
+        /// <returns><see langword="true"/> if the enumerator successfully advanced to the next element; <see langword="false"/> if the enumerator has passed the end. / 次の要素へ進めた場合は <see langword="true"/>、末尾に達した場合は <see langword="false"/>。</returns>
+        public bool MoveNext()
+        {
+            if (index < length)
+            {
+                index++;
+            }
+
+            return index < length;
+        }
+    }
 }

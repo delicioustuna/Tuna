@@ -24,7 +24,7 @@ internal static partial class StridedKernels
         }
 
         RequireElementwiseAlias(x, destination);
-        if (x.TryGetDense(out var xs) && destination.TryGetDense(out var ds))
+        if (x.TryGetContiguousSpan(out var xs) && destination.TryGetContiguousSpan(out var ds))
         {
             if (DenseElementwise.TryMap(xs, ds, op))
             {
@@ -171,7 +171,7 @@ internal static partial class StridedKernels
 
         RequireElementwiseAlias(x, destination);
         RequireElementwiseAlias(y, destination);
-        if (x.TryGetDense(out var xs) && y.TryGetDense(out var ys) && destination.TryGetDense(out var ds))
+        if (x.TryGetContiguousSpan(out var xs) && y.TryGetContiguousSpan(out var ys) && destination.TryGetContiguousSpan(out var ds))
         {
             if (typeof(TOperator) == typeof(AddOperator<T>) || typeof(TOperator) == typeof(SubtractOperator<T>))
             {
@@ -254,7 +254,7 @@ internal static partial class StridedKernels
         RequireElementwiseAlias(x, destination);
         RequireElementwiseAlias(y, destination);
         RequireElementwiseAlias(z, destination);
-        if (x.TryGetDense(out var xs) && y.TryGetDense(out var ys) && z.TryGetDense(out var zs) && destination.TryGetDense(out var ds))
+        if (x.TryGetContiguousSpan(out var xs) && y.TryGetContiguousSpan(out var ys) && z.TryGetContiguousSpan(out var zs) && destination.TryGetContiguousSpan(out var ds))
         {
             for (int i = 0; i < ds.Length; i++)
             {
@@ -276,7 +276,7 @@ internal static partial class StridedKernels
     internal static void Scale<T>(ReadOnlyMatrixSpan<T> x, T scalar, MatrixSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
-        if (x.TryGetDense(out var xs) && destination.TryGetDense(out var ds))
+        if (x.TryGetContiguousSpan(out var xs) && destination.TryGetContiguousSpan(out var ds))
         {
             RequireSameShape(x, destination);
             RequireElementwiseAlias(x, destination);
@@ -293,7 +293,7 @@ internal static partial class StridedKernels
     {
         RequireSameShape(x, destination);
         RequireElementwiseAlias(x, destination);
-        if (x.TryGetDense(out var xs) && destination.TryGetDense(out var ds))
+        if (x.TryGetContiguousSpan(out var xs) && destination.TryGetContiguousSpan(out var ds))
         {
             DenseElementwise.SoftThreshold(xs, threshold, ds);
             return;
@@ -562,7 +562,7 @@ internal static partial class StridedKernels
         RequireDisjoint(a, output);
         RequireDisjoint(x.AsMatrix(), output);
         if (T.Zero == default(T) && TryGetBlasLayout(a, out bool transA, out int lda)
-            && (x.Length <= 1 || x.Stride == 1) && output.TryGetDense(out var ys))
+            && (x.Length <= 1 || x.Stride == 1) && output.TryGetContiguousSpan(out var ys))
         {
             Gemv(a, transA, lda, MemoryMarshal.CreateReadOnlySpan(in x.Reference, x.Length), ys);
             return;

@@ -34,6 +34,28 @@ public class ExponentialIntegralTests
         SpecialFunctionAssert.Close(expected, XMath.Special.ExpIntegralE(n, x), 5e-13, double.Epsilon);
     }
 
+    // x > 1 の連分数（打ち切りの段数を先に決めて末尾から評価）を ULP 単位で検証する。x = 1 の直後、大きい n を含む。
+    // 参照値は mpmath 1.4.1（120 桁・160 桁で binary64 丸め一致、tools/SpecialFunctionReferences/generate_tight_tolerance_references.py）。
+    // e⁻ˣ を使うため許容誤差は 4 ULP（Math.Exp の実装差を考慮）。
+    [Trait("Category", "AuditRegression")]
+    [Theory]
+    [InlineData(1, 1.0000000000000002, 0.2193839343955202)]
+    [InlineData(1, 1.5, 0.10001958240663265)]
+    [InlineData(1, 10.0, 4.156968929685325e-06)]
+    [InlineData(1, 700.0, 1.406518766234033e-307)]
+    [InlineData(2, 1.0000000000000002, 0.148495506775922)]
+    [InlineData(3, 2.0, 0.03013337979781589)]
+    [InlineData(5, 1.25, 0.052012723979395374)]
+    [InlineData(10, 1.0000000000000002, 0.03639399403141639)]
+    [InlineData(20, 50.0, 2.766423080976889e-24)]
+    [InlineData(50, 1.5, 0.0044157725848881875)]
+    [InlineData(100, 3.0, 0.0004879664991259829)]
+    [InlineData(1000, 1.0000000000000002, 0.0003678790729248607)]
+    public void ExpIntegralE_ContinuedFraction_WithinUlps(int n, double x, double expected)
+    {
+        SpecialFunctionAssert.WithinUlps(expected, XMath.Special.ExpIntegralE(n, x), 4);
+    }
+
     // https://dlmf.nist.gov/6.2; https://dlmf.nist.gov/6.12; https://dlmf.nist.gov/8.19
     [Theory]
     // 負側は-E1(-x)。

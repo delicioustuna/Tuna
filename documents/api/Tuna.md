@@ -7,10 +7,10 @@
 - [`Tuna`](#tuna) (19 型): [`ElementwiseOperationAttribute`](#class-elementwiseoperationattribute), [`FixedElementTypeOverloadsAttribute`](#class-fixedelementtypeoverloadsattribute), [`IBinaryOperator<T>`](#interface-ibinaryoperatort), [`IIndexOperator<T>`](#interface-iindexoperatort), [`IPairwiseOperator<T>`](#interface-ipairwiseoperatort), [`IStatefulBinaryOperator<T>`](#interface-istatefulbinaryoperatort), [`IStatefulIndexOperator<T>`](#interface-istatefulindexoperatort), [`IStatefulPairwiseOperator<T>`](#interface-istatefulpairwiseoperatort), [`IStatefulTensorIndexOperator<T>`](#interface-istatefultensorindexoperatort), [`IStatefulTernaryOperator<T>`](#interface-istatefulternaryoperatort), [`IStatefulUnaryOperator<T>`](#interface-istatefulunaryoperatort), [`IStatefulVectorIndexOperator<T>`](#interface-istatefulvectorindexoperatort), [`ITensorIndexOperator<T>`](#interface-itensorindexoperatort), [`ITernaryOperator<T>`](#interface-iternaryoperatort), [`IUnaryOperator<T>`](#interface-iunaryoperatort), [`IVectorIndexOperator<T>`](#interface-ivectorindexoperatort), [`InferenceOverloadsAttribute`](#class-inferenceoverloadsattribute), [`PairwiseOperationAttribute`](#class-pairwiseoperationattribute), [`XMath`](#static-class-xmath)
 - [`Tuna.Differentiation`](#tunadifferentiation) (18 型): [`CholeskyDecompositionNode`](#readonly-struct-choleskydecompositionnode), [`DifferentiableOperationContext<T>`](#readonly-ref-struct-differentiableoperationcontextt), [`IDifferentiableOperation<T>`](#interface-idifferentiableoperationt), [`LuDecompositionNode`](#readonly-struct-ludecompositionnode), [`MatrixNode<TElement>`](#readonly-struct-matrixnodetelement), [`Parameter<T>`](#class-parametert), [`ParameterSet<T>`](#class-parametersett), [`QrDecompositionNode`](#readonly-struct-qrdecompositionnode), [`ScalarNode`](#readonly-struct-scalarnode), [`ScalarSetNode<T>`](#readonly-struct-scalarsetnodet), [`SingularValueDecompositionNode`](#readonly-struct-singularvaluedecompositionnode), [`SymmetricEigenDecompositionNode`](#readonly-struct-symmetriceigendecompositionnode), [`Tape`](#class-tape), [`TensorNode<TElement>`](#readonly-struct-tensornodetelement), [`VectorNode<T>`](#readonly-struct-vectornodet), [`VectorSetNode<T>`](#readonly-struct-vectorsetnodet), [`XMathExtensions`](#static-class-xmathextensions), [`XMathSpecialExtensions`](#static-class-xmathspecialextensions)
 - [`Tuna.Integration`](#tunaintegration) (10 型): [`Cubature`](#static-class-cubature), [`IIntegrand`](#interface-iintegrand), [`IMultivariateIntegrand`](#interface-imultivariateintegrand), [`IntegrationOptions`](#class-integrationoptions), [`IntegrationResult`](#readonly-struct-integrationresult), [`IntegrationTermination`](#enum-integrationtermination), [`Quadrature`](#static-class-quadrature), [`QuasiMonteCarlo`](#static-class-quasimontecarlo), [`QuasiMonteCarloOptions`](#class-quasimontecarlooptions), [`QuasiMonteCarloResult`](#readonly-struct-quasimontecarloresult)
-- [`Tuna.LinearAlgebra`](#tunalinearalgebra) (25 型): [`BatchCholeskyDecomposition`](#class-batchcholeskydecomposition), [`Blas`](#static-class-blas), [`BlasDiagonal`](#enum-blasdiagonal), [`BlasTranspose`](#enum-blastranspose), [`BlasTriangle`](#enum-blastriangle), [`CholeskyDecomposition`](#class-choleskydecomposition), [`DenseExtensions`](#static-class-denseextensions), [`EigenDecomposition`](#class-eigendecomposition), [`LinearAlgebraSettings`](#static-class-linearalgebrasettings), [`LuDecomposition`](#class-ludecomposition), [`Matrix<TElement>`](#class-matrixtelement), [`MatrixSpan<TElement>`](#readonly-ref-struct-matrixspantelement), [`QrDecomposition`](#class-qrdecomposition), [`ReadOnlyMatrixSpan<TElement>`](#readonly-ref-struct-readonlymatrixspantelement), [`ReadOnlyTensorMatrices<TElement>`](#readonly-ref-struct-readonlytensormatricestelement), [`ReadOnlyTensorSpan<TElement>`](#readonly-ref-struct-readonlytensorspantelement), [`ReadOnlyVectorSpan<T>`](#readonly-ref-struct-readonlyvectorspant), [`SingularValueDecomposition`](#class-singularvaluedecomposition), [`SymmetricEigenDecomposition`](#class-symmetriceigendecomposition), [`Tensor<TElement>`](#class-tensortelement), [`TensorMatrices<TElement>`](#readonly-ref-struct-tensormatricestelement), [`TensorSpan<TElement>`](#readonly-ref-struct-tensorspantelement), [`TwoStageReduction`](#enum-twostagereduction), [`Vector<T>`](#class-vectort), [`VectorSpan<T>`](#readonly-ref-struct-vectorspant)
+- [`Tuna.LinearAlgebra`](#tunalinearalgebra) (27 型): [`BatchCholeskyDecomposition`](#class-batchcholeskydecomposition), [`Blas`](#static-class-blas), [`BlasDiagonal`](#enum-blasdiagonal), [`BlasTranspose`](#enum-blastranspose), [`BlasTriangle`](#enum-blastriangle), [`CholeskyDecomposition`](#class-choleskydecomposition), [`DenseExtensions`](#static-class-denseextensions), [`EigenDecomposition`](#class-eigendecomposition), [`LinearAlgebraSettings`](#static-class-linearalgebrasettings), [`LuDecomposition`](#class-ludecomposition), [`Matrix<TElement>`](#class-matrixtelement), [`MatrixSpan<TElement>`](#readonly-ref-struct-matrixspantelement), [`MatrixVectors<TElement>`](#readonly-ref-struct-matrixvectorstelement), [`QrDecomposition`](#class-qrdecomposition), [`ReadOnlyMatrixSpan<TElement>`](#readonly-ref-struct-readonlymatrixspantelement), [`ReadOnlyMatrixVectors<TElement>`](#readonly-ref-struct-readonlymatrixvectorstelement), [`ReadOnlyTensorMatrices<TElement>`](#readonly-ref-struct-readonlytensormatricestelement), [`ReadOnlyTensorSpan<TElement>`](#readonly-ref-struct-readonlytensorspantelement), [`ReadOnlyVectorSpan<T>`](#readonly-ref-struct-readonlyvectorspant), [`SingularValueDecomposition`](#class-singularvaluedecomposition), [`SymmetricEigenDecomposition`](#class-symmetriceigendecomposition), [`Tensor<TElement>`](#class-tensortelement), [`TensorMatrices<TElement>`](#readonly-ref-struct-tensormatricestelement), [`TensorSpan<TElement>`](#readonly-ref-struct-tensorspantelement), [`TwoStageReduction`](#enum-twostagereduction), [`Vector<T>`](#class-vectort), [`VectorSpan<T>`](#readonly-ref-struct-vectorspant)
 - [`Tuna.Optimization`](#tunaoptimization) (6 型): [`FiniteDifferenceGradient`](#class-finitedifferencegradient), [`GradientCheck`](#static-class-gradientcheck), [`IDifferentiableObjectiveFunction`](#interface-idifferentiableobjectivefunction), [`IObjectiveFunction`](#interface-iobjectivefunction), [`MinimizationResult`](#class-minimizationresult), [`MinimizationTermination`](#enum-minimizationtermination)
 - [`Tuna.Optimization.Gradient`](#tunaoptimizationgradient) (5 型): [`Lbfgs`](#class-lbfgs), [`LbfgsB`](#class-lbfgsb), [`LbfgsBOptions`](#class-lbfgsboptions), [`LbfgsOptions`](#class-lbfgsoptions), [`LineSearchMinimizer`](#abstract-class-linesearchminimizer)
-- [`Tuna.Optimization.Proximal`](#tunaoptimizationproximal) (20 型): [`Admm`](#class-admm), [`AdmmOptions`](#class-admmoptions), [`AdmmResult`](#class-admmresult), [`BoxConstraint`](#class-boxconstraint), [`ElasticNetPenalty`](#class-elasticnetpenalty), [`Fista`](#class-fista), [`FistaOptions`](#class-fistaoptions), [`GroupLassoPenalty`](#class-grouplassopenalty), [`IAdmmSubproblem`](#interface-iadmmsubproblem), [`IProximalOperator`](#interface-iproximaloperator), [`L1BallConstraint`](#class-l1ballconstraint), [`L1Penalty`](#class-l1penalty), [`L2BallConstraint`](#class-l2ballconstraint), [`L2NormPenalty`](#class-l2normpenalty), [`LeastSquaresObjective`](#class-leastsquaresobjective), [`NonNegativeConstraint`](#class-nonnegativeconstraint), [`QuadraticAdmmSubproblem`](#class-quadraticadmmsubproblem), [`QuadraticObjective`](#class-quadraticobjective), [`SimplexConstraint`](#class-simplexconstraint), [`ZeroFunction`](#class-zerofunction)
+- [`Tuna.Optimization.Proximal`](#tunaoptimizationproximal) (25 型): [`Admm`](#class-admm), [`AdmmOptions`](#class-admmoptions), [`AdmmResult`](#class-admmresult), [`BoxConstraint`](#class-boxconstraint), [`CappedL1Penalty`](#class-cappedl1penalty), [`ElasticNetPenalty`](#class-elasticnetpenalty), [`Fista`](#class-fista), [`FistaOptions`](#class-fistaoptions), [`Gist`](#class-gist), [`GistOptions`](#class-gistoptions), [`GroupLassoPenalty`](#class-grouplassopenalty), [`IAdmmSubproblem`](#interface-iadmmsubproblem), [`IProximalOperator`](#interface-iproximaloperator), [`L1BallConstraint`](#class-l1ballconstraint), [`L1Penalty`](#class-l1penalty), [`L2BallConstraint`](#class-l2ballconstraint), [`L2NormPenalty`](#class-l2normpenalty), [`LeastSquaresObjective`](#class-leastsquaresobjective), [`McpPenalty`](#class-mcppenalty), [`NonNegativeConstraint`](#class-nonnegativeconstraint), [`QuadraticAdmmSubproblem`](#class-quadraticadmmsubproblem), [`QuadraticObjective`](#class-quadraticobjective), [`ScadPenalty`](#class-scadpenalty), [`SimplexConstraint`](#class-simplexconstraint), [`ZeroFunction`](#class-zerofunction)
 - [`Tuna.Optimization.Stochastic`](#tunaoptimizationstochastic) (27 型): [`AdaGrad`](#class-adagrad), [`AdaGrad<T>`](#class-adagradt), [`AdaGradOptions`](#class-adagradoptions), [`AdaMax`](#class-adamax), [`AdaMax<T>`](#class-adamaxt), [`AdaMaxOptions`](#class-adamaxoptions), [`Adam`](#class-adam), [`Adam<T>`](#class-adamt), [`AdamOptions`](#class-adamoptions), [`CosineAnnealingSchedule`](#class-cosineannealingschedule), [`ExponentialDecaySchedule`](#class-exponentialdecayschedule), [`ILearningRateSchedule`](#interface-ilearningrateschedule), [`InverseTimeDecaySchedule`](#class-inversetimedecayschedule), [`LinearWarmupSchedule`](#class-linearwarmupschedule), [`NAdam`](#class-nadam), [`NAdam<T>`](#class-nadamt), [`NAdamOptions`](#class-nadamoptions), [`RmsProp`](#class-rmsprop), [`RmsProp<T>`](#class-rmspropt), [`RmsPropOptions`](#class-rmspropoptions), [`StepDecaySchedule`](#class-stepdecayschedule), [`StochasticGradientDescent`](#class-stochasticgradientdescent), [`StochasticGradientDescent<T>`](#class-stochasticgradientdescentt), [`StochasticGradientDescentOptions`](#class-stochasticgradientdescentoptions), [`StochasticGradientOptimizer`](#abstract-class-stochasticgradientoptimizer), [`StochasticGradientOptimizer<T>`](#abstract-class-stochasticgradientoptimizert), [`StochasticGradientOptions`](#abstract-class-stochasticgradientoptions)
 - [`Tuna.QuasiRandom`](#tunaquasirandom) (2 型): [`IPointSequence`](#interface-ipointsequence), [`SobolSequence`](#class-sobolsequence)
 - [`Tuna.RandomSource`](#tunarandomsource) (9 型): [`BoundedCompositionSampler`](#class-boundedcompositionsampler), [`IRandomSource`](#interface-irandomsource), [`Pcg64DxsmRandom`](#class-pcg64dxsmrandom), [`Pcg64DxsmState`](#readonly-struct-pcg64dxsmstate), [`Philox4x32Block`](#readonly-struct-philox4x32block), [`Philox4x32Random`](#class-philox4x32random), [`Philox4x32State`](#readonly-struct-philox4x32state), [`RandomGenerator`](#abstract-class-randomgenerator), [`RandomSourceExtensions`](#static-class-randomsourceextensions)
@@ -1318,6 +1318,7 @@ Represents a matrix node for reverse-mode automatic differentiation. / 逆モー
 | メンバー | 説明 |
 | --- | --- |
 | `MatrixNode<TElement> this[Range rows, Range columns] { get; }` | Gets a zero-copy submatrix view over the specified row and column ranges. / 指定した行範囲と列範囲の部分行列ビューをコピーなしで取得します。 |
+| `ScalarNode this[int row, int column] { get; }` | Selects a matrix element as a scalar node. / 行列の要素をスカラーノードとして取得します。 |
 | `int Columns { get; }` | Gets the number of columns in the matrix. / 行列の列数を取得します。 |
 | `bool RequiresGradient { get; }` | Gets a value indicating whether this node depends on any differentiable leaf or `Parameter`. / このノードが微分対象の葉または `Parameter` に依存しているかどうかを示す値を取得します。 |
 | `int Rows { get; }` | Gets the number of rows in the matrix. / 行列の行数を取得します。 |
@@ -1329,7 +1330,10 @@ Represents a matrix node for reverse-mode automatic differentiation. / 逆モー
 | メソッド | 説明 |
 | --- | --- |
 | `TensorNode<TElement> Broadcast(int count)` | Repeats the matrix along the third axis without copying its values. / 行列の値をコピーせず、第 3 軸に沿って繰り返します。 |
+| `VectorNode<TElement> Column(int column)` | Gets a column of the matrix as a vector node. / 行列の 1 列をベクトルノードとして取得します。 |
+| `VectorNode<TElement> Diagonal()` | Gets the main diagonal of the matrix as a vector node. / 行列の主対角成分をベクトルノードとして取得します。 |
 | `static MatrixNode<TElement> Record<TOperation>(TOperation operation, ReadOnlySpan<MatrixNode<TElement>> inputs, int rows, int columns)` | Records a user operation on the tape shared by its matrix inputs. / 行列入力が共有するテープに利用者定義演算を記録します。 |
+| `VectorNode<TElement> Row(int row)` | Gets a row of the matrix as a vector node. / 行列の 1 行をベクトルノードとして取得します。 |
 
 **演算子**
 
@@ -1387,6 +1391,10 @@ Represents an ordered collection of distinct `Parameter` instances. / 重複し�
 
 | メソッド | 説明 |
 | --- | --- |
+| `void CopyGradientsFrom(ReadOnlyVectorSpan<T> source)` | Overwrites the gradients of all parameters from a flat vector. / フラットなベクトルからすべてのパラメーターの勾配を上書きします。 |
+| `void CopyGradientsTo(VectorSpan<T> destination)` | Copies the gradients of all parameters into a flat vector. / すべてのパラメーターの勾配をフラットなベクトルへコピーします。 |
+| `void CopyValuesFrom(ReadOnlyVectorSpan<T> source)` | Overwrites the values of all parameters from a flat vector. / フラットなベクトルからすべてのパラメーターの値を上書きします。 |
+| `void CopyValuesTo(VectorSpan<T> destination)` | Copies the values of all parameters into a flat vector. / すべてのパラメーターの値をフラットなベクトルへコピーします。 |
 | `IEnumerator<Parameter<T>> GetEnumerator()` | Returns an enumerator that iterates through the parameters in order. / パラメーターを順に反復処理する列挙子を返します。 |
 | `void ZeroGradients()` | Clears the gradients of all parameters in the set to zero. / すべてのパラメーターの勾配を 0 にリセットします。 |
 
@@ -1546,7 +1554,7 @@ Represents a three-dimensional tensor in a reverse-mode recording. / 逆モー�
 
 **演算子**
 
-`TensorNode<TElement> operator *(TensorNode<TElement> a, TensorNode<TElement> b)`
+`TensorNode<TElement> operator +(TensorNode<TElement> x, TensorNode<TElement> y)` / `TensorNode<TElement> operator /(TensorNode<TElement> x, ScalarNode s)` / `TensorNode<TElement> operator *(ScalarNode s, TensorNode<TElement> x)` / `TensorNode<TElement> operator *(TensorNode<TElement> a, TensorNode<TElement> b)` / `TensorNode<TElement> operator *(TensorNode<TElement> x, ScalarNode s)` / `TensorNode<TElement> operator -(TensorNode<TElement> x, TensorNode<TElement> y)` / `TensorNode<TElement> operator -(TensorNode<TElement> x)`
 
 ### `readonly struct VectorNode<T>`
 
@@ -1601,20 +1609,26 @@ Provides `XMath` extension methods for building differentiable scalar, vector, m
 | `static MatrixNode<T> Add<T>(MatrixNode<T> x, MatrixNode<T> y)` | Adds two matrix nodes elementwise, `x + y`. / 2 つの行列ノードの要素ごとの和 `x + y` を計算します。 |
 | `static VectorNode<T> Add<T>(VectorNode<T> x, ScalarNode scalar)` | Adds a scalar to each element of a vector, `x + s`. / ベクトルの各要素にスカラーを加算した `x + s` を計算します。 |
 | `static MatrixNode<T> Add<T>(MatrixNode<T> x, ScalarNode scalar)` | Adds a scalar to each element of a matrix, `x + s`. / 行列の各要素にスカラーを加算した `x + s` を計算します。 |
+| `static TensorNode<T> Add<T>(TensorNode<T> x, TensorNode<T> y)` | Records the elementwise sum `x + y`. / 要素ごとの和 `x + y` を記録します。 |
 | `static ScalarNode Atan(ScalarNode x)` | Computes the inverse tangent `atan(x)`. / 逆正接 `atan(x)` を計算します。 |
 | `static ScalarNode CholeskyLogDeterminant(MatrixNode<double> a)` | Computes the natural logarithm of the determinant of a symmetric positive definite matrix node. / 対称正定値行列ノードの行列式の自然対数を計算します。 |
 | `static MatrixNode<T> ColumnLogSoftmax<T>(MatrixNode<T> x)` | Computes the log-softmax transformation along each column. / 各列に対して対数ソフトマックス変換を計算します。 |
 | `static VectorNode<T> ColumnLogSumExp<T>(MatrixNode<T> x)` | Computes `ln Σ exp` for each column. / 各列の `ln Σ exp` を計算します。 |
 | `static VectorNode<T> ColumnMeans<T>(MatrixNode<T> x)` | Computes the arithmetic mean of each column. / 各列の算術平均を計算します。 |
+| `static VectorNode<T> ColumnNorms<T>(MatrixNode<T> x)` | Computes the Euclidean (L2) norm of each column. / 各列のユークリッドノルムを計算します。 |
 | `static MatrixNode<T> ColumnSoftmax<T>(MatrixNode<T> x)` | Computes the softmax transformation along each column. / 各列に対してソフトマックス変換を計算します。 |
+| `static VectorNode<T> ColumnStandardDeviations<T>(MatrixNode<T> x, int correction)` | Computes the standard deviation of each column. / 各列の標準偏差を計算します。 |
 | `static VectorNode<T> ColumnSums<T>(MatrixNode<T> x)` | Computes the sum of each column. / 各列の総和を計算します。 |
 | `static VectorNode<T> ColumnSumsOfSquares<T>(MatrixNode<T> x)` | Computes the sum of squares of each column. / 各列の 2 乗和を計算します。 |
+| `static VectorNode<T> ColumnVariances<T>(MatrixNode<T> x, int correction)` | Computes the variance of each column. / 各列の分散を計算します。 |
 | `static ScalarNode Cos(ScalarNode x)` | Computes the cosine `cos(x)`. / 余弦 `cos(x)` を計算します。 |
 | `static VectorNode<T> Cross<T>(VectorNode<T> u, VectorNode<T> v)` | Computes the cross product `u × v` of two three-dimensional vector nodes. / 2 つの 3 次元ベクトルノードの外積 `u × v` を計算します。 |
 | `static VectorNode<T> Divide<T>(VectorNode<T> x, VectorNode<T> y)` | Divides two vector nodes elementwise, `x / y`. / 2 つのベクトルノードの要素ごとの商 `x / y` を計算します。 |
 | `static MatrixNode<T> Divide<T>(MatrixNode<T> x, MatrixNode<T> y)` | Divides two matrix nodes elementwise, `x / y`. / 2 つの行列ノードの要素ごとの商 `x / y` を計算します。 |
 | `static VectorNode<T> Divide<T>(VectorNode<T> x, ScalarNode y)` | Divides each element of a vector by a scalar, `x / s`. / ベクトルの各要素をスカラーで割った `x / s` を計算します。 |
 | `static MatrixNode<T> Divide<T>(MatrixNode<T> x, ScalarNode y)` | Divides each element of a matrix by a scalar, `x / s`. / 行列の各要素をスカラーで割った `x / s` を計算します。 |
+| `static TensorNode<T> Divide<T>(TensorNode<T> x, TensorNode<T> y)` | Records the elementwise quotient `x / y`. / 要素ごとの商 `x / y` を記録します。 |
+| `static TensorNode<T> Divide<T>(TensorNode<T> x, ScalarNode scalar)` | Records the quotient `x / s` of each element and a scalar. / 各要素をスカラーで割った `x / s` を記録します。 |
 | `static ScalarNode Dot<T>(VectorNode<T> x, VectorNode<T> y)` | Computes the dot product `Σ x[i]·y[i]`. / 内積 `Σ x[i]·y[i]` を計算します。 |
 | `static VectorNode<T> Elu<T>(VectorNode<T> x, T alpha)` | Applies the ELU activation function (`x` for `x > 0`, otherwise `alpha·(eˣ - 1)`) elementwise. / 各要素に ELU 活性化関数（`x > 0` で `x`、それ以外で `alpha·(eˣ - 1)`）を適用します。 |
 | `static MatrixNode<T> Elu<T>(MatrixNode<T> x, T alpha)` | Applies the ELU activation function (`x` for `x > 0`, otherwise `alpha·(eˣ - 1)`) elementwise. / 各要素に ELU 活性化関数（`x > 0` で `x`、それ以外で `alpha·(eˣ - 1)`）を適用します。 |
@@ -1634,6 +1648,7 @@ Provides `XMath` extension methods for building differentiable scalar, vector, m
 | `static MatrixNode<T> Gelu<T>(MatrixNode<T> x, bool approximate)` | Applies the GELU activation function elementwise, optionally using the `tanh` approximation. / 各要素に GELU 活性化関数を適用します（オプションで `tanh` 近似式を使用できます）。 |
 | `static VectorNode<T> Hadamard<T>(VectorNode<T> x, VectorNode<T> y)` | Computes the elementwise (Hadamard) product `x ∘ y`. / 要素ごとの積（アダマール積）`x ∘ y` を計算します。 |
 | `static MatrixNode<T> Hadamard<T>(MatrixNode<T> x, MatrixNode<T> y)` | Computes the elementwise (Hadamard) product `x ∘ y`. / 要素ごとの積（アダマール積）`x ∘ y` を計算します。 |
+| `static TensorNode<T> Hadamard<T>(TensorNode<T> x, TensorNode<T> y)` | Records the elementwise (Hadamard) product `x ∘ y`. / 要素ごとの積（アダマール積）`x ∘ y` を記録します。 |
 | `static ScalarNode Hypot(ScalarNode x, ScalarNode y)` | Computes `√(x² + y²)` and records its partial derivatives. / `√(x² + y²)` を計算し、偏微分を記録します。 |
 | `static VectorNode<T> Hypot<T>(VectorNode<T> x, VectorNode<T> y)` | Computes `√(x² + y²)` elementwise for two vectors. / 2 つのベクトルの要素ごとに `√(x² + y²)` を計算します。 |
 | `static MatrixNode<T> Hypot<T>(MatrixNode<T> x, MatrixNode<T> y)` | Computes `√(x² + y²)` elementwise for two matrices. / 2 つの行列の要素ごとに `√(x² + y²)` を計算します。 |
@@ -1684,6 +1699,7 @@ Provides `XMath` extension methods for building differentiable scalar, vector, m
 | `static MatrixNode<T> Max<T>(MatrixNode<T> x, ScalarNode y)` | Computes the elementwise maximum with a scalar, `max(x, s)`. / 行列の各要素とスカラーの最大値 `max(x, s)` を計算します。 |
 | `static ScalarNode Max(ScalarNode left, ScalarNode right)` | Returns the larger of two scalar nodes, `max(left, right)`. / 2 つのスカラーノードの最大値 `max(left, right)` を返します。 |
 | `static ScalarNode Mean<T>(VectorNode<T> x)` | Computes the arithmetic mean `Σ x[i] / n`. / 算術平均 `Σ x[i] / n` を計算します。 |
+| `static ScalarNode Mean<T>(MatrixNode<T> x)` | Computes the arithmetic mean of all elements of a matrix node. / 行列ノードの全要素の算術平均を計算します。 |
 | `static VectorNode<T> Min<T>(VectorNode<T> x, VectorNode<T> y)` | Computes the elementwise minimum `min(x, y)`. / 要素ごとの最小値 `min(x, y)` を計算します。 |
 | `static MatrixNode<T> Min<T>(MatrixNode<T> x, MatrixNode<T> y)` | Computes the elementwise minimum `min(x, y)`. / 要素ごとの最小値 `min(x, y)` を計算します。 |
 | `static VectorNode<T> Min<T>(VectorNode<T> x, ScalarNode y)` | Computes the elementwise minimum with a scalar, `min(x, s)`. / ベクトルの各要素とスカラーの最小値 `min(x, s)` を計算します。 |
@@ -1694,8 +1710,12 @@ Provides `XMath` extension methods for building differentiable scalar, vector, m
 | `static VectorNode<T> Multiply<T>(VectorNode<T> x, ScalarNode scalar)` | Multiplies each element of a vector by a scalar, `s·x`. / ベクトルの各要素をスカラー倍した `s·x` を計算します。 |
 | `static MatrixNode<T> Multiply<T>(MatrixNode<T> x, ScalarNode scalar)` | Multiplies each element of a matrix by a scalar, `s·x`. / 行列の各要素をスカラー倍した `s·x` を計算します。 |
 | `static TensorNode<T> Multiply<T>(TensorNode<T> a, TensorNode<T> b)` | Records the batched product of the matrices at matching indices. / インデックスが一致する行列ごとの積を記録します。 |
+| `static TensorNode<T> Multiply<T>(TensorNode<T> x, ScalarNode scalar)` | Records the product `s·x` of each element and a scalar. / 各要素とスカラーの積 `s·x` を記録します。 |
 | `static VectorNode<T> Negate<T>(VectorNode<T> x)` | Negates each element, `-x`. / 各要素の符号を反転した `-x` を計算します。 |
 | `static MatrixNode<T> Negate<T>(MatrixNode<T> x)` | Negates each element, `-x`. / 各要素の符号を反転した `-x` を計算します。 |
+| `static TensorNode<T> Negate<T>(TensorNode<T> x)` | Records the elementwise negation `-x`. / 各要素の符号を反転した `-x` を記録します。 |
+| `static ScalarNode Norm<T>(VectorNode<T> x)` | Computes the Euclidean (L2) norm `‖x‖₂`. / ユークリッドノルム `‖x‖₂` を計算します。 |
+| `static ScalarNode Norm1<T>(VectorNode<T> x)` | Computes the L1 norm `Σ \|x[i]\|`. / 1 ノルム `Σ \|x[i]\|` を計算します。 |
 | `static MatrixNode<T> Outer<T>(VectorNode<T> u, VectorNode<T> v)` | Computes the outer product `u vᵀ`. / 2 つのベクトルの外積（直積）`u vᵀ` を計算します。 |
 | `static VectorNode<T> Pow<T>(VectorNode<T> x, VectorNode<T> y)` | Computes the elementwise power `x^y`. / 要素ごとの冪乗 `x^y` を計算します。 |
 | `static MatrixNode<T> Pow<T>(MatrixNode<T> x, MatrixNode<T> y)` | Computes the elementwise power `x^y`. / 要素ごとの冪乗 `x^y` を計算します。 |
@@ -1709,9 +1729,12 @@ Provides `XMath` extension methods for building differentiable scalar, vector, m
 | `static MatrixNode<T> RowLogSoftmax<T>(MatrixNode<T> x)` | Computes the log-softmax transformation along each row. / 各行に対して対数ソフトマックス変換を計算します。 |
 | `static VectorNode<T> RowLogSumExp<T>(MatrixNode<T> x)` | Computes `ln Σ exp` for each row. / 各行の `ln Σ exp` を計算します。 |
 | `static VectorNode<T> RowMeans<T>(MatrixNode<T> x)` | Computes the arithmetic mean of each row. / 各行の算術平均を計算します。 |
+| `static VectorNode<T> RowNorms<T>(MatrixNode<T> x)` | Computes the Euclidean (L2) norm of each row. / 各行のユークリッドノルムを計算します。 |
 | `static MatrixNode<T> RowSoftmax<T>(MatrixNode<T> x)` | Computes the softmax transformation along each row. / 各行に対してソフトマックス変換を計算します。 |
+| `static VectorNode<T> RowStandardDeviations<T>(MatrixNode<T> x, int correction)` | Computes the standard deviation of each row. / 各行の標準偏差を計算します。 |
 | `static VectorNode<T> RowSums<T>(MatrixNode<T> x)` | Computes the sum of each row. / 各行の総和を計算します。 |
 | `static VectorNode<T> RowSumsOfSquares<T>(MatrixNode<T> x)` | Computes the sum of squares of each row. / 各行の 2 乗和を計算します。 |
+| `static VectorNode<T> RowVariances<T>(MatrixNode<T> x, int correction)` | Computes the variance of each row. / 各行の分散を計算します。 |
 | `static VectorNode<T> Selu<T>(VectorNode<T> x)` | Applies the SELU activation function `λ·ELU(x; α)` (`α ≈ 1.6733`, `λ ≈ 1.0507`) elementwise. / 各要素に SELU 活性化関数 `λ·ELU(x; α)`（`α ≈ 1.6733`、`λ ≈ 1.0507`）を適用します。 |
 | `static MatrixNode<T> Selu<T>(MatrixNode<T> x)` | Applies the SELU activation function `λ·ELU(x; α)` (`α ≈ 1.6733`, `λ ≈ 1.0507`) elementwise. / 各要素に SELU 活性化関数 `λ·ELU(x; α)`（`α ≈ 1.6733`、`λ ≈ 1.0507`）を適用します。 |
 | `static VectorNode<T> Silu<T>(VectorNode<T> x)` | Applies the SiLU (Swish) activation function `x·σ(x)` elementwise. / 各要素に SiLU（Swish）活性化関数 `x·σ(x)` を適用します。 |
@@ -1741,13 +1764,17 @@ Provides `XMath` extension methods for building differentiable scalar, vector, m
 | `static VectorNode<T> Square<T>(VectorNode<T> x)` | Computes the square `x²` elementwise. / 各要素の 2 乗 `x²` を計算します。 |
 | `static MatrixNode<T> Square<T>(MatrixNode<T> x)` | Computes the square `x²` elementwise. / 各要素の 2 乗 `x²` を計算します。 |
 | `static ScalarNode Square(ScalarNode x)` | Computes the square `x²`. / 2 乗 `x²` を計算します。 |
+| `static ScalarNode StandardDeviation<T>(VectorNode<T> x, int correction)` | Computes the standard deviation `√(Σ(x[i] - mean)² / (n - correction))`. / 標準偏差 `√(Σ(x[i] - mean)² / (n - correction))` を計算します。 |
 | `static VectorNode<T> Subtract<T>(VectorNode<T> x, VectorNode<T> y)` | Subtracts two vector nodes elementwise, `x - y`. / 2 つのベクトルノードの要素ごとの差 `x - y` を計算します。 |
 | `static MatrixNode<T> Subtract<T>(MatrixNode<T> x, MatrixNode<T> y)` | Subtracts two matrix nodes elementwise, `x - y`. / 2 つの行列ノードの要素ごとの差 `x - y` を計算します。 |
 | `static VectorNode<T> Subtract<T>(VectorNode<T> x, ScalarNode scalar)` | Subtracts a scalar from each element of a vector, `x - s`. / ベクトルの各要素からスカラーを減算した `x - s` を計算します。 |
 | `static MatrixNode<T> Subtract<T>(MatrixNode<T> x, ScalarNode scalar)` | Subtracts a scalar from each element of a matrix, `x - s`. / 行列の各要素からスカラーを減算した `x - s` を計算します。 |
+| `static TensorNode<T> Subtract<T>(TensorNode<T> x, TensorNode<T> y)` | Records the elementwise difference `x - y`. / 要素ごとの差 `x - y` を記録します。 |
 | `static ScalarNode Sum<T>(VectorNode<T> x)` | Computes the sum of all elements, `Σ x[i]`. / 全要素の総和 `Σ x[i]` を計算します。 |
+| `static ScalarNode Sum<T>(MatrixNode<T> x)` | Computes the sum of all elements of a matrix node. / 行列ノードの全要素の総和を計算します。 |
 | `static MatrixNode<T> SumMatrices<T>(TensorNode<T> x)` | Records the sum over the matrix index axis of a tensor. / テンソルの行列インデックス軸に沿う総和を記録します。 |
 | `static ScalarNode SumOfSquares<T>(VectorNode<T> x)` | Computes the sum of squares `Σ x[i]²`. / 2 乗和 `Σ x[i]²` を計算します。 |
+| `static ScalarNode SumOfSquares<T>(MatrixNode<T> x)` | Computes the sum of squares of all elements of a matrix node. / 行列ノードの全要素の 2 乗和を計算します。 |
 | `static ScalarNode Tan(ScalarNode x)` | Computes the tangent `tan(x)`. / 正接 `tan(x)` を計算します。 |
 | `static VectorNode<T> Tanh<T>(VectorNode<T> x)` | Computes the hyperbolic tangent `tanh(x)` elementwise. / 各要素の双曲線正接 `tanh(x)` を計算します。 |
 | `static MatrixNode<T> Tanh<T>(MatrixNode<T> x)` | Computes the hyperbolic tangent `tanh(x)` elementwise. / 各要素の双曲線正接 `tanh(x)` を計算します。 |
@@ -1755,6 +1782,7 @@ Provides `XMath` extension methods for building differentiable scalar, vector, m
 | `static VectorNode<T> Tanh<T>(VectorNode<T> x, bool approximate)` | Computes the hyperbolic tangent `tanh(x)` elementwise, optionally using an approximate `float` kernel. / 各要素の双曲線正接 `tanh(x)` を計算します（`float` では近似カーネルを選択可能）。 |
 | `static MatrixNode<T> Tanh<T>(MatrixNode<T> x, bool approximate)` | Computes the hyperbolic tangent `tanh(x)` elementwise, optionally using an approximate `float` kernel. / 各要素の双曲線正接 `tanh(x)` を計算します（`float` では近似カーネルを選択可能）。 |
 | `static ScalarNode Trace<T>(MatrixNode<T> x)` | Computes the sum of the main diagonal of a matrix node. / 行列ノードの主対角成分の和を計算します。 |
+| `static ScalarNode Variance<T>(VectorNode<T> x, int correction)` | Computes the variance `Σ(x[i] - mean)² / (n - correction)`. / 分散 `Σ(x[i] - mean)² / (n - correction)` を計算します。 |
 | `static MatrixNode<T> Wedge<T>(VectorNode<T> u, VectorNode<T> v)` | Computes the differentiable wedge product `u vᵀ − v uᵀ`. / 微分可能なウェッジ積 `u vᵀ − v uᵀ` を計算します。 |
 
 ### `static class XMathSpecialExtensions`
@@ -2212,9 +2240,11 @@ Represents a dense column-major two-dimensional numerical matrix. / 列優先レ
 | --- | --- |
 | `TElement this[int row, int column] { get; set; }` | Gets or sets the element at the specified row and column. / 指定した行および列の要素を取得または設定します。 |
 | `MatrixSpan<TElement> this[Range rows, Range columns] { get; }` | Gets a zero-copy writable view of the specified submatrix. / 指定した範囲の部分行列を参照する、コピーなしの書き込み可能なビューを取得します。 |
+| `MatrixVectors<TElement> ColumnVectors { get; }` | Gets an indexed, allocation-free enumerable view over the columns of this matrix. / この行列の各列に対するインデックスアクセスと、アロケーションなしの列挙を提供するビューを取得します。 |
 | `int Columns { get; }` | Gets the number of columns in the matrix. / 行列の列数を取得します。 |
 | `bool IsSquare { get; }` | Gets a value indicating whether the matrix is square (`Rows == Columns`). / 行列が正方行列（`Rows == Columns`）かどうかを示す値を取得します。 |
 | `int Length { get; }` | Gets the total number of elements (`Rows * Columns`). / 総要素数（`Rows * Columns`）を取得します。 |
+| `MatrixVectors<TElement> RowVectors { get; }` | Gets an indexed, allocation-free enumerable view over the rows of this matrix. / この行列の各行に対するインデックスアクセスと、アロケーションなしの列挙を提供するビューを取得します。 |
 | `int Rows { get; }` | Gets the number of rows in the matrix. / 行列の行数を取得します。 |
 | `MatrixSpan<TElement> T { get; }` | Gets a zero-copy writable view of the transpose `Aᵀ` (without complex conjugation). / 転置 `Aᵀ` を参照するコピーなしの書き込み可能なビューを取得します（複素共役は取りません）。 |
 
@@ -2231,8 +2261,10 @@ Represents a dense column-major two-dimensional numerical matrix. / 列優先レ
 | `Matrix<TTo> ConvertChecked<TTo>()` | Converts each element to `TTo` using checked numeric conversion (`CreateChecked`). / チェック付きの数値変換（`CreateChecked`）を用いて各要素を `TTo` に変換します。 |
 | `VectorSpan<TElement> Diagonal()` | Returns a zero-copy writable view of the main diagonal (length `min(Rows, Columns)`). / 主対角成分を参照するコピーなしの書き込み可能なビュー（長さ `min(Rows, Columns)`）を返します。 |
 | `static Matrix<TElement> FromColumnMajor(int rows, int columns, ReadOnlySpan<TElement> values)` | Creates a new matrix by copying elements stored in column-major order. / 列優先順で格納された要素をコピーして新しい行列を作成します。 |
+| `static Matrix<TElement> FromColumnMajor(int rows, int columns, IEnumerable<TElement> values)` | Creates a new matrix by copying the elements of a sequence enumerated in column-major order. / 列優先順に列挙されるシーケンスの要素をコピーして新しい行列を作成します。 |
 | `static Matrix<TElement> FromDiagonal(ReadOnlySpan<TElement> values)` | Creates a square diagonal matrix with the specified diagonal entries. / 指定した対角成分を持つ正方対角行列を作成します。 |
 | `static Matrix<TElement> FromRowMajor(int rows, int columns, ReadOnlySpan<TElement> values)` | Creates a new column-major matrix by copying and reordering elements stored in row-major order. / 行優先順で格納された要素を列優先順に並べ替えてコピーし、新しい行列を作成します。 |
+| `static Matrix<TElement> FromRowMajor(int rows, int columns, IEnumerable<TElement> values)` | Creates a new column-major matrix by copying the elements of a sequence enumerated in row-major order. / 行優先順に列挙されるシーケンスの要素を列優先順に並べ替えてコピーし、新しい行列を作成します。 |
 | `static Matrix<TElement> Generate<TOperator>(int rows, int columns)` | Creates a new matrix whose elements are computed from their indices using a stateless operator: `result[i, j] = TOperator(i, j)`. / 状態を持たない演算子を用いて添字から各要素を計算した新しい行列（`result[i, j] = TOperator(i, j)`）を作成します。 |
 | `static Matrix<TElement> Generate<TOperator>(int rows, int columns, TOperator op)` | Creates a new matrix whose elements are computed from their indices using a stateful operator: `result[i, j] = op(i, j)`. / 状態を持つ演算子を用いて添字から各要素を計算した新しい行列（`result[i, j] = op(i, j)`）を作成します。 |
 | `static Matrix<TElement> Generate(int rows, int columns, Func<int, int, TElement> op)` | Creates a new matrix whose elements are computed from their indices using a delegate: `result[i, j] = op(i, j)`. / デリゲートを用いて添字から各要素を計算した新しい行列（`result[i, j] = op(i, j)`）を作成します。 |
@@ -2273,12 +2305,14 @@ Represents a zero-copy, strided writable view over a two-dimensional matrix. / �
 | --- | --- |
 | `TElement& this[int row, int column] { get; }` | Gets a writable reference to the element at the specified row and column. / 指定した行および列の要素への書き込み可能な参照を取得します。 |
 | `MatrixSpan<TElement> this[Range rows, Range columns] { get; }` | Gets a zero-copy writable view of the specified submatrix. / 指定した範囲の部分行列を参照する書き込み可能なビューを取得します。 |
+| `MatrixVectors<TElement> ColumnVectors { get; }` | Gets an indexed, allocation-free enumerable view over the columns of this view. / このビューの各列に対するインデックスアクセスと、アロケーションなしの列挙を提供するビューを取得します。 |
 | `int Columns { get; }` | Gets the number of columns in the view. / ビューの列数を取得します。 |
 | `Span<TElement> Data { get; }` | Gets a contiguous span from the first element through the last element, including any intervening elements outside the view. / 先頭要素から最終要素までの連続領域を取得します（ストライド間のビュー外要素も含みます）。 |
 | `IntPtr FlattenedLength { get; }` | Gets the total number of elements (`Rows * Columns`). / 総要素数（`Rows * Columns`）を取得します。 |
 | `bool IsEmpty { get; }` | Gets a value indicating whether the view contains no elements. / ビューが空かどうかを示す値を取得します。 |
 | `ReadOnlySpan<IntPtr> Lengths { get; }` | Gets the shape `[Rows, Columns]` of the view. / ビューの形状 `[Rows, Columns]` を取得します。 |
 | `int Rank { get; }` | Gets the number of dimensions, which is always 2. / 次元数（常に 2）を取得します。 |
+| `MatrixVectors<TElement> RowVectors { get; }` | Gets an indexed, allocation-free enumerable view over the rows of this view. / このビューの各行に対するインデックスアクセスと、アロケーションなしの列挙を提供するビューを取得します。 |
 | `int Rows { get; }` | Gets the number of rows in the view. / ビューの行数を取得します。 |
 | `ReadOnlySpan<IntPtr> Strides { get; }` | Gets the element strides along each axis (0 for axes of length 0 or 1). / 各軸の要素単位のストライドを取得します（長さが 0 または 1 の軸は 0）。 |
 | `MatrixSpan<TElement> T { get; }` | Gets a zero-copy writable view of the transpose `Aᵀ` (swapping strides without copying or conjugating). / 転置 `Aᵀ` の書き込み可能なビューを取得します（ストライドの交換のみでコピーや複素共役は行いません）。 |
@@ -2297,11 +2331,50 @@ Represents a zero-copy, strided writable view over a two-dimensional matrix. / �
 | `VectorSpan<TElement> Row(int row)` | Returns a zero-copy writable view of the specified row. / 指定した行を参照する書き込み可能なビューを返します。 |
 | `TElement[,] ToArray()` | Copies the elements of this view into a new two-dimensional array preserving indices. / 添字を維持してこのビューの要素を新しい 2 次元配列へコピーします。 |
 | `Matrix<TElement> ToMatrix()` | Copies the elements of this view into a new `Matrix`. / このビューの要素を新しい `Matrix` へコピーします。 |
+| `bool TryGetContiguousSpan(out Span<TElement> span)` | Attempts to get the elements of this view as a single contiguous column-major `Span` without copying. / このビューの要素を、コピーせずに 1 つの列優先の連続した `Span` として取得することを試みます。 |
 | `TensorSpan<TElement> Unsqueeze(int axis)` | Returns a zero-copy writable rank-3 tensor view with a length-1 axis inserted at `axis`. / 位置 `axis` に長さ 1 の軸を挿入した、コピーなしの書き込み可能な 3 階テンソルビューを返します。 |
 
 **演算子**
 
 `Matrix<TElement> operator +(MatrixSpan<TElement> a, MatrixSpan<TElement> b)` / `Matrix<TElement> operator /(MatrixSpan<TElement> a, TElement scalar)` / `implicit operator ReadOnlyMatrixSpan<TElement>(MatrixSpan<TElement> view)` / `Matrix<TElement> operator *(MatrixSpan<TElement> a, MatrixSpan<TElement> b)` / `Matrix<TElement> operator *(MatrixSpan<TElement> a, TElement scalar)` / `Matrix<TElement> operator *(TElement scalar, MatrixSpan<TElement> a)` / `Matrix<TElement> operator -(MatrixSpan<TElement> a, MatrixSpan<TElement> b)` / `Matrix<TElement> operator -(MatrixSpan<TElement> a)`
+
+### `readonly ref struct MatrixVectors<TElement>`
+
+Provides indexed writable access and allocation-free enumeration over the rows or columns of a matrix. / 行列の各行または各列に対する書き込み可能なインデックスアクセスと、アロケーションなしの列挙を提供するビューです。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `VectorSpan<TElement> this[int index] { get; }` | Gets a writable view of the vector at the specified index. / 指定したインデックスにあるベクトルの書き込み可能なビューを取得します。 |
+| `int Count { get; }` | Gets the number of vectors (rows or columns) in the view. / ビューに含まれるベクトル（行または列）の個数を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `ReadOnlyMatrixVectors<TElement> AsReadOnly()` | Returns a read-only view over the same vectors. / 同じベクトルを参照する読み取り専用ビューを返します。 |
+| `Enumerator<TElement> GetEnumerator()` | Returns an enumerator that iterates through the vectors in index order. / ベクトルをインデックス順に反復処理する列挙子を返します。 |
+
+**演算子**
+
+`implicit operator ReadOnlyMatrixVectors<TElement>(MatrixVectors<TElement> vectors)`
+
+#### `ref struct MatrixVectors<TElement>.Enumerator`
+
+Enumerates the writable rows or columns of a matrix without allocation. / 行列の書き込み可能な行または列をアロケーションなしで列挙する列挙子です。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `VectorSpan<TElement> Current { get; }` | Gets the vector at the current position of the enumerator. / 列挙子の現在位置にあるベクトルを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `bool MoveNext()` | Advances the enumerator to the next vector. / 列挙子を次のベクトルへ進めます。 |
 
 ### `class QrDecomposition`
 
@@ -2349,12 +2422,14 @@ Represents a zero-copy, strided read-only view over a two-dimensional matrix. / 
 | --- | --- |
 | `TElement& this[int row, int column] { get; }` | Gets a read-only reference to the element at the specified row and column. / 指定した行および列の要素への読み取り専用参照を取得します。 |
 | `ReadOnlyMatrixSpan<TElement> this[Range rows, Range columns] { get; }` | Gets a zero-copy read-only view of the specified submatrix. / 指定した範囲の部分行列を参照する読み取り専用ビューを取得します。 |
+| `ReadOnlyMatrixVectors<TElement> ColumnVectors { get; }` | Gets an indexed, allocation-free enumerable view over the columns of this view. / このビューの各列に対するインデックスアクセスと、アロケーションなしの列挙を提供する読み取り専用ビューを取得します。 |
 | `int Columns { get; }` | Gets the number of columns in the view. / ビューの列数を取得します。 |
 | `ReadOnlySpan<TElement> Data { get; }` | Gets a contiguous span from the first element through the last element, including any intervening elements outside the view. / 先頭要素から最終要素までの連続領域を取得します（ストライド間のビュー外要素も含みます）。 |
 | `IntPtr FlattenedLength { get; }` | Gets the total number of elements (`Rows * Columns`). / 総要素数（`Rows * Columns`）を取得します。 |
 | `bool IsEmpty { get; }` | Gets a value indicating whether the view contains no elements. / ビューが空かどうかを示す値を取得します。 |
 | `ReadOnlySpan<IntPtr> Lengths { get; }` | Gets the shape `[Rows, Columns]` of the view. / ビューの形状 `[Rows, Columns]` を取得します。 |
 | `int Rank { get; }` | Gets the number of dimensions, which is always 2. / 次元数（常に 2）を取得します。 |
+| `ReadOnlyMatrixVectors<TElement> RowVectors { get; }` | Gets an indexed, allocation-free enumerable view over the rows of this view. / このビューの各行に対するインデックスアクセスと、アロケーションなしの列挙を提供する読み取り専用ビューを取得します。 |
 | `int Rows { get; }` | Gets the number of rows in the view. / ビューの行数を取得します。 |
 | `ReadOnlySpan<IntPtr> Strides { get; }` | Gets the element strides along each axis (0 for axes of length 0 or 1). / 各軸の要素単位のストライドを取得します（長さが 0 または 1 の軸は 0）。 |
 | `ReadOnlyMatrixSpan<TElement> T { get; }` | Gets a zero-copy read-only view of the transpose `Aᵀ` (swapping strides without copying or conjugating). / 転置 `Aᵀ` の読み取り専用ビューを取得します（ストライドの交換のみでコピーや複素共役は行いません）。 |
@@ -2371,11 +2446,45 @@ Represents a zero-copy, strided read-only view over a two-dimensional matrix. / 
 | `ReadOnlyVectorSpan<TElement> Row(int row)` | Returns a zero-copy read-only view of the specified row. / 指定した行を参照する読み取り専用ビューを返します。 |
 | `TElement[,] ToArray()` | Copies the elements of this view into a new two-dimensional array preserving indices. / 添字を維持してこのビューの要素を新しい 2 次元配列へコピーします。 |
 | `Matrix<TElement> ToMatrix()` | Copies the elements of this view into a new `Matrix`. / このビューの要素を新しい `Matrix` へコピーします。 |
+| `bool TryGetContiguousSpan(out ReadOnlySpan<TElement> span)` | Attempts to get the elements of this view as a single contiguous column-major `ReadOnlySpan` without copying. / このビューの要素を、コピーせずに 1 つの列優先の連続した `ReadOnlySpan` として取得することを試みます。 |
 | `ReadOnlyTensorSpan<TElement> Unsqueeze(int axis)` | Returns a zero-copy read-only rank-3 tensor view with a length-1 axis inserted at `axis`. / 位置 `axis` に長さ 1 の軸を挿入した、コピーなしの読み取り専用 3 階テンソルビューを返します。 |
 
 **演算子**
 
 `Matrix<TElement> operator +(ReadOnlyMatrixSpan<TElement> a, ReadOnlyMatrixSpan<TElement> b)` / `Matrix<TElement> operator /(ReadOnlyMatrixSpan<TElement> a, TElement scalar)` / `Matrix<TElement> operator *(ReadOnlyMatrixSpan<TElement> a, ReadOnlyMatrixSpan<TElement> b)` / `Matrix<TElement> operator *(ReadOnlyMatrixSpan<TElement> a, TElement scalar)` / `Matrix<TElement> operator *(TElement scalar, ReadOnlyMatrixSpan<TElement> a)` / `Matrix<TElement> operator -(ReadOnlyMatrixSpan<TElement> a, ReadOnlyMatrixSpan<TElement> b)` / `Matrix<TElement> operator -(ReadOnlyMatrixSpan<TElement> a)`
+
+### `readonly ref struct ReadOnlyMatrixVectors<TElement>`
+
+Provides indexed read-only access and allocation-free enumeration over the rows or columns of a matrix. / 行列の各行または各列に対するインデックスアクセスと、アロケーションなしの列挙を提供する読み取り専用ビューです。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `ReadOnlyVectorSpan<TElement> this[int index] { get; }` | Gets a read-only view of the vector at the specified index. / 指定したインデックスにあるベクトルの読み取り専用ビューを取得します。 |
+| `int Count { get; }` | Gets the number of vectors (rows or columns) in the view. / ビューに含まれるベクトル（行または列）の個数を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `Enumerator<TElement> GetEnumerator()` | Returns an enumerator that iterates through the vectors in index order. / ベクトルをインデックス順に反復処理する列挙子を返します。 |
+
+#### `ref struct ReadOnlyMatrixVectors<TElement>.Enumerator`
+
+Enumerates the read-only rows or columns of a matrix without allocation. / 行列の読み取り専用の行または列をアロケーションなしで列挙する列挙子です。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `ReadOnlyVectorSpan<TElement> Current { get; }` | Gets the vector at the current position of the enumerator. / 列挙子の現在位置にあるベクトルを取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `bool MoveNext()` | Advances the enumerator to the next vector. / 列挙子を次のベクトルへ進めます。 |
 
 ### `readonly ref struct ReadOnlyTensorMatrices<TElement>`
 
@@ -2448,6 +2557,7 @@ Represents a zero-copy, strided read-only view over a rank-3 tensor. / ストラ
 | `ReadOnlyVectorSpan<TElement> GetVector(int column, int index)` | Returns a zero-copy read-only view of column `column` of matrix `index`. / 第 `index` 行列の第 `column` 列を参照する読み取り専用ビューを返します。 |
 | `TElement[,,] ToArray()` | Copies the elements of this view into a new three-dimensional array preserving `[row, column, index]` indices. / `[row, column, index]` の添字を維持してこのビューの要素を新しい 3 次元配列へコピーします。 |
 | `Tensor<TElement> ToTensor()` | Copies the elements of this view into a new `Tensor`. / このビューの要素を新しい `Tensor` へコピーします。 |
+| `bool TryGetContiguousSpan(out ReadOnlySpan<TElement> span)` | Attempts to get the elements of this view as a single contiguous first-index-fastest `ReadOnlySpan` without copying. / このビューの要素を、コピーせずに先頭軸が最も速く変化する順の 1 つの連続した `ReadOnlySpan` として取得することを試みます。 |
 
 **演算子**
 
@@ -2486,12 +2596,30 @@ Represents a zero-copy, strided read-only view over a one-dimensional vector. / 
 | `ReadOnlyMatrixSpan<T> BroadcastRows(int rows)` | Returns a zero-copy read-only `rows × Length` matrix view repeating this vector across `rows` rows. / このベクトルを `rows` 本の行として繰り返す、コピーなしの読み取り専用 `rows × Length` 行列ビューを返します。 |
 | `void CopyTo(VectorSpan<T> destination)` | Copies the elements of this view into a destination view of the same length. / このビューの要素を同じ長さの出力先ビューへコピーします。 |
 | `static ReadOnlyVectorSpan<T> Create(in T reference, ReadOnlySpan<IntPtr> lengths, ReadOnlySpan<IntPtr> strides)` | Creates a read-only view from a reference to the first element, length, and stride. / 先頭要素への参照・長さ・ストライドから読み取り専用ビューを作成します。 |
+| `Enumerator<T> GetEnumerator()` | Returns an enumerator that iterates through the elements of this view in index order without allocation. / このビューの要素を添字順にアロケーションなしで列挙する列挙子を返します。 |
 | `T[] ToArray()` | Copies the elements of this view into a new array. / このビューの要素を新しい配列へコピーします。 |
 | `Vector<T> ToVector()` | Copies the elements of this view into a new `Vector`. / このビューの要素を新しい `Vector` へコピーします。 |
+| `bool TryGetContiguousSpan(out ReadOnlySpan<T> span)` | Attempts to get the elements of this view as a single contiguous `ReadOnlySpan` without copying. / このビューの要素を、コピーせずに 1 つの連続した `ReadOnlySpan` として取得することを試みます。 |
 
 **演算子**
 
 `Vector<T> operator +(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y)` / `Vector<T> operator /(ReadOnlyVectorSpan<T> x, T scalar)` / `implicit operator ReadOnlyVectorSpan<T>(ReadOnlySpan<T> data)` / `Vector<T> operator *(ReadOnlyMatrixSpan<T> a, ReadOnlyVectorSpan<T> x)` / `Vector<T> operator *(ReadOnlyVectorSpan<T> x, T scalar)` / `Vector<T> operator *(T scalar, ReadOnlyVectorSpan<T> x)` / `Vector<T> operator -(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y)` / `Vector<T> operator -(ReadOnlyVectorSpan<T> x)`
+
+#### `ref struct ReadOnlyVectorSpan<T>.Enumerator`
+
+Enumerates the elements of a `ReadOnlyVectorSpan` without allocation. / `ReadOnlyVectorSpan` の要素をアロケーションなしで列挙する列挙子です。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `T& Current { get; }` | Gets a read-only reference to the element at the current position of the enumerator. / 列挙子の現在位置にある要素への読み取り専用参照を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `bool MoveNext()` | Advances the enumerator to the next element. / 列挙子を次の要素へ進めます。 |
 
 ### `class SingularValueDecomposition`
 
@@ -2576,7 +2704,9 @@ Represents a dense rank-3 multidimensional numerical array storing a batch of co
 | `Tensor<TTo> ConvertChecked<TTo>()` | Converts each element to `TTo` using checked numeric conversion (`CreateChecked`). / チェック付きの数値変換（`CreateChecked`）を用いて各要素を `TTo` に変換します。 |
 | `MatrixSpan<TElement> Diagonals()` | Returns a zero-copy writable `min(Lengths[0], Lengths[1]) × Lengths[2]` matrix view whose column `k` is the main diagonal of matrix `k`. / 第 `k` 列が第 `k` 行列の主対角成分となる、コピーなしの書き込み可能な `min(Lengths[0], Lengths[1]) × Lengths[2]` 行列ビューを返します。 |
 | `static Tensor<TElement> FromColumnMajor(ReadOnlySpan<IntPtr> lengths, ReadOnlySpan<TElement> values)` | Creates a new tensor by copying elements stored in first-index-fastest (column-major per matrix) order. / 先頭軸が最も速く変化する順（各行列が列優先で番号順に並んだ順）の要素をコピーして新しいテンソルを作成します。 |
+| `static Tensor<TElement> FromColumnMajor(ReadOnlySpan<IntPtr> lengths, IEnumerable<TElement> values)` | Creates a new tensor by copying the elements of a sequence enumerated in first-index-fastest (column-major per matrix) order. / 先頭軸が最も速く変化する順（各行列が列優先で番号順に並んだ順）に列挙されるシーケンスの要素をコピーして新しいテンソルを作成します。 |
 | `static Tensor<TElement> FromMatrices(ReadOnlySpan<Matrix<TElement>> matrices)` | Creates a new rank-3 tensor by stacking matrices of identical shape along the third axis. / 同じ形状の行列を第 3 軸に沿って順にコピーし、新しい 3 階テンソルを作成します。 |
+| `static Tensor<TElement> FromMatrices(IEnumerable<Matrix<TElement>> matrices)` | Creates a new rank-3 tensor by stacking the matrices of a sequence along the third axis in enumeration order. / シーケンスの行列を列挙順に第 3 軸に沿ってコピーし、新しい 3 階テンソルを作成します。 |
 | `static Tensor<TElement> Generate<TOperator>(ReadOnlySpan<IntPtr> lengths)` | Creates a new tensor whose elements are computed from their multi-axis indices using a stateless operator. / 状態を持たない演算子を用いて全軸の添字から各要素を計算した新しいテンソルを作成します。 |
 | `static Tensor<TElement> Generate<TOperator>(ReadOnlySpan<IntPtr> lengths, TOperator op)` | Creates a new tensor whose elements are computed from their multi-axis indices using a stateful operator. / 状態を持つ演算子を用いて全軸の添字から各要素を計算した新しいテンソルを作成します。 |
 | `static Tensor<TElement> Generate(ReadOnlySpan<IntPtr> lengths, Func<ReadOnlySpan<int>, TElement> op)` | Creates a new tensor whose elements are computed from their multi-axis indices using a delegate. / デリゲートを用いて全軸の添字から各要素を計算した新しいテンソルを作成します。 |
@@ -2668,6 +2798,7 @@ Represents a zero-copy, strided writable view over a rank-3 tensor. / ストラ�
 | `VectorSpan<TElement> GetVector(int column, int index)` | Returns a zero-copy writable view of column `column` of matrix `index`. / 第 `index` 行列の第 `column` 列を参照する書き込み可能なビューを返します。 |
 | `TElement[,,] ToArray()` | Copies the elements of this view into a new three-dimensional array preserving `[row, column, index]` indices. / `[row, column, index]` の添字を維持してこのビューの要素を新しい 3 次元配列へコピーします。 |
 | `Tensor<TElement> ToTensor()` | Copies the elements of this view into a new `Tensor`. / このビューの要素を新しい `Tensor` へコピーします。 |
+| `bool TryGetContiguousSpan(out Span<TElement> span)` | Attempts to get the elements of this view as a single contiguous first-index-fastest `Span` without copying. / このビューの要素を、コピーせずに先頭軸が最も速く変化する順の 1 つの連続した `Span` として取得することを試みます。 |
 
 **演算子**
 
@@ -2715,9 +2846,11 @@ Represents a dense one-dimensional numerical vector. / 1 次元の密ベクト�
 | `ReadOnlyMatrixSpan<T> BroadcastRows(int rows)` | Returns a zero-copy read-only matrix view that broadcasts this vector as `rows` rows. / このベクトルを `rows` 本の行としてブロードキャストした、コピーなしの読み取り専用行列ビューを返します。 |
 | `Vector<T> Clone()` | Creates a deep copy of this vector with independent storage. / 独立した格納領域を持つこのベクトルの複製を作成します。 |
 | `Vector<TTo> ConvertChecked<TTo>()` | Converts each element to `TTo` using checked numeric conversion (`CreateChecked`). / チェック付きの数値変換（`CreateChecked`）を用いて各要素を `TTo` に変換します。 |
+| `static Vector<T> FromEnumerable(IEnumerable<T> values)` | Creates a new vector by copying the elements of the specified sequence in enumeration order. / 指定したシーケンスの要素を列挙順にコピーして新しいベクトルを作成します。 |
 | `static Vector<T> Generate<TOperator>(int length)` | Creates a new vector whose elements are computed from their indices using a stateless operator: `result[i] = TOperator(i)`. / 状態を持たない演算子を用いて添字から各要素を計算した新しいベクトル（`result[i] = TOperator(i)`）を作成します。 |
 | `static Vector<T> Generate<TOperator>(int length, TOperator op)` | Creates a new vector whose elements are computed from their indices using a stateful operator: `result[i] = op(i)`. / 状態を持つ演算子を用いて添字から各要素を計算した新しいベクトル（`result[i] = op(i)`）を作成します。 |
 | `static Vector<T> Generate(int length, Func<int, T> op)` | Creates a new vector whose elements are computed from their indices using a delegate: `result[i] = op(i)`. / デリゲートを用いて添字から各要素を計算した新しいベクトル（`result[i] = op(i)`）を作成します。 |
+| `Enumerator<T> GetEnumerator()` | Returns an enumerator that iterates through the elements of this vector without allocation. / このベクトルの要素をアロケーションなしで順に列挙する列挙子を返します。 |
 | `T[] ToArray()` | Copies the elements of the vector to a new array. / ベクトルの要素を新しい配列へコピーします。 |
 | `Matrix<T> ToMatrix(int rows, int columns)` | Copies the elements of this vector into a new column-major matrix with the specified dimensions. / このベクトルの要素を指定した形状の新しい列優先行列へコピーします。 |
 
@@ -2760,12 +2893,30 @@ Represents a zero-copy, strided writable view over a one-dimensional vector. / �
 | `void CopyTo(VectorSpan<T> destination)` | Copies the elements of this view into a destination view of the same length. / このビューの要素を同じ長さの出力先ビューへコピーします。 |
 | `static VectorSpan<T> Create(ref T reference, ReadOnlySpan<IntPtr> lengths, ReadOnlySpan<IntPtr> strides)` | Creates a writable view from a reference to the first element, length, and stride. / 先頭要素への参照・長さ・ストライドから書き込み可能なビューを作成します。 |
 | `void Fill(T value)` | Fills all elements of the vector view with the specified value. / ベクトルビューのすべての要素を指定した値で埋めます。 |
+| `Enumerator<T> GetEnumerator()` | Returns an enumerator that iterates through the elements of this view in index order without allocation. / このビューの要素を添字順にアロケーションなしで列挙する列挙子を返します。 |
 | `T[] ToArray()` | Copies the elements of this view into a new array. / このビューの要素を新しい配列へコピーします。 |
 | `Vector<T> ToVector()` | Copies the elements of this view into a new `Vector`. / このビューの要素を新しい `Vector` へコピーします。 |
+| `bool TryGetContiguousSpan(out Span<T> span)` | Attempts to get the elements of this view as a single contiguous `Span` without copying. / このビューの要素を、コピーせずに 1 つの連続した `Span` として取得することを試みます。 |
 
 **演算子**
 
 `Vector<T> operator +(VectorSpan<T> x, VectorSpan<T> y)` / `Vector<T> operator /(VectorSpan<T> x, T scalar)` / `implicit operator VectorSpan<T>(Span<T> data)` / `implicit operator ReadOnlyVectorSpan<T>(VectorSpan<T> view)` / `Vector<T> operator *(ReadOnlyMatrixSpan<T> a, VectorSpan<T> x)` / `Vector<T> operator *(T scalar, VectorSpan<T> x)` / `Vector<T> operator *(VectorSpan<T> x, T scalar)` / `Vector<T> operator -(VectorSpan<T> x, VectorSpan<T> y)` / `Vector<T> operator -(VectorSpan<T> x)`
+
+#### `ref struct VectorSpan<T>.Enumerator`
+
+Enumerates the elements of a `VectorSpan` without allocation. / `VectorSpan` の要素をアロケーションなしで列挙する列挙子です。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `T& Current { get; }` | Gets a writable reference to the element at the current position of the enumerator. / 列挙子の現在位置にある要素への書き込み可能な参照を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `bool MoveNext()` | Advances the enumerator to the next element. / 列挙子を次の要素へ進めます。 |
 
 ## Tuna.Optimization
 
@@ -2847,7 +2998,7 @@ Represents the result of a minimization run. / 最小化の実行結果を表し
 | --- | --- |
 | `bool Converged { get; }` | Gets a value indicating whether minimization terminated by satisfying a convergence tolerance. / 収束許容誤差の条件を満たして終了したかどうかを取得します。 |
 | `long Evaluations { get; set; }` | The total number of objective evaluations. / 目的関数の評価回数。 |
-| `double GradientNorm { get; set; }` | The infinity norm of the gradient (or projected gradient for bound-constrained problems) at `Point`. / `Point` における勾配（範囲制約付き問題では射影勾配）の最大ノルム。 |
+| `double GradientNorm { get; set; }` | The infinity norm of the gradient (or projected gradient for bound-constrained problems) at `Point`; for `Fista` the gradient mapping, and for `Gist` the stationarity residual. / `Point` における勾配（範囲制約付き問題では射影勾配）の最大ノルム。`Fista` では勾配写像の最大ノルム、`Gist` では停留残差。 |
 | `int Iterations { get; set; }` | The number of completed iterations (accepted steps). / 反復回数（採用したステップ数）。 |
 | `Vector<double> Point { get; set; }` | The returned solution point (copied). For line-search methods this is the last accepted iterate (best evaluated); for deterministic stochastic-gradient runs this is the best evaluated point. / 返される解の点（コピー）。直線探索手法では最後に採用した反復点（評価した中で最良）、確率的勾配法の決定的な最小化では評価した中で最小値の点。 |
 | `MinimizationTermination Termination { get; set; }` | The reason minimization terminated. / 終了理由。 |
@@ -2862,7 +3013,7 @@ Specifies the reason a gradient-based or proximal minimization terminated. / 勾
 | 値 | 説明 |
 | --- | --- |
 | `None` | The optimizer has not terminated yet. / まだ終了していません。 |
-| `GradientTolerance` | The infinity norm of the gradient (or projected gradient for bound-constrained problems) fell within tolerance. / 勾配（範囲制約付き問題では射影勾配）の最大ノルムが許容誤差以下になりました。 |
+| `GradientTolerance` | The infinity norm of the gradient (or projected gradient for bound-constrained problems) fell within tolerance. For proximal methods, the measured quantity is the gradient mapping (`Fista`) or the stationarity residual (`Gist`). / 勾配（範囲制約付き問題では射影勾配）の最大ノルムが許容誤差以下になりました。近接勾配法では、勾配写像の最大ノルム（`Fista`）または停留残差（`Gist`）で判定します。 |
 | `FunctionTolerance` | The relative decrease in the objective value over one iteration fell within tolerance. / 1反復あたりの目的関数値の相対的な減少量が許容誤差以下になりました。 |
 | `StepTolerance` | The step size between consecutive iterates fell within tolerance. / 1反復あたりの点の移動量が許容誤差以下になりました。 |
 | `ResidualTolerance` | Both primal and dual residuals of ADMM fell within tolerance. / ADMM の主残差と双対残差がともに許容誤差以下になりました。 |
@@ -3072,7 +3223,34 @@ Represents the indicator function of a box constraint `{x | l ≤ x ≤ u}`. / �
 | メソッド | 説明 |
 | --- | --- |
 | `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
-| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
+
+### `class CappedL1Penalty`
+
+Represents the capped L1 penalty `h(x) = λ Σ min(|xᵢ|, θ)` (Zhang 2010). / Capped L1 罰則 `h(x) = λ Σ min(|xᵢ|, θ)` を表します（Zhang 2010）。
+
+- 継承・実装: `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `CappedL1Penalty(double lambda, double theta)` | Initializes a capped L1 penalty with the specified regularization strength and cap. / 指定した正則化係数と上限で Capped L1 罰則を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `bool IsConvex { get; }` | Gets a value indicating whether `h` is convex. / `h` が凸関数かどうかを取得します。 |
+| `double Lambda { get; }` | Gets the regularization strength λ. / 正則化係数 λ を取得します。 |
+| `double Theta { get; }` | Gets the cap θ. / 上限 θ を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
 
 ### `class ElasticNetPenalty`
 
@@ -3098,7 +3276,7 @@ Represents the elastic net penalty `h(x) = λ₁‖x‖₁ + (λ₂/2)‖x‖₂
 | メソッド | 説明 |
 | --- | --- |
 | `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
-| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
 
 ### `class Fista`
 
@@ -3145,6 +3323,47 @@ Configures options for `Fista`. / `Fista` の設定オプションを表しま�
 | `long? MaxEvaluations { get; set; }` | Gets the optional maximum number of evaluations of the smooth term. / 滑らかな項の評価回数の上限を取得します。 |
 | `int MaxIterations { get; set; }` | Gets the maximum number of iterations. / 反復回数の上限を取得します。 |
 
+### `class Gist`
+
+Minimizes the sum of a smooth function and a proximable function, either of which may be nonconvex, using GIST (Gong et al. 2013). / GIST（Gong et al. 2013）を用いて、滑らかな関数と近接写像を持つ関数の和を最小化します。どちらの項も非凸で構いません。
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `Gist(GistOptions options = null)` | Initializes a new GIST solver with the specified options. / 指定した設定で GIST ソルバーを初期化します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `MinimizationResult Minimize<TSmooth, TProximal>(TSmooth smooth, TProximal proximal, ReadOnlySpan<double> initialPoint, CancellationToken cancellationToken = default)` | Minimizes the composite objective `F(x) = f(x) + h(x)`. / 複合目的関数 `F(x) = f(x) + h(x)` を最小化します。 |
+| `MinimizationResult Minimize<TProximal>(Func<ReadOnlyVectorSpan<double>, VectorSpan<double>, double> smooth, TProximal proximal, ReadOnlySpan<double> initialPoint, CancellationToken cancellationToken = default)` | Minimizes the composite objective `F(x) = f(x) + h(x)` using a delegate for the smooth term. / 滑らかな項をデリゲートで指定して複合目的関数 `F(x) = f(x) + h(x)` を最小化します。 |
+
+### `class GistOptions`
+
+Configures options for `Gist`. / `Gist` の設定オプションを表します。
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `GistOptions()` |  |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double BacktrackingFactor { get; set; }` | Gets the multiplicative step-size shrinkage factor used during backtracking. / バックトラッキング時にステップ幅へ掛ける縮小倍率を取得します。 |
+| `double GradientTolerance { get; set; }` | Gets the convergence tolerance on the stationarity residual at the new point `x⁺`. / 新しい点 `x⁺` における停留残差の収束許容誤差を取得します。 |
+| `double? InitialStep { get; set; }` | Gets the optional step size of the first iteration. / 最初の反復のステップ幅を取得します。 |
+| `long? MaxEvaluations { get; set; }` | Gets the optional maximum number of evaluations of the smooth term. / 滑らかな項の評価回数の上限を取得します。 |
+| `int MaxIterations { get; set; }` | Gets the maximum number of iterations. / 反復回数の上限を取得します。 |
+| `double MaxStep { get; set; }` | Gets the upper bound of the Barzilai–Borwein step size. / Barzilai–Borwein ステップ幅の上限を取得します。 |
+| `double MinStep { get; set; }` | Gets the lower bound of the step size; the line search fails when backtracking would go below it. / ステップ幅の下限を取得します。バックトラッキングでこれを下回る場合、直線探索は失敗します。 |
+| `int NonmonotoneMemory { get; set; }` | Gets the number of recent composite objective values whose maximum is the reference value `F_ref` of the nonmonotone line search. / 非単調直線探索の参照値 `F_ref` として最大値を取る、直近の複合目的関数値の個数を取得します。 |
+| `double SufficientDecrease { get; set; }` | Gets the sufficient decrease parameter σ of the Armijo condition `F(x⁺) ≤ F_ref − σ‖x⁺ − x‖² / (2t)`. / Armijo 条件 `F(x⁺) ≤ F_ref − σ‖x⁺ − x‖² / (2t)` の十分減少パラメータ σ を取得します。 |
+
 ### `class GroupLassoPenalty`
 
 Represents the group lasso penalty over contiguous variable groups `h(x) = λ Σ_g √|g| ‖x_g‖₂`. / 連続する変数グループに対するグループ Lasso 罰則 `h(x) = λ Σ_g √|g| ‖x_g‖₂` を表します。
@@ -3169,7 +3388,7 @@ Represents the group lasso penalty over contiguous variable groups `h(x) = λ Σ
 | メソッド | 説明 |
 | --- | --- |
 | `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
-| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
 
 ### `interface IAdmmSubproblem`
 
@@ -3193,14 +3412,20 @@ Represents the `x`-update subproblem `argmin_x [f(x) + (ρ/2)‖Dx − c‖²]` 
 
 ### `interface IProximalOperator`
 
-Represents a convex function `h` (including indicator functions of convex sets) with a computable proximal operator. / 近接写像を計算できる凸関数 `h`（凸集合の指示関数を含む）を表します。
+Represents a function `h` with a computable proximal operator, including convex functions, indicator functions of convex sets, and nonconvex penalties. / 近接写像を計算できる関数 `h`（凸関数、凸集合の指示関数、および非凸罰則を含む）を表します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `bool IsConvex { get; }` | Gets a value indicating whether `h` is convex. / `h` が凸関数かどうかを取得します。 |
 
 **メソッド**
 
 | メソッド | 説明 |
 | --- | --- |
 | `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
-| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
 
 ### `class L1BallConstraint`
 
@@ -3225,7 +3450,7 @@ Represents the indicator function of the L1 ball `{x | ‖x‖₁ ≤ r}`. / L1 
 | メソッド | 説明 |
 | --- | --- |
 | `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
-| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
 
 ### `class L1Penalty`
 
@@ -3251,7 +3476,7 @@ Represents the (optionally weighted) L1 norm penalty `h(x) = λ Σ wᵢ|xᵢ|`. 
 | メソッド | 説明 |
 | --- | --- |
 | `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
-| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
 
 ### `class L2BallConstraint`
 
@@ -3276,7 +3501,7 @@ Represents the indicator function of the origin-centered L2 ball `{x | ‖x‖�
 | メソッド | 説明 |
 | --- | --- |
 | `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
-| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
 
 ### `class L2NormPenalty`
 
@@ -3301,7 +3526,7 @@ Represents the unsquared L2 norm penalty `h(x) = λ‖x‖₂`. / 二乗しな�
 | メソッド | 説明 |
 | --- | --- |
 | `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
-| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
 
 ### `class LeastSquaresObjective`
 
@@ -3330,6 +3555,33 @@ Represents the least-squares objective `f(x) = ½‖Ax − b‖²`, usable as bo
 | `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates `½‖Ax − b‖²` at `x`. / `x` における `½‖Ax − b‖²` を評価します。 |
 | `double Evaluate(ReadOnlyVectorSpan<double> x, VectorSpan<double> gradient)` | Evaluates `½‖Ax − b‖²` and writes its gradient `Aᵀ(Ax − b)` to `gradient`. / `½‖Ax − b‖²` を評価し、勾配 `Aᵀ(Ax − b)` を `gradient` に書き込みます。 |
 
+### `class McpPenalty`
+
+Represents the minimax concave penalty (MCP) `h(x) = Σ ρ(|xᵢ|)` with `ρ(z) = λz − z² / (2γ)` for `z ≤ γλ` and `γλ² / 2` otherwise (Zhang 2010). / Minimax Concave Penalty（MCP）`h(x) = Σ ρ(|xᵢ|)` を表します。`z ≤ γλ` で `ρ(z) = λz − z² / (2γ)`、それ以外で `γλ² / 2` です（Zhang 2010）。
+
+- 継承・実装: `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `McpPenalty(double lambda, double gamma)` | Initializes a minimax concave penalty with the specified regularization strength and concavity. / 指定した正則化係数と凹性パラメータで MCP を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double Gamma { get; }` | Gets the concavity parameter γ. / 凹性パラメータ γ を取得します。 |
+| `bool IsConvex { get; }` | Gets a value indicating whether `h` is convex. / `h` が凸関数かどうかを取得します。 |
+| `double Lambda { get; }` | Gets the regularization strength λ. / 正則化係数 λ を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
+
 ### `class NonNegativeConstraint`
 
 Represents the indicator function of the non-negative orthant `{x | x ≥ 0}`. / 非負象限 `{x | x ≥ 0}` の指示関数を表します。
@@ -3347,7 +3599,7 @@ Represents the indicator function of the non-negative orthant `{x | x ≥ 0}`. /
 | メソッド | 説明 |
 | --- | --- |
 | `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
-| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
 
 ### `class QuadraticAdmmSubproblem`
 
@@ -3404,6 +3656,33 @@ Represents the convex quadratic objective `f(x) = ½xᵀPx + qᵀx + c` for symm
 | `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates `½xᵀPx + qᵀx + c` at `x`. / `x` における `½xᵀPx + qᵀx + c` を評価します。 |
 | `double Evaluate(ReadOnlyVectorSpan<double> x, VectorSpan<double> gradient)` | Evaluates `½xᵀPx + qᵀx + c` and writes its gradient `Px + q` to `gradient`. / `½xᵀPx + qᵀx + c` を評価し、勾配 `Px + q` を `gradient` に書き込みます。 |
 
+### `class ScadPenalty`
+
+Represents the smoothly clipped absolute deviation (SCAD) penalty `h(x) = Σ ρ(|xᵢ|)` (Fan & Li 2001). / SCAD（Smoothly Clipped Absolute Deviation）罰則 `h(x) = Σ ρ(|xᵢ|)` を表します（Fan & Li 2001）。
+
+- 継承・実装: `IProximalOperator`
+
+**コンストラクタ**
+
+| シグネチャ | 説明 |
+| --- | --- |
+| `ScadPenalty(double lambda, double a)` | Initializes a SCAD penalty with the specified regularization strength and shape parameter. / 指定した正則化係数と形状パラメータで SCAD 罰則を初期化します。 |
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `double A { get; }` | Gets the shape parameter `a`. / 形状パラメータ `a` を取得します。 |
+| `bool IsConvex { get; }` | Gets a value indicating whether `h` is convex. / `h` が凸関数かどうかを取得します。 |
+| `double Lambda { get; }` | Gets the regularization strength λ. / 正則化係数 λ を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
+
 ### `class SimplexConstraint`
 
 Represents the indicator function of the simplex `{x | x ≥ 0, Σx = s}`. / 単体 `{x | x ≥ 0, Σx = s}` の指示関数を表します。
@@ -3427,7 +3706,7 @@ Represents the indicator function of the simplex `{x | x ≥ 0, Σx = s}`. / 単
 | メソッド | 説明 |
 | --- | --- |
 | `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
-| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
 
 ### `class ZeroFunction`
 
@@ -3446,7 +3725,7 @@ Represents the identically zero function, whose proximal operator is the identit
 | メソッド | 説明 |
 | --- | --- |
 | `void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)` | Computes `prox_{step·h}(v)` and writes the result to `destination`. / `prox_{step·h}(v)` を計算し、`destination` に書き込みます。 |
-| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the convex function `h` at the specified point. / 指定した点で凸関数 `h` を評価します。 |
+| `double Evaluate(ReadOnlyVectorSpan<double> x)` | Evaluates the function `h` at the specified point. / 指定した点で関数 `h` を評価します。 |
 
 ## Tuna.Optimization.Stochastic
 
@@ -4836,7 +5115,7 @@ Represents the beta distribution on `[0, 1]` with shape parameters `α` and `β`
 | `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
 | `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
 | `static ScalarNode LogCdf(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> observations)` | Records the sum of beta log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ベータ分布の対数累積確率の合計を 1 回の演算として記録します。 |
-| `static ScalarNode LogCdf(ScalarNode alpha, ScalarNode beta, ScalarNode x)` | Records the beta log cumulative probability and its derivative with respect to the variate. / ベータ分布の対数累積確率と評価点に関する微分を記録します。 |
+| `static ScalarNode LogCdf(ScalarNode alpha, ScalarNode beta, ScalarNode x)` | Records the beta log cumulative probability and its derivatives. / ベータ分布の対数累積確率とその微分を記録します。 |
 | `static Vector<double> LogCdfPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> observations)` | Evaluates the beta log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ベータ分布の観測ごとの対数累積確率を評価します。 |
 | `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the beta log cumulative probability for each observation as a single operation. / ベータ分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
 | `static void LogCdfPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the beta log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてベータ分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
@@ -4844,7 +5123,7 @@ Represents the beta distribution on `[0, 1]` with shape parameters `α` and `β`
 | `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
 | `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
 | `static ScalarNode LogIntervalProbability(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of beta log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、ベータ分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
-| `static ScalarNode LogIntervalProbability(ScalarNode alpha, ScalarNode beta, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the beta log interval probability `ln(F(u) - F(l))` and its derivatives with respect to the limits. / ベータ分布の区間確率の対数 `ln(F(u) - F(l))` と端点に関する微分を記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode alpha, ScalarNode beta, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the beta log interval probability `ln(F(u) - F(l))` and its derivatives. / ベータ分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
 | `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the beta log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、ベータ分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
 | `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the beta log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / ベータ分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
 | `static void LogIntervalProbabilityPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the beta log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いてベータ分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
@@ -4863,7 +5142,7 @@ Represents the beta distribution on `[0, 1]` with shape parameters `α` and `β`
 | `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
 | `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
 | `static ScalarNode LogSf(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> observations)` | Records the sum of beta log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、ベータ分布の対数生存確率の合計を 1 回の演算として記録します。 |
-| `static ScalarNode LogSf(ScalarNode alpha, ScalarNode beta, ScalarNode x)` | Records the beta log survival probability and its derivative with respect to the variate. / ベータ分布の対数生存確率と評価点に関する微分を記録します。 |
+| `static ScalarNode LogSf(ScalarNode alpha, ScalarNode beta, ScalarNode x)` | Records the beta log survival probability and its derivatives. / ベータ分布の対数生存確率とその微分を記録します。 |
 | `static Vector<double> LogSfPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> observations)` | Evaluates the beta log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、ベータ分布の観測ごとの対数生存確率を評価します。 |
 | `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> alpha, ScalarSetNode<double> beta, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the beta log survival probability for each observation as a single operation. / ベータ分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
 | `static void LogSfPointwise(ScalarSet<double> alpha, ScalarSet<double> beta, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the beta log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてベータ分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |
@@ -5440,7 +5719,7 @@ Represents the Fisher–Snedecor F-distribution `F(d₁, d₂)`. / F 分布 `F(d
 | `Vector<double> LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
 | `void LogIntervalProbability(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the log interval probability `ln(F(u) - F(l))` for each pair of limits and writes the results to the destination. / 端点の組ごとに区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
 | `static ScalarNode LogIntervalProbability(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Records the sum of F distribution log interval probabilities `ln(F(u) - F(l))` with shared or per-interval parameters as a single operation. / 共通または区間ごとのパラメータを用いて、F 分布の区間確率の対数 `ln(F(u) - F(l))` の合計を 1 回の演算として記録します。 |
-| `static ScalarNode LogIntervalProbability(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the F distribution log interval probability `ln(F(u) - F(l))` and its derivatives with respect to the limits. / F 分布の区間確率の対数 `ln(F(u) - F(l))` と端点に関する微分を記録します。 |
+| `static ScalarNode LogIntervalProbability(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ScalarNode lowerLimit, ScalarNode upperLimit)` | Records the F distribution log interval probability `ln(F(u) - F(l))` and its derivatives. / F 分布の区間確率の対数 `ln(F(u) - F(l))` とその微分を記録します。 |
 | `static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> numeratorDegreesOfFreedom, ScalarSet<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits)` | Evaluates the F distribution log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters. / 共通または区間ごとのパラメータを用いて、F 分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価します。 |
 | `static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape tape = null)` | Records the F distribution log interval probability `ln(F(u) - F(l))` for each interval as a single operation. / F 分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を 1 回の演算として記録します。 |
 | `static void LogIntervalProbabilityPointwise(ScalarSet<double> numeratorDegreesOfFreedom, ScalarSet<double> denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, VectorSpan<double> destination)` | Evaluates the F distribution log interval probability `ln(F(u) - F(l))` for each interval with shared or per-interval parameters and writes the results to the destination. / 共通または区間ごとのパラメータを用いてF 分布の区間ごとの区間確率の対数 `ln(F(u) - F(l))` を評価し、出力先へ書き込みます。 |
@@ -6698,7 +6977,7 @@ Represents the location-scale Student's t-distribution `X = μ + σT`, where `T`
 | `Vector<double> LogCdf(ReadOnlyVectorSpan<double> x)` | Evaluates the log cumulative probability at each point. / 各評価点で累積分布関数の自然対数を評価します。 |
 | `void LogCdf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log cumulative probability at each point and writes the results to the destination. / 各評価点で累積分布関数の自然対数を評価し、出力先へ書き込みます。 |
 | `static ScalarNode LogCdf(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Student's t log cumulative probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、スチューデントの t 分布の対数累積確率の合計を 1 回の演算として記録します。 |
-| `static ScalarNode LogCdf(ScalarNode degreesOfFreedom, ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Student's t log cumulative probability and its derivatives with respect to the location, scale, and variate. / スチューデントの t 分布の対数累積確率と、位置・尺度・評価点に関する微分を記録します。 |
+| `static ScalarNode LogCdf(ScalarNode degreesOfFreedom, ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Student's t log cumulative probability and its derivatives with respect to the degrees of freedom, location, scale, and variate. / スチューデントの t 分布の対数累積確率と、自由度・位置・尺度・評価点に関する微分を記録します。 |
 | `static Vector<double> LogCdfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Student's t log cumulative probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、スチューデントの t 分布の観測ごとの対数累積確率を評価します。 |
 | `static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Student's t log cumulative probability for each observation as a single operation. / スチューデントの t 分布の観測ごとの対数累積確率を 1 回の演算として記録します。 |
 | `static void LogCdfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Student's t log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてスチューデントの t 分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。 |
@@ -6725,7 +7004,7 @@ Represents the location-scale Student's t-distribution `X = μ + σT`, where `T`
 | `Vector<double> LogSf(ReadOnlyVectorSpan<double> x)` | Evaluates the log survival probability at each point. / 各評価点で生存関数の自然対数を評価します。 |
 | `void LogSf(ReadOnlyVectorSpan<double> x, VectorSpan<double> destination)` | Evaluates the log survival probability at each point and writes the results to the destination. / 各評価点で生存関数の自然対数を評価し、出力先へ書き込みます。 |
 | `static ScalarNode LogSf(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations)` | Records the sum of Student's t log survival probabilities with shared or per-observation parameters as a single operation. / 共通または観測ごとのパラメータを用いて、スチューデントの t 分布の対数生存確率の合計を 1 回の演算として記録します。 |
-| `static ScalarNode LogSf(ScalarNode degreesOfFreedom, ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Student's t log survival probability and its derivatives with respect to the location, scale, and variate. / スチューデントの t 分布の対数生存確率と、位置・尺度・評価点に関する微分を記録します。 |
+| `static ScalarNode LogSf(ScalarNode degreesOfFreedom, ScalarNode location, ScalarNode scale, ScalarNode x)` | Records the Student's t log survival probability and its derivatives with respect to the degrees of freedom, location, scale, and variate. / スチューデントの t 分布の対数生存確率と、自由度・位置・尺度・評価点に関する微分を記録します。 |
 | `static Vector<double> LogSfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations)` | Evaluates the Student's t log survival probability for each observation with shared or per-observation parameters. / 共通または観測ごとのパラメータを用いて、スチューデントの t 分布の観測ごとの対数生存確率を評価します。 |
 | `static VectorNode<double> LogSfPointwise(ScalarSetNode<double> degreesOfFreedom, ScalarSetNode<double> location, ScalarSetNode<double> scale, ReadOnlyVectorSpan<double> observations, Tape tape = null)` | Records the Student's t log survival probability for each observation as a single operation. / スチューデントの t 分布の観測ごとの対数生存確率を 1 回の演算として記録します。 |
 | `static void LogSfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination)` | Evaluates the Student's t log survival probability for each observation with shared or per-observation parameters and writes the results to the destination. / 共通または観測ごとのパラメータを用いてスチューデントの t 分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。 |

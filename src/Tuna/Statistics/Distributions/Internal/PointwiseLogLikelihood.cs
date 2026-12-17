@@ -13,7 +13,7 @@ internal static class PointwiseLogLikelihood
         [CallerArgumentExpression(nameof(second))] string secondName = "",
         [CallerArgumentExpression(nameof(third))] string thirdName = "")
         where T : unmanaged, INumberBase<T> =>
-        RecordSum(observations, default, null, new DirectEvaluator<T>(evaluate, validate), first, second, third, LikelihoodGradients.None,
+        RecordSum(observations, default, null, new DirectEvaluator<T>(evaluate, validate), first, second, third,
             firstName, secondName, thirdName);
 
     internal static VectorNode<double> RecordVector<T>(ReadOnlyVectorSpan<T> observations, EvaluateLikelihood<T> evaluate, ValidateLikelihood validate,
@@ -22,68 +22,63 @@ internal static class PointwiseLogLikelihood
         [CallerArgumentExpression(nameof(second))] string secondName = "",
         [CallerArgumentExpression(nameof(third))] string thirdName = "")
         where T : unmanaged, INumberBase<T> =>
-        RecordVector(observations, default, tape, new DirectEvaluator<T>(evaluate, validate), first, second, third, LikelihoodGradients.None,
+        RecordVector(observations, default, tape, new DirectEvaluator<T>(evaluate, validate), first, second, third,
             firstName, secondName, thirdName);
 
     internal static ScalarNode RecordSum<T, TEvaluator>(ReadOnlyVectorSpan<T> observations, TEvaluator evaluate,
         ScalarSetNode<double> first, ScalarSetNode<double> second = default, ScalarSetNode<double> third = default,
-        LikelihoodGradients constants = LikelihoodGradients.None,
         [CallerArgumentExpression(nameof(first))] string firstName = "",
         [CallerArgumentExpression(nameof(second))] string secondName = "",
         [CallerArgumentExpression(nameof(third))] string thirdName = "")
         where T : unmanaged, INumberBase<T>
         where TEvaluator : ILikelihoodEvaluator<T>, allows ref struct =>
-        RecordSum(observations, default, null, evaluate, first, second, third, constants, firstName, secondName, thirdName);
+        RecordSum(observations, default, null, evaluate, first, second, third, firstName, secondName, thirdName);
 
     internal static VectorNode<double> RecordVector<T, TEvaluator>(ReadOnlyVectorSpan<T> observations, TEvaluator evaluate,
         ScalarSetNode<double> first, ScalarSetNode<double> second = default, ScalarSetNode<double> third = default, Tape? tape = null,
-        LikelihoodGradients constants = LikelihoodGradients.None,
         [CallerArgumentExpression(nameof(first))] string firstName = "",
         [CallerArgumentExpression(nameof(second))] string secondName = "",
         [CallerArgumentExpression(nameof(third))] string thirdName = "")
         where T : unmanaged, INumberBase<T>
         where TEvaluator : ILikelihoodEvaluator<T>, allows ref struct =>
-        RecordVector(observations, default, tape, evaluate, first, second, third, constants, firstName, secondName, thirdName);
+        RecordVector(observations, default, tape, evaluate, first, second, third, firstName, secondName, thirdName);
 
     internal static ScalarNode RecordTailSum<T>(ReadOnlyVectorSpan<T> observations, LogProbability kind, EvaluateTail<T> evaluate,
         ValidateLikelihood validate, ScalarSetNode<double> first, ScalarSetNode<double> second = default, ScalarSetNode<double> third = default,
-        LikelihoodGradients constants = LikelihoodGradients.None,
         [CallerArgumentExpression(nameof(first))] string firstName = "",
         [CallerArgumentExpression(nameof(second))] string secondName = "",
         [CallerArgumentExpression(nameof(third))] string thirdName = "")
         where T : unmanaged, INumberBase<T> =>
-        RecordSum(observations, default, null, new TailEvaluator<T>(evaluate, validate, kind), first, second, third, constants,
+        RecordSum(observations, default, null, new TailEvaluator<T>(evaluate, validate, kind), first, second, third,
             firstName, secondName, thirdName);
 
     internal static VectorNode<double> RecordTailVector<T>(ReadOnlyVectorSpan<T> observations, LogProbability kind, EvaluateTail<T> evaluate,
         ValidateLikelihood validate, ScalarSetNode<double> first, ScalarSetNode<double> second = default, ScalarSetNode<double> third = default,
-        Tape? tape = null, LikelihoodGradients constants = LikelihoodGradients.None,
+        Tape? tape = null,
         [CallerArgumentExpression(nameof(first))] string firstName = "",
         [CallerArgumentExpression(nameof(second))] string secondName = "",
         [CallerArgumentExpression(nameof(third))] string thirdName = "")
         where T : unmanaged, INumberBase<T> =>
-        RecordVector(observations, default, tape, new TailEvaluator<T>(evaluate, validate, kind), first, second, third, constants,
+        RecordVector(observations, default, tape, new TailEvaluator<T>(evaluate, validate, kind), first, second, third,
             firstName, secondName, thirdName);
 
     internal static ScalarNode RecordIntervalSum(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits,
         EvaluateTail<double> evaluate, ValidateLikelihood validate,
         ScalarSetNode<double> first, ScalarSetNode<double> second = default, ScalarSetNode<double> third = default,
-        LikelihoodGradients constants = LikelihoodGradients.None,
         [CallerArgumentExpression(nameof(first))] string firstName = "",
         [CallerArgumentExpression(nameof(second))] string secondName = "",
         [CallerArgumentExpression(nameof(third))] string thirdName = "") =>
         RecordSum(lowerLimits, default, null, IntervalEvaluator.Create(lowerLimits, upperLimits, evaluate, validate),
-            first, second, third, constants, firstName, secondName, thirdName);
+            first, second, third, firstName, secondName, thirdName);
 
     internal static VectorNode<double> RecordIntervalVector(ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits,
         EvaluateTail<double> evaluate, ValidateLikelihood validate,
         ScalarSetNode<double> first, ScalarSetNode<double> second = default, ScalarSetNode<double> third = default, Tape? tape = null,
-        LikelihoodGradients constants = LikelihoodGradients.None,
         [CallerArgumentExpression(nameof(first))] string firstName = "",
         [CallerArgumentExpression(nameof(second))] string secondName = "",
         [CallerArgumentExpression(nameof(third))] string thirdName = "") =>
         RecordVector(lowerLimits, default, tape, IntervalEvaluator.Create(lowerLimits, upperLimits, evaluate, validate),
-            first, second, third, constants, firstName, secondName, thirdName);
+            first, second, third, firstName, secondName, thirdName);
 
     internal static ScalarNode RecordSum(VectorNode<double> points, EvaluateLikelihood<double> evaluate, ValidateLikelihood validate,
         ScalarSetNode<double> first, ScalarSetNode<double> second = default, ScalarSetNode<double> third = default,
@@ -93,7 +88,7 @@ internal static class PointwiseLogLikelihood
     {
         Tape? tape = null;
         var x = PointwiseInput.BindPoints(points, ref tape);
-        return RecordSum(x.Values, x.Input, tape, new DirectEvaluator<double>(evaluate, validate), first, second, third, LikelihoodGradients.None,
+        return RecordSum(x.Values, x.Input, tape, new DirectEvaluator<double>(evaluate, validate), first, second, third,
             firstName, secondName, thirdName);
     }
 
@@ -105,12 +100,12 @@ internal static class PointwiseLogLikelihood
     {
         Tape? tape = null;
         var x = PointwiseInput.BindPoints(points, ref tape);
-        return RecordVector(x.Values, x.Input, tape, new DirectEvaluator<double>(evaluate, validate), first, second, third, LikelihoodGradients.None,
+        return RecordVector(x.Values, x.Input, tape, new DirectEvaluator<double>(evaluate, validate), first, second, third,
             firstName, secondName, thirdName);
     }
 
     private static ScalarNode RecordSum<T, TEvaluator>(ReadOnlyVectorSpan<T> observations, PointwiseInput points, Tape? tape, TEvaluator evaluate,
-        ScalarSetNode<double> first, ScalarSetNode<double> second, ScalarSetNode<double> third, LikelihoodGradients constants,
+        ScalarSetNode<double> first, ScalarSetNode<double> second, ScalarSetNode<double> third,
         string firstName, string secondName, string thirdName)
         where T : unmanaged, INumberBase<T>
         where TEvaluator : ILikelihoodEvaluator<T>, allows ref struct
@@ -119,7 +114,6 @@ internal static class PointwiseLogLikelihood
         var a = first.Bind(length, ref tape, firstName);
         var b = second.Bind(length, ref tape, secondName);
         var c = third.Bind(length, ref tape, thirdName);
-        RequireConstants(constants, a.Input, b.Input, c.Input);
         if (length == 0)
         {
             evaluate.ValidateShared(a.SharedValue, b.SharedValue, c.SharedValue);
@@ -132,7 +126,7 @@ internal static class PointwiseLogLikelihood
     }
 
     private static VectorNode<double> RecordVector<T, TEvaluator>(ReadOnlyVectorSpan<T> observations, PointwiseInput points, Tape? tape, TEvaluator evaluate,
-        ScalarSetNode<double> first, ScalarSetNode<double> second, ScalarSetNode<double> third, LikelihoodGradients constants,
+        ScalarSetNode<double> first, ScalarSetNode<double> second, ScalarSetNode<double> third,
         string firstName, string secondName, string thirdName)
         where T : unmanaged, INumberBase<T>
         where TEvaluator : ILikelihoodEvaluator<T>, allows ref struct
@@ -141,7 +135,6 @@ internal static class PointwiseLogLikelihood
         var a = first.Bind(length, ref tape, firstName);
         var b = second.Bind(length, ref tape, secondName);
         var c = third.Bind(length, ref tape, thirdName);
-        RequireConstants(constants, a.Input, b.Input, c.Input);
         if (length == 0)
         {
             evaluate.ValidateShared(a.SharedValue, b.SharedValue, c.SharedValue);
@@ -240,16 +233,6 @@ internal static class PointwiseLogLikelihood
 
         var (first, second) = gradient(distribution, observation, value, kind);
         return new(value, new(first), new(second));
-    }
-
-    internal static void RequireConstants(LikelihoodGradients constants, PointwiseInput first, PointwiseInput second, PointwiseInput third)
-    {
-        if (((constants & LikelihoodGradients.First) != 0 && first.RequiresGradient)
-            || ((constants & LikelihoodGradients.Second) != 0 && second.RequiresGradient)
-            || ((constants & LikelihoodGradients.Third) != 0 && third.RequiresGradient))
-        {
-            throw new NotSupportedException("The log tail derivatives with respect to the shape parameters are unavailable.");
-        }
     }
 
     private readonly struct TailEvaluator<T>(EvaluateTail<T> evaluate, ValidateLikelihood validate, LogProbability kind) : ILikelihoodEvaluator<T>

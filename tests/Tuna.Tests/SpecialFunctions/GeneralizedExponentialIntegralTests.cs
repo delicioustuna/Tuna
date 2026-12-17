@@ -40,6 +40,28 @@ public class GeneralizedExponentialIntegralTests
         }
     }
 
+    // x > 1 かつ p ≥ 0 または x + p > 1 の連分数（打ち切りの段数を先に決めて末尾から評価）を ULP 単位で検証する。
+    // 参照値は mpmath 1.4.1（120 桁・160 桁で binary64 丸め一致、tools/SpecialFunctionReferences/generate_tight_tolerance_references.py）。
+    // e⁻ˣ を使うため許容誤差は 4 ULP（Math.Exp の実装差を考慮）。
+    [Trait("Category", "AuditRegression")]
+    [Theory]
+    [InlineData(0.5, 1.0000000000000002, 0.27880558528066185)]
+    [InlineData(0.5, 2.0, 0.05702612399289205)]
+    [InlineData(2.5, 1.5, 0.06399497210969068)]
+    [InlineData(7.3, 1.25, 0.037064901663962514)]
+    [InlineData(24.9, 3.0, 0.0018429567938248294)]
+    [InlineData(100.5, 1.0000000000000002, 0.003660126004857675)]
+    [InlineData(-0.5, 2.0, 0.08192417261652936)]
+    [InlineData(-3.7, 4.75, 0.004375651043828209)]
+    [InlineData(-3.7, 10.0, 6.755690996692543e-06)]
+    [InlineData(-15.09, 20.0, 3.1562593123225865e-10)]
+    [InlineData(-29.9, 40.0, 3.523882563566782e-19)]
+    [InlineData(-100.5, 102.0, 5.862659840821158e-46)]
+    public void ExpIntegralE_ContinuedFraction_WithinUlps(double p, double x, double expected)
+    {
+        SpecialFunctionAssert.WithinUlps(expected, XMath.Special.ExpIntegralE(p, x), 4);
+    }
+
     // 各引数のNaNを独立に検査。
     [Theory]
     [InlineData(double.NaN, 0.1)]

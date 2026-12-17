@@ -34,7 +34,7 @@ dotnet add package Tuna
 | `Tuna.Statistics.Distributions` | Continuous, discrete, and multivariate probability distributions (PDF / CDF / quantiles / sampling), including automatic differentiation of log densities |
 | `Tuna.SignalProcessing` | 1D/2D FFT, real FFT, DCT/DST, convolution, correlation, and discrete/continuous wavelets |
 | `Tuna.Integration` | 1D adaptive quadrature, multidimensional cubature, and quasi-Monte Carlo integration |
-| `Tuna.Optimization` | L-BFGS / L-BFGS-B (`.Gradient`), SGD / Adam / AdamW and learning rate schedules (`.Stochastic`), and proximal methods FISTA / ADMM (`.Proximal`) |
+| `Tuna.Optimization` | L-BFGS / L-BFGS-B (`.Gradient`), SGD / Adam / AdamW and learning rate schedules (`.Stochastic`), and proximal methods FISTA / ADMM / GIST (`.Proximal`) |
 | `Tuna.Differentiation` | Tape-based reverse-mode automatic differentiation for scalars, vectors, matrices, tensors, and decompositions |
 
 ## Quick Start

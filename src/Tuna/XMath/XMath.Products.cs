@@ -219,7 +219,7 @@ public static partial class XMath
         where T : unmanaged, INumberBase<T>
     {
         int n = u.Length;
-        if (n > WedgeBlockSize && u.Stride == 1 && v.Stride == 1 && destination.TryGetDense(out var dense))
+        if (n > WedgeBlockSize && u.Stride == 1 && v.Stride == 1 && destination.TryGetContiguousSpan(out var dense))
         {
             WedgeDense(u.Data, v.Data, dense);
             return;

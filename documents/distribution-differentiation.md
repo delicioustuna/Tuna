@@ -8,20 +8,20 @@
 |---|---|---|---|
 | 正規 | `LogPdf(μ, σ, x)`、`LogCdf(μ, σ, x)`、`LogSf(μ, σ, x)` | 平均 `μ`、標準偏差 `σ`、評価点 `x` | `LogPdf(μ, σ, x)`。評価点は `ReadOnlyVectorSpan<double>` または `VectorNode<double>` |
 | ベルヌーイ | `LogPmf(p, k)`、`LogCdf(p, k)`、`LogSf(p, k)` | 成功確率 `p`。評価点 `k` は `long` | `LogPmf(p, observations)`。観測値は `ReadOnlyVectorSpan<long>` |
-| スチューデントの t | `LogPdf(ν, μ, σ, x)`、`LogCdf(ν, μ, σ, x)`、`LogSf(ν, μ, σ, x)` | 対数密度は自由度 `ν`、位置 `μ`、尺度 `σ`、評価点 `x`。対数累積・生存確率は位置、尺度、評価点 | `LogPdf(ν, μ, σ, x)`。評価点は `ReadOnlyVectorSpan<double>` または `VectorNode<double>` |
+| スチューデントの t | `LogPdf(ν, μ, σ, x)`、`LogCdf(ν, μ, σ, x)`、`LogSf(ν, μ, σ, x)` | 自由度 `ν`、位置 `μ`、尺度 `σ`、評価点 `x` | `LogPdf(ν, μ, σ, x)`。評価点は `ReadOnlyVectorSpan<double>` または `VectorNode<double>` |
 | コーシー | `LogPdf(x₀, γ, x)`、`LogCdf(x₀, γ, x)`、`LogSf(x₀, γ, x)` | 位置 `x₀`、尺度 `γ`、評価点 `x` | `LogPdf(x₀, γ, x)`。評価点は `ReadOnlyVectorSpan<double>` または `VectorNode<double>` |
 | ガンマ・逆ガンマ | `LogPdf(a, s, x)`、`LogCdf(a, s, x)`、`LogSf(a, s, x)` | 形状 `a`、尺度 `s`、評価点 `x` | `LogPdf(a, s, x)` |
 | カイ二乗 | `LogPdf(ν, x)`、`LogCdf(ν, x)`、`LogSf(ν, x)` | 自由度 `ν`、評価点 `x` | `LogPdf(ν, x)` |
-| ベータ | `LogPdf(a, b, x)`、`LogCdf(a, b, x)`、`LogSf(a, b, x)` | 対数密度は形状 `a`、`b` と評価点 `x`。対数累積・生存確率は評価点 `x` | `LogPdf(a, b, x)` |
+| ベータ | `LogPdf(a, b, x)`、`LogCdf(a, b, x)`、`LogSf(a, b, x)` | 形状 `a`、`b`、評価点 `x` | `LogPdf(a, b, x)` |
 | 指数 | `LogPdf`、`LogCdf`、`LogSf` | 率、評価点 | `LogPdf` |
 | ロジスティック・ラプラス・ガンベル | `LogPdf`、`LogCdf`、`LogSf` | 位置、尺度、評価点 | `LogPdf` |
 | ワイブル | `LogPdf`、`LogCdf`、`LogSf` | 形状、尺度、評価点 | `LogPdf` |
 | 一様 | `LogPdf`、`LogCdf`、`LogSf` | 下端、上端、評価点 | `LogPdf` |
 | 対数正規 | `LogPdf`、`LogCdf`、`LogSf` | 対数座標の平均と標準偏差、評価点 | `LogPdf` |
-| F | `LogPdf`、`LogCdf`、`LogSf` | 対数密度は分子と分母の自由度、評価点。対数累積・生存確率は評価点 | `LogPdf` |
+| F | `LogPdf`、`LogCdf`、`LogSf` | 分子と分母の自由度、評価点 | `LogPdf` |
 | ポアソン | `LogPmf`、`LogCdf`、`LogSf` | 率。観測値は `long` | `LogPmf` |
 | 幾何・二項 | `LogPmf`、`LogCdf`、`LogSf` | 成功確率。観測値と二項分布の試行回数は `long` | `LogPmf` |
-| 負の二項 | `LogPmf`、`LogCdf`、`LogSf` | 対数質量は成功回数と成功確率。対数累積・生存確率は成功確率 | `LogPmf` |
+| 負の二項 | `LogPmf`、`LogCdf`、`LogSf` | 成功回数、成功確率。観測値は `long` | `LogPmf` |
 | カテゴリカル | `LogPmf`、`LogCdf`、`LogSf` | 各カテゴリの重み | `LogPmf`。`ReadOnlySpan<ScalarNode>` または `VectorSetNode<double>` で重みを指定 |
 
 計算値は、同じパラメータを持つ分布インスタンスで評価した値と、丸め結果まで完全に一致します。表の一括評価は対数密度・対数確率質量の API です。累積確率・生存確率・区間確率の一括 API は [打ち切りデータと区間確率](#打ち切りデータと区間確率) を参照してください。観測ベクトルと共通のスカラーパラメータを渡す `LogPdf` / `LogPmf` は、独立同一分布（i.i.d.）の対数尤度を入力順に合計し、パラメータごとの偏微分の合計をテープに保存します。
@@ -34,7 +34,7 @@
 
 観測値や評価点が空でも、共通のスカラーパラメータやカテゴリの重みは定義域を検証します。一様分布では上下限がともに共通の場合、その大小関係と幅も検証します。入力が有効なら、合計と勾配は 0 になり、点ごとの結果は空ベクトルになります。なお、連続分布の一括対数密度 API で空の観測値として型なしの `default` を渡す場合、C# 13 以降では従来どおり `ReadOnlyVectorSpan<double>` のオーバーロードに解決されますが、C# 12 以前（言語バージョンを 12.0 以下に固定した環境）では `default(ReadOnlyVectorSpan<double>)` のように型を明示してください。
 
-パラメータの有効範囲はコンストラクタと同じです。パラメータの値や重みの総和が定義域外になると、`ArgumentOutOfRangeException` の派生型 `DistributionParameterOutOfRangeException` をスローします。添字や次元の誤り、勾配に対応しない引数の例外とは型で区別できるため、定義域外の試行点を密度ゼロとして扱う処理などに使えます。境界や特殊な入力では次のように振る舞います。
+パラメータの有効範囲はコンストラクタと同じです。パラメータの値や重みの総和が定義域外になると、`ArgumentOutOfRangeException` の派生型 `DistributionParameterOutOfRangeException` をスローします。添字や次元・テープ状態の誤りによる例外とは型で区別できるため、定義域外の試行点を密度ゼロとして扱う処理などに使えます。境界や特殊な入力では次のように振る舞います。
 
 - ベルヌーイ分布: `p = 0, 1` では片側極限を微分値として用います。0 と 1 以外の観測値では対数尤度が `−∞` となり、その観測値から勾配への寄与は 0 になります。
 - 正規分布: `x = ±∞` では対応する裾の極限を用います。`x = NaN` では値と偏微分がいずれも `NaN` です。
@@ -51,7 +51,7 @@ t 分布（有限の自由度）とコーシー分布では、評価点が有限
 
 ガンマ系分布とベータ分布では、評価点が台の端点に等しい場合、台の内側からの片側極限を微分値として用います。台の外側にある有限な評価点の勾配は 0 です。
 
-ベータ分布の形状、t 分布・F 分布の自由度、負の二項分布の成功回数に関する裾確率の微分には不完全ベータ関数の形状微分が必要なため、裾確率・区間確率（単点・一括を含む）ではこれらの引数を定数として渡してください。微分対象のノードを渡すと `NotSupportedException` が発生します。なお、離散一様分布はパラメータ・評価点ともに整数のため、自動微分の対象外です。
+なお、離散一様分布はパラメータ・評価点ともに整数のため、自動微分の対象外です。
 
 ## 観測ベクトルの使用例
 

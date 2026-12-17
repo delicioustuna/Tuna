@@ -26,17 +26,16 @@ internal static class ScalarDistributionLogProbability
     }
 
     internal static ScalarNode RecordTail(ScalarNode first, ScalarNode second, ScalarNode third, ScalarNode x, LogProbability kind,
-        EvaluateTail<double> evaluate, LikelihoodGradients constants = LikelihoodGradients.None)
+        EvaluateTail<double> evaluate)
     {
-        var gradients = RequiredGradients(first, second, third, x.RequiresGradient, constants);
+        var gradients = RequiredGradients(first, second, third, x.RequiresGradient);
         var point = evaluate(x.Value, first.Value, second.Value, third.Value, gradients, kind);
         return gradients == LikelihoodGradients.None
             ? point.Value
             : ScalarNode.Record(point.Value, [(first, point.First.Value), (second, point.Second.Value), (third, point.Third.Value), (x, point.X.Value)]);
     }
 
-    internal static LikelihoodGradients RequiredGradients(ScalarNode first, ScalarNode second, ScalarNode third, bool x,
-        LikelihoodGradients constants)
+    internal static LikelihoodGradients RequiredGradients(ScalarNode first, ScalarNode second, ScalarNode third, bool x)
     {
         var gradients = LikelihoodGradients.None;
         if (first.RequiresGradient)
@@ -52,11 +51,6 @@ internal static class ScalarDistributionLogProbability
         if (third.RequiresGradient)
         {
             gradients |= LikelihoodGradients.Third;
-        }
-
-        if ((gradients & constants) != 0)
-        {
-            throw new NotSupportedException("The log tail derivatives with respect to the shape parameters are unavailable.");
         }
 
         return x ? gradients | LikelihoodGradients.X : gradients;

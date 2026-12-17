@@ -378,15 +378,20 @@ internal static class DistributionMath
         return -((StirlingRemainder(x) + NumericConstants.LnSqrtTwoPiLo) + XMath.Constants.LnSqrtTwoPi) - Bd0(x, lambda) - 0.5 * Math.Log(x);
     }
 
-    // ln x から ln I_x(a, b) を求める。x < NumericConstants.MinNormal の極裾は先頭項 x^a / (a B(a, b)) で近似する
-    internal static double LogRegularizedIncompleteBetaFromLog(double a, double b, double logX)
+    // ln x から ln I_x(a, b) を求める。x < NumericConstants.MinNormal の極裾は v = bx から I_x(a, b) ≈ K P(a, v) とする
+    // （v が ε 未満なら先頭項 x^a / (a B(a, b))）
+    internal static double LogRegularizedIncompleteBetaFromLog(double a, double b, double logX) =>
+        LogRegularizedIncompleteBetaFromLog(a, b, logX, Math.Exp(Math.Log(b) + logX));
+
+    // v = bx を x を経由せずに求められる呼び出し側は、その値を渡す
+    internal static double LogRegularizedIncompleteBetaFromLog(double a, double b, double logX, double v)
     {
         if (logX >= Math.Log(NumericConstants.MinNormal))
         {
             return XMath.Special.LogRegularizedIncompleteBeta(a, b, Math.Exp(logX));
         }
 
-        return a * logX - Math.Log(a) - XMath.Special.LogBeta(a, b);
+        return XMath.Special.LogRegularizedIncompleteBetaBelowMinNormal(a, b, logX, v);
     }
 
     // ln x から ln P(a, x) を求める。x < NumericConstants.MinNormal の極裾は先頭項 x^a / Γ(a + 1) で近似する

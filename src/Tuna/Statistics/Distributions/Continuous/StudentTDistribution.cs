@@ -216,11 +216,12 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
         return double.IsNaN(a) ? double.NaN : 2 * Math.Log(a) - Math.Log(_degreesOfFreedom);
     }
 
-    // t²/ν。t² だけがオーバーフローする場合は先に ν で割る
+    // t²/ν。t² だけがオーバーフローまたはアンダーフロー（非正規化数）する場合は t(t/ν) とする
     private double SquareRatio(double a)
     {
         double square = a * a;
-        return double.IsInfinity(square) && double.IsFinite(a) ? a * (a / _degreesOfFreedom) : square / _degreesOfFreedom;
+        return (double.IsInfinity(square) && double.IsFinite(a)) || (square < NumericConstants.MinNormal && a != 0)
+            ? a * (a / _degreesOfFreedom) : square / _degreesOfFreedom;
     }
 
     private double Tail(double a)

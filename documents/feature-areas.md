@@ -50,9 +50,9 @@ API 一覧: [Tuna.md](api/Tuna.md)（名前空間 `Tuna.SignalProcessing`）
 
 - `Tuna.Optimization.Gradient`: L-BFGS（`Lbfgs`）、L-BFGS-B（範囲制約、`LbfgsB`）
 - `Tuna.Optimization.Stochastic`: SGD（`StochasticGradientDescent`）、Adam（`AdamOptions { DecoupledWeightDecay = true }` で AdamW 方式）、NAdam、AdaGrad、AdaMax、RMSProp、学習率スケジュール（`CosineAnnealingSchedule` 等）
-- `Tuna.Optimization.Proximal`: FISTA、ADMM、近接写像（L1 / L2 / ElasticNet / GroupLasso / 非負 / 単体 / 範囲制約など）
+- `Tuna.Optimization.Proximal`: FISTA、ADMM、GIST（非凸罰則向け）、近接写像（L1 / L2 / ElasticNet / GroupLasso / MCP / SCAD / Capped L1 / 非負 / 単体 / 範囲制約など）
 
-自動微分で学習する場合は、`ParameterSet<float>` または `ParameterSet<double>` を `Adam<T>` などのコンストラクタに渡します。逆伝播後の `Step()` はパラメータをインプレースで更新し、`GradientClipNorm` には全パラメータの勾配に対する L2 ノルムの上限を指定できます。
+自動微分で学習する場合は、`ParameterSet<float>` または `ParameterSet<double>` を `Adam<T>` などのコンストラクタに渡します。逆伝播後の `Step()` はパラメータをインプレースで更新し、`GradientClipNorm` には全パラメータの勾配に対する L2 ノルムの上限を指定できます。`Lbfgs` などフラットなベクトルを受け取るソルバーへは、`CopyValuesFrom`・`CopyGradientsTo` などで全パラメータの値と勾配を一括で受け渡せます。
 
 API 一覧: [Tuna.md](api/Tuna.md)（名前空間 `Tuna.Optimization`・`Tuna.Optimization.Gradient`・`Tuna.Optimization.Proximal`・`Tuna.Optimization.Stochastic`）
 

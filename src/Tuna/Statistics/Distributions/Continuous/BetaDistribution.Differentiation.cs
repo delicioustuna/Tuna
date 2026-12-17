@@ -71,78 +71,74 @@ public readonly partial struct BetaDistribution
     /// Records the sum of beta log cumulative probabilities with shared or per-observation parameters as a single operation.
     /// <para>共通または観測ごとのパラメータを用いて、ベータ分布の対数累積確率の合計を 1 回の演算として記録します。</para>
     /// </summary>
-    /// <param name="alpha">First shape, supplied as a constant. / 定数として渡す第 1 形状パラメータ。</param>
-    /// <param name="beta">Second shape, supplied as a constant. / 定数として渡す第 2 形状パラメータ。</param>
+    /// <param name="alpha">First shape. / 第 1 形状パラメータ。</param>
+    /// <param name="beta">Second shape. / 第 2 形状パラメータ。</param>
     /// <param name="observations">The observations. / 観測値のベクトル。</param>
     /// <returns>The sum of log cumulative probabilities in observation order (zero for empty observations). / 入力順に集計した対数累積確率の合計。観測値が空の場合は 0。</returns>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
     /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
-    /// <exception cref="NotSupportedException">A shape node requires a gradient. / 形状パラメータのノードが勾配を必要とする場合。</exception>
     /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogCdf(ScalarSetNode<double> alpha, ScalarSetNode<double> beta,
         ReadOnlyVectorSpan<double> observations) =>
         PointwiseLogLikelihood.RecordTailSum(observations, LogProbability.LowerTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
-            alpha, beta, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+            alpha, beta);
 
     /// <summary>
     /// Records the beta log cumulative probability for each observation as a single operation.
     /// <para>ベータ分布の観測ごとの対数累積確率を 1 回の演算として記録します。</para>
     /// </summary>
-    /// <param name="alpha">First shape, supplied as a constant. / 定数として渡す第 1 形状パラメータ。</param>
-    /// <param name="beta">Second shape, supplied as a constant. / 定数として渡す第 2 形状パラメータ。</param>
+    /// <param name="alpha">First shape. / 第 1 形状パラメータ。</param>
+    /// <param name="beta">Second shape. / 第 2 形状パラメータ。</param>
     /// <param name="observations">The observations. / 観測値のベクトル。</param>
     /// <param name="tape">The tape, required when all parameters are scalar constants. / テープ。すべてのパラメータがスカラー定数の場合は必須です。</param>
     /// <returns>The log cumulative probabilities in observation order. / 入力順に並べた観測ごとの対数累積確率。</returns>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations, or no tape is available. / パラメータベクトルの長さが観測数と一致しない場合、またはテープが未指定の場合。</exception>
     /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
-    /// <exception cref="NotSupportedException">A shape node requires a gradient. / 形状パラメータのノードが勾配を必要とする場合。</exception>
     /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
     public static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> alpha, ScalarSetNode<double> beta,
         ReadOnlyVectorSpan<double> observations, Tape? tape = null) =>
         PointwiseLogLikelihood.RecordTailVector(observations, LogProbability.LowerTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
-            alpha, beta, tape: tape, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+            alpha, beta, tape: tape);
 
     /// <summary>
     /// Records the sum of beta log survival probabilities with shared or per-observation parameters as a single operation.
     /// <para>共通または観測ごとのパラメータを用いて、ベータ分布の対数生存確率の合計を 1 回の演算として記録します。</para>
     /// </summary>
-    /// <param name="alpha">First shape, supplied as a constant. / 定数として渡す第 1 形状パラメータ。</param>
-    /// <param name="beta">Second shape, supplied as a constant. / 定数として渡す第 2 形状パラメータ。</param>
+    /// <param name="alpha">First shape. / 第 1 形状パラメータ。</param>
+    /// <param name="beta">Second shape. / 第 2 形状パラメータ。</param>
     /// <param name="observations">The observations. / 観測値のベクトル。</param>
     /// <returns>The sum of log survival probabilities in observation order (zero for empty observations). / 入力順に集計した対数生存確率の合計。観測値が空の場合は 0。</returns>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
     /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
-    /// <exception cref="NotSupportedException">A shape node requires a gradient. / 形状パラメータのノードが勾配を必要とする場合。</exception>
     /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogSf(ScalarSetNode<double> alpha, ScalarSetNode<double> beta,
         ReadOnlyVectorSpan<double> observations) =>
         PointwiseLogLikelihood.RecordTailSum(observations, LogProbability.UpperTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
-            alpha, beta, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+            alpha, beta);
 
     /// <summary>
     /// Records the beta log survival probability for each observation as a single operation.
     /// <para>ベータ分布の観測ごとの対数生存確率を 1 回の演算として記録します。</para>
     /// </summary>
-    /// <param name="alpha">First shape, supplied as a constant. / 定数として渡す第 1 形状パラメータ。</param>
-    /// <param name="beta">Second shape, supplied as a constant. / 定数として渡す第 2 形状パラメータ。</param>
+    /// <param name="alpha">First shape. / 第 1 形状パラメータ。</param>
+    /// <param name="beta">Second shape. / 第 2 形状パラメータ。</param>
     /// <param name="observations">The observations. / 観測値のベクトル。</param>
     /// <param name="tape">The tape, required when all parameters are scalar constants. / テープ。すべてのパラメータがスカラー定数の場合は必須です。</param>
     /// <returns>The log survival probabilities in observation order. / 入力順に並べた観測ごとの対数生存確率。</returns>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations, or no tape is available. / パラメータベクトルの長さが観測数と一致しない場合、またはテープが未指定の場合。</exception>
     /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
-    /// <exception cref="NotSupportedException">A shape node requires a gradient. / 形状パラメータのノードが勾配を必要とする場合。</exception>
     /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
     public static VectorNode<double> LogSfPointwise(ScalarSetNode<double> alpha, ScalarSetNode<double> beta,
         ReadOnlyVectorSpan<double> observations, Tape? tape = null) =>
         PointwiseLogLikelihood.RecordTailVector(observations, LogProbability.UpperTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
-            alpha, beta, tape: tape, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+            alpha, beta, tape: tape);
 
     /// <summary>
     /// Records the sum of beta log interval probabilities <c>ln(F(u) - F(l))</c> with shared or per-interval parameters as a single operation.
     /// <para>共通または区間ごとのパラメータを用いて、ベータ分布の区間確率の対数 <c>ln(F(u) - F(l))</c> の合計を 1 回の演算として記録します。</para>
     /// </summary>
-    /// <param name="alpha">First shape, supplied as a constant. / 定数として渡す第 1 形状パラメータ。</param>
-    /// <param name="beta">Second shape, supplied as a constant. / 定数として渡す第 2 形状パラメータ。</param>
+    /// <param name="alpha">First shape. / 第 1 形状パラメータ。</param>
+    /// <param name="beta">Second shape. / 第 2 形状パラメータ。</param>
     /// <param name="lowerLimits">The lower limits <c>l</c>. / 区間の下限 <c>l</c> のベクトル。</param>
     /// <param name="upperLimits">The upper limits <c>u</c>, with the same length as <paramref name="lowerLimits"/>. / 区間の上限 <c>u</c> のベクトル。<paramref name="lowerLimits"/> と同じ長さ。</param>
     /// <returns>The sum of log interval probabilities in input order (zero when no intervals are supplied). / 入力順に集計した区間確率の対数の合計。区間の数が 0 の場合は 0。</returns>
@@ -152,19 +148,18 @@ public readonly partial struct BetaDistribution
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="upperLimits"/> has a different length from <paramref name="lowerLimits"/>. / パラメータベクトルまたは <paramref name="upperLimits"/> の長さが <paramref name="lowerLimits"/> と一致しない場合。</exception>
     /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
-    /// <exception cref="NotSupportedException">A shape node requires a gradient. / 形状パラメータのノードが勾配を必要とする場合。</exception>
     /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogIntervalProbability(ScalarSetNode<double> alpha, ScalarSetNode<double> beta,
         ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits) =>
         PointwiseLogLikelihood.RecordIntervalSum(lowerLimits, upperLimits, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
-            alpha, beta, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+            alpha, beta);
 
     /// <summary>
     /// Records the beta log interval probability <c>ln(F(u) - F(l))</c> for each interval as a single operation.
     /// <para>ベータ分布の区間ごとの区間確率の対数 <c>ln(F(u) - F(l))</c> を 1 回の演算として記録します。</para>
     /// </summary>
-    /// <param name="alpha">First shape, supplied as a constant. / 定数として渡す第 1 形状パラメータ。</param>
-    /// <param name="beta">Second shape, supplied as a constant. / 定数として渡す第 2 形状パラメータ。</param>
+    /// <param name="alpha">First shape. / 第 1 形状パラメータ。</param>
+    /// <param name="beta">Second shape. / 第 2 形状パラメータ。</param>
     /// <param name="lowerLimits">The lower limits <c>l</c>. / 区間の下限 <c>l</c> のベクトル。</param>
     /// <param name="upperLimits">The upper limits <c>u</c>, with the same length as <paramref name="lowerLimits"/>. / 区間の上限 <c>u</c> のベクトル。<paramref name="lowerLimits"/> と同じ長さ。</param>
     /// <param name="tape">The tape, required when all parameters are scalar constants. / テープ。すべてのパラメータがスカラー定数の場合は必須です。</param>
@@ -175,12 +170,11 @@ public readonly partial struct BetaDistribution
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="upperLimits"/> has a different length from <paramref name="lowerLimits"/>, or no tape is available. / パラメータベクトルまたは <paramref name="upperLimits"/> の長さが <paramref name="lowerLimits"/> と一致しない場合、またはテープが未指定の場合。</exception>
     /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
-    /// <exception cref="NotSupportedException">A shape node requires a gradient. / 形状パラメータのノードが勾配を必要とする場合。</exception>
     /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
     public static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> alpha, ScalarSetNode<double> beta,
         ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape? tape = null) =>
         PointwiseLogLikelihood.RecordIntervalVector(lowerLimits, upperLimits, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
-            alpha, beta, tape: tape, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+            alpha, beta, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? alpha, double? beta, double? unusedThird) =>
         _ = new BetaDistribution(alpha ?? 1, beta ?? 1, forDifferentiation: true);
@@ -205,9 +199,15 @@ public readonly partial struct BetaDistribution
         var distribution = new BetaDistribution(alpha, beta, forDifferentiation: true);
         bool upper = kind == LogProbability.UpperTail;
         double value = upper ? distribution.LogSf(observation) : distribution.LogCdf(observation);
-        return (gradients & LikelihoodGradients.X) == 0
-            ? new(value)
-            : new(value, X: new(distribution.LogTailDerivative(observation, value, upper)));
+        if (gradients == LikelihoodGradients.None)
+        {
+            return new(value);
+        }
+
+        var (da, db) = (gradients & (LikelihoodGradients.First | LikelihoodGradients.Second)) != 0
+            ? distribution.LogTailShapeDerivatives(observation, upper) : default;
+        double dx = (gradients & LikelihoodGradients.X) != 0 ? distribution.LogTailDerivative(observation, value, upper) : 0;
+        return new(value, new(da), new(db), X: new(dx));
     }
 
     /// <summary>
@@ -283,30 +283,30 @@ public readonly partial struct BetaDistribution
     }
 
     /// <summary>
-    /// Records the beta log cumulative probability and its derivative with respect to the variate.
-    /// <para>ベータ分布の対数累積確率と評価点に関する微分を記録します。</para>
+    /// Records the beta log cumulative probability and its derivatives.
+    /// <para>ベータ分布の対数累積確率とその微分を記録します。</para>
     /// </summary>
-    /// <param name="alpha">The first positive finite shape, supplied as a constant. / 定数として渡す正で有限の第 1 形状パラメータ。</param>
-    /// <param name="beta">The second positive finite shape, supplied as a constant. / 定数として渡す正で有限の第 2 形状パラメータ。</param>
+    /// <param name="alpha">The first positive finite shape. / 正で有限の第 1 形状パラメータ。</param>
+    /// <param name="beta">The second positive finite shape. / 正で有限の第 2 形状パラメータ。</param>
     /// <param name="x">The variate. / 評価点。</param>
     /// <returns>The log cumulative probability node. / 対数累積確率を表すノード。</returns>
     /// <exception cref="DistributionParameterOutOfRangeException">A shape is outside its domain. / 形状パラメータが範囲外の場合。</exception>
-    /// <exception cref="NotSupportedException">A shape node requires a gradient. / 形状パラメータのノードが勾配を必要とする場合。</exception>
-    /// <exception cref="InvalidOperationException">A node is stale or its tape has run backward. / ノードが失効している場合、またはテープが逆伝播済みの場合。</exception>
-    public static ScalarNode LogCdf(ScalarNode alpha, ScalarNode beta, ScalarNode x) => RecordLogTail(alpha, beta, x, upper: false);
+    /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
+    public static ScalarNode LogCdf(ScalarNode alpha, ScalarNode beta, ScalarNode x) =>
+        ScalarDistributionLogProbability.RecordTail(alpha, beta, default, x, LogProbability.LowerTail, EvaluateTailPoint);
 
     /// <summary>
-    /// Records the beta log survival probability and its derivative with respect to the variate.
-    /// <para>ベータ分布の対数生存確率と評価点に関する微分を記録します。</para>
+    /// Records the beta log survival probability and its derivatives.
+    /// <para>ベータ分布の対数生存確率とその微分を記録します。</para>
     /// </summary>
-    /// <param name="alpha">The first positive finite shape, supplied as a constant. / 定数として渡す正で有限の第 1 形状パラメータ。</param>
-    /// <param name="beta">The second positive finite shape, supplied as a constant. / 定数として渡す正で有限の第 2 形状パラメータ。</param>
+    /// <param name="alpha">The first positive finite shape. / 正で有限の第 1 形状パラメータ。</param>
+    /// <param name="beta">The second positive finite shape. / 正で有限の第 2 形状パラメータ。</param>
     /// <param name="x">The variate. / 評価点。</param>
     /// <returns>The log survival probability node. / 対数生存確率を表すノード。</returns>
     /// <exception cref="DistributionParameterOutOfRangeException">A shape is outside its domain. / 形状パラメータが範囲外の場合。</exception>
-    /// <exception cref="NotSupportedException">A shape node requires a gradient. / 形状パラメータのノードが勾配を必要とする場合。</exception>
-    /// <exception cref="InvalidOperationException">A node is stale or its tape has run backward. / ノードが失効している場合、またはテープが逆伝播済みの場合。</exception>
-    public static ScalarNode LogSf(ScalarNode alpha, ScalarNode beta, ScalarNode x) => RecordLogTail(alpha, beta, x, upper: true);
+    /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
+    public static ScalarNode LogSf(ScalarNode alpha, ScalarNode beta, ScalarNode x) =>
+        ScalarDistributionLogProbability.RecordTail(alpha, beta, default, x, LogProbability.UpperTail, EvaluateTailPoint);
 
     private (double Alpha, double Beta, double X) LogPdfDerivatives(double x, bool requiresAlpha, bool requiresBeta, bool requiresX = true)
     {
@@ -349,23 +349,9 @@ public readonly partial struct BetaDistribution
         return (da, db, numerator / y / x);
     }
 
-    private static ScalarNode RecordLogTail(ScalarNode alpha, ScalarNode beta, ScalarNode x, bool upper)
-    {
-        var distribution = new BetaDistribution(alpha.Value, beta.Value, forDifferentiation: true);
-        if (alpha.RequiresGradient || beta.RequiresGradient)
-        {
-            throw new NotSupportedException("Beta log tail derivatives with respect to the shape parameters are unavailable.");
-        }
-
-        double observation = x.Value;
-        double value = upper ? distribution.LogSf(observation) : distribution.LogCdf(observation);
-        if (!x.RequiresGradient)
-        {
-            return value;
-        }
-
-        return ScalarNode.Record(value, [(x, distribution.LogTailDerivative(observation, value, upper))]);
-    }
+    // 台の外では裾が定数（0 または 1）なので微分は 0。端点 x = 0, 1 では裾の対数の極限の微分になる。
+    private (double Alpha, double Beta) LogTailShapeDerivatives(double x, bool upper) =>
+        x is < 0 or > 1 ? default : XMath.Special.LogRegularizedIncompleteBetaShapeDerivatives(_alpha, _beta, x, upper);
 
     private double LogTailDerivative(double x, double value, bool upper) => x switch
     {
@@ -378,11 +364,11 @@ public readonly partial struct BetaDistribution
     };
 
     /// <summary>
-    /// Records the beta log interval probability <c>ln(F(u) - F(l))</c> and its derivatives with respect to the limits.
-    /// <para>ベータ分布の区間確率の対数 <c>ln(F(u) - F(l))</c> と端点に関する微分を記録します。</para>
+    /// Records the beta log interval probability <c>ln(F(u) - F(l))</c> and its derivatives.
+    /// <para>ベータ分布の区間確率の対数 <c>ln(F(u) - F(l))</c> とその微分を記録します。</para>
     /// </summary>
-    /// <param name="alpha">The first positive finite shape, supplied as a constant. / 定数として渡す正で有限の第 1 形状パラメータ。</param>
-    /// <param name="beta">The second positive finite shape, supplied as a constant. / 定数として渡す正で有限の第 2 形状パラメータ。</param>
+    /// <param name="alpha">The first positive finite shape. / 正で有限の第 1 形状パラメータ。</param>
+    /// <param name="beta">The second positive finite shape. / 正で有限の第 2 形状パラメータ。</param>
     /// <param name="lowerLimit">The lower limit <c>l</c>. / 区間の下限 <c>l</c>。</param>
     /// <param name="upperLimit">The upper limit <c>u</c>. / 区間の上限 <c>u</c>。</param>
     /// <returns>The log interval probability node. / 区間確率の対数を表すノード。</returns>
@@ -391,8 +377,7 @@ public readonly partial struct BetaDistribution
     /// <para><c>l &gt; u</c> またはいずれかの端点が <see cref="double.NaN"/> の場合は <see cref="double.NaN"/>、<c>l = u</c> の場合は微分が 0 の <see cref="double.NegativeInfinity"/> を返します。端点には無限大も指定できます。</para>
     /// </remarks>
     /// <exception cref="DistributionParameterOutOfRangeException">A shape is outside its domain. / 形状パラメータが範囲外の場合。</exception>
-    /// <exception cref="NotSupportedException">A shape node requires a gradient. / 形状パラメータのノードが勾配を必要とする場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogIntervalProbability(ScalarNode alpha, ScalarNode beta, ScalarNode lowerLimit, ScalarNode upperLimit) =>
-        IntervalLogProbability.Record(alpha, beta, default, lowerLimit, upperLimit, EvaluateTailPoint, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+        IntervalLogProbability.Record(alpha, beta, default, lowerLimit, upperLimit, EvaluateTailPoint);
 }

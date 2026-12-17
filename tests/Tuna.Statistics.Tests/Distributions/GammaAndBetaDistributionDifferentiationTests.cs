@@ -169,15 +169,6 @@ public class GammaAndBetaDistributionDifferentiationTests
         }
     }
 
-    [Fact]
-    public void BetaTailRejectsShapeGradients()
-    {
-        var tape = new Tape();
-        var shape = tape.Leaf(2);
-        Assert.Throws<NotSupportedException>(() => BetaDistribution.LogCdf(shape, 2, 0.5));
-        Assert.Throws<NotSupportedException>(() => BetaDistribution.LogSf(2, shape, 0.5));
-    }
-
     [Theory]
     [InlineData(1, 1e-20, -1)]
     [InlineData(1.0000000001, 1e-12, 99.0000082740371)]

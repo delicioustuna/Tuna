@@ -28,22 +28,14 @@ public static partial class XMath
         // InverseErfcTailCoefficients の 1 区間の係数数（11 次多項式）
         private const int InverseErfcTailPieceLength = 12;
 
-        // ドーソン関数の Rybicki 法の刻み幅と係数 exp(-((2i+1)h)²)
-        private const double DawsonStep = 0.2;
+        // ドーソン関数を漸近形 G(1/x²)/x（DawsonAsymptoticCoefficients）で計算する下限
+        private const double DawsonAsymptoticThreshold = 8;
 
-        private static readonly double[] DawsonCoefficients = CreateDawsonCoefficients();
+        // これ以上の x では G(1/x²) = 1/2 + 1/(4x²) + ⋯ の 1/(4x²) が 2⁻⁵⁶ 以下で、F(x) = 1/(2x) を正しく丸めた値とみなせる
+        private const double DawsonLeadingTermThreshold = 134217728;
 
-        private static double[] CreateDawsonCoefficients()
-        {
-            var coefficients = new double[17];
-            for (int i = 0; i < coefficients.Length; i++)
-            {
-                double t = (2 * i + 1) * DawsonStep;
-                coefficients[i] = Math.Exp(-t * t);
-            }
-
-            return coefficients;
-        }
+        // DawsonCoefficients の 1 区間の係数数（16 次多項式 + 定数項の下位）
+        private const int DawsonPieceLength = 18;
 
         /// <summary>
         /// Computes the error function <c>erf(x)</c>.
@@ -193,75 +185,41 @@ public static partial class XMath
             }
 
             double ax = Math.Abs(x);
-            if (double.IsInfinity(ax))
+            if (ax < 0.25)
             {
-                return 0.0 * Math.Sign(x);
+                // F(x) = x + x D(x²)（D の丸め誤差は小さい項にしか入らない）。
+                // D(0) は近似の誤差で負の微小値になり、x = -0 では x D = +0 と和が +0 になるため符号を x に合わせる
+                return Math.CopySign(Math.FusedMultiplyAdd(x, Polynomial(DawsonSmallCoefficients, x * x), x), x);
             }
 
             double value;
-            if (ax < 0.2)
+            if (ax < DawsonAsymptoticThreshold)
             {
-                // F(x) = Σ (-1)ⁿ 2ⁿ x^(2n+1) / (2n+1)!!
-                double twoX2 = 2 * ax * ax;
-                double term = ax;
-                value = ax;
-                for (int n = 1; n < 50; n++)
-                {
-                    term *= -twoX2 / (2 * n + 1);
-                    value += term;
-                    if (Math.Abs(term) <= MachineEpsilon * value * 0.5)
-                    {
-                        break;
-                    }
-                }
+                // 区間の番号・始点・半幅の逆数は ErfcxPositive と同じく指数と仮数の上位 2 ビットから丸め誤差なく求まる（1/4 が区間 0）
+                long bits = BitConverter.DoubleToInt64Bits(ax);
+                int piece = (int)(bits >> 50) - (1021 << 2);
+                double start = BitConverter.Int64BitsToDouble(bits & ~((1L << 50) - 1));
+                double inverseHalfWidth = BitConverter.Int64BitsToDouble((2049 - (bits >> 52)) << 52);
+                value = PolynomialSplitConstant(DawsonCoefficients.Slice(piece * DawsonPieceLength, DawsonPieceLength), (ax - start) * inverseHalfWidth - 1);
             }
-            else if (ax < 10)
+            else if (ax < DawsonLeadingTermThreshold)
             {
-                // Rybicki 法: F(x) = lim_{h→0} (1/√π) Σ_{n 奇数} e^(-(x-nh)²)/n
-                int n0 = 2 * (int)Math.Round(0.5 * ax / DawsonStep);
-                double xp = ax - n0 * DawsonStep;
-                double e1 = Math.Exp(2 * xp * DawsonStep);
-                double e2 = e1 * e1;
-                double d1 = n0 + 1;
-                double d2 = d1 - 2;
-                double sum = 0;
-                for (int i = 0; i < DawsonCoefficients.Length; i++)
-                {
-                    sum += DawsonCoefficients[i] * (e1 / d1 + 1 / (d2 * e1));
-                    d1 += 2;
-                    d2 -= 2;
-                    e1 *= e2;
-                }
-
-                value = OneOverSqrtPi * Math.Exp(-xp * xp) * sum;
+                // F(x) = G/x。1/x = u + uLo とし、G の定数項の上位と u の積を誤差なしの 2 数に分けて最後の丸めを 1 回にする
+                double u = 1 / ax;
+                double uLo = Math.FusedMultiplyAdd(-u, ax, 1) * u;
+                ReadOnlySpan<double> a = DawsonAsymptoticCoefficients;
+                double lowG = Math.FusedMultiplyAdd(PolynomialTail(a, u * u), u * u, a[^1]);
+                double product = a[0] * u;
+                double productLo = Math.FusedMultiplyAdd(a[0], u, -product);
+                value = product + (productLo + Math.FusedMultiplyAdd(a[0], uLo, lowG * u));
             }
             else
             {
-                // F(x) ~ (1/(2x)) Σ (2n-1)!! / (2x²)ⁿ
-                double inverse2X2 = 1 / (2 * ax * ax);
-                double term = 1;
-                double sum = 1;
-                for (int n = 1; n < 1000; n++)
-                {
-                    double next = term * (2 * n - 1) * inverse2X2;
-                    if (next >= term)
-                    {
-                        break;
-                    }
-
-                    term = next;
-                    sum += term;
-                    if (term <= MachineEpsilon * sum * 0.5)
-                    {
-                        break;
-                    }
-                }
-
-                // 2x はオーバーフローしうるので先に 1/2 を掛ける
-                value = 0.5 * sum / ax;
+                // 1/x が非正規化数になる範囲でも 1 回の除算で丸める（∞ では 0）
+                value = 0.5 / ax;
             }
 
-            return x < 0 ? -value : value;
+            return Math.CopySign(value, x);
         }
 
         /// <summary>

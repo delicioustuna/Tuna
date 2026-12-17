@@ -336,7 +336,7 @@ public static partial class Wavelets
 
     private static void CopyRows(ReadOnlySpan<double> rows, int count, int n, MatrixSpan<double> destination)
     {
-        if (destination.TryGetDense(out var dense))
+        if (destination.TryGetContiguousSpan(out var dense))
         {
             for (int t = 0; t < n; t++)
             {
@@ -364,7 +364,7 @@ public static partial class Wavelets
     {
         int count = source.Rows;
         int n = source.Columns;
-        if (source.TryGetDense(out var dense))
+        if (source.TryGetContiguousSpan(out var dense))
         {
             for (int t = 0; t < n; t++)
             {

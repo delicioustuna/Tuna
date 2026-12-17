@@ -320,8 +320,8 @@ public sealed class QuadraticAdmmSubproblem : IAdmmSubproblem
 /// <para>ADMM を用いて制約 <c>Dx = z</c> の下で凸関数の和 <c>f(x) + g(z)</c> を最小化します。</para>
 /// </summary>
 /// <remarks>
-/// <para>In consensus form, <c>D = I</c> and both terms are supplied as proximal operators. Convergence is reached when both the primal residual <c>Dx − z</c> and dual residual <c>ρDᵀ(z − z_old)</c> fall within tolerance. Instances are not thread-safe and must not be called concurrently.</para>
-/// <para>合意形式では <c>D = I</c> となり、両項を近接写像として指定します。主残差 <c>Dx − z</c> と双対残差 <c>ρDᵀ(z − z_old)</c> の両方が許容誤差以下になったときに収束します。インスタンスはスレッドセーフではないため、複数スレッドから同時に呼び出さないでください。</para>
+/// <para>In consensus form, <c>D = I</c> and both terms are supplied as proximal operators. Convergence is reached when both the primal residual <c>Dx − z</c> and dual residual <c>ρDᵀ(z − z_old)</c> fall within tolerance. Nonconvex proximal terms are rejected; use <see cref="Gist"/> for nonconvex penalties. Instances are not thread-safe and must not be called concurrently.</para>
+/// <para>合意形式では <c>D = I</c> となり、両項を近接写像として指定します。主残差 <c>Dx − z</c> と双対残差 <c>ρDᵀ(z − z_old)</c> の両方が許容誤差以下になったときに収束します。非凸な近接項は受け付けないため、非凸罰則には <see cref="Gist"/> を使用してください。インスタンスはスレッドセーフではないため、複数スレッドから同時に呼び出さないでください。</para>
 /// </remarks>
 public sealed class Admm
 {
@@ -399,7 +399,7 @@ public sealed class Admm
     /// <param name="cancellationToken">A cancellation token checked at each iteration. / 反復ごとに確認されるキャンセルトークン。</param>
     /// <returns>An <see cref="AdmmResult"/> containing the primal, split, and scaled dual variables, objective value, residuals, and termination reason. / 主変数、分割変数、スケール化双対変数、目的関数値、残差、および終了理由を含む <see cref="AdmmResult"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="f"/> or <paramref name="g"/> is <see langword="null"/>. / <paramref name="f"/> または <paramref name="g"/> が <see langword="null"/> の場合。</exception>
-    /// <exception cref="ArgumentException"><paramref name="initialPoint"/> is empty or contains a non-finite value. / <paramref name="initialPoint"/> が空、または有限でない値を含む場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="initialPoint"/> is empty or contains a non-finite value, or <paramref name="f"/> or <paramref name="g"/> is nonconvex (<see cref="IProximalOperator.IsConvex"/> is <see langword="false"/>). / <paramref name="initialPoint"/> が空または有限でない値を含む場合、あるいは <paramref name="f"/> または <paramref name="g"/> が非凸（<see cref="IProximalOperator.IsConvex"/> が <see langword="false"/>）の場合。</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled. / <paramref name="cancellationToken"/> によりキャンセルされた場合。</exception>
     public AdmmResult Minimize<TF, TG>(TF f, TG g, ReadOnlySpan<double> initialPoint, CancellationToken cancellationToken = default)
         where TF : IProximalOperator
@@ -407,6 +407,8 @@ public sealed class Admm
     {
         ArgumentNullException.ThrowIfNull(f);
         ArgumentNullException.ThrowIfNull(g);
+        CheckConvex(f.IsConvex, nameof(f));
+        CheckConvex(g.IsConvex, nameof(g));
         CheckPoint(initialPoint, initialPoint.Length);
         return Run(new ConsensusSubproblem<TF>(f, initialPoint.Length), g, initialPoint, cancellationToken);
     }
@@ -422,15 +424,24 @@ public sealed class Admm
     /// <param name="cancellationToken">A cancellation token checked at each iteration. / 反復ごとに確認されるキャンセルトークン。</param>
     /// <returns>An <see cref="AdmmResult"/> containing the primal, split, and scaled dual variables, objective value, residuals, and termination reason. / 主変数、分割変数、スケール化双対変数、目的関数値、残差、および終了理由を含む <see cref="AdmmResult"/>。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="f"/> or <paramref name="g"/> is <see langword="null"/>. / <paramref name="f"/> または <paramref name="g"/> が <see langword="null"/> の場合。</exception>
-    /// <exception cref="ArgumentException"><paramref name="initialPoint"/> does not have length <c>n</c> or contains a non-finite value. / <paramref name="initialPoint"/> の長さが <c>n</c> と一致しない、または有限でない値を含む場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="initialPoint"/> does not have length <c>n</c> or contains a non-finite value, or <paramref name="g"/> is nonconvex (<see cref="IProximalOperator.IsConvex"/> is <see langword="false"/>). / <paramref name="initialPoint"/> の長さが <c>n</c> と一致しないか有限でない値を含む場合、あるいは <paramref name="g"/> が非凸（<see cref="IProximalOperator.IsConvex"/> が <see langword="false"/>）の場合。</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled. / <paramref name="cancellationToken"/> によりキャンセルされた場合。</exception>
     public AdmmResult Minimize<TG>(IAdmmSubproblem f, TG g, ReadOnlySpan<double> initialPoint, CancellationToken cancellationToken = default)
         where TG : IProximalOperator
     {
         ArgumentNullException.ThrowIfNull(f);
         ArgumentNullException.ThrowIfNull(g);
+        CheckConvex(g.IsConvex, nameof(g));
         CheckPoint(initialPoint, f.Dimension);
         return Run(f, g, initialPoint, cancellationToken);
+    }
+
+    private static void CheckConvex(bool convex, string name)
+    {
+        if (!convex)
+        {
+            throw new ArgumentException("ADMM requires convex terms; use Gist for nonconvex penalties.", name);
+        }
     }
 
     private static void CheckPoint(ReadOnlySpan<double> initialPoint, int dimension)

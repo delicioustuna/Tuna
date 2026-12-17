@@ -268,7 +268,7 @@ public class FistaAdmmTests
     // ---------- 補助 ----------
 
     // 疎な真の係数（8 個が非零）と雑音から作る回帰の問題
-    private static (Matrix<double> A, Vector<double> B) SparseRegression(int m, int n, int seed)
+    internal static (Matrix<double> A, Vector<double> B) SparseRegression(int m, int n, int seed)
     {
         var a = RandomMatrix(m, n, seed);
         var random = new Random(seed + 1);

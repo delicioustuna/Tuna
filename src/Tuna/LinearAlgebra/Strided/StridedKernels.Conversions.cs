@@ -51,7 +51,7 @@ internal static partial class StridedKernels
             throw new ArgumentException("The destination must not overlap the input.", nameof(destination));
         }
 
-        if (x.TryGetDense(out var xs) && destination.TryGetDense(out var ds))
+        if (x.TryGetContiguousSpan(out var xs) && destination.TryGetContiguousSpan(out var ds))
         {
             if (typeof(TOperator) == typeof(MagnitudeOperator))
             {

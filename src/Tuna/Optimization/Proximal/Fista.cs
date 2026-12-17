@@ -64,8 +64,8 @@ public sealed class FistaOptions
 /// <para>FISTA を用いて、滑らかな凸関数と近接写像を持つ凸関数の和を最小化します。</para>
 /// </summary>
 /// <remarks>
-/// <para>Constrained problems can be expressed by using a set indicator as the proximal term. For composite penalties involving a linear transform <c>h(Dx)</c>, use <see cref="Admm"/>. Instances are not thread-safe and must not be called concurrently.</para>
-/// <para>制約付き最適化は、非平滑項に集合の指示関数（近接写像が射影）を指定することで表現できます。線形変換を含む <c>h(Dx)</c> 形式には <see cref="Admm"/> を使用してください。インスタンスはスレッドセーフではないため、複数スレッドから同時に呼び出さないでください。</para>
+/// <para>Constrained problems can be expressed by using a set indicator as the proximal term. For composite penalties involving a linear transform <c>h(Dx)</c>, use <see cref="Admm"/>; for nonconvex penalties, use <see cref="Gist"/>. Instances are not thread-safe and must not be called concurrently.</para>
+/// <para>制約付き最適化は、非平滑項に集合の指示関数（近接写像が射影）を指定することで表現できます。線形変換を含む <c>h(Dx)</c> 形式には <see cref="Admm"/>、非凸罰則には <see cref="Gist"/> を使用してください。インスタンスはスレッドセーフではないため、複数スレッドから同時に呼び出さないでください。</para>
 /// </remarks>
 public sealed class Fista
 {
@@ -138,7 +138,7 @@ public sealed class Fista
     /// <param name="cancellationToken">A cancellation token checked at each iteration. / 反復ごとに確認されるキャンセルトークン。</param>
     /// <returns>A result containing the last accepted point <c>x⁺</c>, composite value <c>f(x⁺) + h(x⁺)</c>, gradient mapping infinity norm, evaluation count of <c>f</c>, and termination reason (<see cref="MinimizationTermination.LineSearchFailed"/> if backtracking reaches underflow, <see cref="MinimizationTermination.NonFiniteValue"/> if <c>f</c> or its gradient is non-finite). / 最後に採用した点 <c>x⁺</c>、複合目的関数値 <c>f(x⁺) + h(x⁺)</c>、勾配写像の最大ノルム、<c>f</c> の評価回数、および終了理由を含む結果（バックトラッキング不能時は <see cref="MinimizationTermination.LineSearchFailed"/>、非有限値発生時は <see cref="MinimizationTermination.NonFiniteValue"/>）。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="smooth"/> or <paramref name="proximal"/> is <see langword="null"/>. / <paramref name="smooth"/> または <paramref name="proximal"/> が <see langword="null"/> の場合。</exception>
-    /// <exception cref="ArgumentException"><paramref name="initialPoint"/> is empty or contains a non-finite value. / <paramref name="initialPoint"/> が空、または有限でない値を含む場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="initialPoint"/> is empty or contains a non-finite value, or <paramref name="proximal"/> is nonconvex (<see cref="IProximalOperator.IsConvex"/> is <see langword="false"/>). / <paramref name="initialPoint"/> が空または有限でない値を含む場合、あるいは <paramref name="proximal"/> が非凸（<see cref="IProximalOperator.IsConvex"/> が <see langword="false"/>）の場合。</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled. / <paramref name="cancellationToken"/> によりキャンセルされた場合。</exception>
     public MinimizationResult Minimize<TSmooth, TProximal>(TSmooth smooth, TProximal proximal, ReadOnlySpan<double> initialPoint,
         CancellationToken cancellationToken = default)
@@ -147,6 +147,11 @@ public sealed class Fista
     {
         ArgumentNullException.ThrowIfNull(smooth);
         ArgumentNullException.ThrowIfNull(proximal);
+        if (!proximal.IsConvex)
+        {
+            throw new ArgumentException("FISTA requires a convex proximal term; use Gist for nonconvex penalties.", nameof(proximal));
+        }
+
         if (initialPoint.IsEmpty)
         {
             throw new ArgumentException("The initial point must not be empty.", nameof(initialPoint));
@@ -170,15 +175,15 @@ public sealed class Fista
         long evaluations = 0;
         Restarts = 0;
 
-        double fy = EvaluateWithGradient(smooth, y, gy, ref evaluations);
-        if (!double.IsFinite(fy) || !AllFinite(gy))
+        double fy = ProximalSteps.EvaluateWithGradient(smooth, y, gy, ref evaluations);
+        if (!double.IsFinite(fy) || !ProximalSteps.AllFinite(gy))
         {
             LastStep = double.NaN;
             return new MinimizationResult(new Vector<double>(x), fy + proximal.Evaluate(x), double.NaN, 0, evaluations, MinimizationTermination.NonFiniteValue);
         }
 
         // 歩幅の見積もりも評価の上限に数える。残りがなければ見積もらない（1歩も進めずに上限で止まる）
-        double step = initialStep ?? (evaluations < maxEvaluations ? EstimateStep(smooth, y, gy, work, trial, ref evaluations) : 1);
+        double step = initialStep ?? (evaluations < maxEvaluations ? ProximalSteps.EstimateStep(smooth, y, gy, work, trial, ref evaluations) : 1);
         double theta = 1;
         double fx = double.NaN, mappingNorm = double.NaN;
         int iterations = 0;
@@ -231,8 +236,8 @@ public sealed class Fista
                     // （Becker, Candès &amp; Grant 2011 §5.3。二次関数では値による判定と同じ）
                     if (excess <= NumericConstants.SqrtMachineEpsilon * magnitude && evaluations < maxEvaluations)
                     {
-                        double value = EvaluateWithGradient(smooth, trial, trialGradient, ref evaluations);
-                        if (double.IsFinite(value) && Curvature(trialGradient, gy, trial, y) <= squared / step)
+                        double value = ProximalSteps.EvaluateWithGradient(smooth, trial, trialGradient, ref evaluations);
+                        if (double.IsFinite(value) && ProximalSteps.Curvature(trialGradient, gy, trial, y) <= squared / step)
                         {
                             break;
                         }
@@ -291,8 +296,8 @@ public sealed class Fista
                 break;
             }
 
-            fy = EvaluateWithGradient(smooth, y, gy, ref evaluations);
-            if (!double.IsFinite(fy) || !AllFinite(gy))
+            fy = ProximalSteps.EvaluateWithGradient(smooth, y, gy, ref evaluations);
+            if (!double.IsFinite(fy) || !ProximalSteps.AllFinite(gy))
             {
                 termination = MinimizationTermination.NonFiniteValue;
                 break;
@@ -321,7 +326,7 @@ public sealed class Fista
     /// <param name="cancellationToken">A cancellation token checked at each iteration. / 反復ごとに確認されるキャンセルトークン。</param>
     /// <returns>A result containing the last accepted point <c>x⁺</c>, composite value <c>f(x⁺) + h(x⁺)</c>, gradient mapping infinity norm, evaluation count of <c>f</c>, and termination reason. / 最後に採用した点 <c>x⁺</c>、複合目的関数値 <c>f(x⁺) + h(x⁺)</c>、勾配写像の最大ノルム、<c>f</c> の評価回数、および終了理由を含む結果。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="smooth"/> or <paramref name="proximal"/> is <see langword="null"/>. / <paramref name="smooth"/> または <paramref name="proximal"/> が <see langword="null"/> の場合。</exception>
-    /// <exception cref="ArgumentException"><paramref name="initialPoint"/> is empty or contains a non-finite value. / <paramref name="initialPoint"/> が空、または有限でない値を含む場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="initialPoint"/> is empty or contains a non-finite value, or <paramref name="proximal"/> is nonconvex (<see cref="IProximalOperator.IsConvex"/> is <see langword="false"/>). / <paramref name="initialPoint"/> が空または有限でない値を含む場合、あるいは <paramref name="proximal"/> が非凸（<see cref="IProximalOperator.IsConvex"/> が <see langword="false"/>）の場合。</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled. / <paramref name="cancellationToken"/> によりキャンセルされた場合。</exception>
     public MinimizationResult Minimize<TProximal>(Func<ReadOnlyVectorSpan<double>, VectorSpan<double>, double> smooth, TProximal proximal,
         ReadOnlySpan<double> initialPoint, CancellationToken cancellationToken = default)
@@ -329,66 +334,5 @@ public sealed class Fista
     {
         ArgumentNullException.ThrowIfNull(smooth);
         return Minimize(new DelegateObjective(smooth), proximal, initialPoint, cancellationToken);
-    }
-
-    private static double EvaluateWithGradient<TSmooth>(TSmooth smooth, double[] x, double[] gradient, ref long evaluations)
-        where TSmooth : IDifferentiableObjectiveFunction
-    {
-        Array.Clear(gradient);
-        evaluations++;
-        return smooth.Evaluate(x, gradient);
-    }
-
-    // 勾配の向きに少し動かした点との勾配の差から L ≈ ‖Δ∇f‖/‖Δx‖ を見積もり、1/L を返す
-    private static double EstimateStep<TSmooth>(TSmooth smooth, double[] x, double[] gradient, double[] probe, double[] probeGradient, ref long evaluations)
-        where TSmooth : IDifferentiableObjectiveFunction
-    {
-        double gnorm = Blas.Norm2(gradient), xnorm = Blas.Norm2(x);
-        if (!(gnorm > 0))
-        {
-            return 1;
-        }
-
-        double h = 1e-4 * Math.Max(1, xnorm) / gnorm;
-        for (int i = 0; i < x.Length; i++)
-        {
-            probe[i] = x[i] - h * gradient[i];
-        }
-
-        EvaluateWithGradient(smooth, probe, probeGradient, ref evaluations);
-        double change = 0;
-        for (int i = 0; i < x.Length; i++)
-        {
-            double d = probeGradient[i] - gradient[i];
-            change += d * d;
-        }
-
-        double lipschitz = Math.Sqrt(change) / (h * gnorm);
-        return lipschitz > 0 && double.IsFinite(lipschitz) ? 1 / lipschitz : 1;
-    }
-
-    // (a − b)ᵀ(x − y)
-    private static double Curvature(double[] a, double[] b, double[] x, double[] y)
-    {
-        double sum = 0;
-        for (int i = 0; i < a.Length; i++)
-        {
-            sum += (a[i] - b[i]) * (x[i] - y[i]);
-        }
-
-        return sum;
-    }
-
-    private static bool AllFinite(double[] values)
-    {
-        foreach (double v in values)
-        {
-            if (!double.IsFinite(v))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 }

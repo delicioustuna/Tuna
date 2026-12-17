@@ -37,6 +37,23 @@ public sealed class Vector<T> where T : unmanaged, INumberBase<T>
     private Vector(T[] values, bool share) => data = share ? values : (T[])values.Clone();
 
     /// <summary>
+    /// Creates a new vector by copying the elements of the specified sequence in enumeration order.
+    /// <para>指定したシーケンスの要素を列挙順にコピーして新しいベクトルを作成します。</para>
+    /// </summary>
+    /// <param name="values">The elements to copy. / コピー元の要素。</param>
+    /// <returns>A new vector containing the copied elements. / 要素をコピーした新しいベクトル。</returns>
+    /// <remarks>
+    /// <para>Arrays and <see cref="List{T}"/> are copied directly from their storage without enumeration; other sequences are enumerated once.</para>
+    /// <para>配列と <see cref="List{T}"/> は列挙せずに格納領域から直接コピーし、それ以外のシーケンスは 1 回だけ列挙します。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>. / <paramref name="values"/> が <see langword="null"/> の場合。</exception>
+    public static Vector<T> FromEnumerable(IEnumerable<T> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        return DenseStorage.TryGetSpan(values, out var span) ? new(span) : new(Enumerable.ToArray(values), share: true);
+    }
+
+    /// <summary>
     /// Creates a new vector whose elements are computed from their indices using a stateless operator: <c>result[i] = TOperator(i)</c>.
     /// <para>状態を持たない演算子を用いて添字から各要素を計算した新しいベクトル（<c>result[i] = TOperator(i)</c>）を作成します。</para>
     /// </summary>
@@ -124,6 +141,17 @@ public sealed class Vector<T> where T : unmanaged, INumberBase<T>
     /// </summary>
     /// <returns>A writable view sharing the vector's storage. / 格納領域を共有する書き込み可能なビュー。</returns>
     public VectorSpan<T> AsVectorSpan() => new(data);
+
+    /// <summary>
+    /// Returns an enumerator that iterates through the elements of this vector without allocation.
+    /// <para>このベクトルの要素をアロケーションなしで順に列挙する列挙子を返します。</para>
+    /// </summary>
+    /// <returns>An enumerator for the elements of this vector. / このベクトルの要素の列挙子。</returns>
+    /// <remarks>
+    /// <para><see cref="Vector{T}"/> does not implement <see cref="IEnumerable{T}"/>, so LINQ extension methods do not apply to it. <c>foreach (ref var x in vector)</c> updates the elements in place.</para>
+    /// <para><see cref="Vector{T}"/> は <see cref="IEnumerable{T}"/> を実装しないため、LINQ の拡張メソッドは適用されません。<c>foreach (ref var x in vector)</c> で要素をインプレースで更新できます。</para>
+    /// </remarks>
+    public VectorSpan<T>.Enumerator GetEnumerator() => AsVectorSpan().GetEnumerator();
 
     /// <summary>
     /// Returns a zero-copy read-only matrix view that broadcasts this vector as <paramref name="count"/> columns.

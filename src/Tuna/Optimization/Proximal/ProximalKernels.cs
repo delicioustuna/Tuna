@@ -133,6 +133,71 @@ internal static class ProximalKernels
         }
     }
 
+    // Piecewise thresholding of the separable nonconvex penalties. With m = |v|, the magnitude is 0 (m ≤ Zero), m − Shift (m ≤ SoftEdge),
+    // Ratio·(m − Offset) clamped to [Lower, m] (m ≤ Firm), and m otherwise, with the sign of v. The edges are the largest doubles not exceeding
+    // the exact thresholds (ThresholdEdges), so each comparison decides the exact inequality and ties take the smaller magnitude.
+    // Shift and Offset carry the rounding error of tλ as a low part: m − Shift is exact near the edge (Sterbenz), so subtracting the low part
+    // keeps a small but nonzero result just above the zero edge instead of rounding it to 0.
+    // The ramp slope is passed as one ratio (γ/(γ − t), (a − 1)/(a − 1 − t)) rather than a product over a divisor, so a huge γ or a cannot
+    // overflow the numerator. Every branch is computed and chosen by comparisons, without FMA or Max/Min, so the SIMD and scalar paths agree
+    // bit for bit (including NaN, which falls through to m).
+    public static void Threshold(ReadOnlyVectorSpan<double> v, in ThresholdRule rule, VectorSpan<double> destination)
+    {
+        if (!TryDense(v, destination, out var x, out var y))
+        {
+            for (int k = 0; k < v.Length; k++)
+            {
+                destination[k] = Threshold(v[k], rule);
+            }
+
+            return;
+        }
+
+        ref double a = ref MemoryMarshal.GetReference(x);
+        ref double b = ref MemoryMarshal.GetReference(y);
+        int n = x.Length, i = 0;
+        if (Simd.IsHardwareAccelerated)
+        {
+            var zero = new SimdVector(rule.Zero);
+            var softEdge = new SimdVector(rule.SoftEdge);
+            var firmEdge = new SimdVector(rule.Firm);
+            var shift = new SimdVector(rule.Shift);
+            var shiftLow = new SimdVector(rule.ShiftLow);
+            var offset = new SimdVector(rule.Offset);
+            var offsetLow = new SimdVector(rule.OffsetLow);
+            var ratio = new SimdVector(rule.Ratio);
+            var lower = new SimdVector(rule.Lower);
+            for (; i <= n - SimdVector.Count; i += SimdVector.Count)
+            {
+                var value = Simd.LoadUnsafe(ref a, (nuint)i);
+                var m = Simd.Abs(value);
+                var firm = ratio * ((m - offset) - offsetLow);
+                firm = Simd.ConditionalSelect(Simd.GreaterThan(firm, lower), firm, lower);
+                firm = Simd.ConditionalSelect(Simd.LessThan(firm, m), firm, m);
+                var magnitude = Simd.ConditionalSelect(Simd.LessThanOrEqual(m, softEdge), (m - shift) - shiftLow,
+                    Simd.ConditionalSelect(Simd.LessThanOrEqual(m, firmEdge), firm, m));
+                var signed = Simd.ConditionalSelect(Simd.LessThan(value, SimdVector.Zero), SimdVector.Zero - magnitude, magnitude);
+                Simd.StoreUnsafe(Simd.ConditionalSelect(Simd.LessThanOrEqual(m, zero), SimdVector.Zero, signed), ref b, (nuint)i);
+            }
+        }
+
+        for (; i < n; i++)
+        {
+            y[i] = Threshold(x[i], rule);
+        }
+    }
+
+    private static double Threshold(double v, in ThresholdRule rule)
+    {
+        double m = Math.Abs(v);
+        double firm = rule.Ratio * ((m - rule.Offset) - rule.OffsetLow);
+        firm = firm > rule.Lower ? firm : rule.Lower;
+        firm = firm < m ? firm : m;
+        double magnitude = m <= rule.SoftEdge ? (m - rule.Shift) - rule.ShiftLow : m <= rule.Firm ? firm : m;
+        double signed = v < 0 ? 0.0 - magnitude : magnitude;
+        return m <= rule.Zero ? 0.0 : signed;
+    }
+
     public static void Clamp(ReadOnlyVectorSpan<double> v, ReadOnlySpan<double> lower, ReadOnlySpan<double> upper, VectorSpan<double> destination)
     {
         if (!TryDense(v, destination, out var x, out var y))
@@ -319,4 +384,15 @@ internal static class ProximalKernels
             count = write;
         }
     }
+}
+
+// SoftEdge = 0 and Firm = 0 disable the soft branch and the ramp, since only m > Zero ≥ 0 reaches them.
+internal readonly record struct ThresholdRule(
+    double Zero, double SoftEdge, double Shift, double ShiftLow, double Firm, double Offset, double OffsetLow, double Ratio, double Lower)
+{
+    // Hard thresholding: 0 for |v| ≤ τ, v otherwise.
+    public static ThresholdRule Hard(double threshold) => new(threshold, 0, 0, 0, 0, 0, 0, 0, 0);
+
+    // Soft thresholding by tλ = Shift + ShiftLow up to the jump at SoftEdge, then the identity (the jump regime of SCAD and capped L1).
+    public static ThresholdRule SoftThenIdentity(double zero, double edge, (double High, double Low) shift) => new(zero, edge, shift.High, shift.Low, 0, 0, 0, 0, 0);
 }

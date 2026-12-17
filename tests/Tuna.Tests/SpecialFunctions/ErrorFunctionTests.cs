@@ -125,18 +125,18 @@ public class ErrorFunctionTests
     [InlineData(0.0, 0.0)]
     // 原点でF(x)≈x。
     [InlineData(1e-20, 1e-20)]
-    // 級数の切替直前。
-    [InlineData(0.19999999999999998, 0.19475103336802804)]
-    // Rybicki法へ切替。
-    [InlineData(0.2, 0.19475103336802807)]
+    // 原点付近の多項式の末端。
+    [InlineData(0.24999999999999997, 0.2398391635628982)]
+    // 区分多項式へ切替。
+    [InlineData(0.25, 0.23983916356289822)]
     // 中央域の既知値。
     [InlineData(1.0, 0.5380795069127684)]
     // 奇関数の符号。
     [InlineData(-1.0, -0.5380795069127684)]
     // 漸近展開の切替直前。
-    [InlineData(9.999999999999998, 0.05025384718759854)]
+    [InlineData(7.999999999999999, 0.0630001987075534)]
     // 漸近展開の開始。
-    [InlineData(10.0, 0.05025384718759853)]
+    [InlineData(8.0, 0.06300019870755338)]
     // 漸近項1/(2x)で2xだけが溢れる条件。次項は丸めに影響しない。
     [InlineData(1e+308, 5e-309)]
     public void Dawson_MatchesReference(double x, double expected)
@@ -359,6 +359,16 @@ public class ErrorFunctionTests
         Assert.Equal(0L, BitConverter.DoubleToInt64Bits(XMath.Special.InverseErf(0.0)));
         Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(XMath.Special.Erf(-0.0)));
         Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(XMath.Special.InverseErf(-0.0)));
+    }
+
+    // ドーソン関数は奇関数なので、原点と最小の非正規化数で符号ビットまで入力と一致する。
+    [Fact]
+    public void Dawson_SignedZeroAndSmallestSubnormal()
+    {
+        Assert.Equal(0L, BitConverter.DoubleToInt64Bits(XMath.Special.Dawson(0.0)));
+        Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(XMath.Special.Dawson(-0.0)));
+        Assert.Equal(double.Epsilon, XMath.Special.Dawson(double.Epsilon));
+        Assert.Equal(-double.Epsilon, XMath.Special.Dawson(-double.Epsilon));
     }
 
     // 中央域q=0.5（対称側1.5）とw=16の理論境界の両隣。
@@ -610,6 +620,39 @@ public class ErrorFunctionTests
     public void Erfcx_PiecewiseApproximation_WithinUlps(double x, double expected)
     {
         SpecialFunctionAssert.WithinUlps(expected, XMath.Special.Erfcx(x), 4);
+    }
+
+    // 区分多項式近似（原点付近と [1/4, 8) の各区間）と漸近展開（x ≥ 8、2²⁷ 以上は先頭項のみ）の境界、
+    // 極大点・変曲点の付近を ULP 単位で検証する。参照値は mpmath 1.4.1（120 桁・160 桁で binary64 丸め一致、
+    // tools/SpecialFunctionReferences/generate_tight_tolerance_references.py）。初等関数のライブラリ呼び出しを含まないため、許容誤差は 1 ULP。
+    [Trait("Category", "AuditRegression")]
+    [Theory]
+    [InlineData(0.1, 0.09933599239785286)]
+    [InlineData(0.24999999999999997, 0.2398391635628982)]
+    [InlineData(0.25, 0.23983916356289822)]
+    [InlineData(0.3125, 0.2929279749632174)]
+    [InlineData(0.49999999999999994, 0.4244363835020223)]
+    [InlineData(0.5, 0.4244363835020223)]
+    [InlineData(0.9241388730045916, 0.5410442246351816)]
+    [InlineData(1.0, 0.5380795069127684)]
+    [InlineData(1.5019752682268437, 0.42768661602982216)]
+    [InlineData(2.0, 0.30134038892379195)]
+    [InlineData(3.9999999999999996, 0.12934800123600512)]
+    [InlineData(4.0, 0.12934800123600512)]
+    [InlineData(5.5, 0.09249323231075476)]
+    [InlineData(7.999999999999999, 0.0630001987075534)]
+    [InlineData(8.0, 0.06300019870755338)]
+    [InlineData(10.0, 0.05025384718759853)]
+    [InlineData(100000.0, 5.00000000025e-06)]
+    [InlineData(134217727.99999999, 3.725290298461915e-09)]
+    [InlineData(134217728.0, 3.725290298461914e-09)]
+    [InlineData(10000000000.0, 5e-11)]
+    [InlineData(1e+300, 5e-301)]
+    [InlineData(-1.0, -0.5380795069127684)]
+    [InlineData(-8.0, -0.06300019870755338)]
+    public void Dawson_PiecewiseApproximation_WithinUlps(double x, double expected)
+    {
+        SpecialFunctionAssert.WithinUlps(expected, XMath.Special.Dawson(x), 1);
     }
 
     // 2e^(x²) が溢れる直前の負の x で、e^(x²) の補正が ∞ - ∞ = NaN になっていた

@@ -50,7 +50,150 @@ public static partial class XMathExtensions
         /// <exception cref="InvalidOperationException">The node is invalid or recording requires a reset. / ノードが無効、または記録にリセットが必要な場合。</exception>
         public static MatrixNode<T> SumMatrices<T>(TensorNode<T> x) where T : unmanaged, IFloatingPointIeee754<T>
             => MatrixNode<T>.Record(new BatchSum<T>(x.View), [x.Storage], x.Rows, x.Columns);
+
+        /// <summary>
+        /// Records the elementwise sum <c>x + y</c>.
+        /// <para>要素ごとの和 <c>x + y</c> を記録します。</para>
+        /// </summary>
+        /// <typeparam name="T">The element type, either float or double. / 要素型。float または double。</typeparam>
+        /// <param name="x">The left operand. / 左辺のテンソル。</param>
+        /// <param name="y">The right operand. / 右辺のテンソル。</param>
+        /// <returns>A tensor node holding <c>x + y</c>. / <c>x + y</c> を格納したテンソルノード。</returns>
+        /// <remarks>
+        /// <para>Values and local derivatives match the matrix-node overload of <c>XMath.Add</c>. Inputs that are not consecutive column-major matrices (transposes, partial slices, and broadcast views) are first copied into tape storage.</para>
+        /// <para>値と局所微分は、行列ノードを受け取る <c>XMath.Add</c> と同じです。列優先の行列が連続して並んでいない入力（転置、部分的なスライス、ブロードキャストビュー）は、先にテープの領域へコピーします。</para>
+        /// </remarks>
+        /// <exception cref="ArgumentException">The shapes of <paramref name="x"/> and <paramref name="y"/> differ. / 形状が一致しない場合。</exception>
+        /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+        /// <exception cref="InvalidOperationException">A node is uninitialized or stale, the nodes belong to different tapes, or recording requires a reset. / ノードが未初期化または古い世代の場合、異なるテープに属する場合、または記録にリセットが必要な場合。</exception>
+        public static TensorNode<T> Add<T>(TensorNode<T> x, TensorNode<T> y) where T : unmanaged, IFloatingPointIeee754<T>
+            => TensorBinary(x, y, ArrayOperation.Add);
+
+        /// <summary>
+        /// Records the elementwise difference <c>x - y</c>.
+        /// <para>要素ごとの差 <c>x - y</c> を記録します。</para>
+        /// </summary>
+        /// <typeparam name="T">The element type, either float or double. / 要素型。float または double。</typeparam>
+        /// <param name="x">The left operand. / 左辺のテンソル。</param>
+        /// <param name="y">The right operand. / 右辺のテンソル。</param>
+        /// <returns>A tensor node holding <c>x - y</c>. / <c>x - y</c> を格納したテンソルノード。</returns>
+        /// <remarks>
+        /// <para>Values and local derivatives match the matrix-node overload of <c>XMath.Subtract</c>. Inputs that are not consecutive column-major matrices (transposes, partial slices, and broadcast views) are first copied into tape storage.</para>
+        /// <para>値と局所微分は、行列ノードを受け取る <c>XMath.Subtract</c> と同じです。列優先の行列が連続して並んでいない入力（転置、部分的なスライス、ブロードキャストビュー）は、先にテープの領域へコピーします。</para>
+        /// </remarks>
+        /// <exception cref="ArgumentException">The shapes of <paramref name="x"/> and <paramref name="y"/> differ. / 形状が一致しない場合。</exception>
+        /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+        /// <exception cref="InvalidOperationException">A node is uninitialized or stale, the nodes belong to different tapes, or recording requires a reset. / ノードが未初期化または古い世代の場合、異なるテープに属する場合、または記録にリセットが必要な場合。</exception>
+        public static TensorNode<T> Subtract<T>(TensorNode<T> x, TensorNode<T> y) where T : unmanaged, IFloatingPointIeee754<T>
+            => TensorBinary(x, y, ArrayOperation.Subtract);
+
+        /// <summary>
+        /// Records the elementwise (Hadamard) product <c>x ∘ y</c>.
+        /// <para>要素ごとの積（アダマール積）<c>x ∘ y</c> を記録します。</para>
+        /// </summary>
+        /// <typeparam name="T">The element type, either float or double. / 要素型。float または double。</typeparam>
+        /// <param name="x">The left operand. / 左辺のテンソル。</param>
+        /// <param name="y">The right operand. / 右辺のテンソル。</param>
+        /// <returns>A tensor node holding <c>x ∘ y</c>. / <c>x ∘ y</c> を格納したテンソルノード。</returns>
+        /// <remarks>
+        /// <para>Values and local derivatives match the matrix-node overload of <c>XMath.Hadamard</c>. Inputs that are not consecutive column-major matrices (transposes, partial slices, and broadcast views) are first copied into tape storage.</para>
+        /// <para>値と局所微分は、行列ノードを受け取る <c>XMath.Hadamard</c> と同じです。列優先の行列が連続して並んでいない入力（転置、部分的なスライス、ブロードキャストビュー）は、先にテープの領域へコピーします。</para>
+        /// </remarks>
+        /// <exception cref="ArgumentException">The shapes of <paramref name="x"/> and <paramref name="y"/> differ. / 形状が一致しない場合。</exception>
+        /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+        /// <exception cref="InvalidOperationException">A node is uninitialized or stale, the nodes belong to different tapes, or recording requires a reset. / ノードが未初期化または古い世代の場合、異なるテープに属する場合、または記録にリセットが必要な場合。</exception>
+        public static TensorNode<T> Hadamard<T>(TensorNode<T> x, TensorNode<T> y) where T : unmanaged, IFloatingPointIeee754<T>
+            => TensorBinary(x, y, ArrayOperation.Hadamard);
+
+        /// <summary>
+        /// Records the elementwise quotient <c>x / y</c>.
+        /// <para>要素ごとの商 <c>x / y</c> を記録します。</para>
+        /// </summary>
+        /// <typeparam name="T">The element type, either float or double. / 要素型。float または double。</typeparam>
+        /// <param name="x">The left operand. / 左辺のテンソル。</param>
+        /// <param name="y">The right operand. / 右辺のテンソル。</param>
+        /// <returns>A tensor node holding <c>x / y</c>. / <c>x / y</c> を格納したテンソルノード。</returns>
+        /// <remarks>
+        /// <para>Values and local derivatives match the matrix-node overload of <c>XMath.Divide</c>. Inputs that are not consecutive column-major matrices (transposes, partial slices, and broadcast views) are first copied into tape storage.</para>
+        /// <para>値と局所微分は、行列ノードを受け取る <c>XMath.Divide</c> と同じです。列優先の行列が連続して並んでいない入力（転置、部分的なスライス、ブロードキャストビュー）は、先にテープの領域へコピーします。</para>
+        /// </remarks>
+        /// <exception cref="ArgumentException">The shapes of <paramref name="x"/> and <paramref name="y"/> differ. / 形状が一致しない場合。</exception>
+        /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+        /// <exception cref="InvalidOperationException">A node is uninitialized or stale, the nodes belong to different tapes, or recording requires a reset. / ノードが未初期化または古い世代の場合、異なるテープに属する場合、または記録にリセットが必要な場合。</exception>
+        public static TensorNode<T> Divide<T>(TensorNode<T> x, TensorNode<T> y) where T : unmanaged, IFloatingPointIeee754<T>
+            => TensorBinary(x, y, ArrayOperation.Divide);
+
+        /// <summary>
+        /// Records the elementwise negation <c>-x</c>.
+        /// <para>各要素の符号を反転した <c>-x</c> を記録します。</para>
+        /// </summary>
+        /// <typeparam name="T">The element type, either float or double. / 要素型。float または double。</typeparam>
+        /// <param name="x">The input tensor node. / 入力テンソルノード。</param>
+        /// <returns>A tensor node holding <c>-x</c>. / <c>-x</c> を格納したテンソルノード。</returns>
+        /// <remarks>
+        /// <para>Values and local derivatives match the matrix-node overload of <c>XMath.Negate</c>. Inputs that are not consecutive column-major matrices (transposes, partial slices, and broadcast views) are first copied into tape storage.</para>
+        /// <para>値と局所微分は、行列ノードを受け取る <c>XMath.Negate</c> と同じです。列優先の行列が連続して並んでいない入力（転置、部分的なスライス、ブロードキャストビュー）は、先にテープの領域へコピーします。</para>
+        /// </remarks>
+        /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+        /// <exception cref="InvalidOperationException">The node is uninitialized or stale, or recording requires a reset. / ノードが未初期化または古い世代の場合、または記録にリセットが必要な場合。</exception>
+        public static TensorNode<T> Negate<T>(TensorNode<T> x) where T : unmanaged, IFloatingPointIeee754<T>
+            => FromFlat(UnaryCore(x.ToMatrix(), ArrayOperation.Negate, approximate: false), x);
+
+        /// <summary>
+        /// Records the product <c>s·x</c> of each element and a scalar.
+        /// <para>各要素とスカラーの積 <c>s·x</c> を記録します。</para>
+        /// </summary>
+        /// <typeparam name="T">The element type, either float or double. / 要素型。float または double。</typeparam>
+        /// <param name="x">The input tensor node. / 入力テンソルノード。</param>
+        /// <param name="scalar">The scalar node or constant <c>s</c>. / 各要素に掛けるスカラー <c>s</c>（ノードまたは定数）。</param>
+        /// <returns>A tensor node holding <c>s·x</c>. / <c>s·x</c> を格納したテンソルノード。</returns>
+        /// <remarks>
+        /// <para>Values and local derivatives match the matrix-node overload of <c>XMath.Multiply</c>. Inputs that are not consecutive column-major matrices (transposes, partial slices, and broadcast views) are first copied into tape storage.</para>
+        /// <para>値と局所微分は、行列ノードを受け取る <c>XMath.Multiply</c> と同じです。列優先の行列が連続して並んでいない入力（転置、部分的なスライス、ブロードキャストビュー）は、先にテープの領域へコピーします。</para>
+        /// </remarks>
+        /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+        /// <exception cref="InvalidOperationException">A node is uninitialized or stale, the nodes belong to different tapes, or recording requires a reset. / ノードが未初期化または古い世代の場合、異なるテープに属する場合、または記録にリセットが必要な場合。</exception>
+        public static TensorNode<T> Multiply<T>(TensorNode<T> x, ScalarNode scalar) where T : unmanaged, IFloatingPointIeee754<T>
+        {
+            _ = ScalarInput(x.Storage.Owner(), scalar);
+            return FromFlat(ScalarCore(x.ToMatrix(), scalar, ArrayOperation.MultiplyScalar), x);
+        }
+
+        /// <summary>
+        /// Records the quotient <c>x / s</c> of each element and a scalar.
+        /// <para>各要素をスカラーで割った <c>x / s</c> を記録します。</para>
+        /// </summary>
+        /// <typeparam name="T">The element type, either float or double. / 要素型。float または double。</typeparam>
+        /// <param name="x">The input tensor node. / 入力テンソルノード。</param>
+        /// <param name="scalar">The divisor scalar node or constant <c>s</c>. / 除数となるスカラー <c>s</c>（ノードまたは定数）。</param>
+        /// <returns>A tensor node holding <c>x / s</c>. / <c>x / s</c> を格納したテンソルノード。</returns>
+        /// <remarks>
+        /// <para>Values and local derivatives match the matrix-node overload of <c>XMath.Divide</c>. Inputs that are not consecutive column-major matrices (transposes, partial slices, and broadcast views) are first copied into tape storage.</para>
+        /// <para>値と局所微分は、行列ノードを受け取る <c>XMath.Divide</c> と同じです。列優先の行列が連続して並んでいない入力（転置、部分的なスライス、ブロードキャストビュー）は、先にテープの領域へコピーします。</para>
+        /// </remarks>
+        /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+        /// <exception cref="InvalidOperationException">A node is uninitialized or stale, the nodes belong to different tapes, or recording requires a reset. / ノードが未初期化または古い世代の場合、異なるテープに属する場合、または記録にリセットが必要な場合。</exception>
+        public static TensorNode<T> Divide<T>(TensorNode<T> x, ScalarNode scalar) where T : unmanaged, IFloatingPointIeee754<T>
+        {
+            _ = ScalarInput(x.Storage.Owner(), scalar);
+            return FromFlat(ScalarCore(x.ToMatrix(), scalar, ArrayOperation.DivideScalar), x);
+        }
     }
+
+    private static TensorNode<T> TensorBinary<T>(TensorNode<T> x, TensorNode<T> y, ArrayOperation operation)
+        where T : unmanaged, IFloatingPointIeee754<T>
+    {
+        _ = Owner(x.Storage.Tape, x.Storage.Generation, y.Storage.Tape, y.Storage.Generation);
+        if (x.Rows != y.Rows || x.Columns != y.Columns || x.MatrixCount != y.MatrixCount)
+        {
+            throw new ArgumentException("The tensors must have the same shape.", nameof(y));
+        }
+
+        return FromFlat(BinaryCore(x.ToMatrix(), y.ToMatrix(), operation), x);
+    }
+
+    private static TensorNode<T> FromFlat<T>(MatrixNode<T> flat, TensorNode<T> shape) where T : unmanaged, IFloatingPointIeee754<T>
+        => new(flat, TensorView.Whole(shape.Rows, shape.Columns, shape.MatrixCount));
 
     private readonly struct BatchProduct<T>(TensorView a, TensorView b, TensorView output) : IDifferentiableOperation<T>
         where T : unmanaged, IFloatingPointIeee754<T>

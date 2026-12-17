@@ -16,6 +16,30 @@ public static partial class XMath
 
         private const int BesselMaxIterations = 10_000_000;
 
+        // ハンケル漸近展開を使う x の下限。x ≥ 20 では、ν ≤ 2√x の範囲で最小の項が 4 × 10⁻¹⁸ 以下になる
+        private const double BesselAsymptoticMinArgument = 20;
+
+        // ν < DebyeMinOrder でハンケル漸近展開を使う x ≥ BesselAsymptoticOrderFactor ν²（ν ≥ DebyeMinOrder では x < ν²/2 を Debye 展開に任せる）。
+        // これより小さい x では項が大きく増えてから減るため、和の桁落ちが Steed 法の誤差を上回る
+        private const double BesselAsymptoticOrderFactor = 0.25;
+
+        // CF1 を Miller 法で評価するときに、前進評価が収束する段数の見積もりに加える段数
+        private const int BesselMillerMargin = 12;
+
+        // Miller 法で値がこれを超えたら 2⁻⁸³⁰ を掛けて縮める（2 の冪なので丸め誤差は生じない）
+        private const double BesselMillerRescaleThreshold = 1e250;
+
+        private const double BesselMillerRescale = 1.3967014978599092e-250;
+
+        // ハンケル漸近展開の打ち切り（2⁻¹⁰⁰）
+        private const double BesselAsymptoticTolerance = 7.888609052210118e-31;
+
+        // ハンケル漸近展開で (2ν)² や 8kx がオーバーフローしうる x の下限（2¹⁰⁰⁰）。
+        // これ以上の x では 2ν に 2⁻⁵⁰⁰ を、x と (2k - 1)² に 2⁻¹⁰⁰⁰ を掛けて計算する（2 の冪なので項の比は変わらない）
+        private const double BesselHankelScaleThreshold = 1.0715086071862673e301;
+
+        private const double BesselHankelScale = 3.054936363499605e-151;
+
         // 原点付近の級数を使う引数上限。1/x は非正規化数でオーバーフローするため連分数・漸化式を避け、先頭 2 項で倍精度に収める ((x/2)⁴ ≤ 2⁻¹⁰⁸)
         private const double BesselSmallArgument = SqrtMachineEpsilon;
 
@@ -403,12 +427,19 @@ public static partial class XMath
         }
 
         // J_ν(x) と Y_ν(x) (ν ≥ 0, x > 0)。
-        // Steed 法・Temme 法 (Numerical Recipes の bessjy) に大引数のハンケル漸近展開を組み合わせる (x < 2 の J_ν は原点級数で直接計算)
+        // Steed 法・Temme 法 (Numerical Recipes の bessjy) に大引数のハンケル漸近展開と、次数 0, 1 の 2 ≤ x < BesselAsymptoticMinArgument の
+        // 振幅・位相の区分多項式を組み合わせる (x < 2 の J_ν は原点級数で直接計算)
         private static void BesselJYCore(double nu, double x, out double j, out double y)
         {
-            if (x >= Math.Max(25, nu * nu))
+            if (x >= Math.Max(BesselAsymptoticMinArgument, (nu < DebyeMinOrder ? BesselAsymptoticOrderFactor : 0.5) * nu * nu))
             {
                 BesselJYAsymptotic(nu, x, out j, out y);
+                return;
+            }
+
+            if ((nu == 0 || nu == 1) && x >= 2)
+            {
+                BesselJYIntegerOrder((int)nu, x, out j, out y);
                 return;
             }
 
@@ -474,45 +505,52 @@ public static partial class XMath
             double xi2 = 2 * xi;
             double w = xi2 / Math.PI;
 
-            // CF1: f = J'ᵥ/Jᵥ
-            int isign = 1;
-            double h = nu * xi;
-            if (h < BesselTiny)
+            // CF1: f = J'ᵥ/Jᵥ = ν/x - J_{ν+1}/Jᵥ。x > ν では連分数が約 x - ν 段の振動域を経てから収束し、
+            // 前進評価（Lentz 法）では各段の丸めが累積して f の誤差が x に比例して増えるため、
+            // J_{ν+k-1} = (2(ν+k)/x) J_{ν+k} - J_{ν+k+1} を十分先の次数から double-double で下る（Miller 法）。
+            // 段数は前進評価が収束する段数（max(x, ν) - ν + 8∛x 程度）に余裕を加えたもの。
+            // 次数 ν + k > x では J は正なので、下った値の符号が Jᵥ の符号になる。
+            // 各段で正規化しないため、Jᵥ の零点付近では打ち消しで上位が下位より小さくなり、符号も異なりうる。
+            // 比と符号はどちらも 2 数の和で正規化した値から求める
+            double depth = Math.Ceiling(Math.Max(x, nu) - nu + 8 * Math.Cbrt(x)) + BesselMillerMargin;
+            int terms = (int)Math.Min(depth, BesselMaxIterations);
+            double xiLo = Math.FusedMultiplyAdd(-xi, x, 1) / x;
+            double nextHi = 0;
+            double nextLo = 0;
+            double currentHi = 1;
+            double currentLo = 0;
+            for (int k = terms; k >= 1; k--)
             {
-                h = BesselTiny;
+                double order = nu + k;
+                double orderRound = order - nu;
+                double orderLo = (nu - (order - orderRound)) + (k - orderRound);
+                double coefficient = 2 * order * xi;
+                double coefficientLo = Math.FusedMultiplyAdd(2 * order, xi, -coefficient) + 2 * (order * xiLo + orderLo * xi);
+                double product = coefficient * currentHi;
+                double productLo = Math.FusedMultiplyAdd(coefficient, currentHi, -product)
+                    + (coefficient * currentLo + coefficientLo * currentHi) - nextLo;
+                double sum = product - nextHi;
+                double sumRound = sum - product;
+                double sumLo = (product - (sum - sumRound)) - (nextHi + sumRound) + productLo;
+                nextHi = currentHi;
+                nextLo = currentLo;
+                currentHi = sum;
+                currentLo = sumLo;
+                if (Math.Abs(currentHi) > BesselMillerRescaleThreshold)
+                {
+                    currentHi *= BesselMillerRescale;
+                    currentLo *= BesselMillerRescale;
+                    nextHi *= BesselMillerRescale;
+                    nextLo *= BesselMillerRescale;
+                }
             }
 
-            // 係数は反復ごとに直接計算する (b += 2/x のような累積加算では数千回の反復で丸め誤差が蓄積する)
-            double d = 0;
-            double c = h;
-            for (int i = 1; i <= BesselMaxIterations; i++)
-            {
-                double b = 2 * (nu + i) / x;
-                d = b - d;
-                if (Math.Abs(d) < BesselTiny)
-                {
-                    d = BesselTiny;
-                }
-
-                c = b - 1 / c;
-                if (Math.Abs(c) < BesselTiny)
-                {
-                    c = BesselTiny;
-                }
-
-                d = 1 / d;
-                double delta = c * d;
-                h = delta * h;
-                if (d < 0)
-                {
-                    isign = -isign;
-                }
-
-                if (Math.Abs(delta - 1) <= MachineEpsilon)
-                {
-                    break;
-                }
-            }
+            var current = DoubleDoubleTwoSum(currentHi, currentLo);
+            var ratio = DoubleDoubleDivide(DoubleDoubleTwoSum(nextHi, nextLo), current);
+            double scaled = x * ratio.Hi;
+            var numerator = DoubleDoubleAdd((nu, 0), (-scaled, -(Math.FusedMultiplyAdd(x, ratio.Hi, -scaled) + x * ratio.Lo)));
+            double h = DoubleDoubleDivide(numerator, x).Hi;
+            int isign = current.Hi < 0 ? -1 : 1;
 
             // 次数 ν から μ = ν - nl まで漸化式を下る (オーバーフロー回避のため適宜スケーリング)。
             // J_{μ+l-1} = ((μ+l)/x) J_{μ+l} + J'_{μ+l}, J'_{μ+l-1} = ((μ+l-1)/x) J_{μ+l-1} - J_{μ+l}
@@ -760,30 +798,148 @@ public static partial class XMath
             }
         }
 
-        // ハンケルの漸近展開による J_ν(x), Y_ν(x) (x ≥ max(25, ν²))
+        // ハンケルの漸近展開による J_ν(x), Y_ν(x) (x ≥ max(BesselAsymptoticMinArgument, BesselAsymptoticOrderFactor ν²))。
+        // P cos χ - Q sin χ の形のままでは零点付近で 2 項が打ち消し合い、絶対誤差 ε·振幅が相対誤差を支配する。
+        // J + iY = √(2/(πx)) R e^(iψ)（R = √(P² + Q²)、ψ = χ + arctan(Q/P)）とし、ψ を倍々精度で還元して cos ψ, sin ψ を相対精度で求める
         private static void BesselJYAsymptotic(double nu, double x, out double j, out double y)
         {
-            BesselAsymptoticSeries(nu, x, alternating: true, out double p, out double q);
-
-            // χ = x - (ν/2 + 1/4)π の三角関数を、x の引数還元を保ったまま加法定理で求める
-            BesselHankelPhase(nu, x, out double cosChi, out double sinChi);
-
-            // πx は x が大きいとオーバーフローするため、√(2/π) と √x に分離する
-            double amplitude = SqrtTwoOverPi / Math.Sqrt(x);
-            j = amplitude * (p * cosChi - q * sinChi);
-            y = amplitude * (p * sinChi + q * cosChi);
+            BesselHankelModulusPhase(nu, x, out double modulus, out var phase);
+            BesselJYFromModulusPhase(nu, x, SqrtTwoOverPi / Math.Sqrt(x) * modulus, phase, out j, out y);
         }
 
-        // 漸近展開の係数 aₖ(ν)/xᵏ = (4ν²-1²)(4ν²-3²)…(4ν²-(2k-1)²) / (k! (8x)ᵏ) の和。
-        // alternating = true なら P = Σ (-1)ᵏ a₂ₖ/x²ᵏ, Q = Σ (-1)ᵏ a₂ₖ₊₁/x²ᵏ⁺¹、false なら P = Σ (-1)ᵏ aₖ/xᵏ, Q = Σ aₖ/xᵏ
-        private static void BesselAsymptoticSeries(double nu, double x, bool alternating, out double p, out double q)
+        // 次数 0、1 の 2 ≤ x < BesselAsymptoticMinArgument での J_ν(x), Y_ν(x)。振幅 m_ν と位相の残り ρ_ν の区分多項式
+        // （BesselModulusCoefficients、BesselPhaseRemainderCoefficients。区間は [2, 32) を 2 倍ごとに分割）から ψ を倍々精度で組み立てる。
+        // 位相の絶対誤差が 2⁻⁶⁰ 程度に収まるため、零点付近でも相対誤差が条件数に見合う大きさに留まる
+        private static void BesselJYIntegerOrder(int order, double x, out double j, out double y)
+        {
+            // 2 倍ごとの区間 [2^e, 2^(e+1)) の位置 s = x·2^(1-e) - 3 は丸め誤差なく求まる
+            int e = Math.ILogB(x);
+            int piece = 4 * order + e - 1;
+            double s = Math.ScaleB(x, 1 - e) - 3;
+            const int modulusLength = 26;
+            const int phaseLength = 25;
+            double modulus = PolynomialSplitConstant(BesselModulusCoefficients.Slice(piece * modulusLength, modulusLength), s);
+            double remainder = Polynomial(BesselPhaseRemainderCoefficients.Slice(piece * phaseLength, phaseLength), s);
+
+            // (4ν² - 1)/(8x) は ν = 0 で -1/(8x)、ν = 1 で 3/(8x)
+            var phase = DoubleDoubleAdd(DoubleDoubleDivide((order == 0 ? -0.125 : 0.375, 0), x), (remainder, 0));
+            BesselJYFromModulusPhase(order, x, SqrtTwoOverPi / Math.Sqrt(x) * modulus, phase, out j, out y);
+        }
+
+        // ハンケル漸近展開の R = √(P² + Q²) と位相補正 φ = arctan(Q/P)（倍々精度）。
+        // Q の先頭項 L = (4ν² - 1)/(8x) を倍々精度で持ち、φ - L = (Q - LP)/P + (arctan u - u)（u = Q/P）を倍精度で加える。
+        // 打ち切りは項が 2⁻¹⁰⁰ を下回るか最小の項に達した点とし、位相の絶対誤差を最小の項程度に抑える
+        // （x ≥ 20 で 4 × 10⁻¹⁸ 以下。この絶対誤差が零点付近の相対誤差を決める）
+        private static void BesselHankelModulusPhase(double nu, double x, out double modulus, out (double Hi, double Lo) phase)
+        {
+            double scale = x >= BesselHankelScaleThreshold ? BesselHankelScale : 1;
+            double unit = scale * scale;
+            double scaledX = x * unit;
+            double twoNu = 2 * nu * scale;
+            double square = twoNu * twoNu;
+            var leading = DoubleDoubleDivide(DoubleDoubleAdd((square, Math.FusedMultiplyAdd(twoNu, twoNu, -square)), (-unit, 0)), scaledX);
+            leading = (0.125 * leading.Hi, 0.125 * leading.Lo);
+
+            // 2 項目以降の P - 1 = Σ (-1)ᵏ a₂ₖ/x²ᵏ と Q - L = Σ (-1)ᵏ a₂ₖ₊₁/x²ᵏ⁺¹。
+            // 項の比 |4ν² - (2k-1)²|/(8kx) は 2k - 1 > 2ν の後で単調に増えるので、その後で増加に転じた点（最小の項）で打ち切る
+            double mu = square;
+            double eightX = 8 * scaledX;
+            double term = leading.Hi;
+            double previous = Math.Abs(term);
+            double pTail = 0;
+            double qTail = 0;
+            for (int k = 2; k < 1000; k++)
+            {
+                double odd = 2.0 * k - 1;
+                term *= (mu - odd * odd * unit) / (k * eightX);
+                double magnitude = Math.Abs(term);
+                if (magnitude > previous && odd * scale > twoNu)
+                {
+                    break;
+                }
+
+                if (k % 2 == 0)
+                {
+                    pTail += (k / 2) % 2 == 0 ? term : -term;
+                }
+                else
+                {
+                    qTail += ((k - 1) / 2) % 2 == 0 ? term : -term;
+                }
+
+                if (magnitude <= BesselAsymptoticTolerance)
+                {
+                    break;
+                }
+
+                previous = magnitude;
+            }
+
+            double p = 1 + pTail;
+            double q = leading.Hi + (leading.Lo + qTail);
+            modulus = Math.Sqrt(p * p + q * q);
+            double u = q / p;
+            if (p > 0 && Math.Abs(u) < 0.5)
+            {
+                // arctan u - u = -u³ Σ (-u²)ᵏ/(2k+3)
+                double correction = (qTail - leading.Hi * pTail) / p - u * u * u * BesselTurningSeries(-u * u);
+                phase = DoubleDoubleAdd(leading, (correction, 0));
+            }
+            else
+            {
+                // P < 0 もありうる（φ > π/2）ため象限を保って求める。|φ| ≥ arctan(1/2) では φ の相対誤差がそのまま位相の誤差になる
+                phase = (Math.Atan2(q, p), 0);
+            }
+        }
+
+        // J = A cos ψ, Y = A sin ψ（ψ = x - (ν/2 + 1/4)π + φ、ν ≥ 0）。
+        // x = kπ + r と (ν mod 4)π/2 + π/4 を倍々精度で求め、r - (ν/2 + 1/4)π + φ の cos, sin に (-1)ᵏ を掛ける
+        private static void BesselJYFromModulusPhase(double nu, double x, double amplitude, (double Hi, double Lo) phase, out double j, out double y)
+        {
+            (double Hi, double Lo) reduced;
+            long parity;
+            if (x < ExactPiReductionThreshold)
+            {
+                // x - k·Pi は 2⁻⁵¹ の倍数で絶対値が 2 未満のため FMA で正確に求まる
+                double k = Math.Round(x / Pi);
+                double product = k * PiLo;
+                reduced = DoubleDoubleAdd(
+                    DoubleDoubleTwoSum(Math.FusedMultiplyAdd(-k, Pi, x), -product),
+                    (-Math.FusedMultiplyAdd(k, PiLo, -product), 0));
+                parity = (long)k & 1;
+            }
+            else
+            {
+                parity = ReduceByPiExact(x, out double hi, out double lo) & 1;
+                reduced = (hi, lo);
+            }
+
+            // (ν/2 + 1/4)π ≡ (ν mod 4)π/2 + π/4 (mod 2π)。ν mod 4 は丸め誤差なく求まる
+            double g = nu % 4;
+            double offset = g * (0.5 * Pi);
+            var shift = DoubleDoubleAdd(
+                DoubleDoubleNormalize(offset, Math.FusedMultiplyAdd(g, 0.5 * Pi, -offset) + g * (0.5 * PiLo)),
+                (0.25 * Pi, 0.25 * PiLo));
+            var angle = DoubleDoubleAdd(DoubleDoubleAdd(reduced, (-shift.Hi, -shift.Lo)), phase);
+            DoubleDoubleCosSin(angle, out double cos, out double sin);
+            if (parity != 0)
+            {
+                amplitude = -amplitude;
+            }
+
+            j = amplitude * cos;
+            y = amplitude * sin;
+        }
+
+        // 変形ベッセル関数の漸近展開の和 P = Σ (-1)ᵏ aₖ/xᵏ, Q = Σ aₖ/xᵏ（aₖ(ν)/xᵏ = (4ν²-1²)(4ν²-3²)…(4ν²-(2k-1)²) / (k! (8x)ᵏ)）
+        private static void BesselAsymptoticSeries(double nu, double x, out double p, out double q)
         {
             double mu = 4 * nu * nu;
             double eightX = 8 * x;
             double term = 1;
             double previous = double.MaxValue;
-            // alternating = false（I・K）では先頭の 1 を最後に加え、小さい項を 1 に逐次加える丸め（各 ulp(1)/2）の累積を避ける
-            p = alternating ? 1 : 0;
+            // 先頭の 1 を最後に加え、小さい項を 1 に逐次加える丸め（各 ulp(1)/2）の累積を避ける
+            p = 0;
             q = 0;
             for (int k = 1; k < 1000; k++)
             {
@@ -795,23 +951,8 @@ public static partial class XMath
                     break;
                 }
 
-                if (alternating)
-                {
-                    if (k % 2 == 1)
-                    {
-                        q += ((k - 1) / 2) % 2 == 0 ? term : -term;
-                    }
-                    else
-                    {
-                        p += (k / 2) % 2 == 0 ? term : -term;
-                    }
-                }
-                else
-                {
-                    p += k % 2 == 0 ? term : -term;
-                    q += term;
-                }
-
+                p += k % 2 == 0 ? term : -term;
+                q += term;
                 if (magnitude <= MachineEpsilon * 0.25 || term == 0)
                 {
                     break;
@@ -820,11 +961,8 @@ public static partial class XMath
                 previous = magnitude;
             }
 
-            if (!alternating)
-            {
-                p += 1;
-                q += 1;
-            }
+            p += 1;
+            q += 1;
         }
 
         // e⁻ˣ I_ν(x) と eˣ K_ν(x) (ν ≥ 0, x > 0)。Temme 法・Steed 法 (Numerical Recipes の bessik) に大引数の漸近展開を組み合わせる
@@ -844,7 +982,7 @@ public static partial class XMath
             if (x >= Math.Max(25, nu * nu))
             {
                 // 2πx は x が大きいとオーバーフローするため、定数と √x に分離する
-                BesselAsymptoticSeries(nu, x, alternating: false, out double alternatingSum, out double sum);
+                BesselAsymptoticSeries(nu, x, out double alternatingSum, out double sum);
                 double rootX = Math.Sqrt(x);
                 iScaled = alternatingSum / (SqrtTwoPi * rootX);
                 kScaled = SqrtPiOver2 / rootX * sum;

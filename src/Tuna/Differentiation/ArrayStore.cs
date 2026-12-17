@@ -183,6 +183,8 @@ internal sealed partial class ArrayStore<T> where T : unmanaged, IFloatingPointI
 
     public int Length(int slot) => rows[slot] * columns[slot];
 
+    public int StorageRows(int slot) => rows[slot];
+
     public Span<T> OutputGradient(int slot) => gradients[slot].AsSpan(0, Length(slot));
 
     public void Backward(in ArrayRecord record, double[] adjoints)
@@ -283,7 +285,7 @@ internal sealed partial class ArrayStore<T> where T : unmanaged, IFloatingPointI
                 }
 
                 ReadOnlySpan<T> left = a.Transposed ? xValues : dy, right = a.Transposed ? dy : xValues;
-                AddOuterProduct(a.RowCount, a.ColumnCount, left, right, target, LeadingDimension(a.Slot));
+                AddOuterProduct(a.RowCount, a.ColumnCount, left, right, target, LeadingDimension(a));
             }
         }
 
@@ -301,7 +303,7 @@ internal sealed partial class ArrayStore<T> where T : unmanaged, IFloatingPointI
             else
             {
                 aValues = Values(a.Slot).Slice(Offset(a));
-                (m, n, ld, transposed) = (a.RowCount, a.ColumnCount, LeadingDimension(a.Slot), a.Transposed);
+                (m, n, ld, transposed) = (a.RowCount, a.ColumnCount, LeadingDimension(a), a.Transposed);
             }
 
             AddMatrixVectorProduct(x, !transposed, m, n, aValues, ld, dy);
@@ -523,15 +525,7 @@ internal sealed partial class ArrayStore<T> where T : unmanaged, IFloatingPointI
             return;
         }
 
-        Span<T> target = BeginGradient(x, out bool overwrite).Slice(Offset(x), x.RowCount);
-        if (overwrite)
-        {
-            target.Fill(g);
-        }
-        else
-        {
-            XMath.Add(new ReadOnlyVectorSpan<T>(target), g, new VectorSpan<T>(target));
-        }
+        AddUniform(x, g);
     }
 
     private void DotBackward(in ArrayRecord record, double adjoint)
@@ -620,7 +614,7 @@ internal sealed partial class ArrayStore<T> where T : unmanaged, IFloatingPointI
         }
 
         Span<T> destination = BeginGradient(target, out bool overwrite).Slice(Offset(target));
-        int ld = LeadingDimension(target.Slot);
+        int ld = LeadingDimension(target);
         if (target.Transposed)
         {
             Gemm(y.Transpose(), x.Transpose(), target.RowCount, target.ColumnCount, k, overwrite, destination, ld);
@@ -881,7 +875,8 @@ internal sealed partial class ArrayStore<T> where T : unmanaged, IFloatingPointI
         }
     }
 
-    private int LeadingDimension(int slot) => Math.Max(1, rows[slot]);
+    // A line through a one-row slot has more rows than the slot, but it occupies a single column, so its own row count is valid.
+    private int LeadingDimension(in ArrayView view) => Math.Max(Math.Max(1, rows[view.Slot]), view.RowCount);
 
     private sealed class SpareArrays
     {
@@ -893,6 +888,10 @@ internal sealed partial class ArrayStore<T> where T : unmanaged, IFloatingPointI
     private int Offset(in ArrayView view)
         => view.RowCount == 0 || view.ColumnCount == 0 ? 0 : view.RowStart + view.ColumnStart * rows[view.Slot];
 
+    // Empty views and lines through a one-row slot (see ArrayView.TryRow) lie outside the stored rectangle and are addressed by offset.
+    private bool IsDetachedLine(in ArrayView view)
+        => !view.Broadcast && (view.Length == 0 || (view.ColumnCount == 1 && view.RowStart + view.RowCount > rows[view.Slot]));
+
     private ReadOnlyMatrixSpan<T> MatrixOf(Span<T> storage, scoped in ArrayView view)
     {
         int slot = view.Slot;
@@ -900,6 +899,12 @@ internal sealed partial class ArrayStore<T> where T : unmanaged, IFloatingPointI
         {
             var repeated = new ReadOnlyVectorSpan<T>(storage.Slice(Offset(view), view.RowCount)).Broadcast(view.ColumnCount);
             return view.Transposed ? repeated.T : repeated;
+        }
+
+        if (IsDetachedLine(view))
+        {
+            var line = new ReadOnlyMatrixSpan<T>(storage.Slice(Offset(view), view.Length), view.RowCount, view.ColumnCount);
+            return view.Transposed ? line.T : line;
         }
 
         var matrix = new ReadOnlyMatrixSpan<T>(storage, rows[slot], columns[slot]);
@@ -914,7 +919,7 @@ internal sealed partial class ArrayStore<T> where T : unmanaged, IFloatingPointI
     private BlasOperand Operand(T[] storage, scoped in ArrayView view) => Operand((Span<T>)storage, view);
 
     private BlasOperand Operand(Span<T> storage, scoped in ArrayView view)
-        => new(storage[Offset(view)..], view.Transposed, LeadingDimension(view.Slot));
+        => new(storage[Offset(view)..], view.Transposed, LeadingDimension(view));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static T FromDouble(double value)

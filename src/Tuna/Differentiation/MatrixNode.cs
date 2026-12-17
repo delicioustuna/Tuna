@@ -130,6 +130,86 @@ public readonly struct MatrixNode<TElement> where TElement : unmanaged, IFloatin
     }
 
     /// <summary>
+    /// Selects a matrix element as a scalar node.
+    /// <para>行列の要素をスカラーノードとして取得します。</para>
+    /// </summary>
+    /// <param name="row">The zero-based row index. / 0 始まりの行インデックス。</param>
+    /// <param name="column">The zero-based column index. / 0 始まりの列インデックス。</param>
+    /// <returns>The selected scalar node, widened to <see langword="double"/>. / 指定した要素を <see langword="double"/> に拡幅したスカラーノード。</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="row"/> or <paramref name="column"/> is outside the matrix. / 行または列のインデックスが範囲外の場合。</exception>
+    /// <exception cref="InvalidOperationException">The node is uninitialized or stale, or its tape has run backward. / ノードが未初期化または古い世代の場合、またはテープが逆伝播済みの場合。</exception>
+    public ScalarNode this[int row, int column]
+    {
+        get
+        {
+            Tape tape = Owner();
+            ArgumentOutOfRangeException.ThrowIfNegative(row);
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, Rows);
+            ArgumentOutOfRangeException.ThrowIfNegative(column);
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, Columns);
+            return XMathExtensions.ElementAt(new VectorNode<TElement>(tape, View.Element(row, column)), 0);
+        }
+    }
+
+    /// <summary>
+    /// Gets a row of the matrix as a vector node.
+    /// <para>行列の 1 行をベクトルノードとして取得します。</para>
+    /// </summary>
+    /// <param name="row">The zero-based row index. / 0 始まりの行インデックス。</param>
+    /// <returns>A vector node of length <see cref="Columns"/>; gradients accumulate into the corresponding row of this node. / 長さ <see cref="Columns"/> のベクトルノード。勾配はこのノードの対応する行に加算されます。</returns>
+    /// <remarks>
+    /// <para>Returns a view without copying when the elements of the row are consecutive in storage: a row of a transposed view or of <see cref="VectorNode{T}.BroadcastRows(int)"/>, a row of a node backed by a single-row array such as a 1 × n leaf, and a row with at most one element. Otherwise the row is copied and the copy is recorded, so the call fails after backpropagation has completed.</para>
+    /// <para>行の要素が格納領域上で連続している場合、すなわち転置ビューや <see cref="VectorNode{T}.BroadcastRows(int)"/> の行、1 × n の葉のように 1 行だけの配列に基づくノードの行、要素数が 1 以下の行ではコピーなしのビューを返します。それ以外の場合は行をコピーしてそのコピーを記録するため、逆伝播の完了後には呼び出せません。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="row"/> is outside the matrix. / <paramref name="row"/> が範囲外の場合。</exception>
+    /// <exception cref="InvalidOperationException">The node is uninitialized or stale, or the row must be copied after backpropagation has completed. / ノードが未初期化または古い世代の場合、または逆伝播の完了後にコピーが必要な行を取得しようとした場合。</exception>
+    public VectorNode<TElement> Row(int row)
+    {
+        Tape tape = Owner();
+        ArgumentOutOfRangeException.ThrowIfNegative(row);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, Rows);
+        return View.TryRow(row, tape.Store<TElement>().StorageRows(View.Slot), out ArrayView line) ? new(tape, line) : XMathExtensions.CopyLine(this, MatrixLine.Row, row, Columns);
+    }
+
+    /// <summary>
+    /// Gets a column of the matrix as a vector node.
+    /// <para>行列の 1 列をベクトルノードとして取得します。</para>
+    /// </summary>
+    /// <param name="column">The zero-based column index. / 0 始まりの列インデックス。</param>
+    /// <returns>A vector node of length <see cref="Rows"/>; gradients accumulate into the corresponding column of this node. / 長さ <see cref="Rows"/> のベクトルノード。勾配はこのノードの対応する列に加算されます。</returns>
+    /// <remarks>
+    /// <para>Returns a view without copying when the elements of the column are consecutive in storage: a column of a node that is not a transposed view or of <see cref="VectorNode{T}.Broadcast(int)"/>, a column of the transpose of a node backed by a single-row array such as a 1 × n leaf, and a column with at most one element. Otherwise the column is copied and the copy is recorded, so the call fails after backpropagation has completed.</para>
+    /// <para>列の要素が格納領域上で連続している場合、すなわち転置ビューでないノードや <see cref="VectorNode{T}.Broadcast(int)"/> の列、1 × n の葉のように 1 行だけの配列に基づくノードを転置した列、要素数が 1 以下の列ではコピーなしのビューを返します。それ以外の場合は列をコピーしてそのコピーを記録するため、逆伝播の完了後には呼び出せません。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="column"/> is outside the matrix. / <paramref name="column"/> が範囲外の場合。</exception>
+    /// <exception cref="InvalidOperationException">The node is uninitialized or stale, or the column must be copied after backpropagation has completed. / ノードが未初期化または古い世代の場合、または逆伝播の完了後にコピーが必要な列を取得しようとした場合。</exception>
+    public VectorNode<TElement> Column(int column)
+    {
+        Tape tape = Owner();
+        ArgumentOutOfRangeException.ThrowIfNegative(column);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, Columns);
+        return View.TryColumn(column, tape.Store<TElement>().StorageRows(View.Slot), out ArrayView line) ? new(tape, line) : XMathExtensions.CopyLine(this, MatrixLine.Column, column, Rows);
+    }
+
+    /// <summary>
+    /// Gets the main diagonal of the matrix as a vector node.
+    /// <para>行列の主対角成分をベクトルノードとして取得します。</para>
+    /// </summary>
+    /// <returns>A vector node of length <c>min(Rows, Columns)</c>; gradients accumulate into the diagonal of this node. / 長さ <c>min(Rows, Columns)</c> のベクトルノード。勾配はこのノードの主対角成分に加算されます。</returns>
+    /// <remarks>
+    /// <para>Returns a view without copying for broadcast views and for diagonals with at most one element. Otherwise the diagonal is copied and the copy is recorded, so the call fails after backpropagation has completed.</para>
+    /// <para>ブロードキャストビューと要素数が 1 以下の対角成分ではコピーなしのビューを返します。それ以外の場合は対角成分をコピーしてそのコピーを記録するため、逆伝播の完了後には呼び出せません。</para>
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The node is uninitialized or stale, or the diagonal must be copied after backpropagation has completed. / ノードが未初期化または古い世代の場合、または逆伝播の完了後にコピーが必要な対角成分を取得しようとした場合。</exception>
+    public VectorNode<TElement> Diagonal()
+    {
+        Tape tape = Owner();
+        return View.TryDiagonal(out ArrayView line)
+            ? new(tape, line)
+            : XMathExtensions.CopyLine(this, MatrixLine.Diagonal, 0, Math.Min(Rows, Columns));
+    }
+
+    /// <summary>
     /// Computes the matrix product <c>AB</c> (equivalent to <c>XMath.Multiply(a, b)</c>).
     /// <para>行列積 <c>AB</c> を計算します（<c>XMath.Multiply(a, b)</c> と同等です）。</para>
     /// </summary>

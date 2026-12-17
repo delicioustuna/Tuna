@@ -318,10 +318,26 @@ public readonly ref struct ReadOnlyTensorSpan<TElement> where TElement : unmanag
         return true;
     }
 
-    internal bool TryGetDense(out ReadOnlySpan<TElement> span)
+    /// <summary>
+    /// Attempts to get the elements of this view as a single contiguous first-index-fastest <see cref="ReadOnlySpan{T}"/> without copying.
+    /// <para>このビューの要素を、コピーせずに先頭軸が最も速く変化する順の 1 つの連続した <see cref="ReadOnlySpan{T}"/> として取得することを試みます。</para>
+    /// </summary>
+    /// <param name="span">When this method returns <see langword="true"/>, a span of length <see cref="FlattenedLength"/> laid out as in <see cref="Tensor{TElement}"/>, with element <c>(i, j, k)</c> at <c>i + j * Lengths[0] + k * Lengths[0] * Lengths[1]</c> (empty for an empty view); otherwise, <see langword="default"/>. / <see langword="true"/> を返す場合は、<see cref="Tensor{TElement}"/> と同じく要素 <c>(i, j, k)</c> を <c>i + j * Lengths[0] + k * Lengths[0] * Lengths[1]</c> に置いた長さ <see cref="FlattenedLength"/> のスパン（空のビューでは空のスパン）。それ以外の場合は <see langword="default"/>。</param>
+    /// <returns><see langword="true"/> if the view is empty or its matrices are contiguous column-major matrices stored back to back; otherwise, <see langword="false"/>. / ビューが空、または各行列が列優先で連続し、行列同士も隙間なく並んでいる場合は <see langword="true"/>、それ以外の場合は <see langword="false"/>。</returns>
+    /// <remarks>
+    /// <para>Returns <see langword="false"/> when the first-index-fastest order is broken (for example, a transposed view or a slice with gaps between columns or matrices) or when elements are repeated (a broadcast view); an axis of length 0 or 1 does not affect the order. Unlike <see cref="Data"/>, which also covers elements outside the view, the span contains only the elements of this view. Otherwise, pack the elements with <see cref="ToTensor"/> or <see cref="CopyTo(TensorSpan{TElement})"/>.</para>
+    /// <para>先頭軸が最も速く変化する並びが崩れる場合（転置ビューや、列や行列の間に隙間があるスライスなど）や、同じ要素を繰り返す場合（ブロードキャストビュー）は <see langword="false"/> を返します。長さが 0 または 1 の軸は並びに影響しません。ビュー外の要素も含む <see cref="Data"/> と異なり、このビューの要素だけを含みます。<see langword="false"/> の場合は <see cref="ToTensor"/> または <see cref="CopyTo(TensorSpan{TElement})"/> で要素を詰めてコピーしてください。</para>
+    /// </remarks>
+    public bool TryGetContiguousSpan(out ReadOnlySpan<TElement> span)
     {
+        if (IsEmpty)
+        {
+            span = default;
+            return true;
+        }
+
         span = default;
-        return TryAsMatrix(out var matrix) && matrix.TryGetDense(out span);
+        return TryAsMatrix(out var matrix) && matrix.TryGetContiguousSpan(out span);
     }
 
     /// <summary>
@@ -639,6 +655,23 @@ public readonly ref struct TensorSpan<TElement> where TElement : unmanaged, INum
     /// </summary>
     /// <returns>A new three-dimensional array containing the copied elements. / 要素をコピーした新しい 3 次元配列。</returns>
     public TElement[,,] ToArray() => AsReadOnly().ToArray();
+
+    /// <summary>
+    /// Attempts to get the elements of this view as a single contiguous first-index-fastest <see cref="Span{T}"/> without copying.
+    /// <para>このビューの要素を、コピーせずに先頭軸が最も速く変化する順の 1 つの連続した <see cref="Span{T}"/> として取得することを試みます。</para>
+    /// </summary>
+    /// <param name="span">When this method returns <see langword="true"/>, a span of length <see cref="FlattenedLength"/> laid out as in <see cref="Tensor{TElement}"/>, with element <c>(i, j, k)</c> at <c>i + j * Lengths[0] + k * Lengths[0] * Lengths[1]</c> (empty for an empty view); otherwise, <see langword="default"/>. / <see langword="true"/> を返す場合は、<see cref="Tensor{TElement}"/> と同じく要素 <c>(i, j, k)</c> を <c>i + j * Lengths[0] + k * Lengths[0] * Lengths[1]</c> に置いた長さ <see cref="FlattenedLength"/> のスパン（空のビューでは空のスパン）。それ以外の場合は <see langword="default"/>。</param>
+    /// <returns><see langword="true"/> if the view is empty or its matrices are contiguous column-major matrices stored back to back; otherwise, <see langword="false"/>. / ビューが空、または各行列が列優先で連続し、行列同士も隙間なく並んでいる場合は <see langword="true"/>、それ以外の場合は <see langword="false"/>。</returns>
+    /// <remarks>
+    /// <para>See <see cref="ReadOnlyTensorSpan{TElement}.TryGetContiguousSpan(out ReadOnlySpan{TElement})"/> for the layouts that return <see langword="false"/>.</para>
+    /// <para><see langword="false"/> を返すレイアウトは <see cref="ReadOnlyTensorSpan{TElement}.TryGetContiguousSpan(out ReadOnlySpan{TElement})"/> を参照してください。</para>
+    /// </remarks>
+    public bool TryGetContiguousSpan(out Span<TElement> span)
+    {
+        bool contiguous = AsReadOnly().TryGetContiguousSpan(out var readOnly);
+        span = MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(readOnly), readOnly.Length);
+        return contiguous;
+    }
 
     internal static TensorSpan<TElement> Writable(ReadOnlyTensorSpan<TElement> view) =>
         new(ref Unsafe.AsRef(in view.Reference), view.Rows, view.Columns, view.MatrixCount, view.RowStride, view.ColumnStride, view.MatrixStride);

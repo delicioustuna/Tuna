@@ -1,5 +1,6 @@
 using Tuna.RandomSource;
 using Tuna.Statistics.Distributions;
+using Tuna.Tests.ReferenceData;
 
 namespace Tuna.Tests.Statistics;
 
@@ -361,6 +362,36 @@ public class ContinuousDistributionTests
 
         Assert.Equal(1.5 + 2 * XMath.Special.EulerGamma, gumbel.Mean, 1e-15);
         Assert.Equal(gumbel.InverseCdf(0.5), gumbel.Median, 1e-15);
+    }
+
+    /// <summary>
+    /// 小さい側の座標 z が正規化数未満の F 分布の裾は、自由度が極小でも先頭項 ln(a B(a, b)) を打ち消しなく求める。
+    /// もう一方の自由度が大きく (d/2)z が小さくないときは、先頭項ではなく不完全ガンマ関数との関係から求める。
+    /// 参照値は mpmath の betainc（十進 450 桁と 600 桁で一致）
+    /// </summary>
+    [Theory]
+    [InlineData(1e-20, 3.0, 1e-300, true, -40.14183771497055)]
+    [InlineData(1e-20, 3.0, 1e-300, false, -3.686560682039413e-18)]
+    [InlineData(3.0, 1e-20, 1e300, false, -40.14183771497055)]
+    [InlineData(3.0, 1e-20, 1e300, true, -3.686560682039413e-18)]
+    [InlineData(1e-100, 3.0, 1e-300, true, -224.1256331454453)]
+    [InlineData(1e-308, 3.0, 2.0, true, -703.3255172665616)]
+    [InlineData(2.0, 1e308, 1.1, false, -0.40477197392828995)]
+    [InlineData(2.0, 1e308, 1.1, true, -1.1)]
+    [InlineData(1e308, 2.0, 1 / 1.1, false, -1.1)]
+    [InlineData(1e308, 2.0, 1 / 1.1, true, -0.40477197392828995)]
+    [InlineData(0.7, 1.5e308, 0.5, false, -0.5389384054756631)]
+    [InlineData(0.7, 1.5e308, 0.5, true, -0.8755500763842498)]
+    [InlineData(1.5e308, 0.7, 2.0, false, -0.8755500763842498)]
+    [InlineData(5.5, 1e308, 0.03, false, -8.408306558707961)]
+    [InlineData(5.5, 1e308, 0.03, true, -0.00022303205671456562)]
+    public void FDeepTailsKeepPrecisionForExtremeDegreesOfFreedom(double numerator, double denominator, double x, bool upper,
+        double expected)
+    {
+        var f = new FDistribution(numerator, denominator);
+        Assert.Equal(expected, upper ? f.LogSf(x) : f.LogCdf(x), ReferencePrecision.SixteenEpsilon * Math.Abs(expected));
+        Assert.Equal(Math.Exp(expected), upper ? f.Sf(x) : f.Cdf(x),
+            ReferencePrecision.SixteenEpsilon * Math.Max(1, Math.Abs(expected)) * Math.Exp(expected));
     }
 
     /// <summary>位置・尺度の変換は、位置と尺度を持つ分布の型と同じ値になる。モーメントと乱数も μ + σY</summary>

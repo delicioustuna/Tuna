@@ -1,3 +1,4 @@
+using Tuna.Differentiation;
 using Tuna.LinearAlgebra;
 using Tuna.Optimization;
 using Tuna.Optimization.Gradient;
@@ -192,6 +193,53 @@ public class LbfgsTests
         var second = solver.Minimize(new Rosenbrock(), [-1.2, 1.0]);
         Assert.Equal(first.Point.ToArray(), second.Point.ToArray());
         Assert.Equal(first.Evaluations, second.Evaluations);
+    }
+
+    [Fact]
+    public void MinimizesAModelDefinedWithAParameterSet()
+    {
+        // 最小二乗 ‖A·w + b − y‖² を自動微分の ParameterSet<double> で定義し、値と勾配をフラットなベクトルとの一括コピーで受け渡す。
+        var random = new Random(95);
+        var design = new Matrix<double>(12, 3);
+        var target = new LinearAlgebra.Vector<double>(12);
+        double[] trueWeight = [1.5, -0.5, 2], trueBias = [0.25];
+        for (int i = 0; i < 12; i++)
+        {
+            double y = trueBias[0];
+            for (int j = 0; j < 3; j++)
+            {
+                design[i, j] = 2 * random.NextDouble() - 1;
+                y += design[i, j] * trueWeight[j];
+            }
+
+            target[i] = y;
+        }
+
+        var weight = Parameter<double>.Vector(3);
+        var bias = Parameter<double>.Vector(1);
+        var parameters = new ParameterSet<double>(weight, bias);
+        var tape = new Tape();
+        var solver = new Lbfgs((int)parameters.Length);
+        var result = solver.Minimize((point, gradient) =>
+        {
+            parameters.CopyValuesFrom(point);
+            parameters.ZeroGradients();
+            tape.Reset();
+            var residual = tape.Constant(design) * tape.UseVector(weight) + tape.UseVector(bias)[0] - tape.Constant(target);
+            var loss = XMath.SumOfSquares(residual);
+            tape.Backward(loss);
+            parameters.CopyGradientsTo(gradient);
+            return loss.Value;
+        }, new double[parameters.Length]);
+
+        Assert.True(result.Converged, result.Termination.ToString());
+        parameters.CopyValuesFrom(result.Point);
+        for (int j = 0; j < 3; j++)
+        {
+            Assert.Equal(trueWeight[j], weight.Value[j], 6);
+        }
+
+        Assert.Equal(trueBias[0], bias.Value[0], 6);
     }
 
     // ---------- 有限でない値・止まる理由 ----------

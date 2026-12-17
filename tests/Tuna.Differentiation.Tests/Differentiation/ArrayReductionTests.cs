@@ -16,11 +16,12 @@ public class ArrayReductionTests
     internal static readonly string[] MatrixNames =
     [
         "ColumnSums", "RowSums", "ColumnSumsOfSquares", "RowSumsOfSquares", "ColumnMeans", "RowMeans", "ColumnLogSumExp", "RowLogSumExp",
-        "ColumnSoftmax", "RowSoftmax", "ColumnLogSoftmax", "RowLogSoftmax",
+        "ColumnNorms", "RowNorms", "ColumnVariances", "RowVariances", "ColumnStandardDeviations", "RowStandardDeviations", "ColumnSoftmax", "RowSoftmax", "ColumnLogSoftmax", "RowLogSoftmax",
     ];
 
-    // ベクトルからスカラーへの縮約と、ベクトルのソフトマックス。
-    internal static readonly string[] VectorNames = ["SumOfSquares", "Mean", "LogSumExp", "Softmax", "LogSoftmax"];
+    // ベクトルからスカラーへの縮約と、ベクトルのソフトマックス。分散と標準偏差の自由度の補正は 1。
+    internal static readonly string[] VectorNames =
+        ["SumOfSquares", "Mean", "LogSumExp", "Norm", "Norm1", "Variance", "StandardDeviation", "Softmax", "LogSoftmax"];
 
     // スカラーの出力に掛ける係数（逆伝播の随伴になる）。2 の冪でない値にして、随伴の丸めと 2 倍を確かめる。
     private const double Coefficient = 0.3;
@@ -43,6 +44,12 @@ public class ArrayReductionTests
         "RowMeans" => XMath.RowMeans(x),
         "ColumnLogSumExp" => XMath.ColumnLogSumExp(x),
         "RowLogSumExp" => XMath.RowLogSumExp(x),
+        "ColumnNorms" => XMath.ColumnNorms(x),
+        "RowNorms" => XMath.RowNorms(x),
+        "ColumnVariances" => XMath.ColumnVariances(x, 1),
+        "RowVariances" => XMath.RowVariances(x, 1),
+        "ColumnStandardDeviations" => XMath.ColumnStandardDeviations(x, 1),
+        "RowStandardDeviations" => XMath.RowStandardDeviations(x, 1),
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
 
@@ -60,6 +67,10 @@ public class ArrayReductionTests
         "SumOfSquares" => XMath.SumOfSquares(x),
         "Mean" => XMath.Mean(x),
         "LogSumExp" => XMath.LogSumExp(x),
+        "Norm" => XMath.Norm(x),
+        "Norm1" => XMath.Norm1(x),
+        "Variance" => XMath.Variance(x, 1),
+        "StandardDeviation" => XMath.StandardDeviation(x, 1),
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
 
@@ -142,7 +153,7 @@ public class ArrayReductionTests
     {
         // 随伴がちょうど 0（float では丸めて 0）のスカラーの出力は、∞・NaN の入力でも寄与を足さない（総和・内積と同じ）。
         double[] values = [double.PositiveInfinity, double.NaN, 1];
-        foreach (string name in new[] { "SumOfSquares", "Mean", "LogSumExp" })
+        foreach (string name in new[] { "SumOfSquares", "Mean", "LogSumExp", "Norm", "Norm1", "Variance", "StandardDeviation" })
         {
             var tape = new Tape();
             var x = tape.Leaf(new LinearAlgebra.Vector<double>(values));
@@ -501,7 +512,13 @@ public class ArrayReductionTests
             case "ColumnMeans": XMath.ColumnMeans(expected, s); break;
             case "RowMeans": XMath.RowMeans(expected, s); break;
             case "ColumnLogSumExp": XMath.ColumnLogSumExp(expected, s); break;
-            default: XMath.RowLogSumExp(expected, s); break;
+            case "RowLogSumExp": XMath.RowLogSumExp(expected, s); break;
+            case "ColumnNorms": XMath.ColumnNorms(expected, s); break;
+            case "RowNorms": XMath.RowNorms(expected, s); break;
+            case "ColumnVariances": XMath.ColumnVariances(expected, 1, s); break;
+            case "RowVariances": XMath.RowVariances(expected, 1, s); break;
+            case "ColumnStandardDeviations": XMath.ColumnStandardDeviations(expected, 1, s); break;
+            default: XMath.RowStandardDeviations(expected, 1, s); break;
         }
 
         AssertSameBits<T>(sums.AsSpan(), Reduce(name, x).Value.ToArray(), context);
@@ -546,7 +563,11 @@ public class ArrayReductionTests
         {
             "SumOfSquares" => XMath.SumOfSquares(expected),
             "Mean" => XMath.Mean(expected),
-            _ => XMath.LogSumExp(expected),
+            "LogSumExp" => XMath.LogSumExp(expected),
+            "Norm" => XMath.Norm(expected),
+            "Norm1" => XMath.Norm1(expected),
+            "Variance" => XMath.Variance(expected, 1),
+            _ => XMath.StandardDeviation(expected, 1),
         };
         AssertSameBits<double>([double.CreateTruncating(value)], [Scalar(name, x).Value], context);
     }
@@ -598,31 +619,59 @@ public class ArrayReductionTests
         }
     }
 
-    // 縮約の寄与。d は出力の勾配（列・行ごとの値）。
+    // 縮約の寄与。d は出力の勾配（列・行ごとの値）。ノルムは x / ‖x‖₂ ∘ d、分散は e ∘ 2d / (n − 1)、標準偏差は e / ‖e‖₂ ∘ d / √(n − 1)。
+    // e は補正つき 2 パス法の偏差（CorrectedDeviations）。係数 d / (n − 1)・d / √(n − 1) は double で求めてから丸める（分散はその 2 倍）。
     private static Matrix<T> ReductionContribution<T>(string name, ReadOnlyMatrixSpan<T> x, ReadOnlyVectorSpan<T> d) where T : unmanaged, IFloatingPointIeee754<T>
     {
         bool columns = ByColumns(name);
+        int count = columns ? x.Rows : x.Columns;
         var result = new Matrix<T>(x.Rows, x.Columns);
         var weights = new Matrix<T>(x.Rows, x.Columns);
+        var norms = new LinearAlgebra.Vector<T>(d.Length);
+        var deviationNorms = new LinearAlgebra.Vector<T>(d.Length);
+        var deviations = new Matrix<T>(x.Rows, x.Columns);
         if (columns)
         {
             XMath.ColumnSoftmax(x, weights);
+            XMath.ColumnNorms(x, norms);
         }
         else
         {
             XMath.RowSoftmax(x, weights);
+            XMath.RowNorms(x, norms);
+        }
+
+        for (int k = 0; k < d.Length; k++)
+        {
+            MatrixSpan<T> slices = deviations;
+            CorrectedDeviations(columns ? x.Column(k) : x.Row(k), columns ? slices.Column(k) : slices.Row(k));
+        }
+
+        if (columns)
+        {
+            XMath.ColumnNorms(deviations, deviationNorms);
+        }
+        else
+        {
+            XMath.RowNorms(deviations, deviationNorms);
         }
 
         for (int j = 0; j < x.Columns; j++)
         {
             for (int i = 0; i < x.Rows; i++)
             {
-                T di = d[columns ? j : i];
+                int k = columns ? j : i;
+                T di = d[k];
+                double dd = double.CreateTruncating(di);
                 result[i, j] = name switch
                 {
                     "ColumnSums" or "RowSums" => di,
                     "ColumnSumsOfSquares" or "RowSumsOfSquares" => x[i, j] * (di + di),
-                    "ColumnMeans" or "RowMeans" => T.CreateTruncating(double.CreateTruncating(di) / (columns ? x.Rows : x.Columns)),
+                    "ColumnMeans" or "RowMeans" => T.CreateTruncating(dd / count),
+                    "ColumnNorms" or "RowNorms" => x[i, j] / norms[k] * di,
+                    "ColumnVariances" or "RowVariances" => deviations[i, j] * Doubled(T.CreateTruncating(dd / (count - 1))),
+                    "ColumnStandardDeviations" or "RowStandardDeviations"
+                        => deviations[i, j] / deviationNorms[k] * T.CreateTruncating(dd / Math.Sqrt(count - 1)),
                     _ => weights[i, j] * di,
                 };
             }
@@ -630,6 +679,24 @@ public class ArrayReductionTests
 
         return result;
     }
+
+    // 補正つき 2 パス法の偏差。平均を引いた後、丸めた平均による偏りを除くため偏差の平均をもう一度引く。
+    private static void CorrectedDeviations<T>(ReadOnlyVectorSpan<T> x, VectorSpan<T> destination) where T : unmanaged, IFloatingPointIeee754<T>
+    {
+        T mean = XMath.Mean(x);
+        for (int i = 0; i < x.Length; i++)
+        {
+            destination[i] = x[i] - mean;
+        }
+
+        T residual = XMath.Mean(destination.AsReadOnly());
+        for (int i = 0; i < x.Length; i++)
+        {
+            destination[i] -= residual;
+        }
+    }
+
+    private static T Doubled<T>(T value) where T : IFloatingPointIeee754<T> => value + value;
 
     // ソフトマックスの寄与。y は出力の値、dy は出力の勾配。ソフトマックスは y ∘ (dy − Σ y ∘ dy)、対数ソフトマックスは dy − exp(y) ∘ Σ dy。
     private static Matrix<T> SoftmaxContribution<T>(string name, ReadOnlyMatrixSpan<T> y, ReadOnlyMatrixSpan<T> dy) where T : unmanaged, IFloatingPointIeee754<T>
@@ -693,15 +760,25 @@ public class ArrayReductionTests
                 ScalarNode loss = Coefficient * Scalar(name, x);
                 tape.Backward(placement == 2 ? loss + Coefficient * Scalar(name, x) : loss);
                 T g = T.CreateTruncating(Coefficient);
-                var weights = new LinearAlgebra.Vector<T>(values.Length);
+                int n = values.Length;
+                var weights = new LinearAlgebra.Vector<T>(n);
                 XMath.Softmax(values, weights);
-                contribution = new T[values.Length];
-                for (int i = 0; i < values.Length; i++)
+                T norm = XMath.Norm(values);
+                var deviations = new LinearAlgebra.Vector<T>(n);
+                CorrectedDeviations(values, deviations);
+
+                T deviationNorm = XMath.Norm<T>(deviations);
+                contribution = new T[n];
+                for (int i = 0; i < n; i++)
                 {
                     contribution[i] = name switch
                     {
                         "SumOfSquares" => (g + g) * values[i],
-                        "Mean" => T.CreateTruncating(double.CreateTruncating(g) / values.Length),
+                        "Mean" => T.CreateTruncating(double.CreateTruncating(g) / n),
+                        "Norm" => values[i] / norm * g,
+                        "Norm1" => (values[i] < T.Zero ? -T.One : T.One) * g,
+                        "Variance" => deviations[i] * Doubled(T.CreateTruncating(double.CreateTruncating(g) / (n - 1))),
+                        "StandardDeviation" => deviations[i] / deviationNorm * T.CreateTruncating(double.CreateTruncating(g) / Math.Sqrt(n - 1)),
                         _ => g * weights[i],
                     };
                 }

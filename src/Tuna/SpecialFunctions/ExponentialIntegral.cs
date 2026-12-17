@@ -59,26 +59,7 @@ public static partial class XMath
             int nm1 = n - 1;
             if (x > 1)
             {
-                // 連分数（Lentz 法）
-                double b = x + n;
-                double c = 1 / Tiny;
-                double d = 1 / b;
-                double h = d;
-                for (int i = 1; i < MaxIterations; i++)
-                {
-                    double an = -(double)i * (nm1 + i);
-                    b += 2;
-                    d = 1 / (an * d + b);
-                    c = b + an / c;
-                    double delta = c * d;
-                    h *= delta;
-                    if (Math.Abs(delta - 1) <= MachineEpsilon)
-                    {
-                        break;
-                    }
-                }
-
-                return h * Math.Exp(-x);
+                return GeneralizedExpIntegralFraction(n, x);
             }
 
             // 級数（i = n - 1 の項だけディガンマ関数を含む）

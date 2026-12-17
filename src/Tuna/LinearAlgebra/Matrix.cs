@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace Tuna.LinearAlgebra;
@@ -124,10 +125,41 @@ public sealed class Matrix<TElement> where TElement : unmanaged, INumberBase<TEl
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="rows"/> or <paramref name="columns"/> is negative. / <paramref name="rows"/> または <paramref name="columns"/> が負の場合。</exception>
     /// <exception cref="OverflowException"><c>rows * columns</c> exceeds <see cref="int.MaxValue"/>. / 要素数 <c>rows * columns</c> が <see cref="int.MaxValue"/> を超える場合。</exception>
     /// <exception cref="ArgumentException"><paramref name="values"/> does not have length <c>rows * columns</c>. / <paramref name="values"/> の長さが <c>rows * columns</c> と一致しない場合。</exception>
+    [OverloadResolutionPriority(1)]
     public static Matrix<TElement> FromColumnMajor(int rows, int columns, ReadOnlySpan<TElement> values)
     {
         DenseStorage.RequireLength(DenseStorage.Length(rows, columns), values.Length);
         return new(rows, columns, values.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a new matrix by copying the elements of a sequence enumerated in column-major order.
+    /// <para>列優先順に列挙されるシーケンスの要素をコピーして新しい行列を作成します。</para>
+    /// </summary>
+    /// <param name="rows">The number of rows. / 行数。</param>
+    /// <param name="columns">The number of columns. / 列数。</param>
+    /// <param name="values">The column-major source values containing exactly <c>rows * columns</c> elements. / ちょうど <c>rows * columns</c> 個の要素を持つ列優先の入力値。</param>
+    /// <returns>A new matrix containing the copied elements. / 要素をコピーした新しい行列。</returns>
+    /// <remarks>
+    /// <para>Arrays and <see cref="List{T}"/> are copied directly from their storage; other sequences are enumerated once into the newly allocated storage.</para>
+    /// <para>配列と <see cref="List{T}"/> は格納領域から直接コピーし、それ以外のシーケンスは新しく確保した格納領域へ 1 回だけ列挙して書き込みます。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>. / <paramref name="values"/> が <see langword="null"/> の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rows"/> or <paramref name="columns"/> is negative. / <paramref name="rows"/> または <paramref name="columns"/> が負の場合。</exception>
+    /// <exception cref="OverflowException"><c>rows * columns</c> exceeds <see cref="int.MaxValue"/>. / 要素数 <c>rows * columns</c> が <see cref="int.MaxValue"/> を超える場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="values"/> does not contain exactly <c>rows * columns</c> elements. / <paramref name="values"/> の要素数が <c>rows * columns</c> と一致しない場合。</exception>
+    public static Matrix<TElement> FromColumnMajor(int rows, int columns, IEnumerable<TElement> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        if (DenseStorage.TryGetSpan(values, out var span))
+        {
+            return FromColumnMajor(rows, columns, span);
+        }
+
+        DenseStorage.RequireKnownCount(values, DenseStorage.Length(rows, columns), nameof(values));
+        var result = Uninitialized(rows, columns);
+        DenseStorage.CopyExactly(values, result.AsMatrixSpan(), nameof(values));
+        return result;
     }
 
     /// <summary>
@@ -141,6 +173,7 @@ public sealed class Matrix<TElement> where TElement : unmanaged, INumberBase<TEl
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="rows"/> or <paramref name="columns"/> is negative. / <paramref name="rows"/> または <paramref name="columns"/> が負の場合。</exception>
     /// <exception cref="OverflowException"><c>rows * columns</c> exceeds <see cref="int.MaxValue"/>. / 要素数 <c>rows * columns</c> が <see cref="int.MaxValue"/> を超える場合。</exception>
     /// <exception cref="ArgumentException"><paramref name="values"/> does not have length <c>rows * columns</c>. / <paramref name="values"/> の長さが <c>rows * columns</c> と一致しない場合。</exception>
+    [OverloadResolutionPriority(1)]
     public static Matrix<TElement> FromRowMajor(int rows, int columns, ReadOnlySpan<TElement> values)
     {
         DenseStorage.RequireLength(DenseStorage.Length(rows, columns), values.Length);
@@ -153,6 +186,36 @@ public sealed class Matrix<TElement> where TElement : unmanaged, INumberBase<TEl
             }
         }
 
+        return result;
+    }
+
+    /// <summary>
+    /// Creates a new column-major matrix by copying the elements of a sequence enumerated in row-major order.
+    /// <para>行優先順に列挙されるシーケンスの要素を列優先順に並べ替えてコピーし、新しい行列を作成します。</para>
+    /// </summary>
+    /// <param name="rows">The number of rows. / 行数。</param>
+    /// <param name="columns">The number of columns. / 列数。</param>
+    /// <param name="values">The row-major source values containing exactly <c>rows * columns</c> elements. / ちょうど <c>rows * columns</c> 個の要素を持つ行優先の入力値。</param>
+    /// <returns>A new column-major matrix containing the copied elements. / 要素をコピーした新しい列優先行列。</returns>
+    /// <remarks>
+    /// <para>Arrays and <see cref="List{T}"/> are copied directly from their storage; other sequences are enumerated once into the newly allocated storage.</para>
+    /// <para>配列と <see cref="List{T}"/> は格納領域から直接コピーし、それ以外のシーケンスは新しく確保した格納領域へ 1 回だけ列挙して書き込みます。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>. / <paramref name="values"/> が <see langword="null"/> の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rows"/> or <paramref name="columns"/> is negative. / <paramref name="rows"/> または <paramref name="columns"/> が負の場合。</exception>
+    /// <exception cref="OverflowException"><c>rows * columns</c> exceeds <see cref="int.MaxValue"/>. / 要素数 <c>rows * columns</c> が <see cref="int.MaxValue"/> を超える場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="values"/> does not contain exactly <c>rows * columns</c> elements. / <paramref name="values"/> の要素数が <c>rows * columns</c> と一致しない場合。</exception>
+    public static Matrix<TElement> FromRowMajor(int rows, int columns, IEnumerable<TElement> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        if (DenseStorage.TryGetSpan(values, out var span))
+        {
+            return FromRowMajor(rows, columns, span);
+        }
+
+        DenseStorage.RequireKnownCount(values, DenseStorage.Length(rows, columns), nameof(values));
+        var result = Uninitialized(rows, columns);
+        DenseStorage.CopyExactly(values, result.AsMatrixSpan().T, nameof(values));
         return result;
     }
 
@@ -498,6 +561,26 @@ public sealed class Matrix<TElement> where TElement : unmanaged, INumberBase<TEl
     /// <returns>A writable vector view over column <paramref name="column"/>. / 第 <paramref name="column"/> 列を参照する書き込み可能なベクトルビュー。</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="column"/> is out of range. / <paramref name="column"/> が範囲外の場合。</exception>
     public VectorSpan<TElement> Column(int column) => AsMatrixSpan().Column(column);
+
+    /// <summary>
+    /// Gets an indexed, allocation-free enumerable view over the columns of this matrix.
+    /// <para>この行列の各列に対するインデックスアクセスと、アロケーションなしの列挙を提供するビューを取得します。</para>
+    /// </summary>
+    /// <remarks>
+    /// <para>Each column is a contiguous writable view, equivalent to <see cref="Column(int)"/>. <see cref="Matrix{TElement}"/> itself has no flat element enumerator, so that the traversal order is always explicit.</para>
+    /// <para>各列は <see cref="Column(int)"/> と同じ連続した書き込み可能なビューです。走査順を常に明示するため、<see cref="Matrix{TElement}"/> 自体には要素を平坦に列挙する列挙子を設けていません。</para>
+    /// </remarks>
+    public MatrixVectors<TElement> ColumnVectors => AsMatrixSpan().ColumnVectors;
+
+    /// <summary>
+    /// Gets an indexed, allocation-free enumerable view over the rows of this matrix.
+    /// <para>この行列の各行に対するインデックスアクセスと、アロケーションなしの列挙を提供するビューを取得します。</para>
+    /// </summary>
+    /// <remarks>
+    /// <para>Each row is a writable view with stride <see cref="Rows"/>, equivalent to <see cref="Row(int)"/>.</para>
+    /// <para>各行は <see cref="Row(int)"/> と同じ、ストライド <see cref="Rows"/> の書き込み可能なビューです。</para>
+    /// </remarks>
+    public MatrixVectors<TElement> RowVectors => AsMatrixSpan().RowVectors;
 
     /// <summary>
     /// Returns a zero-copy read-only rank-3 tensor view that broadcasts this matrix <paramref name="count"/> times along the third axis.

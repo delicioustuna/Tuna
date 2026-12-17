@@ -71,15 +71,6 @@ public class RemainingDistributionDifferentiationTests
     }
 
     [Fact]
-    public void UnsupportedTailShapeDerivativesAreReported()
-    {
-        var tape = new Tape();
-        var shape = tape.Leaf(2);
-        Assert.Throws<NotSupportedException>(() => FDistribution.LogSf(5, shape, 1));
-        Assert.Throws<NotSupportedException>(() => NegativeBinomialDistribution.LogCdf(shape, 0.7, 2));
-    }
-
-    [Fact]
     public void DeepLogisticTailRetainsVariateGradient()
     {
         var tape = new Tape();

@@ -16,7 +16,8 @@ public enum MinimizationTermination
 
     /// <summary>
     /// The infinity norm of the gradient (or projected gradient for bound-constrained problems) fell within tolerance.
-    /// <para>勾配（範囲制約付き問題では射影勾配）の最大ノルムが許容誤差以下になりました。</para>
+    /// For proximal methods, the measured quantity is the gradient mapping (<see cref="Proximal.Fista"/>) or the stationarity residual (<see cref="Proximal.Gist"/>).
+    /// <para>勾配（範囲制約付き問題では射影勾配）の最大ノルムが許容誤差以下になりました。近接勾配法では、勾配写像の最大ノルム（<see cref="Proximal.Fista"/>）または停留残差（<see cref="Proximal.Gist"/>）で判定します。</para>
     /// </summary>
     GradientTolerance,
 
@@ -69,7 +70,7 @@ public enum MinimizationTermination
 /// </summary>
 /// <param name="Point">The returned solution point (copied). For line-search methods this is the last accepted iterate (best evaluated); for deterministic stochastic-gradient runs this is the best evaluated point. / 返される解の点（コピー）。直線探索手法では最後に採用した反復点（評価した中で最良）、確率的勾配法の決定的な最小化では評価した中で最小値の点。</param>
 /// <param name="Value">The objective value at <paramref name="Point"/>. / <paramref name="Point"/> における目的関数値。</param>
-/// <param name="GradientNorm">The infinity norm of the gradient (or projected gradient for bound-constrained problems) at <paramref name="Point"/>. / <paramref name="Point"/> における勾配（範囲制約付き問題では射影勾配）の最大ノルム。</param>
+/// <param name="GradientNorm">The infinity norm of the gradient (or projected gradient for bound-constrained problems) at <paramref name="Point"/>; for <see cref="Proximal.Fista"/> the gradient mapping, and for <see cref="Proximal.Gist"/> the stationarity residual. / <paramref name="Point"/> における勾配（範囲制約付き問題では射影勾配）の最大ノルム。<see cref="Proximal.Fista"/> では勾配写像の最大ノルム、<see cref="Proximal.Gist"/> では停留残差。</param>
 /// <param name="Iterations">The number of completed iterations (accepted steps). / 反復回数（採用したステップ数）。</param>
 /// <param name="Evaluations">The total number of objective evaluations. / 目的関数の評価回数。</param>
 /// <param name="Termination">The reason minimization terminated. / 終了理由。</param>

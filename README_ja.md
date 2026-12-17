@@ -34,7 +34,7 @@ dotnet add package Tuna
 | `Tuna.Statistics.Distributions` | 連続・離散・多変量の確率分布（PDF / CDF / 分位点 / サンプリング）と対数密度の自動微分 |
 | `Tuna.SignalProcessing` | 1D/2D FFT、実数 FFT、DCT / DST、畳み込み、相関、離散 / 連続ウェーブレット変換 |
 | `Tuna.Integration` | 1 次元適応数値積分、多次元適応積分、準モンテカルロ積分 |
-| `Tuna.Optimization` | L-BFGS / L-BFGS-B（`.Gradient`）、SGD / Adam / AdamW と学習率スケジュール（`.Stochastic`）、近接勾配法 FISTA / ADMM（`.Proximal`） |
+| `Tuna.Optimization` | L-BFGS / L-BFGS-B（`.Gradient`）、SGD / Adam / AdamW と学習率スケジュール（`.Stochastic`）、近接勾配法 FISTA / ADMM / GIST（`.Proximal`） |
 | `Tuna.Differentiation` | テープベースの逆モード自動微分（スカラー・ベクトル・行列・テンソル・行列分解） |
 
 ## クイックスタート

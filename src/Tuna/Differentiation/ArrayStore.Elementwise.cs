@@ -509,6 +509,8 @@ internal sealed partial class ArrayStore<T>
         return copy;
     }
 
+    internal ReadOnlyVectorSpan<T> LogicalVector(in ArrayView view) => new(LogicalValues(view, LeftValues));
+
     private void AddMaskedProduct(in ArrayView target, ReadOnlySpan<T> dy, ReadOnlySpan<T> d)
     {
         Span<T> gradient = BeginGradient(target, out bool overwrite);
@@ -650,6 +652,12 @@ internal sealed partial class ArrayStore<T>
     private MatrixSpan<T> WritableMatrixOf(Span<T> storage, scoped in ArrayView view)
     {
         int slot = view.Slot;
+        if (IsDetachedLine(view))
+        {
+            var line = new MatrixSpan<T>(storage.Slice(Offset(view), view.Length), view.RowCount, view.ColumnCount);
+            return view.Transposed ? line.T : line;
+        }
+
         var matrix = new MatrixSpan<T>(storage, rows[slot], columns[slot]);
         if (view.RowCount != rows[slot] || view.ColumnCount != columns[slot])
         {

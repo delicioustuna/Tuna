@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Numerics;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace Tuna.LinearAlgebra;
 
@@ -171,11 +173,43 @@ public sealed class Tensor<TElement> where TElement : unmanaged, INumberBase<TEl
     /// <exception cref="ArgumentOutOfRangeException">Any dimension length is negative or exceeds <see cref="int.MaxValue"/>. / いずれかの軸長が負、または <see cref="int.MaxValue"/> を超える場合。</exception>
     /// <exception cref="OverflowException">The total number of elements exceeds <see cref="int.MaxValue"/>. / 総要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
     /// <exception cref="ArgumentException"><paramref name="values"/> does not match the total element count. / <paramref name="values"/> の長さが総要素数と一致しない場合。</exception>
+    [OverloadResolutionPriority(1)]
     public static Tensor<TElement> FromColumnMajor(ReadOnlySpan<nint> lengths, ReadOnlySpan<TElement> values)
     {
         var (rows, columns, count) = StridedBatchLayout.ValidateLengths(lengths);
         DenseStorage.RequireLength(DenseStorage.Length(rows, columns, count), values.Length);
         return new(rows, columns, count, values.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a new tensor by copying the elements of a sequence enumerated in first-index-fastest (column-major per matrix) order.
+    /// <para>先頭軸が最も速く変化する順（各行列が列優先で番号順に並んだ順）に列挙されるシーケンスの要素をコピーして新しいテンソルを作成します。</para>
+    /// </summary>
+    /// <param name="lengths">The shape <c>[rows, columns, matrixCount]</c>. / 形状 <c>[行数, 列数, 行列数]</c>。</param>
+    /// <param name="values">The source elements; the count must equal the product of <paramref name="lengths"/>. / 入力要素（要素数は <paramref name="lengths"/> の積と一致する必要があります）。</param>
+    /// <returns>A new tensor containing the copied elements. / 要素をコピーした新しいテンソル。</returns>
+    /// <remarks>
+    /// <para>Arrays and <see cref="List{T}"/> are copied directly from their storage; other sequences are enumerated once into the newly allocated storage.</para>
+    /// <para>配列と <see cref="List{T}"/> は格納領域から直接コピーし、それ以外のシーケンスは新しく確保した格納領域へ 1 回だけ列挙して書き込みます。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>. / <paramref name="values"/> が <see langword="null"/> の場合。</exception>
+    /// <exception cref="NotSupportedException">The rank is not 3. / 階数が 3 でない場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Any dimension length is negative or exceeds <see cref="int.MaxValue"/>. / いずれかの軸長が負、または <see cref="int.MaxValue"/> を超える場合。</exception>
+    /// <exception cref="OverflowException">The total number of elements exceeds <see cref="int.MaxValue"/>. / 総要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="values"/> does not match the total element count. / <paramref name="values"/> の要素数が総要素数と一致しない場合。</exception>
+    public static Tensor<TElement> FromColumnMajor(ReadOnlySpan<nint> lengths, IEnumerable<TElement> values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        if (DenseStorage.TryGetSpan(values, out var span))
+        {
+            return FromColumnMajor(lengths, span);
+        }
+
+        var (rows, columns, count) = StridedBatchLayout.ValidateLengths(lengths);
+        DenseStorage.RequireKnownCount(values, DenseStorage.Length(rows, columns, count), nameof(values));
+        var result = Uninitialized(rows, columns, count);
+        DenseStorage.CopyExactly(values, new MatrixSpan<TElement>(result.data, result.data.Length, 1), nameof(values));
+        return result;
     }
 
     /// <summary>
@@ -187,6 +221,7 @@ public sealed class Tensor<TElement> where TElement : unmanaged, INumberBase<TEl
     /// <exception cref="ArgumentNullException">Any element in <paramref name="matrices"/> is <see langword="null"/>. / <paramref name="matrices"/> に <see langword="null"/> が含まれる場合。</exception>
     /// <exception cref="ArgumentException"><paramref name="matrices"/> is empty or the matrices do not all have the same shape. / <paramref name="matrices"/> が空、または行列の形状が一致しない場合。</exception>
     /// <exception cref="OverflowException">The total number of elements exceeds <see cref="int.MaxValue"/>. / 総要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+    [OverloadResolutionPriority(1)]
     public static Tensor<TElement> FromMatrices(params ReadOnlySpan<Matrix<TElement>> matrices)
     {
         if (matrices.IsEmpty)
@@ -210,6 +245,31 @@ public sealed class Tensor<TElement> where TElement : unmanaged, INumberBase<TEl
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Creates a new rank-3 tensor by stacking the matrices of a sequence along the third axis in enumeration order.
+    /// <para>シーケンスの行列を列挙順に第 3 軸に沿ってコピーし、新しい 3 階テンソルを作成します。</para>
+    /// </summary>
+    /// <param name="matrices">One or more matrices with identical dimensions. / 同じ形状を持つ 1 個以上の行列。</param>
+    /// <returns>A new tensor where matrix <c>k</c> is a copy of the <c>k</c>-th matrix of <paramref name="matrices"/>. / 第 <c>k</c> 行列が <paramref name="matrices"/> の第 <c>k</c> 要素のコピーである新しいテンソル。</returns>
+    /// <remarks>
+    /// <para>The sequence is enumerated once, and the element storage of the result is allocated once.</para>
+    /// <para>シーケンスは 1 回だけ列挙し、結果の格納領域は 1 回だけ確保します。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="matrices"/> or any of its elements is <see langword="null"/>. / <paramref name="matrices"/> またはその要素が <see langword="null"/> の場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="matrices"/> is empty or the matrices do not all have the same shape. / <paramref name="matrices"/> が空、または行列の形状が一致しない場合。</exception>
+    /// <exception cref="OverflowException">The total number of elements exceeds <see cref="int.MaxValue"/>. / 総要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
+    public static Tensor<TElement> FromMatrices(IEnumerable<Matrix<TElement>> matrices)
+    {
+        ArgumentNullException.ThrowIfNull(matrices);
+        ReadOnlySpan<Matrix<TElement>> span = matrices switch
+        {
+            Matrix<TElement>[] array => array,
+            List<Matrix<TElement>> list => CollectionsMarshal.AsSpan(list),
+            _ => Enumerable.ToArray(matrices),
+        };
+        return FromMatrices(span);
     }
 
     /// <summary>

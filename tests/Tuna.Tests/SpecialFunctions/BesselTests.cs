@@ -29,13 +29,13 @@ public class BesselTests
     // Steed法への切替。
     [InlineData(0.25, 2.0, 0.39781106433817837)]
     // 漸近展開の直前。
-    [InlineData(0.25, 24.999999999999996, 0.040436476712673176)]
+    [InlineData(0.25, 19.999999999999996, 0.1782983385342749)]
     // 漸近展開の開始。
-    [InlineData(0.25, 25.0, 0.04043647671267372)]
-    // x=ν²の切替直前。
-    [InlineData(10.0, 99.99999999999999, -0.054732176935471194)]
+    [InlineData(0.25, 20.0, 0.1782983385342749)]
+    // x=ν²/4の切替直前。
+    [InlineData(10.0, 24.999999999999996, -0.07517984394852377)]
     // 次数依存の漸近展開の境界。
-    [InlineData(10.0, 100.0, -0.05473217693547201)]
+    [InlineData(10.0, 25.0, -0.07517984394852328)]
     // ν≫x でJ/Iが極小、Y/Kが巨大。
     [InlineData(50.0, 1.0, 2.9060049481732392e-80)]
     // x≈ν の転移域。
@@ -52,13 +52,13 @@ public class BesselTests
     [InlineData(1.0, -1.0, -0.4400505857449335)]
     // 負のxで偶数次。
     [InlineData(2.0, -1.0, 0.11490348493190047)]
-    // 次数0の単独経路の切替点。mpmath 1.3.0 の100桁と180桁の参照値が binary64 で一致。
+    // 次数0の経路の切替点（x = 2 で区分多項式、x = 20 でハンケル漸近展開へ）。mpmath 1.3.0 の100桁と180桁（x = 20 の両隣は mpmath 1.4.1 の120桁と160桁）の参照値が binary64 で一致。
     [InlineData(0.0, 1.4901161193847653e-08, 1.0)]
     [InlineData(0.0, 1.490116119384766e-08, 0.9999999999999999)]
     [InlineData(0.0, 1.9999999999999998, 0.22389077914123579)]
     [InlineData(0.0, 2.0, 0.22389077914123567)]
-    [InlineData(0.0, 24.999999999999996, 0.09626678327595767)]
-    [InlineData(0.0, 25.0, 0.09626678327595811)]
+    [InlineData(0.0, 19.999999999999996, 0.16702466434058338)]
+    [InlineData(0.0, 20.0, 0.16702466434058316)]
     public void BesselJ_MatchesReference(double nu, double x, double expected)
     {
         SpecialFunctionAssert.Close(expected, XMath.Special.BesselJ(nu, x), 2e-12, double.Epsilon);
@@ -118,13 +118,13 @@ public class BesselTests
     // Steed法への切替。
     [InlineData(0.25, 2.0, 0.39273839961538504)]
     // 漸近展開の直前。
-    [InlineData(0.25, 24.999999999999996, -0.15435631659425936)]
+    [InlineData(0.25, 19.999999999999996, -0.005767228208701872)]
     // 漸近展開の開始。
-    [InlineData(0.25, 25.0, -0.15435631659425922)]
-    // x=ν²の切替直前。
-    [InlineData(10.0, 99.99999999999999, 0.058331574236415704)]
+    [InlineData(0.25, 20.0, -0.005767228208701238)]
+    // x=ν²/4の切替直前。
+    [InlineData(10.0, 24.999999999999996, -0.14871839049980626)]
     // 次数依存の漸近展開の境界。
-    [InlineData(10.0, 100.0, 0.058331574236414926)]
+    [InlineData(10.0, 25.0, -0.1487183904998065)]
     // ν≫x でJ/Iが極小、Y/Kが巨大。
     [InlineData(50.0, 1.0, -2.191142812605339e+77)]
     // x≈ν の転移域。
@@ -137,13 +137,13 @@ public class BesselTests
     [InlineData(-1.25, 0.25, 2.822491715033366)]
     // 大引数で位相還元を保持。
     [InlineData(0.5, 10000000000.0, -6.966486666678868e-06)]
-    // 次数0の単独経路の切替点。mpmath 1.3.0 の100桁と180桁の参照値が binary64 で一致。
+    // 次数0の経路の切替点（x = 2 で区分多項式、x = 20 でハンケル漸近展開へ）。mpmath 1.3.0 の100桁と180桁（x = 20 の両隣は mpmath 1.4.1 の120桁と160桁）の参照値が binary64 で一致。
     [InlineData(0.0, 1.4901161193847653e-08, -11.546855503046569)]
     [InlineData(0.0, 1.490116119384766e-08, -11.546855503046569)]
     [InlineData(0.0, 1.9999999999999998, 0.5103756726497451)]
     [InlineData(0.0, 2.0, 0.5103756726497451)]
-    [InlineData(0.0, 24.999999999999996, -0.1272494322680065)]
-    [InlineData(0.0, 25.0, -0.12724943226800614)]
+    [InlineData(0.0, 19.999999999999996, 0.06264059680938325)]
+    [InlineData(0.0, 20.0, 0.06264059680938383)]
     public void BesselY_MatchesReference(double nu, double x, double expected)
     {
         SpecialFunctionAssert.Close(expected, XMath.Special.BesselY(nu, x), 2e-12, double.Epsilon);
@@ -538,6 +538,119 @@ public class BesselTests
     public void BesselY_NearZero_MatchesReference(double nu, double x, double expected)
     {
         SpecialFunctionAssert.Close(expected, XMath.Special.BesselY(nu, x), 5e-13, 2e-14);
+    }
+
+    // J_ν、Y_ν の誤差を振幅 √(J² + Y²) に対する比で検証する。零点付近では相対誤差が入力の条件数に応じて増えるため、
+    // 振幅に対する絶対誤差で比べる。参照値は mpmath 1.4.1（120 桁・160 桁で binary64 丸め一致、
+    // tools/SpecialFunctionReferences/generate_tight_tolerance_references.py）。
+    // 次数 0、1 の区分多項式（2 ≤ x < 20）とハンケル漸近展開の区間境界・零点付近・正確な π の還元を含み、
+    // 許容誤差は振幅の 3ε（Math.Sin・Math.Cos の実装差を考慮）。
+    [Trait("Category", "AuditRegression")]
+    [Theory]
+    [InlineData(0.0, 2.0, 0.22389077914123567, 0.5103756726497451)]
+    [InlineData(0.0, 2.404825557695773, -6.10876525973673e-17, 0.509924383448479)]
+    [InlineData(0.0, 3.9999999999999996, -0.3971498098638474, -0.016940739325064815)]
+    [InlineData(0.0, 4.0, -0.39714980986384735, -0.016940739325064992)]
+    [InlineData(0.0, 3.957678419314858, -0.39960203885530415, -4.3331064642935194e-17)]
+    [InlineData(0.0, 5.520078110286311, -2.7522649432621832e-17, -0.3389361307570227)]
+    [InlineData(0.0, 7.999999999999999, 0.17165080713755412, 0.22352148938756608)]
+    [InlineData(0.0, 8.0, 0.1716508071375539, 0.22352148938756622)]
+    [InlineData(0.0, 10.5, -0.23664819446234714, -0.0675303724978764)]
+    [InlineData(0.0, 15.999999999999998, -0.17489907398362903, 0.09581099708071272)]
+    [InlineData(0.0, 16.0, -0.1748990739836292, 0.0958109970807124)]
+    [InlineData(0.0, 19.999999999999996, 0.16702466434058338, 0.06264059680938325)]
+    [InlineData(0.0, 20.0, 0.16702466434058316, 0.06264059680938383)]
+    [InlineData(0.0, 30.634606468431976, 7.771064981615525e-17, -0.1441468099486305)]
+    [InlineData(0.0, 1000.5, 0.01948655998713014, 0.016017974964604328)]
+    [InlineData(0.0, 10000000000.0, 2.175591750246892e-06, -7.676508175792937e-06)]
+    [InlineData(0.0, 1000000000000000.0, 6.156638646885021e-09, 2.4468665123771324e-08)]
+    [InlineData(1.0, 2.0, 0.5767248077568734, -0.10703243154093754)]
+    [InlineData(1.0, 2.197141326031017, 0.5563684384218895, 2.513306678922122e-17)]
+    [InlineData(1.0, 3.8317059702075125, -6.149807356994906e-17, 0.41251739515882574)]
+    [InlineData(1.0, 7.999999999999999, 0.2346363468539145, -0.15806046173124771)]
+    [InlineData(1.0, 8.0, 0.23463634685391463, -0.1580604617312475)]
+    [InlineData(1.0, 13.323691936314223, -5.678235636145885e-17, -0.21881829696928914)]
+    [InlineData(1.0, 19.999999999999996, 0.06683312417584947, -0.16551161436252154)]
+    [InlineData(1.0, 20.0, 0.06683312417585005, -0.1655116143625213)]
+    [InlineData(1.0, 100.0, -0.07714535201411216, -0.020372312002759792)]
+    [InlineData(1.0, 100000.0, 0.0018467575628825677, 0.0017192103500882562)]
+    [InlineData(1.0, 1e+300, -1.3681360450342481e-151, 7.860673062724093e-151)]
+    public void BesselJY_OrderZeroAndOne_WithinModulusTolerance(double nu, double x, double expectedJ, double expectedY)
+    {
+        AssertWithinModulus(nu, x, expectedJ, expectedY, 3);
+    }
+
+    // 一般の次数。Steed 法、ハンケル漸近展開（x ≥ max(20, ν²/4)）、Debye 展開（ν ≥ 50 の x < ν²/2）の境界と、
+    // 零点付近で相対誤差が大きかった点を含む。許容誤差は振幅の 8ε。
+    [Trait("Category", "AuditRegression")]
+    [Theory]
+    [InlineData(0.25, 2.0, 0.39781106433817837, 0.39273839961538504)]
+    [InlineData(0.25, 19.999999999999996, 0.1782983385342749, -0.005767228208701872)]
+    [InlineData(0.25, 20.0, 0.1782983385342749, -0.005767228208701238)]
+    [InlineData(2.5, 7.0, -0.2834366512016992, 0.12852374780895653)]
+    [InlineData(3.4043, 4.98232, 0.4082189102767831, 0.0002765581813208201)]
+    [InlineData(10.0, 24.999999999999996, -0.07517984394852377, -0.14871839049980626)]
+    [InlineData(10.0, 25.0, -0.07517984394852328, -0.1487183904998065)]
+    [InlineData(11.9815, 47.949, -1.2414731815816862e-05, -0.11709346136688732)]
+    [InlineData(13.4149, 24.3588, 0.17682912394391695, 0.0008488540864733502)]
+    [InlineData(19.7122, 59.8655, 0.10608217949307684, -0.002827123614780978)]
+    [InlineData(20.5, 105.06249999999999, 0.019710769613079614, -0.07608932058246734)]
+    [InlineData(20.5, 105.0625, 0.019710769613080676, -0.07608932058246705)]
+    [InlineData(30.0, 150.5, 0.022312984750070864, -0.06179612496510944)]
+    [InlineData(45.5, 300.0, 0.013380313094148633, -0.044360631723896614)]
+    [InlineData(49.9, 622.0, -0.007366830517181865, -0.031185630868512716)]
+    [InlineData(50.0, 1249.9999999999998, -0.022358112743176742, 0.0031334481731381796)]
+    [InlineData(50.0, 1250.0, -0.02235811274317745, 0.0031334481731331)]
+    [InlineData(0.5, 10000000000.0, -3.889735307156991e-06, -6.966486666678868e-06)]
+    public void BesselJY_WithinModulusTolerance(double nu, double x, double expectedJ, double expectedY)
+    {
+        AssertWithinModulus(nu, x, expectedJ, expectedY, 8);
+    }
+
+    // J_ν の零点付近（Steed 法）。Miller 法で下った Jᵥ の上位と下位の符号が異なる入力とその両隣。
+    // J の符号の誤りは振幅の 8ε に収まりうるため、J・Y の符号を別に確認する。
+    [Trait("Category", "AuditRegression")]
+    [Theory]
+    [InlineData(2.0, 11.619841172149057, 5.9350414458499095e-16, 0.2357019732599163)]
+    [InlineData(2.0, 11.619841172149059, 1.806022028787814e-16, 0.23570197325991626)]
+    [InlineData(2.0, 11.61984117214906, -2.322997388274281e-16, 0.23570197325991626)]
+    [InlineData(3.0, 9.761023129981668, -4.489624480793451e-16, -0.2614924089363922)]
+    [InlineData(3.0, 9.76102312998167, -5.9092174919453435e-18, -0.26149240893639214)]
+    [InlineData(3.0, 9.761023129981671, 4.371440130954544e-16, -0.26149240893639214)]
+    public void BesselJY_NearZeroOfJ_KeepsSign(double nu, double x, double expectedJ, double expectedY)
+    {
+        Assert.Equal(Math.Sign(expectedJ), Math.Sign(XMath.Special.BesselJ(nu, x)));
+        Assert.Equal(Math.Sign(expectedY), Math.Sign(XMath.Special.BesselY(nu, x)));
+        AssertWithinModulus(nu, x, expectedJ, expectedY, 8);
+    }
+
+    // x ≥ 2¹⁰⁰⁰ のハンケル漸近展開（(2ν)²、8kx のオーバーフローを 2 の冪のスケーリングで避ける）。
+    // スケーリングの境界とその両隣、ν²/2 ≤ x < ν² の巨大な次数、最大の有限値で、有限性と振幅の 3ε を確認する。
+    // 参照値は mpmath 1.4.1 の 410 桁・520 桁で binary64 丸め一致。
+    [Trait("Category", "AuditRegression")]
+    [Theory]
+    [InlineData(0.0, 1.0715086071862672e+301, 2.418186057648692e-151, 3.0613218435525826e-152)]
+    [InlineData(0.0, 1.0715086071862673e+301, 1.4271868737218198e-151, -1.975975291136198e-151)]
+    [InlineData(1e+150, 1.0715086071862672e+301, 2.4012738748721265e-151, 4.185982579529555e-152)]
+    [InlineData(1e+150, 1.0715086071862673e+301, 1.5178051739178428e-151, -1.9072514720751617e-151)]
+    [InlineData(1e+150, 1.0715086071862676e+301, -2.42517176588304e-151, -2.447092758118897e-152)]
+    [InlineData(6e+153, 2e+307, -1.0890593887822897e-154, -1.4131696676418767e-154)]
+    [InlineData(1e+154, 6e+307, -8.309929621120699e-155, -6.086736817590989e-155)]
+    [InlineData(0.0, 1.7976931348623157e+308, -4.186986849585373e-155, 4.228745848829995e-155)]
+    [InlineData(1.89e+154, 1.7976931348623157e+308, -5.82850437685658e-155, -1.2007027365511649e-155)]
+    public void BesselJY_HugeArgument_FiniteWithinModulusTolerance(double nu, double x, double expectedJ, double expectedY)
+    {
+        Assert.True(double.IsFinite(XMath.Special.BesselJ(nu, x)));
+        Assert.True(double.IsFinite(XMath.Special.BesselY(nu, x)));
+        AssertWithinModulus(nu, x, expectedJ, expectedY, 3);
+    }
+
+    private static void AssertWithinModulus(double nu, double x, double expectedJ, double expectedY, double epsilons)
+    {
+        // ε = 2⁻⁵²
+        double tolerance = epsilons * 2.220446049250313e-16 * double.Hypot(expectedJ, expectedY);
+        SpecialFunctionAssert.Close(expectedJ, XMath.Special.BesselJ(nu, x), relativeTolerance: 0, absoluteTolerance: tolerance);
+        SpecialFunctionAssert.Close(expectedY, XMath.Special.BesselY(nu, x), relativeTolerance: 0, absoluteTolerance: tolerance);
     }
 
     // https://dlmf.nist.gov/10.4

@@ -251,6 +251,14 @@ public static partial class XMathExtensions
         return new(value, tape, index, tape.Generation);
     }
 
+    private static ScalarNode RecordScalarWithConstant<T>(Tape tape, ArrayOperation operation, double value, in ArrayView left, double scalar)
+        where T : unmanaged, IFloatingPointIeee754<T>
+    {
+        int index = tape.AppendScalarOutput();
+        tape.AppendArrayRecord<T>(operation, index, left, default, scalar, -1);
+        return new(value, tape, index, tape.Generation);
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Tape Owner(Tape? first, int firstGeneration, Tape? second, int secondGeneration)
     {

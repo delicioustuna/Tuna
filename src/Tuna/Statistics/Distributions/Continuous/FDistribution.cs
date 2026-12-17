@@ -191,6 +191,15 @@ public readonly partial struct FDistribution : IContinuousDistribution
 
     private double LogR(double x) => _logRatio + Math.Log(x);
 
+    // 小さい側の座標 z が正規化数未満のときの小さい側の裾の対数 ln I_z。もう一方の形状と z の積 v は z を経由せずに求める。
+    private double LogDeepSmallTail(double x, bool smallUpper) => smallUpper
+        ? DistributionMath.LogRegularizedIncompleteBetaFromLog(B, A, LogSmallCoordinate(LogR(x), true), DeepScaledCoordinate(x, true))
+        : DistributionMath.LogRegularizedIncompleteBetaFromLog(A, B, LogSmallCoordinate(LogR(x), false), DeepScaledCoordinate(x, false));
+
+    // z < MinNormal での v = (もう一方の形状) z。z = d₁x/(d₁x + d₂) なら (d₂/2)z、z = d₂/(d₁x + d₂) なら (d₁/2)z で、
+    // 分母の d₁x + d₂ を大きい方の項だけで近似した相対誤差は z 未満。
+    private double DeepScaledCoordinate(double x, bool smallUpper) => 0.5 * (smallUpper ? _denominator / x : _numerator * x);
+
     /// <inheritdoc/>
     public double Pdf(double x)
     {
@@ -285,12 +294,12 @@ public readonly partial struct FDistribution : IContinuousDistribution
         {
             return small >= NumericConstants.MinNormal
                 ? XMath.Special.RegularizedIncompleteBetaComplement(b, a, small)
-                : -DistributionMath.Expm1(DistributionMath.LogRegularizedIncompleteBetaFromLog(b, a, LogSmallCoordinate(LogR(x), true)));
+                : -DistributionMath.Expm1(LogDeepSmallTail(x, smallUpper: true));
         }
 
         return small >= NumericConstants.MinNormal
             ? XMath.Special.RegularizedIncompleteBeta(a, b, small)
-            : Math.Exp(DistributionMath.LogRegularizedIncompleteBetaFromLog(a, b, LogSmallCoordinate(LogR(x), false)));
+            : Math.Exp(LogDeepSmallTail(x, smallUpper: false));
     }
 
     /// <inheritdoc/>
@@ -312,12 +321,12 @@ public readonly partial struct FDistribution : IContinuousDistribution
         {
             return small >= NumericConstants.MinNormal
                 ? XMath.Special.RegularizedIncompleteBeta(b, a, small)
-                : Math.Exp(DistributionMath.LogRegularizedIncompleteBetaFromLog(b, a, LogSmallCoordinate(LogR(x), true)));
+                : Math.Exp(LogDeepSmallTail(x, smallUpper: true));
         }
 
         return small >= NumericConstants.MinNormal
             ? XMath.Special.RegularizedIncompleteBetaComplement(a, b, small)
-            : -DistributionMath.Expm1(DistributionMath.LogRegularizedIncompleteBetaFromLog(a, b, LogSmallCoordinate(LogR(x), false)));
+            : -DistributionMath.Expm1(LogDeepSmallTail(x, smallUpper: false));
     }
 
     /// <inheritdoc/>
@@ -339,12 +348,12 @@ public readonly partial struct FDistribution : IContinuousDistribution
         {
             return small >= NumericConstants.MinNormal
                 ? XMath.Special.LogRegularizedIncompleteBetaComplement(b, a, small)
-                : DistributionMath.Log1mExp(DistributionMath.LogRegularizedIncompleteBetaFromLog(b, a, LogSmallCoordinate(LogR(x), true)));
+                : DistributionMath.Log1mExp(LogDeepSmallTail(x, smallUpper: true));
         }
 
         return small >= NumericConstants.MinNormal
             ? XMath.Special.LogRegularizedIncompleteBeta(a, b, small)
-            : DistributionMath.LogRegularizedIncompleteBetaFromLog(a, b, LogSmallCoordinate(LogR(x), false));
+            : LogDeepSmallTail(x, smallUpper: false);
     }
 
     /// <inheritdoc/>
@@ -366,12 +375,12 @@ public readonly partial struct FDistribution : IContinuousDistribution
         {
             return small >= NumericConstants.MinNormal
                 ? XMath.Special.LogRegularizedIncompleteBeta(b, a, small)
-                : DistributionMath.LogRegularizedIncompleteBetaFromLog(b, a, LogSmallCoordinate(LogR(x), true));
+                : LogDeepSmallTail(x, smallUpper: true);
         }
 
         return small >= NumericConstants.MinNormal
             ? XMath.Special.LogRegularizedIncompleteBetaComplement(a, b, small)
-            : DistributionMath.Log1mExp(DistributionMath.LogRegularizedIncompleteBetaFromLog(a, b, LogSmallCoordinate(LogR(x), false)));
+            : DistributionMath.Log1mExp(LogDeepSmallTail(x, smallUpper: false));
     }
 
     /// <summary>

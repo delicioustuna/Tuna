@@ -36,7 +36,7 @@ internal static partial class StridedKernels
 
         // 行列内の要素を縦に並べ、バッチ軸を列として既存の行方向の縮約に渡す。
         if ((x.Rows == 1 || x.RowStride == 1) && (x.Columns == 1 || x.ColumnStride == x.Rows) &&
-            destination.TryGetDense(out var dense))
+            destination.TryGetContiguousSpan(out var dense))
         {
             var matrices = new ReadOnlyMatrixSpan<T>(in x.Reference, dense.Length, x.MatrixCount, 1, x.MatrixStride);
             RowSumsOf<T, FirstOperator<T>>(matrices, default, dense);

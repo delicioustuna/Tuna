@@ -214,6 +214,26 @@ public readonly ref struct ReadOnlyMatrixSpan<TElement> where TElement : unmanag
     }
 
     /// <summary>
+    /// Gets an indexed, allocation-free enumerable view over the columns of this view.
+    /// <para>このビューの各列に対するインデックスアクセスと、アロケーションなしの列挙を提供する読み取り専用ビューを取得します。</para>
+    /// </summary>
+    /// <remarks>
+    /// <para>Each element is equivalent to <see cref="Column(int)"/>. The matrix view itself has no flat element enumerator, so that the traversal order is always explicit.</para>
+    /// <para>各要素は <see cref="Column(int)"/> と同じビューです。走査順を常に明示するため、行列ビュー自体には要素を平坦に列挙する列挙子を設けていません。</para>
+    /// </remarks>
+    public ReadOnlyMatrixVectors<TElement> ColumnVectors => new(this);
+
+    /// <summary>
+    /// Gets an indexed, allocation-free enumerable view over the rows of this view.
+    /// <para>このビューの各行に対するインデックスアクセスと、アロケーションなしの列挙を提供する読み取り専用ビューを取得します。</para>
+    /// </summary>
+    /// <remarks>
+    /// <para>Each element is equivalent to <see cref="Row(int)"/>.</para>
+    /// <para>各要素は <see cref="Row(int)"/> と同じビューです。</para>
+    /// </remarks>
+    public ReadOnlyMatrixVectors<TElement> RowVectors => new(T);
+
+    /// <summary>
     /// Returns a zero-copy read-only <c>[Rows, Columns, count]</c> tensor view repeating this matrix <paramref name="count"/> times along the third axis.
     /// <para>この行列を第 3 軸方向に <paramref name="count"/> 個繰り返す、コピーなしの読み取り専用 <c>[Rows, Columns, count]</c> テンソルビューを返します。</para>
     /// </summary>
@@ -295,11 +315,32 @@ public readonly ref struct ReadOnlyMatrixSpan<TElement> where TElement : unmanag
     internal ref readonly TElement ElementAt(int row, int column) =>
         ref Unsafe.Add(ref Unsafe.AsRef(in reference), (nint)row * RowStride + (nint)column * ColumnStride);
 
-    internal bool TryGetDense(out ReadOnlySpan<TElement> span)
+    /// <summary>
+    /// Attempts to get the elements of this view as a single contiguous column-major <see cref="ReadOnlySpan{T}"/> without copying.
+    /// <para>このビューの要素を、コピーせずに 1 つの列優先の連続した <see cref="ReadOnlySpan{T}"/> として取得することを試みます。</para>
+    /// </summary>
+    /// <param name="span">When this method returns <see langword="true"/>, a span of length <c>Rows * Columns</c> whose element <c>i + j * Rows</c> is element <c>(i, j)</c> of this view (empty for an empty view); otherwise, <see langword="default"/>. / <see langword="true"/> を返す場合は、要素 <c>i + j * Rows</c> がこのビューの要素 <c>(i, j)</c> に対応する長さ <c>Rows * Columns</c> のスパン（空のビューでは空のスパン）。それ以外の場合は <see langword="default"/>。</param>
+    /// <returns><see langword="true"/> if the view is empty or its elements are stored contiguously in column-major order, as in <see cref="Matrix{TElement}"/>; otherwise, <see langword="false"/>. / ビューが空、または要素が <see cref="Matrix{TElement}"/> と同じ列優先の連続配置である場合は <see langword="true"/>、それ以外の場合は <see langword="false"/>。</returns>
+    /// <remarks>
+    /// <para>Returns <see langword="false"/> when the column-major order is broken (for example, a transposed view or a submatrix with gaps between columns) or when elements are repeated (a broadcast view); an axis of length 0 or 1 does not affect the order. Unlike <see cref="Data"/>, which also covers elements outside the view, the span contains only the elements of this view, so it can be handed to native code or GPU transfers that require contiguous memory. Otherwise, pack the elements with <see cref="ToMatrix"/> or <see cref="CopyTo(MatrixSpan{TElement})"/>.</para>
+    /// <para>列優先の並びが崩れる場合（転置ビューや、列の間に隙間がある部分行列など）や、同じ要素を繰り返す場合（ブロードキャストビュー）は <see langword="false"/> を返します。長さが 0 または 1 の軸は並びに影響しません。ビュー外の要素も含む <see cref="Data"/> と異なり、このビューの要素だけを含むため、連続メモリを前提とするネイティブコードや GPU への転送にそのまま渡せます。<see langword="false"/> の場合は <see cref="ToMatrix"/> または <see cref="CopyTo(MatrixSpan{TElement})"/> で要素を詰めてコピーしてください。</para>
+    /// </remarks>
+    public bool TryGetContiguousSpan(out ReadOnlySpan<TElement> span)
     {
-        bool dense = (Rows <= 1 || RowStride == 1) && (Columns <= 1 || ColumnStride == Rows);
-        span = dense ? MemoryMarshal.CreateReadOnlySpan(in reference, Rows * Columns) : default;
-        return dense;
+        if (IsEmpty)
+        {
+            span = default;
+            return true;
+        }
+
+        if ((Rows <= 1 || RowStride == 1) && (Columns <= 1 || ColumnStride == Rows))
+        {
+            span = MemoryMarshal.CreateReadOnlySpan(in reference, Rows * Columns);
+            return true;
+        }
+
+        span = default;
+        return false;
     }
 
     /// <summary>
@@ -545,6 +586,26 @@ public readonly ref struct MatrixSpan<TElement> where TElement : unmanaged, INum
     public VectorSpan<TElement> Column(int column) => VectorSpan<TElement>.Writable(AsReadOnly().Column(column));
 
     /// <summary>
+    /// Gets an indexed, allocation-free enumerable view over the columns of this view.
+    /// <para>このビューの各列に対するインデックスアクセスと、アロケーションなしの列挙を提供するビューを取得します。</para>
+    /// </summary>
+    /// <remarks>
+    /// <para>Each element is equivalent to <see cref="Column(int)"/>. The matrix view itself has no flat element enumerator, so that the traversal order is always explicit.</para>
+    /// <para>各要素は <see cref="Column(int)"/> と同じビューです。走査順を常に明示するため、行列ビュー自体には要素を平坦に列挙する列挙子を設けていません。</para>
+    /// </remarks>
+    public MatrixVectors<TElement> ColumnVectors => new(this);
+
+    /// <summary>
+    /// Gets an indexed, allocation-free enumerable view over the rows of this view.
+    /// <para>このビューの各行に対するインデックスアクセスと、アロケーションなしの列挙を提供するビューを取得します。</para>
+    /// </summary>
+    /// <remarks>
+    /// <para>Each element is equivalent to <see cref="Row(int)"/>.</para>
+    /// <para>各要素は <see cref="Row(int)"/> と同じビューです。</para>
+    /// </remarks>
+    public MatrixVectors<TElement> RowVectors => new(T);
+
+    /// <summary>
     /// Returns a zero-copy read-only <c>[Rows, Columns, count]</c> tensor view repeating this matrix <paramref name="count"/> times along the third axis.
     /// <para>この行列を第 3 軸方向に <paramref name="count"/> 個繰り返す、コピーなしの読み取り専用 <c>[Rows, Columns, count]</c> テンソルビューを返します。</para>
     /// </summary>
@@ -611,11 +672,21 @@ public readonly ref struct MatrixSpan<TElement> where TElement : unmanaged, INum
     /// <returns>A new two-dimensional array containing the copied elements. / 要素をコピーした新しい 2 次元配列。</returns>
     public TElement[,] ToArray() => AsReadOnly().ToArray();
 
-    internal bool TryGetDense(out Span<TElement> span)
+    /// <summary>
+    /// Attempts to get the elements of this view as a single contiguous column-major <see cref="Span{T}"/> without copying.
+    /// <para>このビューの要素を、コピーせずに 1 つの列優先の連続した <see cref="Span{T}"/> として取得することを試みます。</para>
+    /// </summary>
+    /// <param name="span">When this method returns <see langword="true"/>, a span of length <c>Rows * Columns</c> whose element <c>i + j * Rows</c> is element <c>(i, j)</c> of this view (empty for an empty view); otherwise, <see langword="default"/>. / <see langword="true"/> を返す場合は、要素 <c>i + j * Rows</c> がこのビューの要素 <c>(i, j)</c> に対応する長さ <c>Rows * Columns</c> のスパン（空のビューでは空のスパン）。それ以外の場合は <see langword="default"/>。</param>
+    /// <returns><see langword="true"/> if the view is empty or its elements are stored contiguously in column-major order, as in <see cref="Matrix{TElement}"/>; otherwise, <see langword="false"/>. / ビューが空、または要素が <see cref="Matrix{TElement}"/> と同じ列優先の連続配置である場合は <see langword="true"/>、それ以外の場合は <see langword="false"/>。</returns>
+    /// <remarks>
+    /// <para>See <see cref="ReadOnlyMatrixSpan{TElement}.TryGetContiguousSpan(out ReadOnlySpan{TElement})"/> for the layouts that return <see langword="false"/>.</para>
+    /// <para><see langword="false"/> を返すレイアウトは <see cref="ReadOnlyMatrixSpan{TElement}.TryGetContiguousSpan(out ReadOnlySpan{TElement})"/> を参照してください。</para>
+    /// </remarks>
+    public bool TryGetContiguousSpan(out Span<TElement> span)
     {
-        bool dense = AsReadOnly().TryGetDense(out var readOnly);
-        span = dense ? MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(readOnly), readOnly.Length) : default;
-        return dense;
+        bool contiguous = AsReadOnly().TryGetContiguousSpan(out var readOnly);
+        span = MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(readOnly), readOnly.Length);
+        return contiguous;
     }
 
     internal static MatrixSpan<TElement> Writable(ReadOnlyMatrixSpan<TElement> view) =>

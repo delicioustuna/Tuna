@@ -17,7 +17,7 @@ public class CensoredLikelihoodTests
 
     private static readonly Dictionary<string, ContinuousCase> Continuous = new()
     {
-        [nameof(NormalDistribution)] = new([-0.4, 1.2], 0, [-2.5, -0.3, 0.4, 3.1], RealLimits, static p => new NormalDistribution(p[0], p[1]),
+        [nameof(NormalDistribution)] = new([-0.4, 1.2], [-2.5, -0.3, 0.4, 3.1], RealLimits, static p => new NormalDistribution(p[0], p[1]),
             static (p, x, upper) => upper ? NormalDistribution.LogSf(p[0], p[1], x) : NormalDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? NormalDistribution.LogSf(p[0], p[1], x) : NormalDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? NormalDistribution.LogSfPointwise(p[0], p[1], x) : NormalDistribution.LogCdfPointwise(p[0], p[1], x),
@@ -27,7 +27,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new NormalDistribution(p[0], p[1]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new NormalDistribution(p[0], p[1]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new NormalDistribution(p[0], p[1]).LogIntervalProbability(l, u))),
-        [nameof(StudentTDistribution)] = new([4.3, -0.4, 1.2], 1, [-2.5, -0.3, 0.4, 3.1], RealLimits, static p => new StudentTDistribution(p[0], p[1], p[2]),
+        [nameof(StudentTDistribution)] = new([4.3, -0.4, 1.2], [-2.5, -0.3, 0.4, 3.1], RealLimits, static p => new StudentTDistribution(p[0], p[1], p[2]),
             static (p, x, upper) => upper ? StudentTDistribution.LogSf(p[0], p[1], p[2], x) : StudentTDistribution.LogCdf(p[0], p[1], p[2], x),
             static (p, x, upper) => upper ? StudentTDistribution.LogSf(p[0], p[1], p[2], x) : StudentTDistribution.LogCdf(p[0], p[1], p[2], x),
             static (p, x, upper) => upper ? StudentTDistribution.LogSfPointwise(p[0], p[1], p[2], x) : StudentTDistribution.LogCdfPointwise(p[0], p[1], p[2], x),
@@ -37,7 +37,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new StudentTDistribution(p[0], p[1], p[2]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new StudentTDistribution(p[0], p[1], p[2]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new StudentTDistribution(p[0], p[1], p[2]).LogIntervalProbability(l, u))),
-        [nameof(CauchyDistribution)] = new([-0.4, 1.2], 0, [-2.5, -0.3, 0.4, 3.1], RealLimits, static p => new CauchyDistribution(p[0], p[1]),
+        [nameof(CauchyDistribution)] = new([-0.4, 1.2], [-2.5, -0.3, 0.4, 3.1], RealLimits, static p => new CauchyDistribution(p[0], p[1]),
             static (p, x, upper) => upper ? CauchyDistribution.LogSf(p[0], p[1], x) : CauchyDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? CauchyDistribution.LogSf(p[0], p[1], x) : CauchyDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? CauchyDistribution.LogSfPointwise(p[0], p[1], x) : CauchyDistribution.LogCdfPointwise(p[0], p[1], x),
@@ -47,7 +47,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new CauchyDistribution(p[0], p[1]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new CauchyDistribution(p[0], p[1]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new CauchyDistribution(p[0], p[1]).LogIntervalProbability(l, u))),
-        [nameof(GammaDistribution)] = new([1.4, 1.2], 0, [0.2, 0.9, 1.6, 4.5], PositiveLimits, static p => new GammaDistribution(p[0], p[1]),
+        [nameof(GammaDistribution)] = new([1.4, 1.2], [0.2, 0.9, 1.6, 4.5], PositiveLimits, static p => new GammaDistribution(p[0], p[1]),
             static (p, x, upper) => upper ? GammaDistribution.LogSf(p[0], p[1], x) : GammaDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? GammaDistribution.LogSf(p[0], p[1], x) : GammaDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? GammaDistribution.LogSfPointwise(p[0], p[1], x) : GammaDistribution.LogCdfPointwise(p[0], p[1], x),
@@ -57,7 +57,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new GammaDistribution(p[0], p[1]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new GammaDistribution(p[0], p[1]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new GammaDistribution(p[0], p[1]).LogIntervalProbability(l, u))),
-        [nameof(InverseGammaDistribution)] = new([1.4, 1.2], 0, [0.2, 0.9, 1.6, 4.5], PositiveLimits, static p => new InverseGammaDistribution(p[0], p[1]),
+        [nameof(InverseGammaDistribution)] = new([1.4, 1.2], [0.2, 0.9, 1.6, 4.5], PositiveLimits, static p => new InverseGammaDistribution(p[0], p[1]),
             static (p, x, upper) => upper ? InverseGammaDistribution.LogSf(p[0], p[1], x) : InverseGammaDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? InverseGammaDistribution.LogSf(p[0], p[1], x) : InverseGammaDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? InverseGammaDistribution.LogSfPointwise(p[0], p[1], x) : InverseGammaDistribution.LogCdfPointwise(p[0], p[1], x),
@@ -67,7 +67,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new InverseGammaDistribution(p[0], p[1]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new InverseGammaDistribution(p[0], p[1]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new InverseGammaDistribution(p[0], p[1]).LogIntervalProbability(l, u))),
-        [nameof(ChiSquaredDistribution)] = new([3.4], 0, [0.5, 2.0, 3.5, 9.0], PositiveLimits, static p => new ChiSquaredDistribution(p[0]),
+        [nameof(ChiSquaredDistribution)] = new([3.4], [0.5, 2.0, 3.5, 9.0], PositiveLimits, static p => new ChiSquaredDistribution(p[0]),
             static (p, x, upper) => upper ? ChiSquaredDistribution.LogSf(p[0], x) : ChiSquaredDistribution.LogCdf(p[0], x),
             static (p, x, upper) => upper ? ChiSquaredDistribution.LogSf(p[0], x) : ChiSquaredDistribution.LogCdf(p[0], x),
             static (p, x, upper) => upper ? ChiSquaredDistribution.LogSfPointwise(p[0], x) : ChiSquaredDistribution.LogCdfPointwise(p[0], x),
@@ -77,7 +77,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new ChiSquaredDistribution(p[0]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new ChiSquaredDistribution(p[0]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new ChiSquaredDistribution(p[0]).LogIntervalProbability(l, u))),
-        [nameof(BetaDistribution)] = new([1.4, 2.2], 3, [0.05, 0.3, 0.55, 0.9], UnitLimits, static p => new BetaDistribution(p[0], p[1]),
+        [nameof(BetaDistribution)] = new([1.4, 2.2], [0.05, 0.3, 0.55, 0.9], UnitLimits, static p => new BetaDistribution(p[0], p[1]),
             static (p, x, upper) => upper ? BetaDistribution.LogSf(p[0], p[1], x) : BetaDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? BetaDistribution.LogSf(p[0], p[1], x) : BetaDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? BetaDistribution.LogSfPointwise(p[0], p[1], x) : BetaDistribution.LogCdfPointwise(p[0], p[1], x),
@@ -87,7 +87,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new BetaDistribution(p[0], p[1]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new BetaDistribution(p[0], p[1]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new BetaDistribution(p[0], p[1]).LogIntervalProbability(l, u))),
-        [nameof(ExponentialDistribution)] = new([1.4], 0, [0.1, 0.4, 0.9, 2.5], PositiveLimits, static p => new ExponentialDistribution(p[0]),
+        [nameof(ExponentialDistribution)] = new([1.4], [0.1, 0.4, 0.9, 2.5], PositiveLimits, static p => new ExponentialDistribution(p[0]),
             static (p, x, upper) => upper ? ExponentialDistribution.LogSf(p[0], x) : ExponentialDistribution.LogCdf(p[0], x),
             static (p, x, upper) => upper ? ExponentialDistribution.LogSf(p[0], x) : ExponentialDistribution.LogCdf(p[0], x),
             static (p, x, upper) => upper ? ExponentialDistribution.LogSfPointwise(p[0], x) : ExponentialDistribution.LogCdfPointwise(p[0], x),
@@ -97,7 +97,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new ExponentialDistribution(p[0]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new ExponentialDistribution(p[0]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new ExponentialDistribution(p[0]).LogIntervalProbability(l, u))),
-        [nameof(LogisticDistribution)] = new([-0.4, 1.2], 0, [-2.5, -0.3, 0.4, 3.1], RealLimits, static p => new LogisticDistribution(p[0], p[1]),
+        [nameof(LogisticDistribution)] = new([-0.4, 1.2], [-2.5, -0.3, 0.4, 3.1], RealLimits, static p => new LogisticDistribution(p[0], p[1]),
             static (p, x, upper) => upper ? LogisticDistribution.LogSf(p[0], p[1], x) : LogisticDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? LogisticDistribution.LogSf(p[0], p[1], x) : LogisticDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? LogisticDistribution.LogSfPointwise(p[0], p[1], x) : LogisticDistribution.LogCdfPointwise(p[0], p[1], x),
@@ -107,7 +107,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new LogisticDistribution(p[0], p[1]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new LogisticDistribution(p[0], p[1]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new LogisticDistribution(p[0], p[1]).LogIntervalProbability(l, u))),
-        [nameof(LaplaceDistribution)] = new([-0.4, 1.2], 0, [-2.5, -0.3, 0.4, 3.1], RealLimits, static p => new LaplaceDistribution(p[0], p[1]),
+        [nameof(LaplaceDistribution)] = new([-0.4, 1.2], [-2.5, -0.3, 0.4, 3.1], RealLimits, static p => new LaplaceDistribution(p[0], p[1]),
             static (p, x, upper) => upper ? LaplaceDistribution.LogSf(p[0], p[1], x) : LaplaceDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? LaplaceDistribution.LogSf(p[0], p[1], x) : LaplaceDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? LaplaceDistribution.LogSfPointwise(p[0], p[1], x) : LaplaceDistribution.LogCdfPointwise(p[0], p[1], x),
@@ -117,7 +117,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new LaplaceDistribution(p[0], p[1]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new LaplaceDistribution(p[0], p[1]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new LaplaceDistribution(p[0], p[1]).LogIntervalProbability(l, u))),
-        [nameof(GumbelDistribution)] = new([-0.4, 1.2], 0, [-2.5, -0.3, 0.4, 3.1], RealLimits, static p => new GumbelDistribution(p[0], p[1]),
+        [nameof(GumbelDistribution)] = new([-0.4, 1.2], [-2.5, -0.3, 0.4, 3.1], RealLimits, static p => new GumbelDistribution(p[0], p[1]),
             static (p, x, upper) => upper ? GumbelDistribution.LogSf(p[0], p[1], x) : GumbelDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? GumbelDistribution.LogSf(p[0], p[1], x) : GumbelDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? GumbelDistribution.LogSfPointwise(p[0], p[1], x) : GumbelDistribution.LogCdfPointwise(p[0], p[1], x),
@@ -127,7 +127,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new GumbelDistribution(p[0], p[1]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new GumbelDistribution(p[0], p[1]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new GumbelDistribution(p[0], p[1]).LogIntervalProbability(l, u))),
-        [nameof(WeibullDistribution)] = new([1.4, 1.2], 0, [0.2, 0.9, 1.6, 4.5], PositiveLimits, static p => new WeibullDistribution(p[0], p[1]),
+        [nameof(WeibullDistribution)] = new([1.4, 1.2], [0.2, 0.9, 1.6, 4.5], PositiveLimits, static p => new WeibullDistribution(p[0], p[1]),
             static (p, x, upper) => upper ? WeibullDistribution.LogSf(p[0], p[1], x) : WeibullDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? WeibullDistribution.LogSf(p[0], p[1], x) : WeibullDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? WeibullDistribution.LogSfPointwise(p[0], p[1], x) : WeibullDistribution.LogCdfPointwise(p[0], p[1], x),
@@ -137,7 +137,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new WeibullDistribution(p[0], p[1]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new WeibullDistribution(p[0], p[1]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new WeibullDistribution(p[0], p[1]).LogIntervalProbability(l, u))),
-        [nameof(UniformDistribution)] = new([0, 1], 0, [0.1, 0.35, 0.6, 0.85], UnitLimits, static p => new UniformDistribution(p[0], p[1]),
+        [nameof(UniformDistribution)] = new([0, 1], [0.1, 0.35, 0.6, 0.85], UnitLimits, static p => new UniformDistribution(p[0], p[1]),
             static (p, x, upper) => upper ? UniformDistribution.LogSf(p[0], p[1], x) : UniformDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? UniformDistribution.LogSf(p[0], p[1], x) : UniformDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? UniformDistribution.LogSfPointwise(p[0], p[1], x) : UniformDistribution.LogCdfPointwise(p[0], p[1], x),
@@ -147,7 +147,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new UniformDistribution(p[0], p[1]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new UniformDistribution(p[0], p[1]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new UniformDistribution(p[0], p[1]).LogIntervalProbability(l, u))),
-        [nameof(LogNormalDistribution)] = new([-0.4, 1.2], 0, [0.2, 0.9, 1.6, 4.5], PositiveLimits, static p => new LogNormalDistribution(p[0], p[1]),
+        [nameof(LogNormalDistribution)] = new([-0.4, 1.2], [0.2, 0.9, 1.6, 4.5], PositiveLimits, static p => new LogNormalDistribution(p[0], p[1]),
             static (p, x, upper) => upper ? LogNormalDistribution.LogSf(p[0], p[1], x) : LogNormalDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? LogNormalDistribution.LogSf(p[0], p[1], x) : LogNormalDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? LogNormalDistribution.LogSfPointwise(p[0], p[1], x) : LogNormalDistribution.LogCdfPointwise(p[0], p[1], x),
@@ -157,7 +157,7 @@ public class CensoredLikelihoodTests
                 static (p, l, u) => new LogNormalDistribution(p[0], p[1]).LogIntervalProbability(l, u),
                 static (p, l, u, destination) => new LogNormalDistribution(p[0], p[1]).LogIntervalProbability(l, u, destination),
                 static (p, l, u) => new LogNormalDistribution(p[0], p[1]).LogIntervalProbability(l, u))),
-        [nameof(FDistribution)] = new([3.4, 5.2], 3, [0.2, 0.9, 1.6, 4.5], PositiveLimits, static p => new FDistribution(p[0], p[1]),
+        [nameof(FDistribution)] = new([3.4, 5.2], [0.2, 0.9, 1.6, 4.5], PositiveLimits, static p => new FDistribution(p[0], p[1]),
             static (p, x, upper) => upper ? FDistribution.LogSf(p[0], p[1], x) : FDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? FDistribution.LogSf(p[0], p[1], x) : FDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? FDistribution.LogSfPointwise(p[0], p[1], x) : FDistribution.LogCdfPointwise(p[0], p[1], x),
@@ -171,23 +171,23 @@ public class CensoredLikelihoodTests
 
     private static readonly Dictionary<string, DiscreteCase> Discrete = new()
     {
-        [nameof(BernoulliDistribution)] = new([0.4], 0, [0, 1, 0, 1], CountLimits, static p => new BernoulliDistribution(p[0]),
+        [nameof(BernoulliDistribution)] = new([0.4], [0, 1, 0, 1], CountLimits, static p => new BernoulliDistribution(p[0]),
             static (p, x, upper) => upper ? BernoulliDistribution.LogSf(p[0], x) : BernoulliDistribution.LogCdf(p[0], x),
             static (p, x, upper) => upper ? BernoulliDistribution.LogSf(p[0], x) : BernoulliDistribution.LogCdf(p[0], x),
             static (p, x, upper) => upper ? BernoulliDistribution.LogSfPointwise(p[0], x) : BernoulliDistribution.LogCdfPointwise(p[0], x)),
-        [nameof(PoissonDistribution)] = new([2.4], 0, [0, 2, 3, 6], CountLimits, static p => new PoissonDistribution(p[0]),
+        [nameof(PoissonDistribution)] = new([2.4], [0, 2, 3, 6], CountLimits, static p => new PoissonDistribution(p[0]),
             static (p, x, upper) => upper ? PoissonDistribution.LogSf(p[0], x) : PoissonDistribution.LogCdf(p[0], x),
             static (p, x, upper) => upper ? PoissonDistribution.LogSf(p[0], x) : PoissonDistribution.LogCdf(p[0], x),
             static (p, x, upper) => upper ? PoissonDistribution.LogSfPointwise(p[0], x) : PoissonDistribution.LogCdfPointwise(p[0], x)),
-        [nameof(GeometricDistribution)] = new([0.4], 0, [0, 2, 3, 6], CountLimits, static p => new GeometricDistribution(p[0]),
+        [nameof(GeometricDistribution)] = new([0.4], [0, 2, 3, 6], CountLimits, static p => new GeometricDistribution(p[0]),
             static (p, x, upper) => upper ? GeometricDistribution.LogSf(p[0], x) : GeometricDistribution.LogCdf(p[0], x),
             static (p, x, upper) => upper ? GeometricDistribution.LogSf(p[0], x) : GeometricDistribution.LogCdf(p[0], x),
             static (p, x, upper) => upper ? GeometricDistribution.LogSfPointwise(p[0], x) : GeometricDistribution.LogCdfPointwise(p[0], x)),
-        [nameof(BinomialDistribution)] = new([0.4], 0, [0, 2, 3, 6], CountLimits, static p => new BinomialDistribution(9, p[0]),
+        [nameof(BinomialDistribution)] = new([0.4], [0, 2, 3, 6], CountLimits, static p => new BinomialDistribution(9, p[0]),
             static (p, x, upper) => upper ? BinomialDistribution.LogSf(9, p[0], x) : BinomialDistribution.LogCdf(9, p[0], x),
             static (p, x, upper) => upper ? BinomialDistribution.LogSf(9, p[0], x) : BinomialDistribution.LogCdf(9, p[0], x),
             static (p, x, upper) => upper ? BinomialDistribution.LogSfPointwise(9, p[0], x) : BinomialDistribution.LogCdfPointwise(9, p[0], x)),
-        [nameof(NegativeBinomialDistribution)] = new([2.4, 0.4], 1, [0, 2, 3, 6], CountLimits, static p => new NegativeBinomialDistribution(p[0], p[1]),
+        [nameof(NegativeBinomialDistribution)] = new([2.4, 0.4], [0, 2, 3, 6], CountLimits, static p => new NegativeBinomialDistribution(p[0], p[1]),
             static (p, x, upper) => upper ? NegativeBinomialDistribution.LogSf(p[0], p[1], x) : NegativeBinomialDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? NegativeBinomialDistribution.LogSf(p[0], p[1], x) : NegativeBinomialDistribution.LogCdf(p[0], p[1], x),
             static (p, x, upper) => upper ? NegativeBinomialDistribution.LogSfPointwise(p[0], p[1], x) : NegativeBinomialDistribution.LogCdfPointwise(p[0], p[1], x)),
@@ -223,7 +223,7 @@ public class CensoredLikelihoodTests
         foreach (var (data, shared, finiteDifferences) in runs)
         {
             var observations = new Vector<double>(data);
-            CheckBatch(c.Parameters, c.Constants, data.Length, shared, finiteDifferences,
+            CheckBatch(c.Parameters, data.Length, shared, finiteDifferences,
                 (nodes, i) => c.Single(nodes, data[i], upper),
                 (p, i) => Tail(c.Create(p), data[i], upper),
                 inputs => c.Sum(inputs, observations, upper),
@@ -241,7 +241,7 @@ public class CensoredLikelihoodTests
         }
 
         var points = new Vector<double>(c.Points);
-        CheckRules(c.Parameters, c.Constants, points.Length,
+        CheckRules(c.Parameters, points.Length,
             (inputs, empty) => c.Sum(inputs, empty ? default(ReadOnlyVectorSpan<double>) : points, upper),
             (inputs, empty) => c.Pointwise(inputs, empty ? default(ReadOnlyVectorSpan<double>) : points, upper));
     }
@@ -257,7 +257,7 @@ public class CensoredLikelihoodTests
         foreach (var (data, shared, finiteDifferences) in runs)
         {
             var observations = new Vector<long>(data);
-            CheckBatch(c.Parameters, c.Constants, data.Length, shared, finiteDifferences,
+            CheckBatch(c.Parameters, data.Length, shared, finiteDifferences,
                 (nodes, i) => c.Single(nodes, data[i], upper),
                 (p, i) => Tail(c.Create(p), data[i], upper),
                 inputs => c.Sum(inputs, observations, upper),
@@ -265,7 +265,7 @@ public class CensoredLikelihoodTests
         }
 
         var points = new Vector<long>(c.Points);
-        CheckRules(c.Parameters, c.Constants, points.Length,
+        CheckRules(c.Parameters, points.Length,
             (inputs, empty) => c.Sum(inputs, empty ? default(ReadOnlyVectorSpan<long>) : points, upper),
             (inputs, empty) => c.Pointwise(inputs, empty ? default(ReadOnlyVectorSpan<long>) : points, upper));
     }
@@ -302,7 +302,7 @@ public class CensoredLikelihoodTests
 
         var lowerLimits = new Vector<double>([.. smooth.Select(static v => v.Lower)]);
         var upperLimits = new Vector<double>([.. smooth.Select(static v => v.Upper)]);
-        CheckRules(c.Parameters, c.Constants, smooth.Length,
+        CheckRules(c.Parameters, smooth.Length,
             (inputs, empty) => empty ? c.Interval.Sum(inputs, default, default) : c.Interval.Sum(inputs, lowerLimits, upperLimits),
             (inputs, empty) => empty ? c.Interval.Pointwise(inputs, default, default) : c.Interval.Pointwise(inputs, lowerLimits, upperLimits));
     }
@@ -331,7 +331,7 @@ public class CensoredLikelihoodTests
         foreach (double x in c.Points)
         {
             tape.Reset();
-            ScalarNode[] nodes = [.. p.Select((v, j) => IsConstant(c.Constants, j) ? (ScalarNode)v : tape.Leaf(v))];
+            ScalarNode[] nodes = [.. p.Select(v => (ScalarNode)tape.Leaf(v))];
             var variate = tape.Leaf(x);
             var lowerTail = c.Interval.Single(nodes, double.NegativeInfinity, variate) - c.Single(nodes, variate, false);
             var upperTail = c.Interval.Single(nodes, variate, double.PositiveInfinity) - c.Single(nodes, variate, true);
@@ -341,18 +341,12 @@ public class CensoredLikelihoodTests
             Assert.Equal(0, whole.Value);
             tape.Backward(lowerTail + 2 * upperTail + 3 * whole);
             Close(0, tape.GetGradient(variate));
-            for (int j = 0; j < nodes.Length; j++)
-            {
-                if (!IsConstant(c.Constants, j))
-                {
-                    Close(0, tape.GetGradient(nodes[j]));
-                }
-            }
+            Assert.All(nodes, node => Close(0, tape.GetGradient(node)));
         }
 
         // 空の区間は勾配が 0、NaN の端点や l > u の区間は値も勾配も NaN になる。
         tape.Reset();
-        ScalarNode[] leaves = [.. p.Select((v, j) => IsConstant(c.Constants, j) ? (ScalarNode)v : tape.Leaf(v))];
+        ScalarNode[] leaves = [.. p.Select(v => (ScalarNode)tape.Leaf(v))];
         var point = tape.Leaf(c.Points[1]);
         var empty = c.Interval.Single(leaves, point, point);
         Assert.Equal(double.NegativeInfinity, empty.Value);
@@ -360,17 +354,17 @@ public class CensoredLikelihoodTests
         {
             tape.Backward(empty);
             Assert.Equal(0, tape.GetGradient(point));
-            Assert.All(leaves.Where((_, j) => !IsConstant(c.Constants, j)), leaf => Assert.Equal(0, tape.GetGradient(leaf)));
+            Assert.All(leaves, leaf => Assert.Equal(0, tape.GetGradient(leaf)));
         }
 
         tape.Reset();
-        leaves = [.. p.Select((v, j) => IsConstant(c.Constants, j) ? (ScalarNode)v : tape.Leaf(v))];
+        leaves = [.. p.Select(v => (ScalarNode)tape.Leaf(v))];
         var reversed = c.Interval.Single(leaves, tape.Leaf(c.Points[2]), tape.Leaf(c.Points[1]));
         Assert.Equal(double.NaN, reversed.Value);
         if (reversed.RequiresGradient)
         {
             tape.Backward(reversed);
-            Assert.All(leaves.Where((_, j) => !IsConstant(c.Constants, j)), leaf => Assert.Equal(double.NaN, tape.GetGradient(leaf)));
+            Assert.All(leaves, leaf => Assert.Equal(double.NaN, tape.GetGradient(leaf)));
         }
     }
 
@@ -401,7 +395,7 @@ public class CensoredLikelihoodTests
 
         var tape = new Tape();
         ScalarSetNode<double>[] inputs = [.. p.Select(static v => (ScalarSetNode<double>)v)];
-        inputs[0] = Node(tape, c.Constants, 0, Vector<double>.Generate(lower.Length, _ => p[0]));
+        inputs[0] = tape.Leaf(Vector<double>.Generate(lower.Length, _ => p[0]));
         Assert.Throws<ArgumentException>("upperLimits", () => c.Interval.Sum(inputs, lower, shortUpper));
         Assert.Throws<ArgumentException>("upperLimits", () => c.Interval.Pointwise(inputs, lower, shortUpper));
         var values = c.Interval.Pointwise(inputs, lower, upper);
@@ -452,7 +446,7 @@ public class CensoredLikelihoodTests
             double value = c.Interval.Plain(p, l, u);
             Assert.True(double.IsFinite(value), $"{name} ({l}, {u}): {value}");
             tape.Reset();
-            ScalarNode[] nodes = [.. p.Select((v, j) => IsConstant(c.Constants, j) ? (ScalarNode)v : tape.Leaf(v))];
+            ScalarNode[] nodes = [.. p.Select(v => (ScalarNode)tape.Leaf(v))];
             var lower = tape.Leaf(l);
             var upper = tape.Leaf(u);
             var interval = c.Interval.Single(nodes, lower, upper);
@@ -462,11 +456,8 @@ public class CensoredLikelihoodTests
             CheckFiniteDifference(v => c.Interval.Plain(p, l, v), u, tape.GetGradient(upper), value);
             for (int j = 0; j < p.Length; j++)
             {
-                if (!IsConstant(c.Constants, j))
-                {
-                    int index = j;
-                    CheckFiniteDifference(v => c.Interval.Plain([.. p.Select((w, k) => k == index ? v : w)], l, u), p[j], tape.GetGradient(nodes[j]), value);
-                }
+                int index = j;
+                CheckFiniteDifference(v => c.Interval.Plain([.. p.Select((w, k) => k == index ? v : w)], l, u), p[j], tape.GetGradient(nodes[j]), value);
             }
         }
 
@@ -580,7 +571,7 @@ public class CensoredLikelihoodTests
             CloseRelative(value, plain, 1e-12);
             CloseRelative(Math.Exp(value), upper ? distribution.Sf(x) : distribution.Cdf(x), 1e-12);
             tape.Reset();
-            ScalarNode[] nodes = [.. p.Select((v, j) => IsConstant(c.Constants, j) ? (ScalarNode)v : tape.Leaf(v))];
+            ScalarNode[] nodes = [.. p.Select(v => (ScalarNode)tape.Leaf(v))];
             var point = tape.Leaf(x);
             var tail = c.Single(nodes, point, upper);
             Assert.Equal(plain, tail.Value);
@@ -676,52 +667,6 @@ public class CensoredLikelihoodTests
         CloseRelative(location, tape.GetGradient(center), 1e-12);
         CloseRelative(scale, tape.GetGradient(width), 1e-12);
         CloseRelative(-location, tape.GetGradient(point), 1e-12);
-    }
-
-    [Fact]
-    public void ShapeParametersOfTheTailsMustBeConstants()
-    {
-        foreach (var (name, c) in Continuous.Where(static entry => entry.Value.Constants != 0))
-        {
-            var tape = new Tape();
-            var points = new Vector<double>(c.Points);
-            for (int j = 0; j < c.Parameters.Length; j++)
-            {
-                if (!IsConstant(c.Constants, j))
-                {
-                    continue;
-                }
-
-                ScalarNode[] nodes = [.. c.Parameters.Select(static v => (ScalarNode)v)];
-                nodes[j] = tape.Leaf(c.Parameters[j]);
-                Assert.Throws<NotSupportedException>(() => c.Single(nodes, c.Points[0], false));
-                Assert.Throws<NotSupportedException>(() => c.Single(nodes, c.Points[0], true));
-                Assert.Throws<NotSupportedException>(() => c.Interval.Single(nodes, c.Points[0], c.Points[1]));
-                foreach (var input in (ScalarSetNode<double>[])[tape.Leaf(c.Parameters[j]), tape.Leaf(Vector<double>.Generate(points.Length, _ => c.Parameters[j]))])
-                {
-                    ScalarSetNode<double>[] inputs = [.. c.Parameters.Select(static v => (ScalarSetNode<double>)v)];
-                    inputs[j] = input;
-                    foreach (bool upper in (bool[])[false, true])
-                    {
-                        Assert.Throws<NotSupportedException>(() => c.Sum(inputs, points, upper));
-                        Assert.Throws<NotSupportedException>(() => c.Pointwise(inputs, points, upper));
-                    }
-
-                    Assert.Throws<NotSupportedException>(() => c.Interval.Sum(inputs, points, points));
-                    Assert.Throws<NotSupportedException>(() => c.Interval.Pointwise(inputs, points, points));
-                }
-            }
-        }
-
-        var negativeBinomial = Discrete[nameof(NegativeBinomialDistribution)];
-        var counts = new Vector<long>(negativeBinomial.Points);
-        var reference = new Tape();
-        ScalarNode[] successes = [reference.Leaf(2.4), 0.4];
-        Assert.Throws<NotSupportedException>(() => negativeBinomial.Single(successes, 2, false));
-        Assert.Throws<NotSupportedException>(() => negativeBinomial.Single(successes, 2, true));
-        ScalarSetNode<double>[] shared = [reference.Leaf(2.4), 0.4];
-        Assert.Throws<NotSupportedException>(() => negativeBinomial.Sum(shared, counts, false));
-        Assert.Throws<NotSupportedException>(() => negativeBinomial.Pointwise(shared, counts, true));
     }
 
     [Theory]
@@ -1003,7 +948,7 @@ public class CensoredLikelihoodTests
         for (int api = 0; api < results.Length; api++)
         {
             tape.Reset();
-            ScalarNode[] nodes = [.. p.Select((v, j) => IsConstant(c.Constants, j) ? (ScalarNode)v : tape.Leaf(v))];
+            ScalarNode[] nodes = [.. p.Select(v => (ScalarNode)tape.Leaf(v))];
             ScalarSetNode<double>[] inputs = [.. nodes.Select(static node => (ScalarSetNode<double>)node)];
             ScalarNode[] limits = api == 0 ? [tape.Leaf(l), tape.Leaf(u)] : [];
             var objective = api switch
@@ -1014,22 +959,17 @@ public class CensoredLikelihoodTests
             };
             tape.Backward(objective);
             results[api] = (objective.Value,
-                [.. nodes.Select((node, j) => IsConstant(c.Constants, j) ? double.NaN : tape.GetGradient(node)), .. limits.Select(tape.GetGradient)]);
+                [.. nodes.Select(tape.GetGradient), .. limits.Select(tape.GetGradient)]);
         }
 
         return results;
     }
 
-    private static bool IsConstant(int constants, int parameter) => ((constants >> parameter) & 1) != 0;
-
-    private static VectorNode<double> Node(Tape tape, int constants, int parameter, Vector<double> values) =>
-        IsConstant(constants, parameter) ? tape.Constant(values) : tape.Leaf(values);
-
     private static void CheckIntervals(ContinuousCase c, (double Lower, double Upper)[] intervals, int shared, bool finiteDifferences)
     {
         var lower = new Vector<double>([.. intervals.Select(static v => v.Lower)]);
         var upper = new Vector<double>([.. intervals.Select(static v => v.Upper)]);
-        CheckBatch(c.Parameters, c.Constants, intervals.Length, shared, finiteDifferences,
+        CheckBatch(c.Parameters, intervals.Length, shared, finiteDifferences,
             (nodes, i) => c.Interval.Single(nodes, lower[i], upper[i]),
             (p, i) => c.Interval.Plain(p, lower[i], upper[i]),
             inputs => c.Interval.Sum(inputs, lower, upper),
@@ -1037,12 +977,11 @@ public class CensoredLikelihoodTests
     }
 
     // 単点 API の値・勾配を基準に、パラメータを観測ごとに少しずつずらした一括 API の合計と点ごとの値・勾配を確かめる。
-    private static void CheckBatch(double[] baseParameters, int constants, int count, int shared, bool finiteDifferences,
+    private static void CheckBatch(double[] baseParameters, int count, int shared, bool finiteDifferences,
         Func<ScalarNode[], int, ScalarNode> single, Func<double[], int, double> plain,
         Func<ScalarSetNode<double>[], ScalarNode> sum, Func<ScalarSetNode<double>[], VectorNode<double>> pointwise)
     {
         double[][] parameters = [.. baseParameters.Select((p, j) => Enumerable.Range(0, count).Select(i => j == shared ? p : p + 0.05 * (i % 3 - 1)).ToArray())];
-        bool allConstant = Enumerable.Range(0, parameters.Length).All(j => IsConstant(constants, j));
         var weights = Vector<double>.Generate(count, static i => i == 2 ? 0 : 0.5 - i);
         var referenceTape = new Tape();
         double[][] derivatives = [.. parameters.Select(p => new double[p.Length])];
@@ -1052,25 +991,15 @@ public class CensoredLikelihoodTests
         {
             referenceTape.Reset();
             double[] values = [.. parameters.Select(p => p[i])];
-            ScalarNode[] nodes = [.. values.Select((v, j) => IsConstant(constants, j) ? (ScalarNode)v : referenceTape.Leaf(v))];
+            ScalarNode[] nodes = [.. values.Select(v => (ScalarNode)referenceTape.Leaf(v))];
             var reference = single(nodes, i);
             Assert.Equal(plain(values, i), reference.Value);
             expectedValues[i] = reference.Value;
             expectedSum += reference.Value;
-            Assert.Equal(!allConstant, reference.RequiresGradient);
-            if (allConstant)
-            {
-                continue;
-            }
-
+            Assert.True(reference.RequiresGradient);
             referenceTape.Backward(reference);
             for (int j = 0; j < nodes.Length; j++)
             {
-                if (IsConstant(constants, j))
-                {
-                    continue;
-                }
-
                 derivatives[j][i] = referenceTape.GetGradient(nodes[j]);
                 if (finiteDifferences && double.IsFinite(reference.Value))
                 {
@@ -1095,12 +1024,12 @@ public class CensoredLikelihoodTests
             {
                 if (j == shared)
                 {
-                    scalars[j] = IsConstant(constants, j) ? parameters[j][0] : tape.Leaf(parameters[j][0]);
+                    scalars[j] = tape.Leaf(parameters[j][0]);
                     inputs[j] = scalars[j];
                 }
                 else
                 {
-                    vectors[j] = Node(tape, constants, j, new Vector<double>(parameters[j]));
+                    vectors[j] = tape.Leaf(new Vector<double>(parameters[j]));
                     inputs[j] = vectors[j];
                 }
             }
@@ -1110,30 +1039,20 @@ public class CensoredLikelihoodTests
             {
                 var result = pointwise(inputs);
                 Assert.Equal(expectedValues, result.Value.ToArray());
-                Assert.Equal(!allConstant, result.RequiresGradient);
+                Assert.True(result.RequiresGradient);
                 objective = XMath.Dot(result, tape.Constant(weights));
             }
             else
             {
                 var result = sum(inputs);
                 Assert.Equal(expectedSum, result.Value);
-                Assert.Equal(!allConstant, result.RequiresGradient);
+                Assert.True(result.RequiresGradient);
                 objective = result;
-            }
-
-            if (allConstant)
-            {
-                continue;
             }
 
             tape.Backward(objective);
             for (int j = 0; j < inputs.Length; j++)
             {
-                if (IsConstant(constants, j))
-                {
-                    continue;
-                }
-
                 double expectedGradient = 0;
                 for (int i = 0; i < count; i++)
                 {
@@ -1158,27 +1077,27 @@ public class CensoredLikelihoodTests
     }
 
     // 長さの合わないパラメータや定義域外のパラメータを、空の一括入力でも検出することを確かめる。
-    private static void CheckRules(double[] parameters, int constants, int count,
+    private static void CheckRules(double[] parameters, int count,
         Func<ScalarSetNode<double>[], bool, ScalarNode> sum, Func<ScalarSetNode<double>[], bool, VectorNode<double>> pointwise)
     {
         var tape = new Tape();
         ScalarSetNode<double>[] inputs = [.. parameters.Select(static v => (ScalarSetNode<double>)v)];
         double first = parameters[0];
-        inputs[0] = Node(tape, constants, 0, Vector<double>.Generate(count, i => i == 1 ? double.NaN : first));
+        inputs[0] = tape.Leaf(Vector<double>.Generate(count, i => i == 1 ? double.NaN : first));
         Assert.Throws<DistributionParameterOutOfRangeException>(() => sum(inputs, false));
         Assert.Throws<DistributionParameterOutOfRangeException>(() => pointwise(inputs, false));
-        inputs[0] = Node(tape, constants, 0, new Vector<double>(0));
+        inputs[0] = tape.Leaf(new Vector<double>(0));
         Assert.Throws<ArgumentException>(() => sum(inputs, false));
         Assert.Throws<ArgumentException>(() => pointwise(inputs, false));
         Assert.Equal(0, sum(inputs, true).Value);
         Assert.Equal(0, pointwise(inputs, true).Length);
 
         tape.Reset();
-        inputs = [.. parameters.Select((_, j) => (ScalarSetNode<double>)Node(tape, constants, j, new Vector<double>(0)))];
+        inputs = [.. parameters.Select(_ => (ScalarSetNode<double>)tape.Leaf(new Vector<double>(0)))];
         for (int j = 0; j < inputs.Length; j++)
         {
             var previous = inputs[j];
-            inputs[j] = IsConstant(constants, j) ? double.NaN : tape.Leaf(double.NaN);
+            inputs[j] = tape.Leaf(double.NaN);
             Assert.Throws<DistributionParameterOutOfRangeException>(() => sum(inputs, true));
             Assert.Throws<DistributionParameterOutOfRangeException>(() => pointwise(inputs, true));
             inputs[j] = previous;
@@ -1242,10 +1161,10 @@ public class CensoredLikelihoodTests
     private sealed record IntervalApis(IntervalSingle Single, IntervalSum Sum, IntervalPointwise Pointwise, PlainInterval Plain,
         PlainIntervalInto PlainInto, PlainIntervals PlainCreate);
 
-    private sealed record ContinuousCase(double[] Parameters, int Constants, double[] Points, double[] Boundaries,
+    private sealed record ContinuousCase(double[] Parameters, double[] Points, double[] Boundaries,
         Func<double[], IContinuousDistribution> Create, TailSingle<ScalarNode> Single, TailSum<double> Sum, TailPointwise<double> Pointwise,
         IntervalApis Interval);
 
-    private sealed record DiscreteCase(double[] Parameters, int Constants, long[] Points, long[] Boundaries,
+    private sealed record DiscreteCase(double[] Parameters, long[] Points, long[] Boundaries,
         Func<double[], IDiscreteDistribution> Create, TailSingle<long> Single, TailSum<long> Sum, TailPointwise<long> Pointwise);
 }

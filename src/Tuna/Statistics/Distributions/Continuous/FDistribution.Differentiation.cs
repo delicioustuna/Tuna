@@ -73,78 +73,74 @@ public readonly partial struct FDistribution
     /// Records the sum of F distribution log cumulative probabilities with shared or per-observation parameters as a single operation.
     /// <para>共通または観測ごとのパラメータを用いて、F 分布の対数累積確率の合計を 1 回の演算として記録します。</para>
     /// </summary>
-    /// <param name="numeratorDegreesOfFreedom">Numerator degrees of freedom, supplied as a constant. / 定数として渡す分子の自由度。</param>
-    /// <param name="denominatorDegreesOfFreedom">Denominator degrees of freedom, supplied as a constant. / 定数として渡す分母の自由度。</param>
+    /// <param name="numeratorDegreesOfFreedom">Numerator degrees of freedom. / 分子の自由度。</param>
+    /// <param name="denominatorDegreesOfFreedom">Denominator degrees of freedom. / 分母の自由度。</param>
     /// <param name="observations">The observations. / 観測値のベクトル。</param>
     /// <returns>The sum of log cumulative probabilities in observation order (zero for empty observations). / 入力順に集計した対数累積確率の合計。観測値が空の場合は 0。</returns>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
     /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
-    /// <exception cref="NotSupportedException">A degrees-of-freedom node requires a gradient. / 自由度のノードが勾配を必要とする場合。</exception>
     /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogCdf(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom,
         ReadOnlyVectorSpan<double> observations) =>
         PointwiseLogLikelihood.RecordTailSum(observations, LogProbability.LowerTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
-            numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+            numeratorDegreesOfFreedom, denominatorDegreesOfFreedom);
 
     /// <summary>
     /// Records the F distribution log cumulative probability for each observation as a single operation.
     /// <para>F 分布の観測ごとの対数累積確率を 1 回の演算として記録します。</para>
     /// </summary>
-    /// <param name="numeratorDegreesOfFreedom">Numerator degrees of freedom, supplied as a constant. / 定数として渡す分子の自由度。</param>
-    /// <param name="denominatorDegreesOfFreedom">Denominator degrees of freedom, supplied as a constant. / 定数として渡す分母の自由度。</param>
+    /// <param name="numeratorDegreesOfFreedom">Numerator degrees of freedom. / 分子の自由度。</param>
+    /// <param name="denominatorDegreesOfFreedom">Denominator degrees of freedom. / 分母の自由度。</param>
     /// <param name="observations">The observations. / 観測値のベクトル。</param>
     /// <param name="tape">The tape, required when all parameters are scalar constants. / テープ。すべてのパラメータがスカラー定数の場合は必須です。</param>
     /// <returns>The log cumulative probabilities in observation order. / 入力順に並べた観測ごとの対数累積確率。</returns>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations, or no tape is available. / パラメータベクトルの長さが観測数と一致しない場合、またはテープが未指定の場合。</exception>
     /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
-    /// <exception cref="NotSupportedException">A degrees-of-freedom node requires a gradient. / 自由度のノードが勾配を必要とする場合。</exception>
     /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
     public static VectorNode<double> LogCdfPointwise(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom,
         ReadOnlyVectorSpan<double> observations, Tape? tape = null) =>
         PointwiseLogLikelihood.RecordTailVector(observations, LogProbability.LowerTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
-            numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, tape: tape, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+            numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, tape: tape);
 
     /// <summary>
     /// Records the sum of F distribution log survival probabilities with shared or per-observation parameters as a single operation.
     /// <para>共通または観測ごとのパラメータを用いて、F 分布の対数生存確率の合計を 1 回の演算として記録します。</para>
     /// </summary>
-    /// <param name="numeratorDegreesOfFreedom">Numerator degrees of freedom, supplied as a constant. / 定数として渡す分子の自由度。</param>
-    /// <param name="denominatorDegreesOfFreedom">Denominator degrees of freedom, supplied as a constant. / 定数として渡す分母の自由度。</param>
+    /// <param name="numeratorDegreesOfFreedom">Numerator degrees of freedom. / 分子の自由度。</param>
+    /// <param name="denominatorDegreesOfFreedom">Denominator degrees of freedom. / 分母の自由度。</param>
     /// <param name="observations">The observations. / 観測値のベクトル。</param>
     /// <returns>The sum of log survival probabilities in observation order (zero for empty observations). / 入力順に集計した対数生存確率の合計。観測値が空の場合は 0。</returns>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
     /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
-    /// <exception cref="NotSupportedException">A degrees-of-freedom node requires a gradient. / 自由度のノードが勾配を必要とする場合。</exception>
     /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogSf(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom,
         ReadOnlyVectorSpan<double> observations) =>
         PointwiseLogLikelihood.RecordTailSum(observations, LogProbability.UpperTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
-            numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+            numeratorDegreesOfFreedom, denominatorDegreesOfFreedom);
 
     /// <summary>
     /// Records the F distribution log survival probability for each observation as a single operation.
     /// <para>F 分布の観測ごとの対数生存確率を 1 回の演算として記録します。</para>
     /// </summary>
-    /// <param name="numeratorDegreesOfFreedom">Numerator degrees of freedom, supplied as a constant. / 定数として渡す分子の自由度。</param>
-    /// <param name="denominatorDegreesOfFreedom">Denominator degrees of freedom, supplied as a constant. / 定数として渡す分母の自由度。</param>
+    /// <param name="numeratorDegreesOfFreedom">Numerator degrees of freedom. / 分子の自由度。</param>
+    /// <param name="denominatorDegreesOfFreedom">Denominator degrees of freedom. / 分母の自由度。</param>
     /// <param name="observations">The observations. / 観測値のベクトル。</param>
     /// <param name="tape">The tape, required when all parameters are scalar constants. / テープ。すべてのパラメータがスカラー定数の場合は必須です。</param>
     /// <returns>The log survival probabilities in observation order. / 入力順に並べた観測ごとの対数生存確率。</returns>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations, or no tape is available. / パラメータベクトルの長さが観測数と一致しない場合、またはテープが未指定の場合。</exception>
     /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
-    /// <exception cref="NotSupportedException">A degrees-of-freedom node requires a gradient. / 自由度のノードが勾配を必要とする場合。</exception>
     /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
     public static VectorNode<double> LogSfPointwise(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom,
         ReadOnlyVectorSpan<double> observations, Tape? tape = null) =>
         PointwiseLogLikelihood.RecordTailVector(observations, LogProbability.UpperTail, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
-            numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, tape: tape, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+            numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, tape: tape);
 
     /// <summary>
     /// Records the sum of F distribution log interval probabilities <c>ln(F(u) - F(l))</c> with shared or per-interval parameters as a single operation.
     /// <para>共通または区間ごとのパラメータを用いて、F 分布の区間確率の対数 <c>ln(F(u) - F(l))</c> の合計を 1 回の演算として記録します。</para>
     /// </summary>
-    /// <param name="numeratorDegreesOfFreedom">Numerator degrees of freedom, supplied as a constant. / 定数として渡す分子の自由度。</param>
-    /// <param name="denominatorDegreesOfFreedom">Denominator degrees of freedom, supplied as a constant. / 定数として渡す分母の自由度。</param>
+    /// <param name="numeratorDegreesOfFreedom">Numerator degrees of freedom. / 分子の自由度。</param>
+    /// <param name="denominatorDegreesOfFreedom">Denominator degrees of freedom. / 分母の自由度。</param>
     /// <param name="lowerLimits">The lower limits <c>l</c>. / 区間の下限 <c>l</c> のベクトル。</param>
     /// <param name="upperLimits">The upper limits <c>u</c>, with the same length as <paramref name="lowerLimits"/>. / 区間の上限 <c>u</c> のベクトル。<paramref name="lowerLimits"/> と同じ長さ。</param>
     /// <returns>The sum of log interval probabilities in input order (zero when no intervals are supplied). / 入力順に集計した区間確率の対数の合計。区間の数が 0 の場合は 0。</returns>
@@ -154,19 +150,18 @@ public readonly partial struct FDistribution
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="upperLimits"/> has a different length from <paramref name="lowerLimits"/>. / パラメータベクトルまたは <paramref name="upperLimits"/> の長さが <paramref name="lowerLimits"/> と一致しない場合。</exception>
     /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
-    /// <exception cref="NotSupportedException">A degrees-of-freedom node requires a gradient. / 自由度のノードが勾配を必要とする場合。</exception>
     /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogIntervalProbability(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom,
         ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits) =>
         PointwiseLogLikelihood.RecordIntervalSum(lowerLimits, upperLimits, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
-            numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+            numeratorDegreesOfFreedom, denominatorDegreesOfFreedom);
 
     /// <summary>
     /// Records the F distribution log interval probability <c>ln(F(u) - F(l))</c> for each interval as a single operation.
     /// <para>F 分布の区間ごとの区間確率の対数 <c>ln(F(u) - F(l))</c> を 1 回の演算として記録します。</para>
     /// </summary>
-    /// <param name="numeratorDegreesOfFreedom">Numerator degrees of freedom, supplied as a constant. / 定数として渡す分子の自由度。</param>
-    /// <param name="denominatorDegreesOfFreedom">Denominator degrees of freedom, supplied as a constant. / 定数として渡す分母の自由度。</param>
+    /// <param name="numeratorDegreesOfFreedom">Numerator degrees of freedom. / 分子の自由度。</param>
+    /// <param name="denominatorDegreesOfFreedom">Denominator degrees of freedom. / 分母の自由度。</param>
     /// <param name="lowerLimits">The lower limits <c>l</c>. / 区間の下限 <c>l</c> のベクトル。</param>
     /// <param name="upperLimits">The upper limits <c>u</c>, with the same length as <paramref name="lowerLimits"/>. / 区間の上限 <c>u</c> のベクトル。<paramref name="lowerLimits"/> と同じ長さ。</param>
     /// <param name="tape">The tape, required when all parameters are scalar constants. / テープ。すべてのパラメータがスカラー定数の場合は必須です。</param>
@@ -177,12 +172,11 @@ public readonly partial struct FDistribution
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="upperLimits"/> has a different length from <paramref name="lowerLimits"/>, or no tape is available. / パラメータベクトルまたは <paramref name="upperLimits"/> の長さが <paramref name="lowerLimits"/> と一致しない場合、またはテープが未指定の場合。</exception>
     /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが定義域外の場合。</exception>
-    /// <exception cref="NotSupportedException">A degrees-of-freedom node requires a gradient. / 自由度のノードが勾配を必要とする場合。</exception>
     /// <exception cref="InvalidOperationException">A node is invalid, the tapes differ, or backpropagation has completed for a differentiable input. / ノードが無効、テープが異なる、または微分対象のノードのテープが逆伝播済みの場合。</exception>
     public static VectorNode<double> LogIntervalProbabilityPointwise(ScalarSetNode<double> numeratorDegreesOfFreedom, ScalarSetNode<double> denominatorDegreesOfFreedom,
         ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits, Tape? tape = null) =>
         PointwiseLogLikelihood.RecordIntervalVector(lowerLimits, upperLimits, EvaluateTailPoint, ValidateSharedLikelihoodParameters,
-            numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, tape: tape, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+            numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? numeratorDegreesOfFreedom, double? denominatorDegreesOfFreedom, double? unusedThird) =>
         _ = new FDistribution(numeratorDegreesOfFreedom ?? 1, denominatorDegreesOfFreedom ?? 1, forDifferentiation: true);
@@ -203,8 +197,20 @@ public readonly partial struct FDistribution
     }
 
     private static LikelihoodEvaluation EvaluateTailPoint(double observation, double numeratorDegreesOfFreedom, double denominatorDegreesOfFreedom, double _, LikelihoodGradients gradients,
-        LogProbability kind) =>
-        PointwiseLogLikelihood.Tail(new FDistribution(numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, forDifferentiation: true), observation, gradients, kind, TailGradient);
+        LogProbability kind)
+    {
+        var distribution = new FDistribution(numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, forDifferentiation: true);
+        bool upper = kind == LogProbability.UpperTail;
+        double value = upper ? distribution.LogSf(observation) : distribution.LogCdf(observation);
+        if (gradients == LikelihoodGradients.None)
+        {
+            return new(value);
+        }
+
+        var (da, db, dx) = distribution.TailGradient(observation, value, upper,
+            (gradients & (LikelihoodGradients.First | LikelihoodGradients.Second)) != 0);
+        return new(value, new(da), new(db), X: new(dx));
+    }
 
     /// <summary>
     /// Records the F log density and its derivatives.
@@ -234,45 +240,27 @@ public readonly partial struct FDistribution
     /// Records the F log cumulative probability and its derivatives.
     /// <para>F 分布の対数累積確率とその微分を記録します。</para>
     /// </summary>
-    /// <param name="numeratorDegreesOfFreedom">The positive finite numerator degrees of freedom, supplied as a constant. / 定数として渡す正で有限の分子の自由度。</param>
-    /// <param name="denominatorDegreesOfFreedom">The positive finite denominator degrees of freedom, supplied as a constant. / 定数として渡す正で有限の分母の自由度。</param>
+    /// <param name="numeratorDegreesOfFreedom">The positive finite numerator degrees of freedom. / 正で有限の分子の自由度。</param>
+    /// <param name="denominatorDegreesOfFreedom">The positive finite denominator degrees of freedom. / 正で有限の分母の自由度。</param>
     /// <param name="x">The variate. / 評価点。</param>
     /// <returns>The log cumulative probability node. / 対数累積確率を表すノード。</returns>
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
-    /// <exception cref="NotSupportedException">A degrees-of-freedom node requires a gradient. / 自由度のノードが勾配を必要とする場合。</exception>
-    public static ScalarNode LogCdf(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ScalarNode x)
-    {
-        var distribution = new FDistribution(numeratorDegreesOfFreedom.Value, denominatorDegreesOfFreedom.Value, forDifferentiation: true);
-        if (numeratorDegreesOfFreedom.RequiresGradient || denominatorDegreesOfFreedom.RequiresGradient)
-        {
-            throw new NotSupportedException("The log tail derivatives with respect to the shape parameters are unavailable.");
-        }
-
-        return ScalarDistributionLogProbability.Record(distribution, numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, x, LogProbability.LowerTail, TailGradient);
-    }
+    public static ScalarNode LogCdf(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ScalarNode x) =>
+        ScalarDistributionLogProbability.RecordTail(numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, default, x, LogProbability.LowerTail, EvaluateTailPoint);
 
     /// <summary>
     /// Records the F log survival probability and its derivatives.
     /// <para>F 分布の対数生存確率とその微分を記録します。</para>
     /// </summary>
-    /// <param name="numeratorDegreesOfFreedom">The positive finite numerator degrees of freedom, supplied as a constant. / 定数として渡す正で有限の分子の自由度。</param>
-    /// <param name="denominatorDegreesOfFreedom">The positive finite denominator degrees of freedom, supplied as a constant. / 定数として渡す正で有限の分母の自由度。</param>
+    /// <param name="numeratorDegreesOfFreedom">The positive finite numerator degrees of freedom. / 正で有限の分子の自由度。</param>
+    /// <param name="denominatorDegreesOfFreedom">The positive finite denominator degrees of freedom. / 正で有限の分母の自由度。</param>
     /// <param name="x">The variate. / 評価点。</param>
     /// <returns>The log survival probability node. / 対数生存確率を表すノード。</returns>
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
-    /// <exception cref="NotSupportedException">A degrees-of-freedom node requires a gradient. / 自由度のノードが勾配を必要とする場合。</exception>
-    public static ScalarNode LogSf(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ScalarNode x)
-    {
-        var distribution = new FDistribution(numeratorDegreesOfFreedom.Value, denominatorDegreesOfFreedom.Value, forDifferentiation: true);
-        if (numeratorDegreesOfFreedom.RequiresGradient || denominatorDegreesOfFreedom.RequiresGradient)
-        {
-            throw new NotSupportedException("The log tail derivatives with respect to the shape parameters are unavailable.");
-        }
-
-        return ScalarDistributionLogProbability.Record(distribution, numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, x, LogProbability.UpperTail, TailGradient);
-    }
+    public static ScalarNode LogSf(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ScalarNode x) =>
+        ScalarDistributionLogProbability.RecordTail(numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, default, x, LogProbability.UpperTail, EvaluateTailPoint);
 
     /// <summary>
     /// Records the F log likelihood of independent observations as a single operation.
@@ -376,48 +364,92 @@ public readonly partial struct FDistribution
         return (da, db, dx);
     }
 
-    private static (double, double, double) TailGradient(FDistribution d, double x, double value, LogProbability kind)
+    // ∂ln T/∂x = ±R/x（R は小さい側の座標で求めた不完全ベータ関数の前因子と裾の比、符号は下側の裾で正）。
+    // 自由度については z = d₁x/(d₁x + d₂) の ∂z/∂d₁ = z(1 - z)/d₁、∂z/∂d₂ = -z(1 - z)/d₂ から
+    // ∂ln T/∂d₁ = (∂ln T/∂a)/2 ± R/d₁、∂ln T/∂d₂ = (∂ln T/∂b)/2 ∓ R/d₂（a = d₁/2、b = d₂/2）。
+    private (double, double, double) TailGradient(double x, double value, bool upperTail, bool requiresShape)
     {
         if (double.IsNaN(x))
         {
             return (double.NaN, double.NaN, double.NaN);
         }
 
-        if (x < 0 || double.IsPositiveInfinity(x))
+        if (x < 0)
         {
             return default;
         }
 
-        double a = d.A, b = d.B;
-        if (x == 0)
+        double a = A, b = B;
+        double sign = upperTail ? -1 : 1;
+        if (x == 0 || double.IsPositiveInfinity(x))
         {
-            return kind == LogProbability.LowerTail ? (0, 0, double.PositiveInfinity)
-                : (0, 0, a < 1 ? double.NegativeInfinity : a == 1 ? -1 : 0);
+            double endpoint = x != 0 ? 0 : upperTail ? (a < 1 ? double.NegativeInfinity : a == 1 ? -1 : 0) : double.PositiveInfinity;
+            if (!requiresShape || (x == 0) == upperTail)
+            {
+                return (0, 0, endpoint);
+            }
+
+            // 裾が 0 になる端点では裾の対数の極限を微分する（x → 0 で R → a、x → ∞ で R → b）。
+            var (da, db) = XMath.Special.LogRegularizedIncompleteBetaShapeDerivatives(a, b, x == 0 ? 0 : 1, upperTail);
+            double limit = x == 0 ? a : b;
+            return (0.5 * da + sign * limit / _numerator, 0.5 * db - sign * limit / _denominator, endpoint);
         }
 
-        bool smallUpper = d.SmallCoordinate(x, out double small);
-        bool upperTail = kind == LogProbability.UpperTail;
+        bool smallUpper = SmallCoordinate(x, out double small);
         var (smallShape, otherShape) = smallUpper ? (b, a) : (a, b);
-        double sign = upperTail ? -1 : 1;
+        bool frameUpper = upperTail != smallUpper;
+        (double First, double Second) shape = default;
         (double Mantissa, long Exponent) ratio;
+        double dx;
         if (small >= NumericConstants.MinNormal)
         {
-            double correction = d.CoordinateCorrection(x, small, smallUpper);
-            ratio = XMath.Special.ScaledBetaTailPrefixRatio(smallShape, otherShape, small, correction, value,
-                upperTail != smallUpper);
+            double correction = CoordinateCorrection(x, small, smallUpper);
+            ratio = XMath.Special.ScaledBetaTailPrefixRatio(smallShape, otherShape, small, correction, value, frameUpper);
+            dx = sign * DistributionMath.ScaledRatio([], [x], ratio.Mantissa, ratio.Exponent);
+            if (requiresShape)
+            {
+                shape = XMath.Special.LogRegularizedIncompleteBetaShapeDerivatives(smallShape, otherShape, small, frameUpper);
+            }
         }
         else
         {
-            if (upperTail == smallUpper)
+            // z < MinNormal では I_z = K P(a, v)（v = (もう一方の形状) z）。前因子 K vᵃe⁻ᵛ/Γ(a) と裾の比は、下側の枠では K が消える。
+            // 上側の枠で K を省いて差が出るのは a²/b が ε を超える（a > 10¹³⁸）ときだけで、そこでは比がアンダーフローする。
+            // v < ε なら小さい側の裾の比は a。
+            double v = DeepScaledCoordinate(x, smallUpper);
+            if (v >= NumericConstants.MachineEpsilon)
             {
-                return (0, 0, sign * (smallShape / x));
+                ratio = XMath.Special.ScaledGammaTailPrefixRatio(smallShape, v,
+                    frameUpper ? value : XMath.Special.LogRegularizedGammaP(smallShape, v), frameUpper);
+                dx = sign * DistributionMath.ScaledRatio([], [x], ratio.Mantissa, ratio.Exponent);
+            }
+            else if (!frameUpper)
+            {
+                ratio = (smallShape, 0);
+                dx = sign * (smallShape / x);
+            }
+            else
+            {
+                var (hi, lo) = XMath.Special.PreciseLogProductRatio(_numerator, x, _denominator);
+                ratio = XMath.Special.ScaledBetaTailPrefixRatioFromLog(smallShape, otherShape, smallUpper ? (-hi, -lo) : (hi, lo), value);
+                dx = sign * DistributionMath.ScaledRatio([], [x], ratio.Mantissa, ratio.Exponent);
             }
 
-            var (hi, lo) = XMath.Special.PreciseLogProductRatio(d._numerator, x, d._denominator);
-            ratio = XMath.Special.ScaledBetaTailPrefixRatioFromLog(smallShape, otherShape, smallUpper ? (-hi, -lo) : (hi, lo), value);
+            if (requiresShape)
+            {
+                shape = XMath.Special.LogRegularizedIncompleteBetaShapeDerivativesFromLog(smallShape, otherShape,
+                    LogSmallCoordinate(LogR(x), smallUpper), v, frameUpper);
+            }
         }
 
-        return (0, 0, sign * DistributionMath.ScaledRatio([], [x], ratio.Mantissa, ratio.Exponent));
+        if (!requiresShape)
+        {
+            return (0, 0, dx);
+        }
+
+        var (shapeA, shapeB) = smallUpper ? (shape.Second, shape.First) : (shape.First, shape.Second);
+        return (0.5 * shapeA + sign * DistributionMath.ScaledRatio([], [_numerator], ratio.Mantissa, ratio.Exponent),
+            0.5 * shapeB - sign * DistributionMath.ScaledRatio([], [_denominator], ratio.Mantissa, ratio.Exponent), dx);
     }
 
     private double CoordinateCorrection(double x, double coordinate, bool upper)
@@ -438,11 +470,11 @@ public readonly partial struct FDistribution
     }
 
     /// <summary>
-    /// Records the F distribution log interval probability <c>ln(F(u) - F(l))</c> and its derivatives with respect to the limits.
-    /// <para>F 分布の区間確率の対数 <c>ln(F(u) - F(l))</c> と端点に関する微分を記録します。</para>
+    /// Records the F distribution log interval probability <c>ln(F(u) - F(l))</c> and its derivatives.
+    /// <para>F 分布の区間確率の対数 <c>ln(F(u) - F(l))</c> とその微分を記録します。</para>
     /// </summary>
-    /// <param name="numeratorDegreesOfFreedom">The positive finite numerator degrees of freedom, supplied as a constant. / 定数として渡す正で有限の分子の自由度。</param>
-    /// <param name="denominatorDegreesOfFreedom">The positive finite denominator degrees of freedom, supplied as a constant. / 定数として渡す正で有限の分母の自由度。</param>
+    /// <param name="numeratorDegreesOfFreedom">The positive finite numerator degrees of freedom. / 正で有限の分子の自由度。</param>
+    /// <param name="denominatorDegreesOfFreedom">The positive finite denominator degrees of freedom. / 正で有限の分母の自由度。</param>
     /// <param name="lowerLimit">The lower limit <c>l</c>. / 区間の下限 <c>l</c>。</param>
     /// <param name="upperLimit">The upper limit <c>u</c>. / 区間の上限 <c>u</c>。</param>
     /// <returns>The log interval probability node. / 区間確率の対数を表すノード。</returns>
@@ -452,7 +484,6 @@ public readonly partial struct FDistribution
     /// </remarks>
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
-    /// <exception cref="NotSupportedException">A degrees-of-freedom node requires a gradient. / 自由度のノードが勾配を必要とする場合。</exception>
     public static ScalarNode LogIntervalProbability(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ScalarNode lowerLimit, ScalarNode upperLimit) =>
-        IntervalLogProbability.Record(numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, default, lowerLimit, upperLimit, EvaluateTailPoint, constants: LikelihoodGradients.First | LikelihoodGradients.Second);
+        IntervalLogProbability.Record(numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, default, lowerLimit, upperLimit, EvaluateTailPoint);
 }

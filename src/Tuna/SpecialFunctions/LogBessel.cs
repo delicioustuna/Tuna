@@ -169,8 +169,8 @@ public static partial class XMath
             if (x >= Math.Max(25, nu1 * nu1))
             {
                 // 両方の次数がハンケルの漸近展開の範囲（BesselIKCore と同じ条件）にある。e^x/√(2πx) は比で打ち消し合う
-                BesselAsymptoticSeries(nu1, x, alternating: false, out double numerator, out _);
-                BesselAsymptoticSeries(nu, x, alternating: false, out double denominator, out _);
+                BesselAsymptoticSeries(nu1, x, out double numerator, out _);
+                BesselAsymptoticSeries(nu, x, out double denominator, out _);
                 return numerator / denominator;
             }
 

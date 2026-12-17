@@ -10,7 +10,7 @@ namespace Tuna.Optimization.Proximal;
 /// <para>Its proximal operator is componentwise projection <c>max(v, 0)</c>.</para>
 /// <para>近接写像は成分ごとの射影 <c>max(v, 0)</c> です。</para>
 /// </remarks>
-public sealed class NonNegativeConstraint : IProximalOperator
+public sealed class NonNegativeConstraint : IProximalOperator, ISeparableSubdifferential
 {
     /// <inheritdoc/>
     public void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)
@@ -32,6 +32,17 @@ public sealed class NonNegativeConstraint : IProximalOperator
 
         return 0;
     }
+
+    double ISeparableSubdifferential.StationarityResidual(ReadOnlySpan<double> x, ReadOnlySpan<double> gradient)
+    {
+        double residual = 0;
+        for (int i = 0; i < x.Length; i++)
+        {
+            residual = Math.Max(residual, Subdifferentials.Interval(x[i], gradient[i], 0, double.PositiveInfinity));
+        }
+
+        return residual;
+    }
 }
 
 /// <summary>
@@ -42,7 +53,7 @@ public sealed class NonNegativeConstraint : IProximalOperator
 /// <para>Its proximal operator is componentwise clamping <c>min(max(v, l), u)</c>.</para>
 /// <para>近接写像は成分ごとの射影 <c>min(max(v, l), u)</c> です。</para>
 /// </remarks>
-public sealed class BoxConstraint : IProximalOperator
+public sealed class BoxConstraint : IProximalOperator, ISeparableSubdifferential
 {
     private readonly double[] lower;
     private readonly double[] upper;
@@ -99,6 +110,17 @@ public sealed class BoxConstraint : IProximalOperator
         }
 
         return 0;
+    }
+
+    double ISeparableSubdifferential.StationarityResidual(ReadOnlySpan<double> x, ReadOnlySpan<double> gradient)
+    {
+        double residual = 0;
+        for (int i = 0; i < x.Length; i++)
+        {
+            residual = Math.Max(residual, Subdifferentials.Interval(x[i], gradient[i], lower[i], upper[i]));
+        }
+
+        return residual;
     }
 }
 

@@ -98,7 +98,7 @@ public static partial class XMath
             -0.00036428486521990960, -0.00030206044899922451, -0.000058443572545668709,
         ];
 
-        // 大次数 (ν ≥ BesselLargeOrderMin、または ν ≥ DebyeMinOrder かつ x > ν) の J_ν(x), Y_ν(x) (0 < x < max(25, ν²)) を一様漸近展開で計算する。
+        // 大次数 (ν ≥ BesselLargeOrderMin、または ν ≥ DebyeMinOrder かつ x > ν) の J_ν(x), Y_ν(x) (0 < x < ν²/2) を一様漸近展開で計算する。
         // 非振動域は DLMF 10.19.3、振動域は DLMF 10.19.6、ν ≥ BesselAiryTypeMinOrder の転回点付近は DLMF 10.20.4–10.20.5 を用い、それ以外の転回点付近は false を返して漸化式に委ねる
         private static bool TryBesselJYLargeOrder(double nu, double x, out double j, out double y)
         {

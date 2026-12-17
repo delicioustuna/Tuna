@@ -38,10 +38,10 @@ internal static class IntervalLogProbability
         Combine(lower, upper, new RecordedTails(evaluate, first, second, third, gradients), gradients != LikelihoodGradients.None);
 
     internal static ScalarNode Record(ScalarNode first, ScalarNode second, ScalarNode third, ScalarNode lower, ScalarNode upper,
-        EvaluateTail<double> evaluate, LikelihoodGradients constants = LikelihoodGradients.None)
+        EvaluateTail<double> evaluate)
     {
         var gradients = ScalarDistributionLogProbability.RequiredGradients(first, second, third,
-            lower.RequiresGradient || upper.RequiresGradient, constants);
+            lower.RequiresGradient || upper.RequiresGradient);
         var interval = Evaluate(lower.Value, upper.Value, first.Value, second.Value, third.Value, gradients, evaluate);
         return gradients == LikelihoodGradients.None
             ? interval.Value
