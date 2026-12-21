@@ -463,8 +463,17 @@ public readonly partial struct FDistribution : IContinuousDistribution
         return FromCoordinate(!isV, t);
     }
 
-    private double QuantileFromLog(double first, double second, double logProbability, bool isV) =>
-        FromLogCoordinate(isV, BetaDistribution.LowerLogQuantileFromLog(first, second, logProbability));
+    private double QuantileFromLog(double first, double second, double logProbability, bool isV)
+    {
+        double logS = BetaDistribution.LowerLogQuantileFromLog(first, second, logProbability);
+        if (logS <= -XMath.Constants.Ln2)
+        {
+            return FromLogCoordinate(isV, logS);
+        }
+
+        // s > 1/2（もう一方の形状が非常に大きい場合）では 1 - s を ln s から作ると桁落ちするので、補座標の対数を直接求め直す
+        return FromLogCoordinate(!isV, BetaDistribution.UpperLogQuantileFromLog(second, first, logProbability, -DistributionMath.Expm1(logS)));
+    }
 
     /// <inheritdoc/>
     public double InverseCdf(double p) => p >= 0 && p <= 1 ? Quantile(A, B, p, false) : double.NaN;

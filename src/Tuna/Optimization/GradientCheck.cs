@@ -63,7 +63,22 @@ public static class GradientCheck
 
 internal sealed class DelegateObjective(Func<ReadOnlyVectorSpan<double>, VectorSpan<double>, double> function) : IDifferentiableObjectiveFunction
 {
+    private double[]? discarded;
+
     public double Evaluate(ReadOnlyVectorSpan<double> x, VectorSpan<double> gradient) => function(x, gradient);
 
-    public double Evaluate(ReadOnlyVectorSpan<double> x) => function(x, new double[x.Length]);
+    // 値だけの評価では書き込まれた勾配を捨てるので、0 に戻した同じ作業配列を使い回し、呼び出しごとに確保しない
+    public double Evaluate(ReadOnlyVectorSpan<double> x)
+    {
+        if (discarded is null || discarded.Length != x.Length)
+        {
+            discarded = new double[x.Length];
+        }
+        else
+        {
+            Array.Clear(discarded);
+        }
+
+        return function(x, discarded);
+    }
 }

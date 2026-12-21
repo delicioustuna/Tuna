@@ -169,6 +169,64 @@ public class GammaAndBetaDistributionDifferentiationTests
         }
     }
 
+    // b ≥ 1 では d ln Iₓ(a, b)/dx = xᵃ⁻¹(1 - x)ᵇ⁻¹/(B(a, b) Iₓ(a, b)) が a/x - (b - 1)/(1 - x) 以上 a/x 以下になり、
+    // 小さい方の裾では上下限がほぼ一致する。上側の裾 ln(1 - Iₓ(a, b)) = ln I₁₋ₓ(b, a) では a と b、x と 1 - x を入れ替えて符号を反転する。
+    // 勾配は対数から指数関数に戻して求めるので、許容幅を勾配の対数の大きさ |ln(a/x)| に比例させる
+    [Theory]
+    [InlineData(1e64, 1e15)]
+    [InlineData(1e15, 1e64)]
+    [InlineData(1e18, 1e9)]
+    [InlineData(1e9, 1e18)]
+    [InlineData(1e9, 1e9)]
+    [InlineData(1e10, 1e9)]
+    [InlineData(1e40, 1e12)]
+    [InlineData(1e300, 1e12)]
+    public void BetaTailVariateDerivativesStayWithinBoundsForHugeShapes(double alpha, double beta)
+    {
+        double center = alpha / (alpha + beta);
+        double width = Math.Sqrt(center * (beta / (alpha + beta)) / (alpha + beta));
+        double[] offsets = [-40, -12, -2, 2, 12, 40];
+        double[] points = [9.5367431640625e-07, 0.25, 1 - 0.7, 0.5, 0.7, 0.9375, 0.9990234375, .. offsets.Select(k => center + k * width)];
+        var tape = new Tape();
+        foreach (double x in points.Where(static x => x is > 0 and < 1))
+        {
+            foreach (bool upper in (bool[])[false, true])
+            {
+                tape.Reset();
+                var observation = tape.Leaf(x);
+                tape.Backward(upper ? BetaDistribution.LogSf(alpha, beta, observation) : BetaDistribution.LogCdf(alpha, beta, observation));
+                double slope = upper ? -tape.GetGradient(observation) : tape.GetGradient(observation);
+                var (first, second, z, w) = upper ? (beta, alpha, 1 - x, x) : (alpha, beta, x, 1 - x);
+                double upperBound = first / z, lowerBound = upperBound - (second - 1) / w;
+                double slack = 64 * 2.220446049250313e-16 * (1 + Math.Abs(Math.Log(upperBound))) * upperBound;
+                Assert.True(slope >= lowerBound - slack && slope <= upperBound + slack,
+                    $"x = {x:R}, upper = {upper}: {slope:R} is outside [{lowerBound:R}, {upperBound:R}]");
+            }
+        }
+    }
+
+    // 形状の和が double の範囲を超える前後で、裾の対数の x についての勾配が有限であることを確かめる。a = b は double.MaxValue / 2 と
+    // その次の値、および 1e308。a = 1.18e308、b = double.MaxValue は中心付近の隣接 3 点で、上側の裾では上に丸められた 1 - x を使う。
+    // 上限 a/x がオーバーフローするか上下限の差が大きいので、参照値（mpmath 1.4.1 の数値積分）と比べる。許容幅は上と同じく勾配の対数の大きさに比例させる
+    [Theory]
+    [InlineData(8.988465674311579e+307, 8.988465674311579e+307, 0.375, false, 9.587696719265685e+307)]
+    [InlineData(8.988465674311579e+307, 8.988465674311579e+307, 0.625, true, -9.587696719265685e+307)]
+    [InlineData(8.98846567431158e+307, 8.98846567431158e+307, 0.375, false, 9.587696719265685e+307)]
+    [InlineData(8.98846567431158e+307, 8.98846567431158e+307, 0.625, true, -9.587696719265685e+307)]
+    [InlineData(1e308, 1e308, 0.375, false, 1.0666666666666666e+308)]
+    [InlineData(1e308, 1e308, 0.625, true, -1.0666666666666666e+308)]
+    [InlineData(1.18e308, double.MaxValue, 0.39627992091756004, false, 5.7617441320758485e+292)]
+    [InlineData(1.18e308, double.MaxValue, 0.3962799209175601, true, -1.1473718932298512e+292)]
+    [InlineData(1.18e308, double.MaxValue, 0.39627992091756015, true, -8.05648791853555e+292)]
+    public void BetaTailVariateDerivativesStayFiniteWhenTheShapeSumOverflows(double alpha, double beta, double x, bool upper, double expected)
+    {
+        var tape = new Tape();
+        var observation = tape.Leaf(x);
+        tape.Backward(upper ? BetaDistribution.LogSf(alpha, beta, observation) : BetaDistribution.LogCdf(alpha, beta, observation));
+        Assert.InRange(Math.Abs(tape.GetGradient(observation) / expected - 1), 0,
+            64 * 2.220446049250313e-16 * (1 + Math.Log(Math.Abs(expected))));
+    }
+
     [Theory]
     [InlineData(1, 1e-20, -1)]
     [InlineData(1.0000000001, 1e-12, 99.0000082740371)]

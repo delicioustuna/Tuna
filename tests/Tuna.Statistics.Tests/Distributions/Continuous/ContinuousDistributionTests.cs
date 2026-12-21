@@ -755,6 +755,136 @@ public class ContinuousDistributionTests
     }
 
     /// <summary>
+    /// 尺度 2⁻⁶⁰⁰ では、標準化した密度が非正規化数または 0 になっても尺度で割った密度は正規化数で表せる。
+    /// 評価点は尺度の倍数なので標準化した値 z は丸めなしで決まる。期待値は mpmath 1.4.1 で 300 ビット（正規分布の前の 2 つは 350 ビット）で計算した値で、
+    /// 前の 2 つは標準化した密度が最小の正規化数になる z の前後（正規分布は隣り合う倍精度数、ほかは相対 ±1e-9）。
+    /// 指数部の丸めによる誤差は相対 |ln f|·ε 程度なので相対 1e-13 で比べる
+    /// </summary>
+    [Theory]
+    [InlineData("Normal", 37.61588706913767, 9.232978617786919e-128)]
+    [InlineData("Normal", 37.61588706913768, 9.232978617784451e-128)]
+    [InlineData("Normal", 38.5, 2.2511765888551568e-142)]
+    [InlineData("Normal", 40.0, 6.0718626873339349e-168)]
+    [InlineData("Laplace", 707.7032706440009, 9.2329851519971688e-128)]
+    [InlineData("Laplace", 707.7032720594075, 9.2329720835784192e-128)]
+    [InlineData("Laplace", 800.0, 7.6099513458741056e-168)]
+    [InlineData("Laplace", 1000.0, 1.0531385236190736e-254)]
+    [InlineData("Logistic", 708.3964178238676, 9.2329851583975076e-128)]
+    [InlineData("Logistic", 708.3964192406605, 9.2329720771791047e-128)]
+    [InlineData("Logistic", 800.0, 1.5219902691748211e-167)]
+    [InlineData("Logistic", 1000.0, 2.1062770472381472e-254)]
+    [InlineData("Exponential", 708.3964178238676, 9.2329851583975076e-128)]
+    [InlineData("Exponential", 708.3964192406605, 9.2329720771791047e-128)]
+    [InlineData("Exponential", 800.0, 1.5219902691748211e-167)]
+    [InlineData("Exponential", 1000.0, 2.1062770472381472e-254)]
+    public void SmallScaleDensitiesDoNotUnderflowBeforeScaling(string name, double z, double expected)
+    {
+        double scale = Math.ScaleB(1.0, -600);
+        IContinuousDistribution d = name switch
+        {
+            "Normal" => new NormalDistribution(0, scale),
+            "Laplace" => new LaplaceDistribution(0, scale),
+            "Logistic" => new LogisticDistribution(0, scale),
+            _ => new ExponentialDistribution(1 / scale),
+        };
+        double x = z * scale;
+        Assert.Equal(expected, d.Pdf(x), expected * 1e-13);
+        Assert.Equal(Math.Log(expected), d.LogPdf(x), Math.Abs(Math.Log(expected)) * 1e-15);
+        if (name != "Exponential")
+        {
+            Assert.Equal(expected, d.Pdf(-x), expected * 1e-13);
+        }
+
+        // 尺度で割っても最小の非正規化数の半分を下回る密度は 0 になる（z = 50 の正規分布で約 2.2e-363、z = 1200 のほかの分布で約 1.5e-341〜2.9e-341）
+        Assert.Equal(0.0, d.Pdf((name == "Normal" ? 50 : 1200) * scale));
+    }
+
+    /// <summary>
+    /// 途中の因子（Weibull の exp(-(x/λ)ᵏ)、対数正規分布と自由度 ∞ の t 分布の標準正規密度、ベータ分布の xᵃ(1 - x)ᵇ、指数分布の λx）が非正規化数になっても、
+    /// 尺度などで正規化数に戻した結果や対数の桁を失わない。いずれも CsCheck のプロパティテストで見つかった点で、
+    /// 参照値は mpmath 1.4.1（400 ビット）、許容誤差は条件数 κ から 64ε(1 + κ)
+    /// </summary>
+    public static TheoryData<string, double[], string, double, double, double> SubnormalIntermediateCases => new()
+    {
+        { "Weibull", [0.4402187821090191, 4.458160948400418E-80], "Pdf", 1.416960377207797E-73, 9.97577230109333e-242, 7.7e-11 },
+        { "Weibull", [1.4935935473778583, 2.237386095877235E-56], "Pdf", 1.854552037946817E-54, 1.4968781532053856e-262, 1e-10 },
+        { "Weibull", [0.029340454154042787, 1.7363720962003995], "Pdf", 7.6776606E-317, 1.9964376265787806e+305, 3.2e-13 },
+        { "LogNormal", [-681.1719551594797, 0.022620151221619793], "Pdf", 6.243316680318178E-297, 2.6456417841423075e-20, 1.6e-8 },
+        { "StudentT", [double.PositiveInfinity, 0, 3.0530328361586825E-65], "Pdf", -1.1616477344677489E-63, 5.581870108296081e-251, 4.1e-11 },
+        { "Beta", [7.579973692306124, 56875722.16091297], "Pdf", 1.137799086265743E-05, 7.311865775291471e-259, 1.9e-11 },
+        { "Beta", [7.579973692306124, 56875722.16091297], "Sf", 1.137799086265743E-05, 1.2987567620465062e-266, 1.9e-11 },
+        { "Exponential", [7.888609052210118e-31], "LogCdf", 1e-290, -737.0643950242678, 1.5e-14 },
+    };
+
+    [Theory]
+    [MemberData(nameof(SubnormalIntermediateCases))]
+    public void ProbabilitiesKeepTheirDigitsThroughSubnormalIntermediates(string name, double[] parameters, string function, double x, double expected, double tolerance)
+    {
+        IContinuousDistribution d = DistributionCatalog.Continuous(name, parameters);
+        double actual = function switch
+        {
+            "Pdf" => d.Pdf(x),
+            "Sf" => d.Sf(x),
+            _ => d.LogCdf(x),
+        };
+        DistributionAssert.Close(expected, actual, tolerance, $"{DistributionCatalog.Describe(name, parameters)}.{function}({x:R})");
+    }
+
+    /// <summary>
+    /// 自由度や形状が大きい分布の遠い裾の分位点。x = ν/(ν + t²) や 1 - x が 1 に近いと補数の桁落ちで相対 1e-9〜1e-8 の誤差が出ていた。
+    /// F 分布で一方の自由度が非常に大きいと、ベータ分布の座標 s が 1 に近づき、1 - s を ln s から作る桁落ちで相対 1e-12〜3e-4 の誤差が出ていた。
+    /// ガンマ分布の逆関数は初期値が解から遠い上側の裾で反復の上限に達していた（χ² 分布の例）。指数分布・Weibull 分布の下側の裾では、
+    /// e^logP や標準化した分位点 w^(1/k) が非正規化数になると、尺度を掛けて正規化数に戻しても桁を失っていた。
+    /// 参照値は mpmath 1.4.1（400 ビット）、許容誤差は条件数 κ から 64ε(1 + κ)
+    /// </summary>
+    public static TheoryData<string, double[], string, double, double, double> FarTailQuantileCases => new()
+    {
+        { "StudentT", [39072726299.812584, 0, 3.15978728897303E+40], "InverseLogCdf", -726.2858797726051, -1.2004936933646124e+42, 3.6e-14 },
+        { "StudentT", [39072726299.812584, 0, 3.15978728897303E+40], "InverseLogSf", -726.2858797726051, 1.2004936933646124e+42, 3.6e-14 },
+        { "StudentT", [2e12, 0, 1], "InverseLogSf", -720, 37.82716845046516, 3.6e-14 },
+        { "Beta", [0.5, 1e12], "InverseLogSf", -720, 7.161399999883514e-10, 4.3e-14 },
+        { "F", [451081423.4939665, 360.3323136088232], "InverseLogCdf", -711.5245056053717, 0.14613006389908662, 3.4e-14 },
+        { "F", [360.3323136088232, 451081423.4939665], "InverseLogSf", -711.5245056053717, 6.843218796445421, 3.4e-14 },
+        { "F", [0.75, 1e16], "InverseLogSf", -720, 1906.7422724086646, 4.3e-14 },
+        { "ChiSquared", [2.5332558249401305], "InverseSf", 1.180340114422719E-138, 638.462032909463, 1.5e-14 },
+        { "Exponential", [7.888609052210118e-31], "InverseLogCdf", -730, 1.1695741933791505e-287, 1.04e-11 },
+        { "Weibull", [0.25, 8.121393975621218E+39], "InverseLogCdf", -184.99229953910125, 3.508254098861839e-282, 1.05e-11 },
+        { "Weibull", [0.015625, 3.2446418374440333E+150], "InverseLogCdf", -11.342666690780044, 1.752459887945983e-165, 1.03e-11 },
+    };
+
+    [Theory]
+    [MemberData(nameof(FarTailQuantileCases))]
+    public void FarTailQuantilesKeepTheirDigits(string name, double[] parameters, string function, double probability, double expected, double tolerance)
+    {
+        IContinuousDistribution d = DistributionCatalog.Continuous(name, parameters);
+        double actual = function switch
+        {
+            "InverseLogCdf" => d.InverseLogCdf(probability),
+            "InverseLogSf" => d.InverseLogSf(probability),
+            _ => d.InverseSf(probability),
+        };
+        DistributionAssert.Close(expected, actual, tolerance, $"{DistributionCatalog.Describe(name, parameters)}.{function}({probability:R})");
+    }
+
+    /// <summary>
+    /// 一方の形状が非常に大きい分布の最頻値付近の密度。B(a, b) ≈ Γ(a) b⁻ᵃ を対数経由で求めると a ln b の丸め誤差が相対誤差として残り、
+    /// 条件数の小さい最頻値付近で 150ε〜370ε ずれていた。参照値は mpmath 1.4.1（200 ビット）、許容誤差は条件数 κ から 64ε(1 + κ)
+    /// </summary>
+    public static TheoryData<string, double[], double, double, double> HugeShapeDensityCases => new()
+    {
+        { "F", [16.794617009905032, 1531816021086223.2], 0.9251788111781298, 1.2069769030095063, 2.7e-14 },
+        { "Beta", [9.202075812260517, 6341073321741790], 1.311036859849174e-15, 873726747857251.5, 3.5e-14 },
+    };
+
+    [Theory]
+    [MemberData(nameof(HugeShapeDensityCases))]
+    public void DensitiesWithAHugeShapeKeepTheirDigits(string name, double[] parameters, double x, double expected, double tolerance)
+    {
+        IContinuousDistribution d = DistributionCatalog.Continuous(name, parameters);
+        DistributionAssert.Close(expected, d.Pdf(x), tolerance, $"{DistributionCatalog.Describe(name, parameters)}.Pdf({x:R})");
+    }
+
+    /// <summary>
     /// 位置 -1e308・尺度 1e308 では x - μ と μ + σz の途中だけが溢れる。標準化した値（z = 2）の分布と同じになる
     /// </summary>
     [Fact]

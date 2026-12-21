@@ -8,27 +8,21 @@ namespace Tuna.Tests;
 
 /// <summary>
 /// 要素数が int の上限に近い入力（8〜16 GiB）で、長さから求める個数が溢れないこと。メモリを多く使うので、
-/// 環境変数 <c>TUNA_LARGE_MEMORY_TESTS=1</c> のときだけ確かめる（ほかでは何もせずに通る）。
+/// 環境変数 <c>TUNA_LARGE_MEMORY_TESTS=1</c> のときだけ確かめる（ほかではスキップとして報告する）。
 /// <c>TUNA_LARGE_MEMORY_TESTS=1 dotnet test tests/Tuna.Tests/Tuna.Tests.csproj -c Release --filter Category=LargeMemory</c>
 /// </summary>
 [Trait("Category", "LargeMemory")]
 [Collection(nameof(ParallelismCollection))]
 public unsafe class LargeMemoryTests
 {
-    private static bool Enabled => Environment.GetEnvironmentVariable("TUNA_LARGE_MEMORY_TESTS") == "1";
 
     /// <summary>
     /// 約 21.5 億要素の float の縮約は、並列でも1スレッドと同じ値になる（並列の区間の数の計算が溢れ、2スレッド以上で配列の確保に失敗していた）。
     /// 0 で埋めた領域に少数の値を置く（Linux では、書かない領域は読んでも物理メモリを使わない）
     /// </summary>
-    [Fact]
+    [LargeMemoryFact]
     public void ReductionsOfLongestFloatVectorWorkInParallel()
     {
-        if (!Enabled)
-        {
-            return;
-        }
-
         int n = Array.MaxLength;
         float* p = (float*)NativeMemory.AllocZeroed((nuint)n, sizeof(float));
         int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
@@ -65,16 +59,11 @@ public unsafe class LargeMemoryTests
     /// 2³⁰ 個を超える ulong・double の Philox の一括生成は、1個ずつの繰り返しと値・状態が同じ
     /// （語の数が int を超えて OverflowException になっていた）。ブロックの境界と語3から始める
     /// </summary>
-    [Theory]
+    [LargeMemoryTheory]
     [InlineData(4)]
     [InlineData(3)]
     public void PhiloxBulkFillBeyondIntWordCountMatchesOneAtATime(int wordIndex)
     {
-        if (!Enabled)
-        {
-            return;
-        }
-
         int n = (1 << 30) + 3;
         var start = new Philox4x32State(1, 2, 7, wordIndex);
         ulong* p = (ulong*)NativeMemory.Alloc((nuint)n, sizeof(ulong));
@@ -116,14 +105,9 @@ public unsafe class LargeMemoryTests
     /// 長さが int の上限に近い uint の Philox の一括生成は、1個ずつの繰り返しと値・状態が同じで、領域の外に書かない
     /// （AVX2 で4ブロックずつ求める経路の終了条件 <c>g + 16 ≤ 長さ</c> が溢れ、範囲外に書いていた）
     /// </summary>
-    [Fact]
+    [LargeMemoryFact]
     public void PhiloxBulkFillOfLongestUInt32SpanMatchesOneAtATime()
     {
-        if (!Enabled)
-        {
-            return;
-        }
-
         int n = int.MaxValue - 15; // 16 語（4ブロック）の倍数で、最後の4ブロックを書いた後の g + 16 が溢れる
         var start = new Philox4x32State(1, 2, 7, 4);
         uint* p = (uint*)NativeMemory.Alloc((nuint)n + 16, sizeof(uint));
@@ -157,17 +141,12 @@ public unsafe class LargeMemoryTests
     /// （4 KB ずつの区切りの位置 <c>i += 1024</c> が最後の区切りの後に負へ折り返し、長さ 2,147,482,625 以上で ArgumentOutOfRangeException になっていた）。
     /// x と y に同じ領域を渡す（自身との交換は値を変えない）
     /// </summary>
-    [Theory]
+    [LargeMemoryTheory]
     [InlineData(2147482624)]
     [InlineData(2147482625)]
     [InlineData(int.MaxValue)]
     public void SwapOfLongFloatVectorReachesTheEnd(int length)
     {
-        if (!Enabled)
-        {
-            return;
-        }
-
         float* p = (float*)AllocateRepeated((nuint)length * sizeof(float), out nuint mapped);
         int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
         try
@@ -186,17 +165,12 @@ public unsafe class LargeMemoryTests
     }
 
     /// <summary><see cref="SwapOfLongFloatVectorReachesTheEnd"/> の double 版（区切りは 512 要素で、長さ 2,147,483,137 以上で折り返していた）</summary>
-    [Theory]
+    [LargeMemoryTheory]
     [InlineData(2147483136)]
     [InlineData(2147483137)]
     [InlineData(int.MaxValue)]
     public void SwapOfLongDoubleVectorReachesTheEnd(int length)
     {
-        if (!Enabled)
-        {
-            return;
-        }
-
         double* p = (double*)AllocateRepeated((nuint)length * sizeof(double), out nuint mapped);
         int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
         try
@@ -216,7 +190,7 @@ public unsafe class LargeMemoryTests
 
     // 長さが int の上限に近い 0 ベクトルの LogSumExp が ln n になることを検証する（末尾の 1024 要素区切りで走査位置が int 上限を超えないこと）。
     // float は約 8 GiB、double は約 16 GiB の仮想領域を使用する。
-    [Theory]
+    [LargeMemoryTheory]
     [InlineData(2147482624, 1)]
     [InlineData(2147482625, 1)]
     [InlineData(int.MaxValue, 1)]
@@ -226,7 +200,7 @@ public unsafe class LargeMemoryTests
     public void LogSumExpOfLongZeroFloatVectorIsLogOfLength(int length, int threads) => CheckLogSumExpOfZeros<float>(length, threads);
 
     /// <summary><see cref="LogSumExpOfLongZeroFloatVectorIsLogOfLength"/> の double 版</summary>
-    [Theory]
+    [LargeMemoryTheory]
     [InlineData(2147482624, 1)]
     [InlineData(2147482625, 1)]
     [InlineData(int.MaxValue, 1)]
@@ -237,11 +211,6 @@ public unsafe class LargeMemoryTests
 
     private static void CheckLogSumExpOfZeros<T>(int length, int threads) where T : unmanaged, IFloatingPointIeee754<T>
     {
-        if (!Enabled)
-        {
-            return;
-        }
-
         T* p = (T*)AllocateRepeated((nuint)length * (nuint)sizeof(T), out nuint mapped);
         int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
         try
@@ -351,4 +320,23 @@ public unsafe class LargeMemoryTests
 
     [DllImport("libc", EntryPoint = "close", SetLastError = true)]
     private static extern int Close(int fd);
+}
+
+/// <summary>環境変数 <c>TUNA_LARGE_MEMORY_TESTS=1</c> がないときはスキップとして報告する <see cref="FactAttribute"/></summary>
+public sealed class LargeMemoryFactAttribute : FactAttribute
+{
+    public LargeMemoryFactAttribute() => Skip = LargeMemory.SkipReason;
+}
+
+/// <summary>環境変数 <c>TUNA_LARGE_MEMORY_TESTS=1</c> がないときはスキップとして報告する <see cref="TheoryAttribute"/>（データの行ごとではなく、メソッド単位でスキップになる）</summary>
+public sealed class LargeMemoryTheoryAttribute : TheoryAttribute
+{
+    public LargeMemoryTheoryAttribute() => Skip = LargeMemory.SkipReason;
+}
+
+internal static class LargeMemory
+{
+    public static string? SkipReason => Environment.GetEnvironmentVariable("TUNA_LARGE_MEMORY_TESTS") == "1"
+        ? null
+        : "Set TUNA_LARGE_MEMORY_TESTS=1 to run tests that map 8-16 GiB of virtual memory.";
 }

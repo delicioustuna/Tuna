@@ -316,7 +316,30 @@ public readonly partial struct BetaDistribution : IContinuousDistribution
         }
 
         // In extreme upper tails, solve for ln(1 - x) via symmetry Beta(β, α).
-        return -DistributionMath.Expm1(LowerLogQuantileFromLog(_beta, _alpha, logQ));
+        double logY = LowerLogQuantileFromLog(_beta, _alpha, logQ);
+        if (logY <= -XMath.Constants.Ln2)
+        {
+            return -DistributionMath.Expm1(logY);
+        }
+
+        // For 1 - x > 1/2, recovering x from 1 - x cancels digits, so solve again for ln x.
+        return Math.Exp(UpperLogQuantileFromLog(_alpha, _beta, logQ, -DistributionMath.Expm1(logY)));
+    }
+
+    // Solves ln(1 - I_x(a, b)) = logQ for s = ln x, giving an upper quantile x < 1/2 without going through 1 - x.
+    // estimate approximates x; a nonpositive estimate starts the search from the smallest normal number.
+    internal static double UpperLogQuantileFromLog(double a, double b, double logQ, double estimate)
+    {
+        double guess = Math.Log(Math.Max(estimate, NumericConstants.MinNormal));
+        return DistributionMath.SolveIncreasing(
+            (double s, out double derivative) =>
+            {
+                double x = Math.Exp(s);
+                double value = XMath.Special.LogRegularizedIncompleteBetaComplement(a, b, x);
+                derivative = Math.Exp(XMath.Special.LogBetaPrefix(a, b, x, 1 - x) - DistributionMath.Log1p(-x) - value);
+                return -value;
+            },
+            -logQ, guess, NumericConstants.SqrtMachineEpsilon, upper: -XMath.Constants.Ln2);
     }
 
     // Solves ln I_x(a, b) = logP for t = ln x in the deep lower tail.

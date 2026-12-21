@@ -340,6 +340,118 @@ public sealed class BatchCholeskyDecomposition
     }
 
     /// <summary>
+    /// Computes the inverse quadratic form <c>x[k]ᵀA[k]⁻¹x[k]</c> for each matrix in the batch with a single vector per matrix.
+    /// <para>バッチ内の各行列について、行列ごとに 1 本のベクトルの二次形式 <c>x[k]ᵀA[k]⁻¹x[k]</c> を計算します。</para>
+    /// </summary>
+    /// <param name="x">The <c>n × BatchCount</c> matrix whose <c>k</c>-th column is the vector for matrix <c>k</c>. / 第 <c>k</c> 列が第 <c>k</c> 行列に対するベクトルとなる <c>n × BatchCount</c> 行列。</param>
+    /// <returns>A newly allocated vector of length <see cref="BatchCount"/>. / 長さ <see cref="BatchCount"/> の新しいベクトル。</returns>
+    /// <remarks>
+    /// <para>Each entry matches <see cref="CholeskyDecomposition.InverseQuadraticForm(ReadOnlyVectorSpan{double})"/>. Entries for matrices that were not positive definite are <see cref="double.NaN"/>.</para>
+    /// <para>各要素は <see cref="CholeskyDecomposition.InverseQuadraticForm(ReadOnlyVectorSpan{double})"/> と同じ値になります。正定値でなかった行列に対応する要素は <see cref="double.NaN"/> になります。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentException">The dimensions of <paramref name="x"/> do not match <c>Order × BatchCount</c>. / <paramref name="x"/> の形状が <c>Order × BatchCount</c> と一致しない場合。</exception>
+    public Vector<double> InverseQuadraticForm(ReadOnlyMatrixSpan<double> x)
+    {
+        RequireQuadraticFormVectors(x);
+        var result = Vector<double>.Uninitialized(BatchCount);
+        InverseQuadraticForm(x, result);
+        return result;
+    }
+
+    /// <summary>
+    /// Computes the inverse quadratic form <c>x[k]ᵀA[k]⁻¹x[k]</c> for each matrix in the batch and writes the results to <paramref name="destination"/>.
+    /// <para>バッチ内の各行列について二次形式 <c>x[k]ᵀA[k]⁻¹x[k]</c> を計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// </summary>
+    /// <param name="x">The <c>n × BatchCount</c> matrix of vectors. / <c>n × BatchCount</c> のベクトルの行列。</param>
+    /// <param name="destination">The destination vector of length <see cref="BatchCount"/>, which must not overlap <paramref name="x"/> or <see cref="L"/>. / 長さ <see cref="BatchCount"/> の出力先ベクトル（<paramref name="x"/>・<see cref="L"/> と重なってはなりません）。</param>
+    /// <returns><paramref name="destination"/>. / <paramref name="destination"/>。</returns>
+    /// <exception cref="ArgumentException">The shapes do not match, or <paramref name="destination"/> overlaps <paramref name="x"/> or <see cref="L"/>. / 形状が一致しない、または <paramref name="destination"/> が <paramref name="x"/> か <see cref="L"/> と重なる場合。</exception>
+    public VectorSpan<double> InverseQuadraticForm(ReadOnlyMatrixSpan<double> x, VectorSpan<double> destination)
+    {
+        RequireQuadraticFormVectors(x);
+        if (destination.Length != BatchCount)
+        {
+            throw new ArgumentException("The length must equal the number of matrices.", nameof(destination));
+        }
+
+        InverseQuadraticForm(x.Unsqueeze(1), destination.AsMatrix().T);
+        return destination;
+    }
+
+    /// <summary>
+    /// Computes the inverse quadratic forms <c>x[k]ⱼᵀA[k]⁻¹x[k]ⱼ</c> for each column <c>j</c> of each slice <c>k</c>.
+    /// <para>各スライス <c>k</c> の各列 <c>j</c> について二次形式 <c>x[k]ⱼᵀA[k]⁻¹x[k]ⱼ</c> を計算します。</para>
+    /// </summary>
+    /// <param name="x">The tensor with shape <c>Order × m × BatchCount</c> whose slice <c>k</c> holds the vectors for matrix <c>k</c> as columns. / 第 <c>k</c> スライスの各列が第 <c>k</c> 行列に対するベクトルとなる、形状 <c>Order × m × BatchCount</c> のテンソル。</param>
+    /// <returns>A newly allocated <c>m × BatchCount</c> matrix whose column <c>k</c> holds the values for matrix <c>k</c>. / 第 <c>k</c> 列に第 <c>k</c> 行列の値を格納した <c>m × BatchCount</c> の新しい行列。</returns>
+    /// <remarks>
+    /// <para>Each column matches <see cref="CholeskyDecomposition.InverseQuadraticForm(ReadOnlyMatrixSpan{double})"/> for the corresponding slice. Columns for matrices that were not positive definite are <see cref="double.NaN"/>.</para>
+    /// <para>各列は対応するスライスに対する <see cref="CholeskyDecomposition.InverseQuadraticForm(ReadOnlyMatrixSpan{double})"/> と同じ値になります。正定値でなかった行列に対応する列は <see cref="double.NaN"/> になります。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentException">The dimensions of <paramref name="x"/> do not match <see cref="Order"/> and <see cref="BatchCount"/>. / <paramref name="x"/> の形状が <see cref="Order"/> および <see cref="BatchCount"/> と一致しない場合。</exception>
+    public Matrix<double> InverseQuadraticForm(ReadOnlyTensorSpan<double> x)
+    {
+        RequireQuadraticFormVectors(x);
+        var result = Matrix<double>.Uninitialized(x.Columns, BatchCount);
+        InverseQuadraticForm(x, result);
+        return result;
+    }
+
+    /// <summary>
+    /// Computes the inverse quadratic forms <c>x[k]ⱼᵀA[k]⁻¹x[k]ⱼ</c> for each column <c>j</c> of each slice <c>k</c> and writes the results to <paramref name="destination"/>.
+    /// <para>各スライス <c>k</c> の各列 <c>j</c> について二次形式 <c>x[k]ⱼᵀA[k]⁻¹x[k]ⱼ</c> を計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// </summary>
+    /// <param name="x">The tensor with shape <c>Order × m × BatchCount</c>. / 形状 <c>Order × m × BatchCount</c> のテンソル。</param>
+    /// <param name="destination">The <c>m × BatchCount</c> destination matrix, which must not overlap <paramref name="x"/> or <see cref="L"/>. / <c>m × BatchCount</c> の出力先行列（<paramref name="x"/>・<see cref="L"/> と重なってはなりません）。</param>
+    /// <returns><paramref name="destination"/>. / <paramref name="destination"/>。</returns>
+    /// <exception cref="ArgumentException">The shapes do not match, or <paramref name="destination"/> overlaps <paramref name="x"/> or <see cref="L"/>. / 形状が一致しない、または <paramref name="destination"/> が <paramref name="x"/> か <see cref="L"/> と重なる場合。</exception>
+    public unsafe MatrixSpan<double> InverseQuadraticForm(ReadOnlyTensorSpan<double> x, MatrixSpan<double> destination)
+    {
+        RequireQuadraticFormVectors(x);
+        int n = Order;
+        if (destination.Rows != x.Columns || destination.Columns != BatchCount)
+        {
+            throw new ArgumentException("Destination shape must agree.", nameof(destination));
+        }
+
+        var output = destination.Unsqueeze(2);
+        StridedKernels.RequireDisjoint(L.AsTensorSpan().AsReadOnly(), output);
+        StridedKernels.RequireDisjoint(x, output);
+        if (destination.IsEmpty)
+        {
+            return destination;
+        }
+
+        if (n == 0)
+        {
+            destination.Fill(0);
+            return destination;
+        }
+
+        var factor = L.Data;
+        var target = destination.AsReadOnly();
+        var (columns, rs, cs, ms) = (x.Columns, x.RowStride, x.ColumnStride, x.MatrixStride);
+        var (ts, tm) = (target.RowStride, target.ColumnStride);
+        fixed (double* px = &Unsafe.AsRef(in x.Reference))
+        fixed (double* pd = &Unsafe.AsRef(in target.Reference))
+        {
+            nint source = (nint)px;
+            nint values = (nint)pd;
+            StridedKernels.ForEachMatrix(BatchCount, 0.5 * n * n * columns, (start, end) =>
+            {
+                for (int k = start; k < end; k++)
+                {
+                    var slice = new ReadOnlyMatrixSpan<double>(in Unsafe.AsRef<double>((double*)source + (nint)k * ms), n, columns, rs, cs);
+                    var result = new VectorSpan<double>(ref Unsafe.AsRef<double>((double*)values + (nint)k * tm), columns, ts);
+                    StridedKernels.CholeskyInverseQuadraticForms(n, factor.AsSpan(k * n * n, n * n), slice, result);
+                }
+            });
+        }
+
+        return destination;
+    }
+
+    /// <summary>
     /// Computes the inverse <c>A[k]⁻¹</c> for each matrix in the batch.
     /// <para>バッチ内の各行列の逆行列 <c>A[k]⁻¹</c> を計算します。</para>
     /// </summary>
@@ -403,6 +515,22 @@ public sealed class BatchCholeskyDecomposition
         }
 
         return destination;
+    }
+
+    private void RequireQuadraticFormVectors(ReadOnlyMatrixSpan<double> x)
+    {
+        if (x.Rows != Order || x.Columns != BatchCount)
+        {
+            throw new ArgumentException("The vectors must have as many rows as the order and as many columns as the number of matrices.", nameof(x));
+        }
+    }
+
+    private void RequireQuadraticFormVectors(ReadOnlyTensorSpan<double> x)
+    {
+        if (x.Rows != Order || x.MatrixCount != BatchCount)
+        {
+            throw new ArgumentException("The vectors must have as many rows as the order and as many matrices as the batch.", nameof(x));
+        }
     }
 
     private static BatchCholeskyDecomposition Factor(ReadOnlyTensorSpan<double> a, Tensor<double> destination)

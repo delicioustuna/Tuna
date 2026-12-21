@@ -452,8 +452,8 @@ public readonly ref struct MatrixSpan<TElement> where TElement : unmanaged, INum
     /// </summary>
     /// <param name="data">The backing span starting at the first element and covering through the last element. / 先頭要素から最終要素までを含む格納領域。</param>
     /// <param name="lengths">A length-2 span specifying <c>[rows, columns]</c>. / <c>[行数, 列数]</c> を指定する長さ 2 の形状。</param>
-    /// <param name="strides">A length-2 span specifying non-negative element strides (ignored for axes of length 0 or 1). / 非負の要素ストライドを指定する長さ 2 のスパン（長さが 0 または 1 の軸では無視されます）。</param>
-    /// <exception cref="ArgumentException"><paramref name="lengths"/> or <paramref name="strides"/> does not have length 2, <paramref name="data"/> is too short, or distinct indices alias the same element. / <paramref name="lengths"/> または <paramref name="strides"/> の長さが 2 でない、<paramref name="data"/> の長さが不足している、または異なる添字が同じ要素を参照する場合。</exception>
+    /// <param name="strides">A length-2 span of non-negative element strides forming a non-aliasing nested layout (when sorted by stride, each axis's span is strictly smaller than the next axis's stride; ignored for axes of length 0 or 1). / 添字の重複が生じない入れ子配置をなす非負の要素ストライドを指定する長さ 2 のスパン（ストライド昇順に並べたとき、各軸の広がりが次の軸のストライド未満であること。長さが 0 または 1 の軸では無視されます）。</param>
+    /// <exception cref="ArgumentException"><paramref name="lengths"/> or <paramref name="strides"/> does not have length 2, <paramref name="data"/> is too short, or the strides do not form a non-aliasing nested layout (even if no two indices refer to the same element). / <paramref name="lengths"/> または <paramref name="strides"/> の長さが 2 でない、<paramref name="data"/> の長さが不足している、またはストライドが入れ子配置でない場合（異なる添字が同じ要素を参照しない配置でも該当します）。</exception>
     /// <exception cref="ArgumentOutOfRangeException">A length or stride is negative or exceeds <see cref="int.MaxValue"/>. / 長さまたはストライドが負、または <see cref="int.MaxValue"/> を超える場合。</exception>
     /// <exception cref="OverflowException">The spanned extent exceeds <see cref="int.MaxValue"/>. / 参照範囲の要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
     public MatrixSpan(Span<TElement> data, ReadOnlySpan<nint> lengths, ReadOnlySpan<nint> strides)
@@ -474,13 +474,13 @@ public readonly ref struct MatrixSpan<TElement> where TElement : unmanaged, INum
     /// </summary>
     /// <param name="reference">A reference to the first element. / 先頭要素への参照。</param>
     /// <param name="lengths">A length-2 span specifying <c>[rows, columns]</c>. / <c>[行数, 列数]</c> を指定する長さ 2 の形状。</param>
-    /// <param name="strides">A length-2 span specifying non-negative element strides. / 非負の要素ストライドを指定する長さ 2 のスパン。</param>
+    /// <param name="strides">A length-2 span of non-negative element strides forming a non-aliasing nested layout. / 入れ子配置をなす非負の要素ストライドを指定する長さ 2 のスパン。</param>
     /// <returns>A writable matrix view referencing the specified memory layout. / 指定したレイアウトを参照する書き込み可能な行列ビュー。</returns>
     /// <remarks>
     /// <para>Compatible with <c>System.Numerics.Tensors</c> via <c>Create(ref t.GetPinnableReference(), t.Lengths, t.Strides)</c>. Bounds of the backing memory are not checked, matching <see cref="MemoryMarshal.CreateSpan"/>.</para>
     /// <para><c>System.Numerics.Tensors</c> からは <c>Create(ref t.GetPinnableReference(), t.Lengths, t.Strides)</c> で変換できます。<see cref="MemoryMarshal.CreateSpan"/> と同様に、メモリ範囲の境界検査は行いません。</para>
     /// </remarks>
-    /// <exception cref="ArgumentException"><paramref name="lengths"/> or <paramref name="strides"/> does not have length 2, or distinct indices alias the same element. / <paramref name="lengths"/> または <paramref name="strides"/> の長さが 2 でない、または異なる添字が同じ要素を参照する場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="lengths"/> or <paramref name="strides"/> does not have length 2, or the strides do not form a non-aliasing nested layout (even if no two indices refer to the same element). / <paramref name="lengths"/> または <paramref name="strides"/> の長さが 2 でない、またはストライドが入れ子配置でない場合（異なる添字が同じ要素を参照しない配置でも該当します）。</exception>
     /// <exception cref="ArgumentOutOfRangeException">A length or stride is negative or exceeds <see cref="int.MaxValue"/>. / 長さまたはストライドが負、または <see cref="int.MaxValue"/> を超える場合。</exception>
     /// <exception cref="OverflowException">The spanned extent exceeds <see cref="int.MaxValue"/>. / 参照範囲の要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
     public static MatrixSpan<TElement> Create(ref TElement reference, ReadOnlySpan<nint> lengths, ReadOnlySpan<nint> strides)

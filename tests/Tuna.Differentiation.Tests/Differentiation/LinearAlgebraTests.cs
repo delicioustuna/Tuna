@@ -90,6 +90,26 @@ public class LinearAlgebraTests
         }
     }
 
+    /// <summary>各成分の 2 乗がアンダーフローする大きさでも、二次形式の値は CholeskyDecomposition とビット単位で一致する</summary>
+    [Fact]
+    public void CholeskyInverseQuadraticFormOfTinyVectorsMatchesCholeskyDecomposition()
+    {
+        const int n = 4;
+        var identity = new Matrix<double>(n, n);
+        var b = new Vector<double>(n);
+        double[] digits = [3, 5, 1, 1];
+        for (int i = 0; i < n; i++)
+        {
+            identity[i, i] = 1;
+            b[i] = Math.ScaleB(digits[i], -538);
+        }
+
+        var tape = new Tape();
+        var value = CholeskyDecompositionNode.Compute(tape.Leaf(identity)).InverseQuadraticForm(tape.Leaf(b));
+        DifferentiationAssert.EqualBits(Math.ScaleB(9.0, -1074), value.Value);
+        DifferentiationAssert.EqualBits(CholeskyDecomposition.Compute(identity).InverseQuadraticForm(b), value.Value);
+    }
+
     [Theory]
     [MemberData(nameof(Orders))]
     public void CholeskyValuesMatchCholeskyDecompositionBitForBit(int n)
@@ -121,6 +141,7 @@ public class LinearAlgebraTests
                 AssertBits(expected.Solve(b).AsSpan(), cholesky.Solve(tape.Leaf(b)).Value.ToVector().AsSpan());
                 AssertBits(expected.Solve(bs).AsSpan(), cholesky.Solve(tape.Constant(bs)).Value.ToMatrix().AsSpan());
                 DifferentiationAssert.EqualBits(XMath.SumOfSquares(z), cholesky.InverseQuadraticForm(tape.Leaf(b)).Value);
+                DifferentiationAssert.EqualBits(expected.InverseQuadraticForm(b), cholesky.InverseQuadraticForm(tape.Constant(b)).Value);
                 Assert.True(CholeskyDecompositionNode.TryCompute(a, out var again));
                 AssertBits(expected.L.AsSpan(), again.L.Value.ToMatrix().AsSpan());
             }

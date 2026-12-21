@@ -380,6 +380,17 @@ public class DiscreteDistributionTests
     }
 
     [Theory]
+    [InlineData(1e10, 9.09090909090909e-07, 999999999L, false, -135757211229.5665, 3.0e-14)]
+    [InlineData(0.03125, 6.355999999999999e-17, 1089148392563673L, true, -2.7182818284588475, 2.2e-14)]
+    public void NegativeBinomialTailsKeepTheirDigitsForExtremeShapes(double r, double p, long k, bool upper, double expected, double tolerance)
+    {
+        // r ≳ 1e10 の深い下側の裾（ln Iₚ(r, k + 1) の形状がともに非常に大きい）と、r < 1 で k が非常に大きい上側の裾。
+        // 期待値は mpmath 1.4.1 で ln Iₚ(r, k + 1) とその補数を求めた値、許容誤差は r と p についての相対条件数 κ から 64ε(1 + κ)
+        var d = new NegativeBinomialDistribution(r, p);
+        DistributionAssert.Close(expected, upper ? d.LogSf(k) : d.LogCdf(k), tolerance, $"r = {r}, p = {p}, k = {k}");
+    }
+
+    [Theory]
     [InlineData(2.5, 1e-310, 715.5313267376592)]
     [InlineData(0.5, 5e-324, 744.5306818512953)]
     [InlineData(1e-320, 1e-310, 7.8099951e-315)]
@@ -388,15 +399,14 @@ public class DiscreteDistributionTests
     [InlineData(0.5, 0.9999999999999999, 2.1332906413727453e-15)]
     [InlineData(1.0, 1e-310, 714.8013788281542)]
     [InlineData(1e6, 1e-160, 376.7403083579007)]
-    public void NegativeBinomialEntropyForExtremeParameters(double r, double p, double expected)
+    public async Task NegativeBinomialEntropyForExtremeParameters(double r, double p, double expected)
     {
         // q/p が溢れる p、積分の端の t が 0・+∞ になる p・r、確率の和の項がアンダーフローする r、分散が溢れる正規分布に近い場合（r = 10⁶）。
         // 期待値は入力の double の値から、積分表示を mpmath の数値積分で求めた値（中程度のパラメータで直接の和と 10⁻³⁸ まで一致）。
-        // 結果が非正規化数のときは、その間隔の数個分まで許す
+        // 結果が非正規化数のときは、その間隔の数個分まで許す。計算が終わらない退行は 30 秒で TimeoutException にする
         var d = new NegativeBinomialDistribution(r, p);
-        var task = Task.Run(() => d.Entropy);
-        Assert.True(task.Wait(TimeSpan.FromSeconds(30)), "Entropy did not finish");
-        DistributionAssert.Close(expected, task.Result, Math.Max(1e-14, 4 * double.Epsilon / expected), $"r = {r}, p = {p}");
+        double entropy = await Task.Run(() => d.Entropy).WaitAsync(TimeSpan.FromSeconds(30));
+        DistributionAssert.Close(expected, entropy, Math.Max(1e-14, 4 * double.Epsilon / expected), $"r = {r}, p = {p}");
     }
 
     [Fact]

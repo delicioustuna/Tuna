@@ -16,6 +16,9 @@ public static partial class XMath
         // これ未満の q では Q(a, x) = q を ln Q・ln x 空間で解く（線形反復でのアンダーフローを回避）
         private const double InverseGammaLogTailQ = 1e-200;
 
+        // 逆関数の初期値を対数空間で寄せるときに止める ln x の更新量（以降は線形の反復で仕上げる）
+        private const double InverseGammaCoarseStep = 1e-3;
+
         // 上側不完全ガンマ関数で Γ(a, x) を Γ(0, x) = E₁(x) とみなす |a| の上限（2⁻⁷⁰）
         private const double TinyGammaShape = 8.470329472543003e-22;
 
@@ -578,12 +581,29 @@ public static partial class XMath
             // a ≤ 1 では解が x > 100 にある場合に限る（d ln Q/d ln x ≈ -x が小さいと、ln Q の絶対誤差が x の相対誤差に拡大する）
             if (useQ && q < InverseGammaLogTailQ && (a > 1 || LogRegularizedGammaQ(a, 100) > Math.Log(q)))
             {
-                return InverseGammaUpperTailFromLog(a, Math.Log(q), x > 0 && double.IsFinite(x) ? x : -Math.Log(q));
+                return InverseGammaTailFromLog(a, Math.Log(q), x > 0 && double.IsFinite(x) ? x : -Math.Log(q), upperTail: true, 4 * MachineEpsilon);
             }
 
             if (x == 0)
             {
                 return 0;
+            }
+
+            // 非正規化数の p では P(a, x) の差が p の桁数しか分解できないので、ln P・ln x 空間で解き切る
+            if (!useQ && p < MinNormal && double.IsFinite(x))
+            {
+                return InverseGammaTailFromLog(a, Math.Log(p), x, upperTail: false, 4 * MachineEpsilon);
+            }
+
+            // 初期値の裾確率が目標と桁で離れていると、下の反復はハレー法の補正で 1 回あたりの移動が小さく、上限回数内に届かない。
+            // 対数空間のニュートン法で近くまで寄せてから、線形の反復で仕上げる
+            if (double.IsFinite(x))
+            {
+                double logTail = useQ ? Math.Log(q) : Math.Log(p);
+                if (!(Math.Abs((useQ ? LogRegularizedGammaQ(a, x) : LogRegularizedGammaP(a, x)) - logTail) <= 1))
+                {
+                    x = InverseGammaTailFromLog(a, logTail, x, useQ, InverseGammaCoarseStep);
+                }
             }
 
             double lower = 0;
@@ -636,21 +656,23 @@ public static partial class XMath
             return x;
         }
 
-        // 上側の裾（Q がアンダーフローしうる領域）で ln Q(a, x) = logQ を t = ln x のニュートン法で解く
-        private static double InverseGammaUpperTailFromLog(double a, double logQ, double x)
+        // 裾確率の対数 ln T(a, x) = logTail（upperTail なら T = Q、そうでなければ T = P）を t = ln x のニュートン法で解く。
+        // ln x の更新量が tolerance 以下になったら止める
+        private static double InverseGammaTailFromLog(double a, double logTail, double x, bool upperTail, double tolerance)
         {
             double lower = 0;
             double upper = double.PositiveInfinity;
             for (int iteration = 0; iteration < 200; iteration++)
             {
-                double logQx = LogRegularizedGammaQ(a, x);
-                double error = logQx - logQ;
+                double logTx = upperTail ? LogRegularizedGammaQ(a, x) : LogRegularizedGammaP(a, x);
+                double error = logTx - logTail;
                 if (error == 0)
                 {
                     return x;
                 }
 
-                if (error > 0)
+                // Q は x について減少し、P は増加する
+                if ((error > 0) == upperTail)
                 {
                     lower = x;
                 }
@@ -659,10 +681,10 @@ public static partial class XMath
                     upper = x;
                 }
 
-                double slope = -Math.Exp(LogGammaPrefix(a, x) - logQx);
-                double step = -error / slope;
+                double slope = Math.Exp(LogGammaPrefix(a, x) - logTx);
+                double step = upperTail ? error / slope : -error / slope;
                 double next = x * Math.Exp(step);
-                if (Math.Abs(step) <= 4 * MachineEpsilon)
+                if (Math.Abs(step) <= tolerance)
                 {
                     return next;
                 }

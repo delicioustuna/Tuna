@@ -104,27 +104,42 @@ public static partial class XMath
 
             double u = d / x;
             double log1pU = Log1p(u);
+            return sum + (x * Log1pmx(u) - 0.5 * log1pU + d * Math.Log(x + d) + StirlingCorrectionShift(x, d, u, log1pU));
+        }
 
-            // 補正項の差 δ(x+d) - δ(x) は値全体の約 1/(12x² ln x) 倍以下なので、u ≥ 1e-3 なら 2 つの δ の差でも相対誤差は ε 程度。
-            // それより小さい u では差を項ごとに (1+u)^(1-2k) - 1 から求める
-            double correction;
+        // スターリング補正項の差 δ(x + d) - δ(x)（x ≥ 10、u = d/x、log1pU = ln(1 + u)）。
+        // 差は値全体の約 1/(12x² ln x) 倍以下なので、u ≥ 1e-3 なら 2 つの δ の差でも相対誤差は ε 程度。
+        // それより小さい u では差を項ごとに (1+u)^(1-2k) - 1 から求める
+        private static double StirlingCorrectionShift(double x, double d, double u, double log1pU)
+        {
             if (u >= 1e-3)
             {
-                correction = StirlingCorrection(x + d) - StirlingCorrection(x);
-            }
-            else
-            {
-                correction = 0;
-                double power = 1 / x;
-                double inverseSquare = power * power;
-                for (int k = 1; k <= StirlingSeriesCoefficients.Length; k++)
-                {
-                    correction += StirlingSeriesCoefficients[k - 1] * power * Expm1((1 - 2 * k) * log1pU);
-                    power *= inverseSquare;
-                }
+                return StirlingCorrection(x + d) - StirlingCorrection(x);
             }
 
-            return sum + (x * Log1pmx(u) - 0.5 * log1pU + d * Math.Log(x + d) + correction);
+            double correction = 0;
+            double power = 1 / x;
+            double inverseSquare = power * power;
+            for (int k = 1; k <= StirlingSeriesCoefficients.Length; k++)
+            {
+                correction += StirlingSeriesCoefficients[k - 1] * power * Expm1((1 - 2 * k) * log1pU);
+                power *= inverseSquare;
+            }
+
+            return correction;
+        }
+
+        // ln(Γ(x + d)/(Γ(x) x^d))（x ≥ 10、x + d ≥ 10）。スターリングの公式で d ln x の大きな項を解析的に打ち消す。
+        // |u| < 1/2（u = d/x）では (x + d - 1/2) ln(1 + u) - d を u(d - 1/2) + (x + d - 1/2)(ln(1 + u) - u) と変形し、
+        // d 程度の大きさの項どうしの打ち消しを除く
+        private static double LogScaledGammaShiftRatio(double x, double d)
+        {
+            double u = d / x;
+            double log1pU = Log1p(u);
+            double main = Math.Abs(u) < 0.5
+                ? u * (d - 0.5) + (x + d - 0.5) * Log1pmx(u)
+                : (x - 0.5) * log1pU + d * (log1pU - 1);
+            return main + StirlingCorrectionShift(x, d, u, log1pU);
         }
 
         // ln Γ(1 + a)（a > -1）。|a| ≤ 1/4 ではべき級数を使うため 1 + a の丸めで精度が落ちない
@@ -560,6 +575,14 @@ public static partial class XMath
             double y = x + d;
             if (x >= 10 && y >= 10 && double.IsFinite(x))
             {
+                // 対数を経由すると d ln x の丸め誤差 |d ln x|ε が exp で相対誤差になるので、x^d は Pow で別に求める
+                double power = Math.Pow(x, invert ? -d : d);
+                if (power >= NumericConstants.MinNormal && power < double.PositiveInfinity)
+                {
+                    double scaled = LogScaledGammaShiftRatio(x, d);
+                    return power * Math.Exp(invert ? -scaled : scaled);
+                }
+
                 double log = StirlingLogGammaShift(x, d, y);
                 return Math.Exp(invert ? -log : log);
             }

@@ -145,6 +145,102 @@ public class ArrayLossTests
     }
 
     [Fact]
+    public void ExtremeLogitsKeepTheSmallGradientsAccurate()
+    {
+        // 2 クラスの logits [d, 0] の解析解は、正解が 0 のとき [−q, +q]（q = e⁻ᵈ/(1 + e⁻ᵈ)）。P₀ = exp(L₀) が 1 に丸まっても、
+        // 正解側の勾配は −q と相対誤差 ε 程度で一致し、列の勾配の和は 0 からほかの成分の丸め程度しかずれない。
+        // 整数ラベル・one-hot の目標・列和が 2 の目標、行列とベクトル、転置した複数列で確かめる。
+        Check<double>([40, 300, 700], 1e-15);
+        Check<float>([18, 40, 80], 1e-6);
+
+        static void Check<T>(double[] gaps, double tolerance) where T : unmanaged, IFloatingPointIeee754<T>
+        {
+            string type = typeof(T).Name;
+            foreach (double d in gaps)
+            {
+                double q = Math.Exp(-d) / (1 + Math.Exp(-d));
+                var column = new LinearAlgebra.Vector<T>([T.CreateTruncating(d), T.Zero]);
+                for (int form = 0; form < 4; form++)
+                {
+                    var tape = new Tape();
+                    var z = tape.Leaf(column);
+                    double scale = form == 3 ? 2 : 1;
+                    var loss = form switch
+                    {
+                        0 => XMath.SoftmaxCrossEntropy(z, 0),
+                        1 => XMath.SoftmaxCrossEntropy(z.Broadcast(1), [0]),
+                        2 => XMath.SoftmaxCrossEntropy(z, tape.Constant(new LinearAlgebra.Vector<T>([T.One, T.Zero]))),
+                        _ => XMath.SoftmaxCrossEntropy(z, tape.Constant(new LinearAlgebra.Vector<T>([T.CreateTruncating(2), T.Zero]))),
+                    };
+                    tape.Backward(loss);
+                    var gradient = tape.GetGradient(z);
+                    string context = $"{type} d = {d} form {form}";
+                    double g0 = double.CreateTruncating(gradient[0]), g1 = double.CreateTruncating(gradient[1]);
+                    DifferentiationAssert.Close(-scale * q, g0, tolerance, 0, context + " [0]");
+                    DifferentiationAssert.Close(scale * q, g1, tolerance, 0, context + " [1]");
+                    Assert.True(Math.Abs(g0 + g1) <= 2 * tolerance * scale * q, $"{context}: gradient sum {g0 + g1:R}");
+                }
+            }
+
+            // 転置した 3 行 × 4 列のビュー（クラスが列方向）。各列に大きな差と通常の値を混ぜ、正解の位置を変える。
+            double[,] data = { { gaps[0], 0, -1 }, { 0.5, gaps[1], 0 }, { 1, 2, 3 }, { -gaps[0], 0, 0 } };
+            int[] labels = [0, 1, 2, 1];
+            var storage = new Matrix<T>(4, 3);
+            for (int n = 0; n < 4; n++)
+            {
+                for (int k = 0; k < 3; k++)
+                {
+                    storage[n, k] = T.CreateTruncating(data[n, k]);
+                }
+            }
+
+            foreach (bool oneHot in new[] { false, true })
+            {
+                var tape = new Tape();
+                var leaf = tape.Leaf(storage);
+                var targets = new Matrix<T>(3, 4);
+                for (int n = 0; n < 4; n++)
+                {
+                    targets[labels[n], n] = T.One;
+                }
+
+                var loss = oneHot ? XMath.SoftmaxCrossEntropy(leaf.T, tape.Constant(targets)) : XMath.SoftmaxCrossEntropy(leaf.T, labels);
+                tape.Backward(loss);
+                var gradient = tape.GetGradient(leaf);
+                for (int n = 0; n < 4; n++)
+                {
+                    double max = Math.Max(data[n, 0], Math.Max(data[n, 1], data[n, 2]));
+                    double sum = 0, total = 0, largest = 0;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        sum += Math.Exp(data[n, k] - max);
+                    }
+
+                    for (int k = 0; k < 3; k++)
+                    {
+                        // 正解側は 1 − p = Σ_{j≠k} pⱼ として桁落ちなしに求めた参照値
+                        double p = Math.Exp(data[n, k] - max) / sum;
+                        double rest = 0;
+                        for (int j = 0; j < 3; j++)
+                        {
+                            rest += j == k ? 0 : Math.Exp(data[n, j] - max) / sum;
+                        }
+
+                        double expected = k == labels[n] ? -rest : p;
+                        double actual = double.CreateTruncating(gradient[n, k]);
+                        DifferentiationAssert.Close(expected, actual, 8 * tolerance, 0, $"{type} oneHot {oneHot} column {n} [{k}]");
+                        total += actual;
+                        largest = Math.Max(largest, Math.Abs(expected));
+                    }
+
+                    // 和は最大の成分の丸め程度（列 0 と 1 ではすべての成分が e⁻ᵈ 程度なので、その相対精度）
+                    Assert.True(Math.Abs(total) <= 4 * tolerance * largest, $"{type} oneHot {oneHot} column {n}: sum {total:R}");
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void SoftmaxSpecialColumnsFollowTheCoreLogSoftmax()
     {
         // 列ごとに: 有限、ラベルの要素が −∞（値 +∞、勾配は有限）、ほかの要素が −∞、最大値が +∞ でラベルが有限の要素（値 +∞）、
@@ -190,7 +286,7 @@ public class ArrayLossTests
                     continue;
                 }
 
-                // 最大値が有限の列は exp(L) から 1 を引く。
+                // 最大値が有限の列は exp(L) から 1 を引く（P > 1/2 のラベルは expm1(L) で、値は同じ）。
                 double lse = j == 0 ? Math.Log(Math.Exp(1) + Math.Exp(2) + Math.Exp(3)) : Math.Log(1 + Math.E);
                 double p = Math.Exp(data[i, j] - lse);
                 DifferentiationAssert.Close(p - (i == labels[j] ? 1 : 0), gradient[i, j], 1e-15, 1e-16, $"{context} [{i}]");
@@ -740,11 +836,13 @@ public class ArrayLossTests
             int[] labels = RandomLabels(new Random(141 + placement), values.Rows, values.Columns);
             ScalarNode loss = Coefficient * XMath.SoftmaxCrossEntropy(x, labels);
             tape.Backward(placement == 2 ? loss + Coefficient * XMath.SoftmaxCrossEntropy(x, labels) : loss);
-            // P − onehot（P は L = XMath.ColumnLogSoftmax の XMath.Exp）に随伴を掛ける。
-            var weights = XMath.Exp(XMath.ColumnLogSoftmax(values));
+            // P − onehot（P は L = XMath.ColumnLogSoftmax の XMath.Exp。ラベルの要素は P > 1/2 なら expm1(L)）に随伴を掛ける。
+            var logSoftmax = XMath.ColumnLogSoftmax(values);
+            var weights = XMath.Exp(logSoftmax);
             for (int n = 0; n < labels.Length; n++)
             {
-                weights[labels[n], n] -= T.One;
+                T logP = logSoftmax[labels[n], n];
+                weights[labels[n], n] = logP > -XMath.Constants<T>.Ln2 ? XMath.Expm1(logP) : weights[labels[n], n] - T.One;
             }
 
             AssertGradient(tape, placement, leaf, vector, Scale(weights, g), $"labels {typeof(T).Name} placement {placement}");
@@ -783,7 +881,19 @@ public class ArrayLossTests
             {
                 for (int i = 0; i < values.Rows; i++)
                 {
+                    // P > 1/2 で目標が 0 でない要素は、ほかの目標の和 + s·expm1(L)。
                     factor[i, j] = weights[i, j] * sums[j] - targets[i, j];
+                    if (logSoftmax[i, j] > -XMath.Constants<T>.Ln2 && !T.IsZero(targets[i, j]))
+                    {
+                        T others = T.Zero;
+                        for (int k = 0; k < values.Rows; k++)
+                        {
+                            others += k == i ? T.Zero : targets[k, j];
+                        }
+
+                        factor[i, j] = others + sums[j] * XMath.Expm1(logSoftmax[i, j]);
+                    }
+
                     negative[i, j] = logSoftmax[i, j] * -g;
                 }
             }

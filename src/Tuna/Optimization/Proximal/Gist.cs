@@ -258,8 +258,8 @@ public sealed class Gist
 
                 proximal.Apply(work, step, trial);
                 double ftrial = ProximalSteps.EvaluateWithGradient(smooth, trial, trialGradient, ref evaluations);
-                scale = DifferenceExponent(trial, x);
-                squares = ScaledDot(trial, x, scale, trial, x, scale);
+                scale = ProximalSteps.DifferenceExponent(trial, x);
+                squares = ProximalSteps.ScaledDot(trial, x, scale, trial, x, scale);
                 trialValue = double.IsFinite(ftrial) && ProximalSteps.AllFinite(trialGradient) ? ftrial + proximal.Evaluate(trial) : double.NaN;
                 if (double.IsFinite(trialValue) && (count == 0 || Accepts(trialValue, reference, squares, scale, step, trialGradient, gradient, trial, x)))
                 {
@@ -288,8 +288,7 @@ public sealed class Gist
             norm = subdifferential is null
                 ? norm + NumericConstants.MachineEpsilon * magnitude / step
                 : Math.Max(norm, subdifferential.StationarityResidual(trial, trialGradient));
-            int gradientScale = DifferenceExponent(trialGradient, gradient);
-            double curvature = gradientScale == int.MaxValue ? double.NaN : ScaledDot(trial, x, scale, trialGradient, gradient, gradientScale);
+            double curvature = ProximalSteps.ScaledDot(trial, x, trialGradient, gradient, out int curvatureScale);
 
             (x, trial) = (trial, x);
             (gradient, trialGradient) = (trialGradient, gradient);
@@ -312,11 +311,11 @@ public sealed class Gist
                 break;
             }
 
-            // Barzilai–Borwein ステップ幅 ‖Δx‖²/(Δxᵀ Δ∇f) = 2^(scale − gradientScale)·squares/curvature。
+            // Barzilai–Borwein ステップ幅 ‖Δx‖²/(Δxᵀ Δ∇f) = 2^(2·scale − curvatureScale)·squares/curvature。
             // 曲率が正でない（非凸な方向）か求められないときは直前のステップ幅を使う
             if (curvature > 0)
             {
-                double candidate = Math.ScaleB(squares / curvature, scale - gradientScale);
+                double candidate = Math.ScaleB(squares / curvature, 2 * scale - curvatureScale);
                 if (!double.IsNaN(candidate))
                 {
                     step = Math.Clamp(candidate, minStep, maxStep);
@@ -372,39 +371,9 @@ public sealed class Gist
             return false;
         }
 
-        // 両辺を 2^scale で割った 2^gradientScale·curvature ≤ 2^scale·(1 − σ)·squares/t で比べる
-        int gradientScale = DifferenceExponent(trialGradient, gradient);
-        if (gradientScale == int.MaxValue)
-        {
-            return false;
-        }
-
-        double curvature = Math.ScaleB(ScaledDot(trial, x, scale, trialGradient, gradient, gradientScale), gradientScale);
-        return double.IsFinite(curvature) && curvature <= Math.ScaleB((1 - sufficientDecrease) * squares / stepMantissa, scale - stepScale);
-    }
-
-    // 2 のべき乗による正規化の指数: max|aᵢ − bᵢ| ∈ [2^k, 2^(k+1))。差がすべて 0 なら 0、有限でなければ int.MaxValue。
-    // 2^-k が正規化数に収まるよう [−1000, 1000] に制限する
-    private static int DifferenceExponent(double[] a, double[] b)
-    {
-        double max = 0;
-        for (int i = 0; i < a.Length; i++)
-        {
-            max = Math.Max(max, Math.Abs(a[i] - b[i]));
-        }
-
-        return !double.IsFinite(max) ? int.MaxValue : max == 0 ? 0 : Math.Clamp(Math.ILogB(max), -1000, 1000);
-    }
-
-    // Σ ((aᵢ − bᵢ)·2^-k)((cᵢ − dᵢ)·2^-j)
-    private static double ScaledDot(double[] a, double[] b, int k, double[] c, double[] d, int j)
-    {
-        double sk = Math.ScaleB(1.0, -k), sj = Math.ScaleB(1.0, -j), sum = 0;
-        for (int i = 0; i < a.Length; i++)
-        {
-            sum += ((a[i] - b[i]) * sk) * ((c[i] - d[i]) * sj);
-        }
-
-        return sum;
+        // 2^curvatureScale·curvature ≤ 2^(2·scale − stepScale)·(1 − σ)·squares/stepMantissa で比べる
+        double curvature = ProximalSteps.ScaledDot(trial, x, trialGradient, gradient, out int curvatureScale);
+        return !double.IsNaN(curvature)
+            && ProximalSteps.ScaledLessOrEqual(curvature, curvatureScale, (1 - sufficientDecrease) * squares / stepMantissa, 2 * scale - stepScale);
     }
 }

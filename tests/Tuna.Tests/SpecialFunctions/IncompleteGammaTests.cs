@@ -22,6 +22,21 @@ public class IncompleteGammaTests
         SpecialFunctionAssert.Close(expected, actual, 5e-13);
     }
 
+    // 初期値の裾確率が目標と桁で離れる場合（a が 1 に近い上側、a が数十の下側）と、非正規化数の確率。
+    // 参照値は mpmath 1.4.1 の 400 ビットで ln P・ln Q の根を求めた。許容誤差は条件数 κ から 64ε(1 + κ)
+    [Trait("Category", "Accuracy")]
+    [Theory]
+    [InlineData(false, 63.09573444801933, 1.37e-124, 0.2660761278192902, 9.3e-14)]
+    [InlineData(false, 1000.0, 1e-315, 223.68708404438246, 4.2e-14)]
+    [InlineData(true, 1.049515361364411, 1e-130, 299.6452046754197, 1.5e-14)]
+    [InlineData(true, 1.26662791247007, 1.180340114422719e-138, 319.2310164547315, 1.5e-14)]
+    public void InverseGamma_FarTailsConvergeFromDistantInitialValues(bool upper, double a, double probability, double expected, double tolerance)
+    {
+        double actual = upper ? XMath.Special.InverseRegularizedGammaQ(a, probability)
+            : XMath.Special.InverseRegularizedGammaP(a, probability);
+        SpecialFunctionAssert.Close(expected, actual, tolerance);
+    }
+
     // https://dlmf.nist.gov/8.2; https://dlmf.nist.gov/8.4; https://dlmf.nist.gov/8.12
     [Theory]
     // P=1-exp(-x) の微小値で桁落ちを確認。

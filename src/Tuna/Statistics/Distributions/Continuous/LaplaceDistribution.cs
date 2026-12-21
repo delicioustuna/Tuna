@@ -74,7 +74,15 @@ public readonly partial struct LaplaceDistribution : IContinuousDistribution
     private double Standardize(double x) => DistributionMath.Standardize(x, _location, _scale);
 
     /// <inheritdoc/>
-    public double Pdf(double x) => 0.5 * Math.Exp(-Math.Abs(Standardize(x))) / _scale;
+    public double Pdf(double x)
+    {
+        double t = Standardize(x);
+        double standard = 0.5 * Math.Exp(-Math.Abs(t));
+        // A subnormal or zero standard density loses precision before the division by a small scale; exponentiate the log density instead.
+        return standard >= NumericConstants.MinNormal || double.IsNaN(standard)
+            ? standard / _scale
+            : Math.Exp(LogPdfValue(t, Math.Log(_scale)));
+    }
 
     /// <inheritdoc/>
     public double LogPdf(double x) => LogPdfValue(Standardize(x), Math.Log(_scale));

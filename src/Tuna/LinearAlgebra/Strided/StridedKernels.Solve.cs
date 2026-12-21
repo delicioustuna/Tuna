@@ -222,6 +222,94 @@ internal static partial class StridedKernels
         CholeskyKernels.Solve(n, l, n, x.Columns, x.Data, ldx, vector);
     }
 
+    // 列優先 n × n のコレスキー因子 L について xᵀA⁻¹x = ‖L⁻¹x‖² を求める（A⁻¹ を経由しないので条件数を二乗しない）。
+    internal static double CholeskyInverseQuadraticForm(int n, ReadOnlySpan<double> l, ReadOnlyVectorSpan<double> x)
+    {
+        double[] rented = WorkArrayPool<double>.Rent(n);
+        try
+        {
+            return CholeskyInverseQuadraticForm(n, l, x, rented.AsSpan(0, n));
+        }
+        finally
+        {
+            WorkArrayPool<double>.Return(rented);
+        }
+    }
+
+    // 長さ n 以上の作業領域を呼び出し側から受け取るオーバーロード。自動微分の CholeskyDecompositionNode.InverseQuadraticForm も
+    // これを呼ぶので、値はビット単位で一致する。
+    internal static double CholeskyInverseQuadraticForm(int n, ReadOnlySpan<double> l, ReadOnlyVectorSpan<double> x, Span<double> scratch)
+    {
+        var z = scratch[..n];
+        SolveTriangular(new ReadOnlyMatrixSpan<double>(l, n, n), x.AsMatrix(), new MatrixSpan<double>(z, n, 1), lower: true, vector: true);
+        return SumOfSquaresWithoutUnderflow(z);
+    }
+
+    // 各成分の 2 乗が非正規化数の範囲に入ると 1 項あたり最大 2^-1075 の誤差が生じ、‖z‖² が小さいと 0 や有効桁の欠けた値になる。
+    // 和が 2^-960 未満のときだけ z を 2^600 倍して計算し直し、和を 2^-1200 倍する（各成分は 2^-480 未満なので拡大しても
+    // オーバーフローせず誤差も生じない。丸めは最後の縮小の 1 回だけ）。2^-960 以上（NaN を含む）なら誤差は相対 n·2^-115 以下なので
+    // 1 回目の和をそのまま返し、通常の範囲の値はこの処理の有無で変わらない。z は書き換わる。
+    private static double SumOfSquaresWithoutUnderflow(Span<double> z)
+    {
+        double sum = SumOfSquares(new ReadOnlyVectorSpan<double>(z));
+        if (!(sum < TinySumOfSquares))
+        {
+            return sum;
+        }
+
+        foreach (ref double value in z)
+        {
+            value = Math.ScaleB(value, 600);
+        }
+
+        return Math.ScaleB(SumOfSquares(new ReadOnlyVectorSpan<double>(z)), -1200);
+    }
+
+    private static readonly double TinySumOfSquares = Math.ScaleB(1.0, -960);
+
+    // x の各列について ‖L⁻¹xⱼ‖² を destination へ書き込む。1 列なら上のベクトル経路、2 列以上は作業領域を上限で抑えるため
+    // 列のブロックごとに TRSM で解く（TriangularKernels の各列の解は一緒に解く列の数にもスレッド数にもよらないので、
+    // ブロック幅は結果に影響しない）。
+    internal static void CholeskyInverseQuadraticForms(int n, ReadOnlySpan<double> l, ReadOnlyMatrixSpan<double> x, VectorSpan<double> destination)
+    {
+        int m = x.Columns;
+        if (VectorPath(m))
+        {
+            destination[0] = CholeskyInverseQuadraticForm(n, l, x.Column(0));
+            return;
+        }
+
+        if (n == 0 || m == 0)
+        {
+            destination.Fill(0);
+            return;
+        }
+
+        int block = Math.Clamp(InverseQuadraticFormBlockElements / n, 1, m);
+        double[] rented = WorkArrayPool<double>.Rent(n * block);
+        try
+        {
+            for (int start = 0; start < m; start += block)
+            {
+                int width = Math.Min(block, m - start);
+                var z = rented.AsSpan(0, n * width);
+                x[.., start..(start + width)].CopyTo(new MatrixSpan<double>(z, n, width));
+                TriangularKernels.SolveLeft(lower: true, transposeA: false, unitDiagonal: false, n, width, l, n, z, n);
+                for (int j = 0; j < width; j++)
+                {
+                    destination[start + j] = SumOfSquaresWithoutUnderflow(z.Slice(j * n, n));
+                }
+            }
+        }
+        finally
+        {
+            WorkArrayPool<double>.Return(rented);
+        }
+    }
+
+    // 二次形式を複数列まとめて解くときの作業領域の要素数の上限（2 MiB）
+    private const int InverseQuadraticFormBlockElements = 1 << 18;
+
     // 反復改良の引数（形状および解と係数・右辺・因子の非重複）を検証する。
     internal static void RequireRefinementArguments(
         int n, ReadOnlyMatrixSpan<double> a, ReadOnlyMatrixSpan<double> b, MatrixSpan<double> x, int maxIterations, ReadOnlyMatrixSpan<double> factor)

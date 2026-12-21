@@ -76,9 +76,14 @@ public readonly partial struct LogisticDistribution : IContinuousDistribution
     /// <inheritdoc/>
     public double Pdf(double x)
     {
-        double e = Math.Exp(-Math.Abs(Standardize(x)));
+        double z = Standardize(x);
+        double e = Math.Exp(-Math.Abs(z));
         double denominator = 1 + e;
-        return e / (denominator * denominator) / _scale;
+        double standard = e / (denominator * denominator);
+        // A subnormal or zero standard density loses precision before the division by a small scale; exponentiate the log density instead.
+        return standard >= NumericConstants.MinNormal || double.IsNaN(standard)
+            ? standard / _scale
+            : Math.Exp(LogPdfValue(z, Math.Log(_scale)));
     }
 
     /// <inheritdoc/>

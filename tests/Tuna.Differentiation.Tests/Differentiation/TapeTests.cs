@@ -237,6 +237,33 @@ public class TapeTests
         Assert.Equal(new double[] { 3, 2, 3 }, gradient);
     }
 
+    /// <summary>
+    /// 1 回の記録の容量（スカラーノード・入力の参照・葉・配列ノードのバッファ長）は <see cref="Array.MaxLength"/> までで、
+    /// 上限に達したら <see cref="OutOfMemoryException"/> ではなく <see cref="InvalidOperationException"/> になる
+    /// </summary>
+    [Fact]
+    public void CapacityLimitThrowsInvalidOperationException()
+    {
+        Assert.Equal(16, Tape.GrowCapacity(0, 1));
+        Assert.Equal(32, Tape.GrowCapacity(16, 17));
+        Assert.Equal(100, Tape.GrowCapacity(16, 100));
+        Assert.Equal(Array.MaxLength, Tape.GrowCapacity(Array.MaxLength / 2 + 1, Array.MaxLength / 2 + 2));
+        Assert.Equal(Array.MaxLength, Tape.GrowCapacity(Array.MaxLength - 1, Array.MaxLength));
+        var ex = Assert.Throws<InvalidOperationException>(() => Tape.GrowCapacity(Array.MaxLength, Array.MaxLength + 1L));
+        Assert.Contains("cannot record more nodes", ex.Message);
+        Assert.Throws<InvalidOperationException>(() => Tape.GrowCapacity(16, (long)int.MaxValue + 100));
+    }
+
+    [Fact]
+    public void LastEdgeAcceptsStepsWithOneVariableInput()
+    {
+        int last = Array.MaxLength - 1;
+        Assert.Equal(Array.MaxLength, Tape.GrowCapacity(last, Tape.RequiredEdges(last, 3, -1)));
+        Assert.Equal(Array.MaxLength, Tape.GrowCapacity(last, Tape.RequiredEdges(last, -1, 4)));
+        Assert.Equal(last, Tape.RequiredEdges(last, -1, -1));
+        Assert.Throws<InvalidOperationException>(() => Tape.GrowCapacity(last, Tape.RequiredEdges(last, 3, 4)));
+    }
+
     private static void Evaluate(Tape tape, double[] values, double[] gradient)
     {
         tape.Reset();

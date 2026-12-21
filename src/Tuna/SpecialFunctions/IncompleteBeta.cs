@@ -371,14 +371,16 @@ public static partial class XMath
         {
             scaledLogValue = double.NaN;
 
-            // 打ち消しの判定はコストの低い項から順に行い、級数の和は最後に求める
-            double logPower = p * lnz;
+            // 打ち消しの判定はコストの低い項から順に行い、級数の和は最後に求める。
+            // q ≥ 10 では p ln z と ln(Γ(q + p)/Γ(q)) ≈ p ln q がともに大きく打ち消し合うので、p ln(zq) と ln(Γ(q + p)/(Γ(q) qᵖ)) にまとめる
+            bool scaled = q >= 10;
+            double logPower = scaled ? p * (z * q >= MinNormal ? Math.Log(z * q) : lnz + Math.Log(q)) : p * lnz;
             if (!(Math.Abs(logPower) <= 2))
             {
                 return double.NaN;
             }
 
-            double logPB = LogGammaShift(1, p) - LogGammaShift(q, p);
+            double logPB = LogGammaShift(1, p) - (scaled ? LogScaledGammaShiftRatio(q, p) : LogGammaShift(q, p));
             if (!(Math.Abs(logPower) + Math.Abs(logPB) <= 2))
             {
                 return double.NaN;
@@ -465,6 +467,9 @@ public static partial class XMath
 
         // 高次係数の r 多項式（最大 r²⁹）を直接評価する |r| の上限
         private const double IncompleteBetaSeriesMaxR = 1e8;
+
+        // c₀ のみの一様漸近展開を使う t の上限（これより遠い裾では連分数を使う）
+        private const double IncompleteBetaLeadingTermMaxT = 8;
 
         // 一様漸近展開の係数 c_k(τ) = Σⱼ P_kj(r) τʲ（k = 0, …, 5）。
         // [k][j] は P_kj を j 偶数で r·Q(r²)、j 奇数で Q(r²) としたときの Q の係数（r² の昇冪、Temme の部分積分から有理数厳密計算）
@@ -595,7 +600,9 @@ public static partial class XMath
             double w = r * tau;
 
             // η²/2 = -(x₀ (ln(1 + u) - u) + (1-x₀)(ln(1 + v) - v))（1 次の項は打ち消し合う）
-            double halfEta2 = -(x0 * Log1pmx(u) + y0 * Log1pmx(v));
+            double y = 1 - x;
+            IncompleteBetaCenterLogRatios(a, b, x, y, x < 0.5 ? Log1p(-x) : Math.Log(y), u, v, out double lu, out double lv);
+            double halfEta2 = -(x0 * lu + y0 * lv);
             double eta = Math.CopySign(Math.Sqrt(2 * halfEta2), d);
 
             // erfc(t)/2 = e^(-t²) erfcx(t)/2（t = |η|√(μ/2)、t² = μη²/2）として、小さい方の裾を e^(-μη²/2) でくくる
@@ -603,7 +610,9 @@ public static partial class XMath
             double t = Math.Abs(eta) * Math.Sqrt(halfMu);
             bool series = Math.Abs(tau) <= IncompleteBetaSeriesRadius && Math.Abs(w) <= IncompleteBetaSeriesRadius
                 && Math.Abs(r) <= IncompleteBetaSeriesMaxR && t <= IncompleteBetaExpansionMaxT;
-            if (!series && Math.Min(a, b) < IncompleteBetaAsymptoticMin)
+            // c₀ のみの展開の打ち切り誤差は、遠い裾で erfcx(t)/2 と c₀ の 1/η の項が打ち消し合うため相対 |τ/η|/min(a, b) 程度に拡大する。
+            // 対数値にはほぼ影響しないが前因子との比（勾配）を損なうので、遠い裾では t によらず数十回以内で収束する連分数を使う
+            if (!series && (Math.Min(a, b) < IncompleteBetaAsymptoticMin || t >= IncompleteBetaLeadingTermMaxT))
             {
                 factor = exponent = 0;
                 lower = false;
@@ -666,6 +675,15 @@ public static partial class XMath
             return scaled >= MinNormal && scaled <= double.MaxValue ? Math.Log(scaled) : lnz + Log1p(r);
         }
 
+        // 中心 x₀ = a/(a+b) からの相対的なずれ u = x/x₀ - 1、v = y/(1 - x₀) - 1 に対する ln(1 + u) - u と ln(1 + v) - v（lny は ln y）。
+        // u ≤ -1/2 では 1 + u = x(1 + b/a) を x から直接求める（u から作ると 1 + u が小さい裾で相対誤差 ε/(1 + u) が入る）。v も同様
+        private static void IncompleteBetaCenterLogRatios(double a, double b, double x, double y, double lny, double u, double v,
+            out double lu, out double lv)
+        {
+            lu = u > -0.5 ? Log1pmx(u) : LogScaledCoordinate(x, Math.Log(x), b / a) - u;
+            lv = v > -0.5 ? Log1pmx(v) : LogScaledCoordinate(y, lny, a / b) - v;
+        }
+
         // 前因子 xᵃ yᵇ / B(a, b) をオーバーフロー・桁落ちを避けて計算する（y = 1 - x。x < 1/2 では y の丸め誤差拡大を避け x から対数を求める）
         internal static double BetaPrefix(double a, double b, double x, double y)
         {
@@ -677,8 +695,7 @@ public static partial class XMath
                 double deviation = IncompleteBetaCenterDeviation(a, b, x, y);
                 double u = deviation / a;
                 double v = -deviation / b;
-                double lu = Math.Abs(u) < 0.5 ? Log1pmx(u) : LogScaledCoordinate(x, Math.Log(x), b / a) - u;
-                double lv = Math.Abs(v) < 0.5 ? Log1pmx(v) : (x < 0.5 ? lny + Log1p(a / b) : LogScaledCoordinate(y, lny, a / b)) - v;
+                IncompleteBetaCenterLogRatios(a, b, x, y, lny, u, v, out double lu, out double lv);
                 double exponent = a * lu + b * lv
                     + StirlingCorrection(a + b) - StirlingCorrection(a) - StirlingCorrection(b);
                 return Math.Sqrt(a / (1 + a / b) / (2 * Math.PI)) * Math.Exp(exponent);
@@ -688,8 +705,10 @@ public static partial class XMath
             double xa = Math.Pow(x, a);
             double yb = b >= 10 && x < 0.5 ? Math.Exp(b * lny) : Math.Pow(y, b);
             double beta = Beta(a, b);
-            double direct = xa * yb / beta;
-            if (xa > 1e-290 && yb > 1e-290 && beta > 1e-290 && double.IsFinite(beta)
+            double product = xa * yb;
+            double direct = product / beta;
+            // 積 xᵃ yᵇ が非正規化数だと、小さな B(a, b) で割って正規化数に戻っても失った桁は戻らない
+            if (xa > 1e-290 && yb > 1e-290 && product >= MinNormal && beta > 1e-290 && double.IsFinite(beta)
                 && double.IsFinite(direct) && direct > 1e-290)
             {
                 return direct;
@@ -702,7 +721,7 @@ public static partial class XMath
             {
                 double scaledPower = Math.Pow(x * b, a);
                 double scaled = scaledPower * yb * ReciprocalGamma(a) * Math.Exp(LogScaledGammaShiftRatio(b, a));
-                if (scaledPower >= MinNormal && yb >= MinNormal && double.IsFinite(scaled) && scaled >= MinNormal)
+                if (scaledPower >= MinNormal && yb >= MinNormal && scaledPower * yb >= MinNormal && double.IsFinite(scaled) && scaled >= MinNormal)
                 {
                     return scaled;
                 }
@@ -711,7 +730,7 @@ public static partial class XMath
             {
                 double scaledPower = Math.Pow(y * a, b);
                 double scaled = scaledPower * xa * ReciprocalGamma(b) * Math.Exp(LogScaledGammaShiftRatio(a, b));
-                if (scaledPower >= MinNormal && xa >= MinNormal && double.IsFinite(scaled) && scaled >= MinNormal)
+                if (scaledPower >= MinNormal && xa >= MinNormal && scaledPower * xa >= MinNormal && double.IsFinite(scaled) && scaled >= MinNormal)
                 {
                     return scaled;
                 }
@@ -818,9 +837,11 @@ public static partial class XMath
                 double e = a / s;
 
                 // α = p(p + b/a)e² · n(b - n)x²（e = a/s）。b が大きいと n(b - n) や (p + b/a)(w x) が途中でオーバーフローするので、
-                // λ ≥ 0（(a+b)x ≤ a）で有界な (ap + b)x/s と (b - n)x の積として求める
+                // λ ≥ 0（(a+b)x ≤ a）で有界な (ap + b)x/s と (b - n)x の積として求める。ap + b がオーバーフローするときは各項を s で割ってから加える
+                // （x を丸めた分だけ (a + b)x が a を上回ることがあるので、和の前に x を掛けるだけではオーバーフローしうる）
                 double bx = (b - n) * x;
-                double alpha = p * e * n * ((a * p + b) * x / s) * bx;
+                double sum = a * p + b;
+                double alpha = p * e * n * (double.IsFinite(sum) ? sum * x / s : e * x * p + b * x / s) * bx;
                 e = (1 + t) / (c1 + t + t);
                 double beta = n + n * bx / s + e * (c + n * yp1);
                 p = 1 + t;
@@ -1011,8 +1032,9 @@ public static partial class XMath
                 }
 
                 // 収束の判定は区間の判定より先に行う（x は直前に区間の端になっているので、収束すると next が端に一致する）。
-                // 最後の更新値が区間内なら評価して残差の小さい方を返し、区間外（評価済みの端より外）なら評価済みの点を返す
-                if (Math.Abs(next - x) <= 4 * MachineEpsilon * x)
+                // 最後の更新値が区間内なら評価して残差の小さい方を返し、区間外（評価済みの端より外）なら評価済みの点を返す。
+                // 根から遠く導関数がほぼ 0 の点では、ハレー法の補正が更新量を潰して収束に見えるので、ニュートン法の更新量も小さいことを求める
+                if (Math.Abs(next - x) <= 4 * MachineEpsilon * x && Math.Abs(newton) <= 8 * MachineEpsilon * x)
                 {
                     if (!(next > lower && next < upper))
                     {

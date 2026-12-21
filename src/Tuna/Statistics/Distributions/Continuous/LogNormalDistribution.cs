@@ -115,9 +115,14 @@ public readonly partial struct LogNormalDistribution : IContinuousDistribution
             return 0;
         }
 
-        // Fall back to log-space when NormalPdf underflows even though dividing by σx recovers a normal float.
-        double value = XMath.Special.NormalPdf(Standardize(x)) / _sigma / x;
-        return value >= NumericConstants.MinNormal && value < double.PositiveInfinity ? value : Math.Exp(LogPdf(x));
+        // Fall back to log-space when NormalPdf or its quotient by σ is subnormal or zero, since dividing by σx cannot restore the lost digits.
+        double standard = XMath.Special.NormalPdf(Standardize(x));
+        double scaled = standard / _sigma;
+        double value = scaled / x;
+        return standard >= NumericConstants.MinNormal && scaled >= NumericConstants.MinNormal
+            && value >= NumericConstants.MinNormal && value < double.PositiveInfinity
+            ? value
+            : Math.Exp(LogPdf(x));
     }
 
     /// <inheritdoc/>

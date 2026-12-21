@@ -294,9 +294,8 @@ public readonly struct CholeskyDecompositionNode
         tape.EnsureCanApply(record);
 
         // Scratch buffers are only live during Backward, so borrowing one during forward is safe.
-        var z = new VectorSpan<double>(store.Scratch(ArrayStore<double>.SolveAdjoint, n));
-        XMath.SolveLowerTriangular(cholesky.L, store.VectorView(x.View), z);
-        double value = XMath.SumOfSquares(z.AsReadOnly());
+        double value = StridedKernels.CholeskyInverseQuadraticForm(
+            n, cholesky.L.Data, store.VectorView(x.View), store.Scratch(ArrayStore<double>.SolveAdjoint, n));
         if (!record)
         {
             return new(value);

@@ -18,7 +18,7 @@ internal sealed partial class ArrayStore<T>
         if (keep >= 0)
         {
             LossWeights(MatrixView(z), logSoftmax, logSoftmax);
-            LossKernels<T>.SubtractLabels(logSoftmax, labels, classes);
+            LossKernels<T>.SubtractLabels(logSoftmax, labels, losses, classes);
         }
 
         return value;
@@ -117,6 +117,7 @@ internal sealed partial class ArrayStore<T>
             var factor = new MatrixSpan<T>(scratch, classes, samples);
             XMath.Hadamard(factor.AsReadOnly(), Repeat(sums, columns: true, classes, samples), factor);
             XMath.Subtract(factor.AsReadOnly(), targets, factor);
+            LossKernels<T>.RefineDominantTargets(logSoftmax, targets, sums, scratch);
             AddScaledMatrix(z, g, scratch);
         }
 

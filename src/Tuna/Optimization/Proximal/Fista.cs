@@ -17,6 +17,10 @@ public sealed class FistaOptions
     /// <para>勾配写像 <c>(y − x⁺) / t</c> の最大ノルムに対する収束許容誤差を取得します。</para>
     /// </summary>
     /// <value>A non-negative finite number. The default is <c>1e-6</c>. / 0 以上の有限値。既定値は <c>1e-6</c>。</value>
+    /// <remarks>
+    /// <para>The gradient mapping is evaluated as <c>∇f(y) + (v − x⁺) / t</c>, where <c>v = y − t∇f(y)</c> is the rounded proximal input, so that it does not vanish when <c>v</c> rounds back to <c>y</c>. To guard against proximal shrinkage lost to rounding of <c>v</c>, built-in separable penalties and bound constraints take the maximum with the exact distance from <c>−∇f(y)</c> to the subdifferential of <c>h</c> at <c>x⁺</c>, while other operators add the rounding margin <c>ε · max(‖v‖∞, ‖x⁺‖∞) / t</c>.</para>
+    /// <para>勾配写像は、丸め後の近接写像の入力 <c>v = y − t∇f(y)</c> を用いて <c>∇f(y) + (v − x⁺) / t</c> として評価し、<c>v</c> が丸めで <c>y</c> に戻った場合も 0 にならないようにします。近接写像による縮小が <c>v</c> の丸めで失われる場合にも見かけの収束を防ぐため、組み込みの可分離な罰則および範囲制約では <c>−∇f(y)</c> から <c>x⁺</c> における <c>h</c> の劣微分までの距離との大きい方を採用し、それ以外の近接写像では丸め余裕 <c>ε · max(‖v‖∞, ‖x⁺‖∞) / t</c> を加算します。</para>
+    /// </remarks>
     public double GradientTolerance { get; init; } = 1e-6;
 
     /// <summary>
@@ -136,7 +140,7 @@ public sealed class Fista
     /// <param name="proximal">The proximable convex function <c>h</c>. / 近接写像を持つ凸関数 <c>h</c>。</param>
     /// <param name="initialPoint">A finite non-empty initial point (need not lie in the domain of <c>h</c>). / 空でない有限の初期点（<c>h</c> の定義域外でも可）。</param>
     /// <param name="cancellationToken">A cancellation token checked at each iteration. / 反復ごとに確認されるキャンセルトークン。</param>
-    /// <returns>A result containing the last accepted point <c>x⁺</c>, composite value <c>f(x⁺) + h(x⁺)</c>, gradient mapping infinity norm, evaluation count of <c>f</c>, and termination reason (<see cref="MinimizationTermination.LineSearchFailed"/> if backtracking reaches underflow, <see cref="MinimizationTermination.NonFiniteValue"/> if <c>f</c> or its gradient is non-finite). / 最後に採用した点 <c>x⁺</c>、複合目的関数値 <c>f(x⁺) + h(x⁺)</c>、勾配写像の最大ノルム、<c>f</c> の評価回数、および終了理由を含む結果（バックトラッキング不能時は <see cref="MinimizationTermination.LineSearchFailed"/>、非有限値発生時は <see cref="MinimizationTermination.NonFiniteValue"/>）。</returns>
+    /// <returns>A result containing the last accepted point <c>x⁺</c>, composite value <c>f(x⁺) + h(x⁺)</c>, gradient mapping infinity norm, evaluation count of <c>f</c>, and termination reason (<see cref="MinimizationTermination.LineSearchFailed"/> if backtracking reaches underflow or the iterates stop moving in finite precision before the tolerance is met, <see cref="MinimizationTermination.NonFiniteValue"/> if <c>f</c> or its gradient is non-finite). / 最後に採用した点 <c>x⁺</c>、複合目的関数値 <c>f(x⁺) + h(x⁺)</c>、勾配写像の最大ノルム、<c>f</c> の評価回数、および終了理由を含む結果（バックトラッキング不能時、または許容誤差を満たす前に有限精度で点が動かなくなった場合は <see cref="MinimizationTermination.LineSearchFailed"/>、非有限値発生時は <see cref="MinimizationTermination.NonFiniteValue"/>）。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="smooth"/> or <paramref name="proximal"/> is <see langword="null"/>. / <paramref name="smooth"/> または <paramref name="proximal"/> が <see langword="null"/> の場合。</exception>
     /// <exception cref="ArgumentException"><paramref name="initialPoint"/> is empty or contains a non-finite value, or <paramref name="proximal"/> is nonconvex (<see cref="IProximalOperator.IsConvex"/> is <see langword="false"/>). / <paramref name="initialPoint"/> が空または有限でない値を含む場合、あるいは <paramref name="proximal"/> が非凸（<see cref="IProximalOperator.IsConvex"/> が <see langword="false"/>）の場合。</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled. / <paramref name="cancellationToken"/> によりキャンセルされた場合。</exception>
@@ -185,6 +189,7 @@ public sealed class Fista
         // 歩幅の見積もりも評価の上限に数える。残りがなければ見積もらない（1歩も進めずに上限で止まる）
         double step = initialStep ?? (evaluations < maxEvaluations ? ProximalSteps.EstimateStep(smooth, y, gy, work, trial, ref evaluations) : 1);
         double theta = 1;
+        var subdifferential = proximal as ISeparableSubdifferential;
         double fx = double.NaN, mappingNorm = double.NaN;
         int iterations = 0;
         var termination = MinimizationTermination.MaxIterations;
@@ -197,8 +202,9 @@ public sealed class Fista
                 break;
             }
 
-            // 後退判定つきの近接勾配の一歩
-            double ftrial;
+            // 後退判定つきの近接勾配の一歩。‖x⁺ − y‖² は変位を 2^scale で正規化した二乗和 squares を使って 2^(2·scale)·squares と表す
+            double ftrial, squares;
+            int scale;
             while (true)
             {
                 if (evaluations >= maxEvaluations)
@@ -215,51 +221,38 @@ public sealed class Fista
                 proximal.Apply(work, step, trial);
                 ftrial = smooth.Evaluate(trial);
                 evaluations++;
-                double linear = 0, squared = 0;
-                for (int i = 0; i < n; i++)
+                scale = ProximalSteps.DifferenceExponent(trial, y);
+                squares = scale == int.MaxValue ? double.NaN : ProximalSteps.ScaledDot(trial, y, scale, trial, y, scale);
+                if (double.IsFinite(ftrial) && double.IsFinite(squares) && Accepts(smooth, fy, ftrial, y, gy, trial, trialGradient, scale, squares, step, ref evaluations))
                 {
-                    double d = trial[i] - y[i];
-                    linear += gy[i] * d;
-                    squared += d * d;
-                }
-
-                if (double.IsFinite(ftrial))
-                {
-                    double excess = ftrial - fy - linear - squared / (2 * step);
-                    double magnitude = Math.Abs(fy) + Math.Abs(ftrial);
-                    if (excess <= 4 * NumericConstants.MachineEpsilon * magnitude)
-                    {
-                        break;
-                    }
-
-                    // 差が値の丸め誤差に埋もれうる大きさなら、勾配の差による判定 (∇f(x⁺) − ∇f(y))ᵀ(x⁺ − y) ≤ ‖x⁺ − y‖²/t に切り替える
-                    // （Becker, Candès &amp; Grant 2011 §5.3。二次関数では値による判定と同じ）
-                    if (excess <= NumericConstants.SqrtMachineEpsilon * magnitude && evaluations < maxEvaluations)
-                    {
-                        double value = ProximalSteps.EvaluateWithGradient(smooth, trial, trialGradient, ref evaluations);
-                        if (double.IsFinite(value) && ProximalSteps.Curvature(trialGradient, gy, trial, y) <= squared / step)
-                        {
-                            break;
-                        }
-                    }
+                    break;
                 }
 
                 step *= backtracking;
-                if (!(step > 0) || squared == 0)
+                if (!(step > 0) || squares == 0)
                 {
                     termination = MinimizationTermination.LineSearchFailed;
                     goto Done;
                 }
             }
 
-            // 勾配写像の大きさと再始動の判定
-            double norm = 0, alignment = 0;
+            // 勾配写像 (y − x⁺)/t は、丸めたあとの近接写像の入力 v = y − t∇f(y) を使い ∇f(y) + (v − x⁺)/t として計算し、v が丸めで y に戻っても 0 にならないようにする。
+            // 近接写像の縮小が v の丸めより小さいと x⁺ = v となってこの値から消えるので、組み込みの可分な関数では −∇f(y) から ∂h(x⁺) までの距離
+            // （(v − x⁺)/t ∈ ∂h(x⁺) なので丸めがなければ勾配写像以下）との大きい方を、それ以外では丸め誤差の許容量 ε·max(‖v‖∞, ‖x⁺‖∞)/t を加えた値を使う
+            double norm = 0, magnitude = 0, alignment = 0;
+            bool moved = false;
             for (int i = 0; i < n; i++)
             {
-                double mapping = (y[i] - trial[i]) / step;
+                double mapping = gy[i] + (work[i] - trial[i]) / step;
                 norm = Math.Max(norm, Math.Abs(mapping));
+                magnitude = Math.Max(magnitude, Math.Max(Math.Abs(work[i]), Math.Abs(trial[i])));
                 alignment += mapping * (trial[i] - x[i]);
+                moved |= trial[i] != x[i];
             }
+
+            norm = subdifferential is null
+                ? norm + NumericConstants.MachineEpsilon * magnitude / step
+                : Math.Max(norm, subdifferential.StationarityResidual(trial, gy));
 
             (x, trial) = (trial, x);           // x ← x⁺、trial は直前の点を持つ
             fx = ftrial;
@@ -269,6 +262,13 @@ public sealed class Fista
             if (norm <= gradientTolerance)
             {
                 termination = MinimizationTermination.GradientTolerance;
+                break;
+            }
+
+            if (squares == 0 && !moved)
+            {
+                // x⁺ = y = 直前の点で運動量も 0 になり、以降は同じ点を繰り返す（有限精度での停滞）
+                termination = MinimizationTermination.LineSearchFailed;
                 break;
             }
 
@@ -313,6 +313,48 @@ public sealed class Fista
         }
 
         return new MinimizationResult(new Vector<double>(x), fx + proximal.Evaluate(x), mappingNorm, iterations, evaluations, termination);
+    }
+
+    // 二次上界の条件 f(x⁺) ≤ f(y) + ∇f(y)ᵀ(x⁺ − y) + ‖x⁺ − y‖²/(2t)。差が値の丸め誤差に埋もれうる大きさなら、
+    // 勾配の差による条件 (∇f(x⁺) − ∇f(y))ᵀ(x⁺ − y) ≤ ‖x⁺ − y‖²/t に切り替える（Becker, Candès & Grant 2011 §5.3。二次関数では値による条件と同じ）。
+    // 丸めの許容幅は (|f(y)| + |f(x⁺)|)/2 を基準にする。内積・二次項・ステップ幅はそれぞれ仮数と 2 のべき乗の指数に分け、
+    // 各項を最も大きい項の指数にそろえてから比べて、途中のオーバーフローで条件の成否が変わらないようにする
+    private bool Accepts<TSmooth>(TSmooth smooth, double fy, double ftrial, double[] y, double[] gy, double[] trial, double[] trialGradient,
+        int scale, double squares, double step, ref long evaluations)
+        where TSmooth : IDifferentiableObjectiveFunction
+    {
+        int stepScale = Math.ILogB(step);
+        double stepMantissa = Math.ScaleB(step, -stepScale);
+
+        // ∇f(y)ᵀ(x⁺ − y) = 2^linearScale·linear、‖x⁺ − y‖²/(2t) = 2^(2·scale − stepScale)·quadratic
+        double linear = ProximalSteps.ScaledDot(trial, y, gy, null, out int linearScale);
+        double quadratic = squares / (2 * stepMantissa);
+        int quadraticScale = 2 * scale - stepScale;
+        int common = Math.Max(
+            Math.Max(ProximalSteps.Exponent(fy, 0), ProximalSteps.Exponent(ftrial, 0)),
+            Math.Max(ProximalSteps.Exponent(linear, linearScale), ProximalSteps.Exponent(quadratic, quadraticScale)));
+        double excess = Math.ScaleB(ftrial, -common) - Math.ScaleB(fy, -common)
+            - Math.ScaleB(linear, linearScale - common) - Math.ScaleB(quadratic, quadraticScale - common);
+        double magnitude = 0.5 * Math.Abs(Math.ScaleB(fy, -common)) + 0.5 * Math.Abs(Math.ScaleB(ftrial, -common));
+        if (excess <= 8 * NumericConstants.MachineEpsilon * magnitude)
+        {
+            return true;
+        }
+
+        if (!(excess <= 2 * NumericConstants.SqrtMachineEpsilon * magnitude) || evaluations >= maxEvaluations)
+        {
+            return false;
+        }
+
+        // 2^curvatureScale·curvature ≤ 2^(2·scale − stepScale)·squares/stepMantissa で比べる
+        double value = ProximalSteps.EvaluateWithGradient(smooth, trial, trialGradient, ref evaluations);
+        double curvature = ProximalSteps.ScaledDot(trial, y, trialGradient, gy, out int curvatureScale);
+        if (!double.IsFinite(value) || double.IsNaN(curvature))
+        {
+            return false;
+        }
+
+        return ProximalSteps.ScaledLessOrEqual(curvature, curvatureScale, squares / stepMantissa, 2 * scale - stepScale);
     }
 
     /// <summary>

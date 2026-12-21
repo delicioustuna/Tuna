@@ -156,6 +156,40 @@ public class RemainingDistributionDifferentiationTests
         Assert.InRange(Math.Abs(tape.GetGradient(degrees) / expected - 1), 0, 5e-12);
     }
 
+    // F 分布の裾は z = d₁x/(d₁x + d₂) での ln I_z(d₁/2, d₂/2) で、x dz/dx = z(1 - z)。ベータ分布の勾配の上下限
+    // a/z - (b - 1)/(1 - z) ≤ d ln I_z(a, b)/dz ≤ a/z（b ≥ 1）に z(1 - z) を掛けると x d ln F(x)/dx の上下限になる。
+    // 上側の裾は a と b、z と 1 - z を入れ替えて符号を反転する。ベータ分布と同様に、許容幅を勾配の対数の大きさに比例させる
+    [Theory]
+    [InlineData(2e64, 2e15)]
+    [InlineData(2e15, 2e64)]
+    [InlineData(2e18, 2e9)]
+    [InlineData(2e9, 2e18)]
+    [InlineData(2e9, 2e9)]
+    [InlineData(2e12, 2e40)]
+    public void FTailVariateDerivativesStayWithinBoundsForHugeDegreesOfFreedom(double numerator, double denominator)
+    {
+        var tape = new Tape();
+        foreach (double coordinate in (double[])[1e-6, 0.001, 0.3, 0.5, 0.7, 0.999])
+        {
+            double x = denominator * coordinate / (numerator * (1 - coordinate));
+            double ratio = numerator * x / denominator;
+            double z = ratio / (1 + ratio), w = 1 / (1 + ratio);
+            foreach (bool upper in (bool[])[false, true])
+            {
+                tape.Reset();
+                var observation = tape.Leaf(x);
+                tape.Backward(upper ? FDistribution.LogSf(numerator, denominator, observation)
+                    : FDistribution.LogCdf(numerator, denominator, observation));
+                double slope = (upper ? -tape.GetGradient(observation) : tape.GetGradient(observation)) * x;
+                var (first, second, p, q) = upper ? (0.5 * denominator, 0.5 * numerator, w, z) : (0.5 * numerator, 0.5 * denominator, z, w);
+                double upperBound = first * q, lowerBound = first * q - (second - 1) * p;
+                double slack = 64 * 2.220446049250313e-16 * (1 + Math.Abs(Math.Log(upperBound / x))) * upperBound;
+                Assert.True(slope >= lowerBound - slack && slope <= upperBound + slack,
+                    $"x = {x:R}, upper = {upper}: {slope:R} is outside [{lowerBound:R}, {upperBound:R}]");
+            }
+        }
+    }
+
     [Fact]
     public void ExponentialLowerTailRetainsGradientsAtSmallFiniteArguments()
     {

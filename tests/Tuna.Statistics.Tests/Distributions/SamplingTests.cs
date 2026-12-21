@@ -115,43 +115,63 @@ public class SamplingTests
         distribution.Sample(random, samples);
         Assert.All(samples, k => Assert.True(k >= distribution.SupportMinimum && k <= distribution.SupportMaximum));
 
-        // χ²: 期待度数が5以上になるように両裾をまとめた区間 [lower, upper] ごとに数える
-        var counts = new Dictionary<long, long>();
-        foreach (long k in samples)
+        // χ²: 期待度数がおよそ MinimumExpectedCount の等確率の区間を分位点から作る（台の点を1つずつたどらないので、台の広い分布でも速い）。
+        // 区間 (前の境界, upper] の確率は累積分布関数の差で求めるので、分位点の誤差は区間の確率を変えるだけで検定を歪めない
+        const double MinimumExpectedCount = 5;
+        int targetBins = (int)(Count / MinimumExpectedCount);
+        var uppers = new List<long>();
+        for (int j = 1; j < targetBins; j++)
         {
-            counts[k] = counts.GetValueOrDefault(k) + 1;
-        }
-
-        var bins = new List<(long Upper, double Probability)>();
-        long start = distribution.InverseCdf(1e-6);
-        long end = distribution.InverseSf(1e-6);
-        double accumulated = distribution.Cdf(start - 1);
-        for (long k = start; k <= end; k++)
-        {
-            accumulated += distribution.Pmf(k);
-            if (accumulated * Count >= 5 && distribution.Sf(k) * Count >= 5)
+            long k = distribution.InverseCdf((double)j / targetBins);
+            if (uppers.Count == 0 || k > uppers[^1])
             {
-                bins.Add((k, accumulated));
-                accumulated = 0;
+                uppers.Add(k);
             }
         }
 
-        double chiSquared = 0;
-        long previousUpper = long.MinValue;
-        double used = 0;
-        for (int b = 0; b <= bins.Count; b++)
+        var bins = new List<(long Upper, double Probability)>();
+        double previousCdf = 0;
+        foreach (long upper in uppers)
         {
-            bool last = b == bins.Count;
-            long upper = last ? long.MaxValue : bins[b].Upper;
-            double probability = last ? 1 - used : bins[b].Probability;
-            used += last ? 0 : probability;
-            long observed = counts.Where(pair => pair.Key > previousUpper && pair.Key <= upper).Sum(pair => pair.Value);
-            double expected = probability * Count;
-            chiSquared += (observed - expected) * (observed - expected) / expected;
-            previousUpper = upper;
+            double cdf = distribution.Cdf(upper);
+            bins.Add((upper, cdf - previousCdf));
+            previousCdf = cdf;
         }
 
-        int degreesOfFreedom = bins.Count;
+        bins.Add((long.MaxValue, distribution.Sf(uppers[^1])));
+
+        // 離散分布では分位点が台の点にまとまり区間の確率が揃わないので、期待度数が足りない区間は次の区間と合わせ、最後に残った分は直前の区間に含める
+        var cells = new List<(long Upper, double Probability)>();
+        double pending = 0;
+        foreach (var (upper, probability) in bins)
+        {
+            pending += probability;
+            if (pending * Count >= MinimumExpectedCount)
+            {
+                cells.Add((upper, pending));
+                pending = 0;
+            }
+        }
+
+        cells[^1] = (long.MaxValue, cells[^1].Probability + pending);
+
+        Array.Sort(samples);
+        double chiSquared = 0;
+        int index = 0;
+        foreach (var (upper, probability) in cells)
+        {
+            int first = index;
+            while (index < samples.Length && samples[index] <= upper)
+            {
+                index++;
+            }
+
+            double expected = probability * Count;
+            double observed = index - first;
+            chiSquared += (observed - expected) * (observed - expected) / expected;
+        }
+
+        int degreesOfFreedom = cells.Count - 1;
         double pValue = XMath.Special.RegularizedGammaQ(0.5 * degreesOfFreedom, 0.5 * chiSquared);
         Assert.True(pValue > SignificanceLevel, $"χ² = {chiSquared}, df = {degreesOfFreedom}, p = {pValue}");
 

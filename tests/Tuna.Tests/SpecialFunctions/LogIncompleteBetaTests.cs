@@ -540,4 +540,89 @@ public class LogIncompleteBetaTests
     {
         Assert.Equal(expected, XMath.Special.LogRegularizedIncompleteBeta(a, b, x));
     }
+
+    // 形状が非常に大きい場合。a, b ≳ 1e10 の深い下側の裾では中心からのずれ 1 + u を u から作る桁落ちで約 1e4ε、
+    // a < 1 で b が非常に大きい場合は級数の大きな項 p ln z と p ln q の打ち消しで約 500ε の誤差が出ていた。
+    // 形状の比が非常に大きい遠い裾（a = 1e64 の 4 点）では、一様漸近展開の erfcx の主要項と c₀ の 1/η の項がほぼ打ち消し合い、
+    // 係数が 0 以下になって -∞・NaN を返す場合があった。a = b の 3 組は形状の和が double の範囲に収まる `double.MaxValue / 2` と
+    // その次の値、および 1e308 で、遠い裾の連分数の中間値 (ap + b)x がオーバーフローしないことを確かめる。
+    // q ≥ 10 の小さい形状の級数の点では、ln(Γ(q + p)/(Γ(q) qᵖ)) の補正項の差を項ごとに求める経路を確かめる。
+    // 参照値は mpmath 1.4.1（深い裾は数値積分、ほかは級数と betainc）、許容誤差は ln Iₓ の相対条件数 κ から 64ε(1 + κ)
+    [Trait("Category", "Accuracy")]
+    [Theory]
+    [InlineData(false, 1e10, 1e9, 9.09090909090909e-07, -135757211229.5665, 3.0e-14)]
+    [InlineData(false, 1e12, 1e12, 5e-07, -13122363877419.535, 3.1e-14)]
+    [InlineData(true, 0.03125, 1089148392563674, 6.355999999999999e-17, -2.7182818284588475, 2.4e-14)]
+    [InlineData(false, 0.03125, 1089148392563674, 6.355999999999999e-17, -0.06826603124789067, 4.1e-14)]
+    [InlineData(true, 2.894778072932306e-09, 21.44862680502982, 0.03894129140227546, -20.8874762141556, 1.7e-14)]
+    [InlineData(false, 1e64, 1e15, 0.30000000000000004, -1.2039728043259358e+64, 4.1e-14)]
+    [InlineData(false, 1e64, 1e16, 0.30000000000000004, -1.2039728043259358e+64, 4.1e-14)]
+    [InlineData(true, 1e15, 1e64, 0.7, -1.2039728043259358e+64, 5.6e-14)]
+    [InlineData(true, 1e16, 1e64, 0.7, -1.2039728043259358e+64, 5.6e-14)]
+    [InlineData(false, 8.988465674311579e+307, 8.988465674311579e+307, 0.375, -5.801022819158907e+306, 2.2e-13)]
+    [InlineData(true, 8.988465674311579e+307, 8.988465674311579e+307, 0.625, -5.801022819158907e+306, 2.2e-13)]
+    [InlineData(false, 8.98846567431158e+307, 8.98846567431158e+307, 0.375, -5.801022819158908e+306, 2.2e-13)]
+    [InlineData(true, 8.98846567431158e+307, 8.98846567431158e+307, 0.625, -5.801022819158908e+306, 2.2e-13)]
+    [InlineData(false, 1e308, 1e308, 0.375, -6.453852113757118e+306, 2.2e-13)]
+    [InlineData(true, 1e308, 1e308, 0.625, -6.453852113757118e+306, 2.2e-13)]
+    public void LogRegularizedIncompleteBeta_HugeShapesKeepTheirDigits(bool complement, double a, double b, double x, double expected, double tolerance)
+    {
+        double actual = complement
+            ? XMath.Special.LogRegularizedIncompleteBetaComplement(a, b, x)
+            : XMath.Special.LogRegularizedIncompleteBeta(a, b, x);
+        SpecialFunctionAssert.Close(expected, actual, relativeTolerance: tolerance);
+    }
+
+    // a = 1.18e308、b = double.MaxValue の中心付近の隣接 3 点。上側の裾では連分数の引数が入れ替わり、上に丸められた 1 - x を使うと
+    // (a + b)(1 - x) が b を上回るので、各項を足す前に縮小しないと中間値がオーバーフローする。中心のごく近くで相対条件数は 1e16 を超えるが、
+    // 前因子を中心からのずれで表すので誤差は値の大きさの数 ε に収まる。参照値は mpmath 1.4.1 の数値積分で、許容誤差は 64ε。
+    // 大きい方の裾は 1 - (小さい方の裾) が 1 に丸められて -0 になる
+    [Trait("Category", "Accuracy")]
+    [Theory]
+    [InlineData(0.39627992091756004, false, -1.3336310213522652e+276)]
+    [InlineData(0.3962799209175601, true, -5.288544541277566e+274)]
+    [InlineData(0.39627992091756015, true, -2.6074697150238026e+276)]
+    public void LogRegularizedIncompleteBeta_StaysFiniteNearTheCenterWhenTheShapeSumOverflows(double x, bool complement, double expected)
+    {
+        const double A = 1.18e308, B = double.MaxValue;
+        double p = XMath.Special.LogRegularizedIncompleteBeta(A, B, x);
+        double q = XMath.Special.LogRegularizedIncompleteBetaComplement(A, B, x);
+        SpecialFunctionAssert.Close(expected, complement ? q : p, relativeTolerance: 64 * 2.220446049250313e-16);
+        Assert.Equal(0.0, complement ? p : q);
+    }
+
+    // 形状の比が非常に大きい場合の裾。積分区間では (1 - x)^(b - 1) ≤ (1 - t)^(b - 1) ≤ 1（b ≥ 1）なので、H = a ln x - ln a - ln B(a, b) として
+    // H + (b - 1) ln(1 - x) ≤ ln Iₓ(a, b) ≤ H が成り立つ。x と 1 - x がともに正確に表せる点（2⁻²⁰、1/4、1/2、1 - 2⁻⁴、1 - 2⁻¹⁰）で、両方の API が有限でこの範囲に収まることを確かめる。
+    // 許容誤差は式の項の大きさの和の 64ε
+    [Trait("Category", "Accuracy")]
+    [Fact]
+    public void LogRegularizedIncompleteBeta_StaysWithinBoundsForExtremeShapeRatios()
+    {
+        const double Epsilon = 2.220446049250313e-16;
+        foreach (double a in (double[])[1e12, 1e20, 1e64, 1e150, 1e300])
+        {
+            foreach (double b in (double[])[1e9, 1e12, 1e15, 1e16, 1e40, 1e100])
+            {
+                if (b > a * 1e-3)
+                {
+                    continue;
+                }
+
+                double logBeta = XMath.Special.LogBeta(a, b);
+                foreach (double x in (double[])[9.5367431640625e-07, 0.25, 0.5, 0.9375, 0.9990234375])
+                {
+                    double power = a * Math.Log(x), complementPower = (b - 1) * Math.Log(1 - x);
+                    double upper = power - Math.Log(a) - logBeta;
+                    double slack = 64 * Epsilon * (Math.Abs(power) + Math.Log(a) + Math.Abs(logBeta) + Math.Abs(complementPower));
+                    double p = XMath.Special.LogRegularizedIncompleteBeta(a, b, x);
+                    double q = XMath.Special.LogRegularizedIncompleteBetaComplement(b, a, 1 - x);
+                    foreach (double value in (double[])[p, q])
+                    {
+                        Assert.True(value >= upper + complementPower - slack && value <= upper + slack,
+                            $"a = {a:R}, b = {b:R}, x = {x:R}: ln Iₓ(a, b) {p:R}, ln(1 - I₁₋ₓ(b, a)) {q:R}, bounds [{upper + complementPower:R}, {upper:R}]");
+                    }
+                }
+            }
+        }
+    }
 }

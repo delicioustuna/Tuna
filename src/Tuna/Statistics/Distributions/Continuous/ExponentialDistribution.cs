@@ -81,7 +81,19 @@ public readonly partial struct ExponentialDistribution : IContinuousDistribution
     public double SupportMaximum => double.PositiveInfinity;
 
     /// <inheritdoc/>
-    public double Pdf(double x) => x < 0 ? 0 : _rate * Math.Exp(-_rate * x);
+    public double Pdf(double x)
+    {
+        if (x < 0)
+        {
+            return 0;
+        }
+
+        double standard = Math.Exp(-_rate * x);
+        // A subnormal or zero e^(-λx) loses precision before the multiplication by a large rate; exponentiate the log density instead.
+        return standard >= NumericConstants.MinNormal || double.IsNaN(standard)
+            ? _rate * standard
+            : Math.Exp(LogPdfValue(x, Math.Log(_rate)));
+    }
 
     /// <inheritdoc/>
     public double LogPdf(double x) => LogPdfValue(x, Math.Log(_rate));
@@ -95,7 +107,17 @@ public readonly partial struct ExponentialDistribution : IContinuousDistribution
     public double Sf(double x) => x <= 0 ? 1 : Math.Exp(-_rate * x);
 
     /// <inheritdoc/>
-    public double LogCdf(double x) => x <= 0 ? double.NegativeInfinity : DistributionMath.Log1mExp(-_rate * x);
+    public double LogCdf(double x)
+    {
+        if (x <= 0)
+        {
+            return double.NegativeInfinity;
+        }
+
+        // A subnormal or zero λx has lost digits, so use ln(1 - e^(-λx)) ≈ ln λ + ln x (the omitted -λx/2 is far below ε).
+        double t = _rate * x;
+        return t >= NumericConstants.MinNormal ? DistributionMath.Log1mExp(-t) : Math.Log(_rate) + Math.Log(x);
+    }
 
     /// <inheritdoc/>
     public double LogSf(double x) => x <= 0 ? 0 : -_rate * x;
@@ -146,7 +168,17 @@ public readonly partial struct ExponentialDistribution : IContinuousDistribution
     public double InverseSf(double q) => q >= 0 && q <= 1 ? -Math.Log(q) / _rate : double.NaN;
 
     /// <inheritdoc/>
-    public double InverseLogCdf(double logP) => logP <= 0 ? -DistributionMath.Log1mExp(logP) / _rate : double.NaN;
+    public double InverseLogCdf(double logP)
+    {
+        if (!(logP <= 0))
+        {
+            return double.NaN;
+        }
+
+        // Where e^logP is subnormal, -ln(1 - e^logP) / λ ≈ e^logP / λ is computed as one exponential to keep the digits.
+        double probability = Math.Exp(logP);
+        return probability >= NumericConstants.MinNormal ? -DistributionMath.Log1mExp(logP) / _rate : Math.Exp(logP - Math.Log(_rate));
+    }
 
     /// <inheritdoc/>
     public double InverseLogSf(double logQ) => logQ <= 0 ? -logQ / _rate : double.NaN;

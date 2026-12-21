@@ -9,8 +9,8 @@ namespace Tuna.Optimization;
 /// <para>値のみを返す目的関数に対し、有限差分で勾配を近似するラッパーです。</para>
 /// </summary>
 /// <remarks>
-/// <para>Uses central differences by default, switching to one-sided differences (or the secant across the bounds for narrow boxes) whenever a central step would leave the specified bounds. The wrapped objective is never evaluated outside the bounds. Call counts are tracked in <see cref="FunctionEvaluations"/>. Instances are not thread-safe and must not be called concurrently.</para>
-/// <para>既定では中心差分を使用し、範囲制約を指定した場合に中心差分の評価点が範囲外に出る成分では片側差分（区間幅が刻みより狭い場合は両端の割線）に切り替えます。範囲外では評価しません。評価回数は <see cref="FunctionEvaluations"/> で取得できます。インスタンスはスレッドセーフではないため、複数スレッドから同時に呼び出さないでください。</para>
+/// <para>Uses central differences by default, switching to one-sided differences (or the secant across the bounds for narrow boxes) whenever a central step would leave the specified bounds or the finite range of <see cref="double"/>. The wrapped objective is never evaluated outside the bounds or at a non-finite point: if the evaluation point itself lies outside the bounds or contains a non-finite value, both <c>Evaluate</c> overloads return <see cref="double.NaN"/> without calling it and leave the gradient unchanged. Call counts are tracked in <see cref="FunctionEvaluations"/>. Instances are not thread-safe and must not be called concurrently.</para>
+/// <para>既定では中心差分を使用し、中心差分の評価点が範囲制約または <see cref="double"/> の有限な範囲の外に出る成分では片側差分（区間幅が刻みより狭い場合は両端の割線）に切り替えます。範囲外や有限でない点では評価しません。評価点そのものが範囲外または有限でない値を含む場合、どちらの <c>Evaluate</c> も目的関数を呼び出さずに <see cref="double.NaN"/> を返し、勾配を変更しません。評価回数は <see cref="FunctionEvaluations"/> で取得できます。インスタンスはスレッドセーフではないため、複数スレッドから同時に呼び出さないでください。</para>
 /// </remarks>
 public sealed class FiniteDifferenceGradient : IDifferentiableObjectiveFunction
 {
@@ -78,6 +78,10 @@ public sealed class FiniteDifferenceGradient : IDifferentiableObjectiveFunction
     /// Gets the total number of evaluations performed on the wrapped objective, including value-only evaluations.
     /// <para>ラップした目的関数の評価回数（値のみの評価を含む）を取得します。</para>
     /// </summary>
+    /// <remarks>
+    /// <para>A call in which the wrapped objective throws is also counted. Evaluation points rejected without calling the wrapped objective are not counted.</para>
+    /// <para>目的関数が例外を送出した呼び出しも数えます。目的関数を呼び出さずに拒否した評価点は数えません。</para>
+    /// </remarks>
     public long FunctionEvaluations { get; private set; }
 
     /// <summary>
@@ -85,12 +89,12 @@ public sealed class FiniteDifferenceGradient : IDifferentiableObjectiveFunction
     /// <para>指定した点でラップした目的関数を評価します。</para>
     /// </summary>
     /// <param name="x">The point to evaluate. / 評価点。</param>
-    /// <returns>The objective value at <paramref name="x"/>. / <paramref name="x"/> での目的関数値。</returns>
+    /// <returns>The objective value at <paramref name="x"/>, or <see cref="double.NaN"/> without evaluating the wrapped objective if <paramref name="x"/> lies outside the bounds or contains a non-finite value. / <paramref name="x"/> での目的関数値。<paramref name="x"/> が範囲外または有限でない値を含む場合は、目的関数を呼び出さずに <see cref="double.NaN"/> を返します。</returns>
     /// <exception cref="ArgumentException">The length of <paramref name="x"/> does not match <see cref="Dimension"/>. / <paramref name="x"/> の長さが <see cref="Dimension"/> と一致しない場合。</exception>
     public double Evaluate(ReadOnlyVectorSpan<double> x)
     {
         CheckLength(x.Length);
-        return Call(x);
+        return Contains(x) ? Call(x) : double.NaN;
     }
 
     /// <summary>
@@ -99,21 +103,29 @@ public sealed class FiniteDifferenceGradient : IDifferentiableObjectiveFunction
     /// </summary>
     /// <param name="x">The point to evaluate. / 評価点。</param>
     /// <param name="gradient">The destination span for the approximated gradient, with length equal to <see cref="Dimension"/>. / 近似勾配の書き込み先。長さは <see cref="Dimension"/> と同じ。</param>
-    /// <returns>The objective value at <paramref name="x"/>. / <paramref name="x"/> での目的関数値。</returns>
+    /// <returns>The objective value at <paramref name="x"/>, or <see cref="double.NaN"/> without evaluating the wrapped objective or writing <paramref name="gradient"/> if <paramref name="x"/> lies outside the bounds or contains a non-finite value. / <paramref name="x"/> での目的関数値。<paramref name="x"/> が範囲外または有限でない値を含む場合は、目的関数を呼び出さず <paramref name="gradient"/> にも書き込まずに <see cref="double.NaN"/> を返します。</returns>
     /// <exception cref="ArgumentException">The length of <paramref name="x"/> or <paramref name="gradient"/> does not match <see cref="Dimension"/>. / <paramref name="x"/> または <paramref name="gradient"/> の長さが <see cref="Dimension"/> と一致しない場合。</exception>
     public double Evaluate(ReadOnlyVectorSpan<double> x, VectorSpan<double> gradient)
     {
         CheckLength(x.Length);
         CheckLength(gradient.Length);
+        if (!Contains(x))
+        {
+            return double.NaN;
+        }
+
         x.CopyTo(work);
         double value = Call(work);
         for (int i = 0; i < work.Length; i++)
         {
+            // 範囲を有限な double に制限し、±MaxValue の近くで ±∞ を評価しないようにする
             double xi = work[i];
-            double lo = lower?[i] ?? double.NegativeInfinity, hi = upper?[i] ?? double.PositiveInfinity;
+            double lo = Math.Max(lower?[i] ?? double.NegativeInfinity, double.MinValue);
+            double hi = Math.Min(upper?[i] ?? double.PositiveInfinity, double.MaxValue);
             double scale = Math.Max(1.0, Math.Abs(xi));
             double hc = Representable(xi, CentralScale * scale);
             double hs = Representable(xi, OneSidedScale * scale);
+            double hb = xi - (xi - OneSidedScale * scale);
             double slope;
             if (xi - hc >= lo && xi + hc <= hi)
             {
@@ -123,9 +135,9 @@ public sealed class FiniteDifferenceGradient : IDifferentiableObjectiveFunction
             {
                 slope = (At(i, xi + hs) - value) / hs;
             }
-            else if (xi - hs >= lo)
+            else if (xi - hb >= lo)
             {
-                slope = (value - At(i, xi - hs)) / hs;
+                slope = (value - At(i, xi - hb)) / hb;
             }
             else if (hi > lo)
             {
@@ -156,6 +168,20 @@ public sealed class FiniteDifferenceGradient : IDifferentiableObjectiveFunction
         return function is not null ? function(x) : objective!.Evaluate(x);
     }
 
+    private bool Contains(ReadOnlyVectorSpan<double> x)
+    {
+        for (int i = 0; i < x.Length; i++)
+        {
+            double xi = x[i];
+            if (!double.IsFinite(xi) || xi < (lower?[i] ?? double.NegativeInfinity) || xi > (upper?[i] ?? double.PositiveInfinity))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private void CheckLength(int length)
     {
         if (length != work.Length)
@@ -164,6 +190,7 @@ public sealed class FiniteDifferenceGradient : IDifferentiableObjectiveFunction
         }
     }
 
-    // 刻みの丸め誤差を差分に入れないよう、実際に評価する点 x + h との差 (x + h) − x で割る（この差は正確に表せる）
+    // 刻みの丸め誤差を差分に入れないよう、実際に評価する点 x + h との差 (x + h) − x で割る（この差は正確に表せる）。後退側も同様に x − (x − h)。
+    // x + h がオーバーフローすると ∞ になり、範囲の判定で除かれる
     private static double Representable(double x, double h) => (x + h) - x;
 }

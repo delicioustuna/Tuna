@@ -155,7 +155,10 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
     {
         if (IsNormal)
         {
-            return XMath.Special.NormalPdf(Standardize(x)) / _scale;
+            double t = Standardize(x);
+            double standard = XMath.Special.NormalPdf(t);
+            // A subnormal or zero standard density loses precision before the division by a small scale; exponentiate the log density instead.
+            return standard >= NumericConstants.MinNormal || double.IsNaN(standard) ? standard / _scale : Math.Exp(LogPdfStandardized(t));
         }
 
         return Math.Exp(LogPdf(x));
@@ -425,7 +428,14 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
     private double LogTwoSidedQuantileFromLog(double logR)
     {
         double logX = BetaDistribution.LowerLogQuantileFromLog(0.5 * _degreesOfFreedom, 0.5, logR);
-        return 0.5 * (Math.Log(_degreesOfFreedom) + DistributionMath.Log1p(-Math.Exp(logX)) - logX);
+        if (logX <= -XMath.Constants.Ln2)
+        {
+            return 0.5 * (Math.Log(_degreesOfFreedom) + DistributionMath.Log1p(-Math.Exp(logX)) - logX);
+        }
+
+        // When x = ν / (ν + a²) exceeds 1/2, 1 - x cancels digits, so solve 1 - I_y(1/2, ν/2) = r again for y = 1 - x.
+        double logY = BetaDistribution.UpperLogQuantileFromLog(0.5, 0.5 * _degreesOfFreedom, logR, -DistributionMath.Expm1(logX));
+        return 0.5 * (Math.Log(_degreesOfFreedom) + logY - DistributionMath.Log1p(-Math.Exp(logY)));
     }
 
     /// <inheritdoc/>

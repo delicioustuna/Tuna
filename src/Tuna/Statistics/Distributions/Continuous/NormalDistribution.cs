@@ -68,7 +68,15 @@ public readonly partial struct NormalDistribution : IContinuousDistribution
     private double Standardize(double x) => DistributionMath.Standardize(x, _mean, _standardDeviation);
 
     /// <inheritdoc/>
-    public double Pdf(double x) => XMath.Special.NormalPdf(Standardize(x)) / _standardDeviation;
+    public double Pdf(double x)
+    {
+        double z = Standardize(x);
+        double standard = XMath.Special.NormalPdf(z);
+        // A subnormal or zero standard density loses precision before the division by a small σ; exponentiate the log density instead.
+        return standard >= NumericConstants.MinNormal || double.IsNaN(standard)
+            ? standard / _standardDeviation
+            : Math.Exp(LogPdfValue(z, Math.Log(_standardDeviation)));
+    }
 
     /// <inheritdoc/>
     public double LogPdf(double x) => LogPdfValue(Standardize(x), Math.Log(_standardDeviation));

@@ -12,10 +12,12 @@ namespace Tuna.Differentiation;
 /// <para>
 /// A tape is not thread-safe and must not be accessed concurrently from multiple threads.
 /// Each recording supports a single <see cref="Backward"/> pass; call <see cref="Reset"/> before starting the next computation.
+/// The numbers of scalar nodes (and their input references) and of array nodes per element type in one recording are limited by <see cref="Array.MaxLength"/>; recording beyond the limit throws <see cref="InvalidOperationException"/>.
 /// </para>
 /// <para>
 /// 同一のテープを複数スレッドから同時に操作することはできません。
 /// 1 回の記録につき <see cref="Backward"/> は 1 回だけ実行でき、次の計算を始める前に <see cref="Reset"/> を呼び出します。
+/// 1 回の記録に含められるスカラーノード（およびその入力の参照）と要素型ごとの配列ノードの数は <see cref="Array.MaxLength"/> で制限され、上限を超えて記録すると <see cref="InvalidOperationException"/> をスローします。
 /// </para>
 /// </remarks>
 public sealed partial class Tape
@@ -87,8 +89,8 @@ public sealed partial class Tape
     public ScalarNode Leaf(double value)
     {
         EnsureRecording();
-        EnsureLeafCapacity(checked(leafCount + 1));
-        EnsureNodeCapacity(checked(nodeCount + 1));
+        EnsureLeafCapacity(leafCount + 1L);
+        EnsureNodeCapacity(nodeCount + 1L);
         ScalarNode leaf = new(value, this, AppendNode(), generation);
         leafIndices[leafCount] = leaf.Index;
         leaves[leafCount++] = leaf;
@@ -106,7 +108,7 @@ public sealed partial class Tape
     {
         EnsureRecording();
         int start = leafCount;
-        EnsureLeafCapacity(checked(leafCount + values.Length));
+        EnsureLeafCapacity((long)leafCount + values.Length);
         for (int i = 0; i < values.Length; i++)
         {
             Leaf(values[i]);
@@ -248,12 +250,12 @@ public sealed partial class Tape
         // Paired arrays always grow together, so checking one length suffices.
         if ((uint)node >= (uint)edgeEnds.Length)
         {
-            EnsureNodeCapacity(checked(node + 1));
+            EnsureNodeCapacity(node + 1L);
         }
 
         if (inputIndices.Length - edge < 2)
         {
-            EnsureEdgeCapacity(checked(edge + 2));
+            EnsureEdgeCapacity(RequiredEdges(edge, firstIndex, secondIndex));
         }
 
         int[] indices = inputIndices;
@@ -275,6 +277,9 @@ public sealed partial class Tape
         nodeCount = node + 1;
         return node;
     }
+
+    internal static long RequiredEdges(int edgeCount, int firstIndex, int secondIndex) =>
+        edgeCount + (firstIndex >= 0 ? 1L : 0L) + (secondIndex >= 0 ? 1L : 0L);
 
     internal ScalarNode Record(double value, ReadOnlySpan<(ScalarNode Input, double Derivative)> inputs)
     {
@@ -329,8 +334,8 @@ public sealed partial class Tape
     private void EnsureRecordCapacity(int inputCount)
     {
         // Reserve both buffers before writing edges so OOM cannot leave a partial record.
-        EnsureEdgeCapacity(checked(edgeCount + inputCount));
-        EnsureNodeCapacity(checked(nodeCount + 1));
+        EnsureEdgeCapacity((long)edgeCount + inputCount);
+        EnsureNodeCapacity(nodeCount + 1L);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -390,7 +395,7 @@ public sealed partial class Tape
         ThrowBackwardComplete();
     }
 
-    private void EnsureNodeCapacity(int required)
+    private void EnsureNodeCapacity(long required)
     {
         if (edgeEnds.Length < required)
         {
@@ -404,7 +409,7 @@ public sealed partial class Tape
         }
     }
 
-    private void EnsureEdgeCapacity(int required)
+    private void EnsureEdgeCapacity(long required)
     {
         if (inputIndices.Length < required)
         {
@@ -417,20 +422,34 @@ public sealed partial class Tape
         }
     }
 
-    private void EnsureLeafCapacity(int required)
+    private void EnsureLeafCapacity(long required)
     {
         EnsureCapacity(ref leafIndices, required);
         EnsureCapacity(ref leaves, required);
     }
 
-    private static void EnsureCapacity<T>(ref T[] storage, int required)
+    private static void EnsureCapacity<T>(ref T[] storage, long required)
     {
         if (storage.Length < required)
         {
-            int capacity = (int)Math.Min(Array.MaxLength, Math.Max(16L, Math.Max(required, 2L * storage.Length)));
-            Array.Resize(ref storage, capacity);
+            Array.Resize(ref storage, GrowCapacity(storage.Length, required));
         }
     }
+
+    // One recording holds at most Array.MaxLength entries per buffer; reaching the limit is a usage error, not a failed allocation.
+    internal static int GrowCapacity(int length, long required)
+    {
+        if (required > Array.MaxLength)
+        {
+            ThrowCapacityExceeded();
+        }
+
+        return (int)Math.Min(Array.MaxLength, Math.Max(16L, Math.Max(required, 2L * length)));
+    }
+
+    [DoesNotReturn]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ThrowCapacityExceeded() => throw new InvalidOperationException("The tape cannot record more nodes in one recording.");
 
     [DoesNotReturn]
     [MethodImpl(MethodImplOptions.NoInlining)]

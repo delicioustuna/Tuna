@@ -8,6 +8,13 @@
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     <Description>Numerical computing library for .NET 10 providing vectors, matrices, tensors, linear algebra, special functions, random/quasi-random generators, probability distributions, numerical integration, signal processing (FFT, wavelets, convolution), gradient-based, proximal, and stochastic optimization, and tape-based reverse-mode automatic differentiation.</Description>
     <PackageTags>numerics;math;linear-algebra;special-functions;random;statistics;distributions;integration;fft;wavelet;optimization;automatic-differentiation;autodiff;simd;dotnet</PackageTags>
+    <!-- トリミングと NativeAOT で使えることを宣言し、その解析（IL2xxx・IL3xxx）をビルドの警告として出す。 -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <!--
+      パックの後に ApiCompat でパッケージを検証する。-p:PackageValidationBaselineVersion=X.Y.Z を指定すると、
+      公開済みのその版と比べて互換性を壊す変更がないことも確かめる（意図した変更は CompatibilitySuppressions.xml に記録する）。
+    -->
+    <EnablePackageValidation>true</EnablePackageValidation>
   </PropertyGroup>
 
   <ItemGroup>

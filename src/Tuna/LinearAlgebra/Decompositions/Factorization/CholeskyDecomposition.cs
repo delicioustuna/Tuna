@@ -52,11 +52,11 @@ public sealed class CholeskyDecomposition
     /// <remarks>
     /// <para>
     /// Becomes <see langword="false"/> only after <see cref="TryRecompute"/> or <see cref="Recompute"/> fails because the input matrix is not numerically positive definite.
-    /// Until a subsequent recomputation succeeds, solve, inverse, condition-number, refinement, and update methods throw <see cref="InvalidOperationException"/>, and determinant properties return <see cref="double.NaN"/>.
+    /// Until a subsequent recomputation succeeds, solve, quadratic-form, inverse, condition-number, refinement, and update methods throw <see cref="InvalidOperationException"/>, and determinant properties return <see cref="double.NaN"/>.
     /// </para>
     /// <para>
     /// <see cref="TryRecompute"/> または <see cref="Recompute"/> が失敗（入力行列が数値的に正定値でない）した場合にのみ <see langword="false"/> になります。
-    /// 次の再計算が成功するまで、求解、逆行列、条件数推定、反復改良、および更新メソッドは <see cref="InvalidOperationException"/> をスローし、行列式プロパティは <see cref="double.NaN"/> を返します。
+    /// 次の再計算が成功するまで、求解、二次形式、逆行列、条件数推定、反復改良、および更新メソッドは <see cref="InvalidOperationException"/> をスローし、行列式プロパティは <see cref="double.NaN"/> を返します。
     /// </para>
     /// </remarks>
     public bool IsPositiveDefinite { get; private set; } = true;
@@ -516,6 +516,75 @@ public sealed class CholeskyDecomposition
         return destination;
     }
 
+    /// <summary>
+    /// Computes the inverse quadratic form <c>xᵀA⁻¹x = ‖L⁻¹x‖²</c>.
+    /// <para>二次形式 <c>xᵀA⁻¹x = ‖L⁻¹x‖²</c> を計算します。</para>
+    /// </summary>
+    /// <param name="x">The vector of length <c>n</c>. / 長さ <c>n</c> のベクトル。</param>
+    /// <returns>The non-negative value <c>xᵀA⁻¹x</c>. / 非負の値 <c>xᵀA⁻¹x</c>。</returns>
+    /// <remarks>
+    /// <para>Solves <c>Lz = x</c> and returns <c>‖z‖²</c> without forming <c>A⁻¹</c>, so the condition number is not squared. Useful for squared Mahalanobis distances and the data term of Gaussian process log marginal likelihoods.</para>
+    /// <para><c>Lz = x</c> を解いて <c>‖z‖²</c> を返し、<c>A⁻¹</c> を経由しないため条件数を二乗しません。マハラノビス距離の 2 乗やガウス過程の対数周辺尤度のデータ項などに利用できます。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentException">The length of <paramref name="x"/> does not equal the matrix order. / <paramref name="x"/> の長さが次数と一致しない場合。</exception>
+    public double InverseQuadraticForm(ReadOnlyVectorSpan<double> x)
+    {
+        RequirePositiveDefinite();
+        int n = L.Rows;
+        if (x.Length != n)
+        {
+            throw new ArgumentException("The length must equal the order of the matrix.", nameof(x));
+        }
+
+        return StridedKernels.CholeskyInverseQuadraticForm(n, L.Data, x);
+    }
+
+    /// <summary>
+    /// Computes the inverse quadratic form <c>xⱼᵀA⁻¹xⱼ</c> for each column <c>xⱼ</c> of <paramref name="x"/>.
+    /// <para><paramref name="x"/> の各列 <c>xⱼ</c> について二次形式 <c>xⱼᵀA⁻¹xⱼ</c> を計算します。</para>
+    /// </summary>
+    /// <param name="x">The <c>n × m</c> matrix whose columns are the vectors (such as observations). / 各列をベクトル（観測点など）とする <c>n × m</c> 行列。</param>
+    /// <returns>A newly allocated vector of length <c>m</c>. / 長さ <c>m</c> の新しいベクトル。</returns>
+    /// <remarks>
+    /// <para>Solves <c>LZ = X</c> with a blocked triangular solve over the columns and returns the squared column norms of <c>Z</c>, which is faster than calling <see cref="InverseQuadraticForm(ReadOnlyVectorSpan{double})"/> for each column. With a single column, the result matches that overload.</para>
+    /// <para><c>LZ = X</c> を列のブロックごとにまとめて解き、<c>Z</c> の各列のノルムの 2 乗を返します。列ごとに <see cref="InverseQuadraticForm(ReadOnlyVectorSpan{double})"/> を呼ぶより高速です。列が 1 本の場合はそのオーバーロードと同じ値になります。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentException">The number of rows in <paramref name="x"/> does not equal the matrix order. / <paramref name="x"/> の行数が次数と一致しない場合。</exception>
+    public Vector<double> InverseQuadraticForm(ReadOnlyMatrixSpan<double> x)
+    {
+        RequireQuadraticFormVectors(x);
+        var result = Vector<double>.Uninitialized(x.Columns);
+        InverseQuadraticForm(x, result);
+        return result;
+    }
+
+    /// <summary>
+    /// Computes the inverse quadratic form <c>xⱼᵀA⁻¹xⱼ</c> for each column <c>xⱼ</c> of <paramref name="x"/> and writes the results to <paramref name="destination"/>.
+    /// <para><paramref name="x"/> の各列 <c>xⱼ</c> について二次形式 <c>xⱼᵀA⁻¹xⱼ</c> を計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// </summary>
+    /// <param name="x">The <c>n × m</c> matrix whose columns are the vectors. / 各列をベクトルとする <c>n × m</c> 行列。</param>
+    /// <param name="destination">The destination vector of length <c>m</c>, which must not overlap <paramref name="x"/> or <see cref="L"/>. / 長さ <c>m</c> の出力先ベクトル（<paramref name="x"/>・<see cref="L"/> と重なってはなりません）。</param>
+    /// <returns><paramref name="destination"/>. / <paramref name="destination"/>。</returns>
+    /// <remarks>
+    /// <para>Uses the same computation as <see cref="InverseQuadraticForm(ReadOnlyMatrixSpan{double})"/>.</para>
+    /// <para><see cref="InverseQuadraticForm(ReadOnlyMatrixSpan{double})"/> と同じ計算を行います。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentException">The shapes do not match, or <paramref name="destination"/> overlaps <paramref name="x"/> or <see cref="L"/>. / 形状が一致しない、または <paramref name="destination"/> が <paramref name="x"/> か <see cref="L"/> と重なる場合。</exception>
+    public VectorSpan<double> InverseQuadraticForm(ReadOnlyMatrixSpan<double> x, VectorSpan<double> destination)
+    {
+        RequireQuadraticFormVectors(x);
+        if (destination.Length != x.Columns)
+        {
+            throw new ArgumentException("The length must equal the number of columns.", nameof(destination));
+        }
+
+        var output = destination.AsMatrix();
+        StridedKernels.RequireDisjoint(L, output);
+        StridedKernels.RequireDisjoint(x, output);
+        StridedKernels.CholeskyInverseQuadraticForms(L.Rows, L.Data, x, destination);
+        return destination;
+    }
+
     // LAPACK dpotri equivalent.
     /// <summary>
     /// Computes the symmetric inverse matrix <c>A⁻¹ = L⁻ᵀL⁻¹</c>.
@@ -733,6 +802,15 @@ public sealed class CholeskyDecomposition
 
         result = new CholeskyDecomposition(extended, null);
         return true;
+    }
+
+    private void RequireQuadraticFormVectors(ReadOnlyMatrixSpan<double> x)
+    {
+        RequirePositiveDefinite();
+        if (x.Rows != L.Rows)
+        {
+            throw new ArgumentException("The vectors must have as many rows as the order of the matrix.", nameof(x));
+        }
     }
 
     private void RequirePositiveDefinite()

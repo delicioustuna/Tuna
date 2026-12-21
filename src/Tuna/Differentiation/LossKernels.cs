@@ -143,12 +143,59 @@ internal static class LossKernels<T> where T : unmanaged, IFloatingPointIeee754<
         }
     }
 
+    // Expects losses[n] = −L[labels[n], n]. Once P = exp(L) > 1/2 rounds toward 1, P − 1 loses the small gradient to cancellation,
+    // so those entries take expm1(L) instead (columns repaired by the limit weights keep L = NaN and fall back to P − 1).
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public static void SubtractLabels(Span<T> weights, ReadOnlySpan<int> labels, int classes)
+    public static void SubtractLabels(Span<T> weights, ReadOnlySpan<int> labels, ReadOnlySpan<T> losses, int classes)
     {
+        T threshold = -XMath.Constants<T>.Ln2;
         for (int n = 0; n < labels.Length; n++)
         {
-            weights[labels[n] + n * classes] -= T.One;
+            int index = labels[n] + n * classes;
+            T logP = T.Zero - losses[n];
+            weights[index] = logP > threshold ? XMath.Expm1(logP) : weights[index] - T.One;
+        }
+    }
+
+    // Overwrites P·s − T with Σ_{j≠i} T[j] + s·expm1(L) for entries with P > 1/2 and a nonzero target (s − T[i] is the sum of the other
+    // targets), which keeps the relative accuracy that P·s − T loses once P rounds toward 1. Columns with a non-finite target sum keep P·s − T.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public static void RefineDominantTargets(ReadOnlySpan<T> logSoftmax, LinearAlgebra.ReadOnlyMatrixSpan<T> targets, ReadOnlySpan<T> sums, Span<T> factor)
+    {
+        int classes = targets.Rows;
+        T threshold = -XMath.Constants<T>.Ln2;
+        for (int n = 0; n < targets.Columns; n++)
+        {
+            T s = sums[n];
+            if (!T.IsFinite(s))
+            {
+                continue;
+            }
+
+            for (int i = 0; i < classes; i++)
+            {
+                int index = i + n * classes;
+                T logP = logSoftmax[index];
+                if (!(logP > threshold) || T.IsZero(targets[i, n]))
+                {
+                    continue;
+                }
+
+                T others = T.Zero;
+                for (int j = 0; j < classes; j++)
+                {
+                    if (j != i)
+                    {
+                        others += targets[j, n];
+                    }
+                }
+
+                T refined = others + s * XMath.Expm1(logP);
+                if (T.IsFinite(refined))
+                {
+                    factor[index] = refined;
+                }
+            }
         }
     }
 

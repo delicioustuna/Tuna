@@ -686,12 +686,7 @@ internal sealed partial class ArrayStore<T> where T : unmanaged, IFloatingPointI
 
     private void Grow()
     {
-        int capacity = (int)Math.Min(Array.MaxLength, Math.Max(16L, 2L * flags.Length));
-        if (capacity == flags.Length)
-        {
-            throw new OutOfMemoryException("Too many array nodes in one tape.");
-        }
-
+        int capacity = Tape.GrowCapacity(flags.Length, flags.Length + 1L);
         // Resize into locals before committing so OOM leaves all parallel arrays with matching lengths.
         var newSources = sources;
         var newGradients = gradients;

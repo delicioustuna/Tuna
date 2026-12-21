@@ -198,6 +198,46 @@ public class GistTests
         }
     }
 
+    [Fact]
+    public void GistComputesTheBarzilaiBorweinStepWhenOtherComponentsOfTheGradientDifferenceAreHuge()
+    {
+        // f(x) = m·x₀(1 + x₁) + c·x₁²/2（m = 2¹⁰⁰⁰、c = 2⁻⁸⁰）を箱 [0, 1] × [−1, 1] で最小化する。x₀ は下限に留まり、
+        // 1 回目の反復で x₁ が 0.5 から 0.5(1 − 2⁻¹⁰) へ進むと BB ステップ幅は 1/c = 2⁸⁰ になり、2 回目の反復で x₁ = 0 に達する。
+        // 勾配の差を最大の成分 m·Δx₁ で正規化すると x₁ 方向の積 c·Δx₁² が 0 に丸められ、曲率が求められずにステップ幅が更新されない
+        double m = Math.ScaleB(1.0, 1000), c = Math.ScaleB(1.0, -80);
+        var result = new Gist(new GistOptions { InitialStep = Math.ScaleB(1.0, 70), MaxIterations = 2, GradientTolerance = 0 }).Minimize(
+            (ReadOnlyVectorSpan<double> x, VectorSpan<double> g) =>
+            {
+                g[0] = m * (1 + x[1]);
+                g[1] = m * x[0] + c * x[1];
+                return m * x[0] * (1 + x[1]) + 0.5 * c * x[1] * x[1];
+            },
+            new BoxConstraint([0d, -1d], [1d, 1d]), [0, 0.5]);
+        Assert.Equal(2, result.Iterations);
+        Assert.Equal(0.0, result.Point[0]);
+        Assert.Equal(0.0, result.Point[1]);
+    }
+
+    [Fact]
+    public void GistComputesTheBarzilaiBorweinStepWhenTheCurvatureIsTheSmallestNormalNumber()
+    {
+        // f(x) = x₀²/2 + 3.5d·x₁（d = 2⁻⁵¹¹）。1 回目の変位 (−d, −1.75d) と勾配の差 (−d, 0) の内積は最小の正規化数 d² で、
+        // BB ステップ幅は 4.0625d²/d² = 4.0625 になる。二乗和を内積でそのまま割ると途中でオーバーフローし、ステップ幅が上限まで伸びる
+        double d = Math.ScaleB(1.0, -511);
+        var result = new Gist(new GistOptions { InitialStep = 0.5, MaxIterations = 2, MaxEvaluations = 3, GradientTolerance = 0 }).Minimize(
+            (ReadOnlyVectorSpan<double> x, VectorSpan<double> g) =>
+            {
+                g[0] = x[0];
+                g[1] = 3.5 * d;
+                return 0.5 * x[0] * x[0] + 3.5 * d * x[1];
+            },
+            new BoxConstraint([-1d, -1d], [1d, 1d]), [2 * d, 0]);
+        Assert.Equal(MinimizationTermination.MaxIterations, result.Termination);
+        Assert.Equal(2, result.Iterations);
+        Assert.Equal(-3.0625 * d, result.Point[0]);
+        Assert.Equal(-15.96875 * d, result.Point[1]);
+    }
+
     [Theory]
     [InlineData(1L)]
     [InlineData(2L)]

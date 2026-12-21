@@ -21,6 +21,16 @@ public class IncompleteBetaTests
         SpecialFunctionAssert.Close(expected, actual, 5e-13);
     }
 
+    // 標準偏差が平均の 2e-5 倍ほどの尖った分布の下側の裾。解から遠く導関数がほぼ 0 の点で、ハレー法の補正が潰した更新量を収束と誤判定しない。
+    // 参照値は mpmath 1.4.1 の 200 ビットで密度を数値積分して根を求めた。許容誤差は条件数 κ ≈ 2 から 64ε(1 + κ)
+    [Trait("Category", "Accuracy")]
+    [Fact]
+    public void InverseBeta_DoesNotMistakeAVanishingDerivativeForConvergence()
+    {
+        double actual = XMath.Special.InverseRegularizedIncompleteBeta(2436680143.2607517, 204387386008.86218, 1e-12);
+        SpecialFunctionAssert.Close(0.011779746015669007, actual, 4.2e-14);
+    }
+
     // https://dlmf.nist.gov/8.17; https://dlmf.nist.gov/8.18
     [Theory]
     // 一様分布でI=x。

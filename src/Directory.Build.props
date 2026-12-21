@@ -7,8 +7,12 @@
     -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
 
-    <!-- NuGet パッケージの共通メタデータ -->
-    <VersionPrefix>0.1.0</VersionPrefix>
+    <!--
+      NuGet パッケージの共通メタデータ。VersionPrefix は次に公開する版で、バージョンを指定しないビルドとパックは X.Y.Z-dev になり、
+      公開済みの版と取り違えない。リリースでは -p:Version=X.Y.Z で上書きし、公開した後で VersionPrefix を次の版へ上げる。
+    -->
+    <VersionPrefix>0.8.0</VersionPrefix>
+    <VersionSuffix>dev</VersionSuffix>
     <Authors>delicioustuna</Authors>
     <Copyright>Copyright (c) 2026 delicioustuna</Copyright>
     <PackageProjectUrl>https://github.com/delicioustuna/Tuna</PackageProjectUrl>
@@ -19,6 +23,22 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
   </PropertyGroup>
+
+  <!--
+    GitHub Actions でのビルドは ContinuousIntegrationBuild とし、PDB と DLL に記録するパスをビルド環境に依存しない /_/ 起点にする。
+    ほかの環境で配布用にビルドするときは -p:ContinuousIntegrationBuild=true を指定する。
+  -->
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <!--
+    パスの置き換えの起点（SourceRoot）は通常 Git の作業ツリーから得る。Git の管理下にないツリーではリポジトリ直下を起点として与え、
+    ビルドした場所の絶対パスが残らないようにする。
+  -->
+  <ItemGroup Condition="'$(ContinuousIntegrationBuild)' == 'true' and !Exists('$(MSBuildThisFileDirectory)../.git')">
+    <SourceRoot Include="$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..'))" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- $(MSBuildThisFileDirectory) を使って、このpropsファイルと同じ階層にある画像を指す -->

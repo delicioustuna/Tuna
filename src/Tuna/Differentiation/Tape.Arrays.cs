@@ -446,7 +446,7 @@ public sealed partial class Tape
         int index = arrayRecordCount;
         if (index == arrayRecords.Length)
         {
-            EnsureCapacity(ref arrayRecords, checked(index + 1));
+            EnsureCapacity(ref arrayRecords, index + 1L);
         }
 
         ref ArrayRecord record = ref arrayRecords[index];
@@ -467,7 +467,7 @@ public sealed partial class Tape
         EnsureRecording();
         if ((uint)nodeCount >= (uint)edgeEnds.Length)
         {
-            EnsureNodeCapacity(checked(nodeCount + 1));
+            EnsureNodeCapacity(nodeCount + 1L);
         }
 
         return AppendNode();
@@ -511,10 +511,10 @@ public sealed partial class Tape
 
     private void AddArrayLeaf<T>(in ArrayView view, int columnsPerMatrix = 0)
     {
-        EnsureLeafCapacity(checked(leafCount + 1));
+        EnsureLeafCapacity(leafCount + 1L);
         if (arrayLeafCount == arrayLeaves.Length)
         {
-            EnsureCapacity(ref arrayLeaves, checked(arrayLeafCount + 1));
+            EnsureCapacity(ref arrayLeaves, arrayLeafCount + 1L);
         }
 
         arrayLeaves[arrayLeafCount] = new(typeof(T) == typeof(float), view.Slot, view.Transposed, columnsPerMatrix);

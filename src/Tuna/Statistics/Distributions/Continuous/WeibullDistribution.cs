@@ -204,18 +204,23 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
             : _shape * (Math.Log(x) - Math.Log(_scale));
     }
 
+    // A subnormal w^(1/k) has lost digits that the multiplication by λ cannot restore, so both quantile helpers fall back to logarithms
+    // unless the standardized quantile and the result are normal.
     private double QuantileFromLog(double logW)
     {
-        double value = _scale * Math.Exp(logW / _shape);
-        return value >= NumericConstants.MinNormal && value < double.PositiveInfinity
+        double standard = Math.Exp(logW / _shape);
+        double value = _scale * standard;
+        return standard >= NumericConstants.MinNormal && value >= NumericConstants.MinNormal && value < double.PositiveInfinity
             ? value
             : Math.Exp(Math.Log(_scale) + logW / _shape);
     }
 
     private double Quantile(double w)
     {
-        double value = _scale * Math.Pow(w, 1 / _shape);
-        if (value >= NumericConstants.MinNormal && value < double.PositiveInfinity || w == 0 || double.IsPositiveInfinity(w))
+        double standard = Math.Pow(w, 1 / _shape);
+        double value = _scale * standard;
+        if (standard >= NumericConstants.MinNormal && value >= NumericConstants.MinNormal && value < double.PositiveInfinity
+            || w == 0 || double.IsPositiveInfinity(w))
         {
             return value;
         }
@@ -242,8 +247,14 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
         }
 
         double z = x / _scale;
-        double value = _shape / _scale * Math.Pow(z, _shape - 1) * Math.Exp(-Math.Pow(z, _shape));
-        return double.IsFinite(value) && value >= NumericConstants.MinNormal ? value : Math.Exp(LogPdf(x));
+        double power = Math.Pow(z, _shape - 1);
+        double tail = Math.Exp(-Math.Pow(z, _shape));
+        double value = _shape / _scale * power * tail;
+        // A subnormal factor loses digits that the scaling cannot restore; exponentiate the log density instead.
+        return z >= NumericConstants.MinNormal && power >= NumericConstants.MinNormal && tail >= NumericConstants.MinNormal
+            && double.IsFinite(value) && value >= NumericConstants.MinNormal
+            ? value
+            : Math.Exp(LogPdf(x));
     }
 
     /// <inheritdoc/>

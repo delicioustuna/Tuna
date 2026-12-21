@@ -212,8 +212,7 @@ public static partial class XMath
                 double deviation = IncompleteBetaCenterDeviation(a, b, x, y);
                 double u = deviation / a;
                 double v = -deviation / b;
-                double lu = Math.Abs(u) < 0.5 ? Log1pmx(u) : LogScaledCoordinate(x, lnx, b / a) - u;
-                double lv = Math.Abs(v) < 0.5 ? Log1pmx(v) : (x < 0.5 ? lny + Log1p(a / b) : LogScaledCoordinate(y, lny, a / b)) - v;
+                IncompleteBetaCenterLogRatios(a, b, x, y, lny, u, v, out double lu, out double lv);
                 return 0.5 * Math.Log(a / (1 + a / b) / (2 * Math.PI)) + a * lu + b * lv
                     + StirlingCorrection(a + b) - StirlingCorrection(a) - StirlingCorrection(b);
             }
@@ -235,14 +234,6 @@ public static partial class XMath
             }
 
             return a * lnx + b * lny - LogBeta(a, b);
-        }
-
-        // ln(Γ(x + d)/(Γ(x) x^d))（x ≥ 10、0 < d < 10）。
-        // スターリングの公式で d ln x の大きな項を解析的に打ち消す
-        private static double LogScaledGammaShiftRatio(double x, double d)
-        {
-            double log1pRatio = Log1p(d / x);
-            return (x - 0.5) * log1pRatio + d * (log1pRatio - 1) + StirlingCorrection(x + d) - StirlingCorrection(x);
         }
     }
 }

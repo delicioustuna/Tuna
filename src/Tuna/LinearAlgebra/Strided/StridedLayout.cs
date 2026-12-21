@@ -22,6 +22,10 @@ internal struct NintPair
 // 2 階ストライドビューの形状検証・ストライド正規化（長さ <= 1 は 0、TensorSpan 互換）・重なり判定。
 internal static class StridedLayout
 {
+    // 書き込み可能な 2・3 階ビューは、重複がなくても入れ子でない配置を受け付けない（重なり判定と Contains が入れ子を前提とするため）。
+    internal const string NestedLayoutMessage =
+        "A writable view requires strides that form a non-aliasing nested layout: when sorted by stride, each axis's span must be strictly smaller than the next axis's stride.";
+
     internal static int Normalize(int length, int stride) => length <= 1 ? 0 : stride;
 
     internal static int Extent(int rows, int columns, int rowStride, int columnStride) =>
@@ -42,7 +46,7 @@ internal static class StridedLayout
         int columnStride = rank == 2 ? Normalize(columns, ToInt32(strides[1], nameof(strides))) : 0;
         if (writable && !IsInjective(rows, columns, rowStride, columnStride))
         {
-            throw new ArgumentException("A writable view must not map two indices to the same element.", nameof(strides));
+            throw new ArgumentException(rank == 1 ? "A writable view must not map two indices to the same element." : NestedLayoutMessage, nameof(strides));
         }
 
         Extent(rows, columns, rowStride, columnStride);
@@ -243,7 +247,7 @@ internal static class StridedBatchLayout
         int matrixStride = StridedLayout.Normalize(count, ToInt32(strides[2], nameof(strides)));
         if (writable && !IsNested(rows, columns, count, rowStride, columnStride, matrixStride))
         {
-            throw new ArgumentException("A writable view must not map two indices to the same element.", nameof(strides));
+            throw new ArgumentException(StridedLayout.NestedLayoutMessage, nameof(strides));
         }
 
         Extent(rows, columns, count, rowStride, columnStride, matrixStride);

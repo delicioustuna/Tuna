@@ -17,11 +17,11 @@ public static partial class XMathExtensions
         /// <returns>A scalar node holding the sum of per-sample losses (<c>+∞</c> if a selected log-softmax is <c>-∞</c>, <c>NaN</c> if <c>NaN</c>). / 全標本の損失の和を値とするスカラーノード（選択クラスの対数ソフトマックスが <c>-∞</c> なら <c>+∞</c>、<c>NaN</c> なら <c>NaN</c>）。</returns>
         /// <remarks>
         /// <para>
-        /// The local derivative is <c>P - onehot(t)</c>, where <c>P = exp(logsoftmax(Z))</c>.
+        /// The local derivative is <c>P - onehot(t)</c>, where <c>P = exp(logsoftmax(Z))</c>. When <c>P &gt; 1/2</c> at the label, that entry is evaluated as <c>expm1(logsoftmax(Z))</c> so that it keeps its relative accuracy even when <c>P</c> rounds to 1.
         /// Columns whose maximum is <c>+∞</c> split weight equally among the <c>+∞</c> entries; columns whose entries are all <c>-∞</c> split weight equally among all entries; columns containing <c>NaN</c> receive <c>NaN</c> weights.
         /// </para>
         /// <para>
-        /// 局所微分は <c>P = exp(logsoftmax(Z))</c> として <c>P - onehot(t)</c> とします。
+        /// 局所微分は <c>P = exp(logsoftmax(Z))</c> として <c>P - onehot(t)</c> とします。ラベルの位置で <c>P &gt; 1/2</c> の要素は <c>expm1(logsoftmax(Z))</c> として評価し、<c>P</c> が 1 に丸まる場合も相対精度を保ちます。
         /// 最大値が <c>+∞</c> の列は <c>+∞</c> の要素のみで、全要素が <c>-∞</c> の列は全要素で重みを等分します。<c>NaN</c> を含む列の重みはすべて <c>NaN</c> とします。
         /// </para>
         /// </remarks>
@@ -71,8 +71,8 @@ public static partial class XMathExtensions
         /// <param name="targets">The target distribution matrix node with the same shape as <paramref name="logits"/>. / <paramref name="logits"/> と同じ形状の目標分布行列ノード。</param>
         /// <returns>A scalar node holding the sum of per-sample losses (entries where the target is exact 0 contribute 0). / 全標本の損失の和を値とするスカラーノード（目標値が厳密に 0 の項は 0 とします）。</returns>
         /// <remarks>
-        /// <para>With <c>L = logsoftmax(Z)</c>, the local derivatives are <c>P ∘ s - T</c> with respect to <paramref name="logits"/> and <c>-L</c> with respect to <paramref name="targets"/>, where <c>s</c> broadcasts the column sums of <c>T</c> across rows. Non-finite weight rules for <c>P</c> match the integer-label overload.</para>
-        /// <para><c>L = logsoftmax(Z)</c> として、局所微分は <paramref name="logits"/> について <c>P ∘ s - T</c>、<paramref name="targets"/> について <c>-L</c> とします（<c>s</c> は <c>T</c> の列和を各行へブロードキャストしたもの）。<c>P</c> の非有限値における重みの扱いは整数ラベル向けオーバーロードと同一です。</para>
+        /// <para>With <c>L = logsoftmax(Z)</c>, the local derivatives are <c>P ∘ s - T</c> with respect to <paramref name="logits"/> and <c>-L</c> with respect to <paramref name="targets"/>, where <c>s</c> broadcasts the column sums of <c>T</c> across rows. Entries with <c>P &gt; 1/2</c> and a nonzero target are evaluated as the sum of the other targets in the column plus <c>s·expm1(L)</c>, so that they keep their relative accuracy even when <c>P</c> rounds to 1. Non-finite weight rules for <c>P</c> match the integer-label overload.</para>
+        /// <para><c>L = logsoftmax(Z)</c> として、局所微分は <paramref name="logits"/> について <c>P ∘ s - T</c>、<paramref name="targets"/> について <c>-L</c> とします（<c>s</c> は <c>T</c> の列和を各行へブロードキャストしたもの）。<c>P &gt; 1/2</c> かつ目標が 0 でない要素は、同じ列のほかの目標の和に <c>s·expm1(L)</c> を加えて評価し、<c>P</c> が 1 に丸まる場合も相対精度を保ちます。<c>P</c> の非有限値における重みの扱いは整数ラベル向けオーバーロードと同一です。</para>
         /// </remarks>
         /// <exception cref="ArgumentException">Thrown if <paramref name="targets"/> does not have the same shape as <paramref name="logits"/>. / <paramref name="logits"/> と <paramref name="targets"/> の形状が一致しない場合。</exception>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
