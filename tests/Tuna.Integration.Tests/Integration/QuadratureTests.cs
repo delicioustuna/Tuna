@@ -98,7 +98,10 @@ public class QuadratureTests
     public void EmptyIntervalIsZeroWithoutEvaluations(double a, double b)
     {
         var r = Quadrature.Integrate(_ => throw new InvalidOperationException(), a, b);
-        Assert.Equal(new IntegrationResult(0, 0, 0, IntegrationTermination.Tolerance), r);
+        Assert.Equal(0.0, r.Value);
+        Assert.Equal(0.0, r.ErrorEstimate);
+        Assert.Equal(0, r.Evaluations);
+        Assert.Equal(IntegrationTermination.Tolerance, r.Termination);
     }
 
     [Fact]
@@ -232,7 +235,10 @@ public class QuadratureTests
     public void ZeroIntegrandConverges()
     {
         var r = Quadrature.Integrate(_ => 0.0, -3, 5);
-        Assert.Equal(new IntegrationResult(0, 0, 15, IntegrationTermination.Tolerance), r);
+        Assert.Equal(0.0, r.Value);
+        Assert.Equal(0.0, r.ErrorEstimate);
+        Assert.Equal(15, r.Evaluations);
+        Assert.Equal(IntegrationTermination.Tolerance, r.Termination);
     }
 
     [Fact]

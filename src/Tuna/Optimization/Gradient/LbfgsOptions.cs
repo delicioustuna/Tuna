@@ -8,8 +8,16 @@ namespace Tuna.Optimization.Gradient;
 /// <para>Option values are validated when passed to the optimizer constructor.</para>
 /// <para>各設定値の妥当性はオプティマイザーのコンストラクターで検証されます。</para>
 /// </remarks>
-public class LbfgsOptions
+public sealed class LbfgsOptions
 {
+    /// <summary>
+    /// Initializes a new instance with default L-BFGS / L-BFGS-B options.
+    /// <para>既定の L-BFGS / L-BFGS-B 設定でインスタンスを初期化します。</para>
+    /// </summary>
+    public LbfgsOptions()
+    {
+    }
+
     /// <summary>
     /// Gets the maximum number of curvature pairs <c>(s, y)</c> retained in history.
     /// <para>履歴として保持する曲率ペア <c>(s, y)</c> の最大数 <c>m</c> を取得します。</para>
@@ -76,12 +84,4 @@ public class LbfgsOptions
     /// </summary>
     /// <value>An integer greater than or equal to 1. The default is 20. / 1 以上の整数。既定値は 20。</value>
     public int MaxLineSearchEvaluations { get; init; } = 20;
-}
-
-/// <summary>
-/// Configures options for <see cref="LbfgsB"/>.
-/// <para><see cref="LbfgsB"/> の設定オプションを表します（設定項目は <see cref="LbfgsOptions"/> と同一です）。</para>
-/// </summary>
-public sealed class LbfgsBOptions : LbfgsOptions
-{
 }

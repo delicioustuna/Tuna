@@ -62,7 +62,11 @@ public abstract class ContinuousWavelet
     /// </summary>
     public abstract double EFoldingTime { get; }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Returns the wavelet name.
+    /// <para>ウェーブレット名を返します。</para>
+    /// </summary>
+    /// <returns>The value of <see cref="Name"/>. / <see cref="Name"/> の値。</returns>
     public override string ToString() => Name;
 
     /// <summary>
@@ -145,7 +149,7 @@ public abstract class ContinuousWavelet
     private sealed class MorletWavelet(double centralFrequency)
         : ContinuousWavelet($"Morlet({centralFrequency.ToString("R", CultureInfo.InvariantCulture)})")
     {
-        private static readonly double Normalization = Math.Pow(Math.PI, -0.25);
+        private static readonly double Normalization = LinearAlgebra.DenseElementwise.Pow(Math.PI, -0.25);
 
         public override Complex FourierTransform(double angularFrequency)
         {
@@ -155,14 +159,19 @@ public abstract class ContinuousWavelet
             }
 
             double exponent = -0.5 * (angularFrequency - centralFrequency) * (angularFrequency - centralFrequency);
-            return exponent < MinimumExponent ? Complex.Zero : new Complex(Normalization * Math.Exp(exponent), 0);
+            return exponent < MinimumExponent ? Complex.Zero : new Complex(Normalization * LinearAlgebra.DenseElementwise.Exp(exponent), 0);
         }
 
         public override Complex Evaluate(double time)
         {
-            double envelope = Normalization * Math.Exp(-0.5 * time * time);
-            double phase = centralFrequency * time;
-            return new Complex(envelope * Math.Cos(phase), envelope * Math.Sin(phase));
+            double envelope = Normalization * LinearAlgebra.DenseElementwise.Exp(-0.5 * time * time);
+            if (envelope == 0 && double.IsFinite(time))
+            {
+                return Complex.Zero;
+            }
+
+            (double sin, double cos) = UnitRoots.SinCos(centralFrequency * time);
+            return new Complex(envelope * cos, envelope * sin);
         }
 
         public override double FourierFactor { get; } =
@@ -201,13 +210,16 @@ public abstract class ContinuousWavelet
                 return Complex.Zero;
             }
 
-            return new Complex(spectralNormalization * Math.Pow(angularFrequency, order) * Math.Exp(-angularFrequency), 0);
+            return new Complex(
+                spectralNormalization * LinearAlgebra.DenseElementwise.Pow(angularFrequency, order) * LinearAlgebra.DenseElementwise.Exp(-angularFrequency),
+                0);
         }
 
         public override Complex Evaluate(double time)
         {
-            double magnitude = temporalNormalization / Math.Pow(double.Hypot(1, time), order + 1);
-            return Complex.FromPolarCoordinates(magnitude, (order + 1) * Math.Atan(time));
+            double magnitude = temporalNormalization / LinearAlgebra.DenseElementwise.Pow(double.Hypot(1, time), order + 1);
+            (double sin, double cos) = UnitRoots.SinCos((order + 1) * UnitRoots.Atan2(time, 1));
+            return new Complex(magnitude * cos, magnitude * sin);
         }
 
         public override double FourierFactor { get; }
@@ -241,7 +253,7 @@ public abstract class ContinuousWavelet
                 return Complex.Zero;
             }
 
-            double value = normalization * Math.Pow(angularFrequency, order) * Math.Exp(exponent);
+            double value = normalization * LinearAlgebra.DenseElementwise.Pow(angularFrequency, order) * LinearAlgebra.DenseElementwise.Exp(exponent);
             return (order % 4) switch
             {
                 0 => new Complex(-value, 0),
@@ -253,7 +265,7 @@ public abstract class ContinuousWavelet
 
         public override Complex Evaluate(double time)
         {
-            double decay = Math.Exp(-0.5 * time * time);
+            double decay = LinearAlgebra.DenseElementwise.Exp(-0.5 * time * time);
             if (decay == 0)
             {
                 return Complex.Zero;

@@ -20,7 +20,7 @@ public class LbfgsBTests
         Assert.Throws<ArgumentException>(() => new LbfgsB([2.0], [1.0]));
         Assert.Throws<ArgumentException>(() => new LbfgsB([double.PositiveInfinity], []));
         Assert.Throws<ArgumentException>(() => new LbfgsB([], [double.NegativeInfinity]));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new LbfgsB([0.0], [1.0], new LbfgsBOptions { HistorySize = 0 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LbfgsB([0.0], [1.0], new LbfgsOptions { HistorySize = 0 }));
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class LbfgsBTests
             upper[i] = 1 + random.NextDouble();
         }
 
-        var solver = new LbfgsB(lower, upper, new LbfgsBOptions { GradientTolerance = 1e-7, FunctionTolerance = 0 });
+        var solver = new LbfgsB(lower, upper, new LbfgsOptions { GradientTolerance = 1e-7, FunctionTolerance = 0 });
         var result = solver.Minimize(
             (x, g) =>
             {
@@ -97,7 +97,7 @@ public class LbfgsBTests
         }
 
         var f = new Quadratic(a, b);
-        var solver = new LbfgsB(lower, upper, new LbfgsBOptions { GradientTolerance = 1e-6, FunctionTolerance = 0, MaxIterations = 20000 });
+        var solver = new LbfgsB(lower, upper, new LbfgsOptions { GradientTolerance = 1e-6, FunctionTolerance = 0, MaxIterations = 20000 });
         var result = solver.Minimize(f, new double[n]);
         Assert.Equal(MinimizationTermination.GradientTolerance, result.Termination);
 
@@ -132,7 +132,7 @@ public class LbfgsBTests
     public void MinimizesBoundedRosenbrockOnTheUpperBound()
     {
         // x₁ ≤ 0.5 のもとでの最小点は (0.5, 0.25)（値 0.25、∂f/∂x₁ = −1 で上限が効く）
-        var solver = new LbfgsB([-2.0, -2.0], [0.5, 2.0], new LbfgsBOptions { GradientTolerance = 1e-10, FunctionTolerance = 0 });
+        var solver = new LbfgsB([-2.0, -2.0], [0.5, 2.0], new LbfgsOptions { GradientTolerance = 1e-10, FunctionTolerance = 0 });
         var result = solver.Minimize(new Rosenbrock(), [-1.2, 1.0]);
         Assert.True(result.Converged, result.Termination.ToString());
         Assert.Equal(0.5, result.Point[0]);
@@ -145,7 +145,7 @@ public class LbfgsBTests
     {
         // 曲率の組が一つも溜まらない（yᵀs = 0）ので、射影した最急降下の経路だけで角まで進む
         var cost = new[] { 1.0, -2.0, 0.5, -0.25 };
-        var solver = new LbfgsB([-1.0, -1.0, -1.0, -1.0], [2.0, 3.0, 4.0, 5.0], new LbfgsBOptions { GradientTolerance = 0 });
+        var solver = new LbfgsB([-1.0, -1.0, -1.0, -1.0], [2.0, 3.0, 4.0, 5.0], new LbfgsOptions { GradientTolerance = 0 });
         var result = solver.Minimize(
             (x, g) =>
             {
@@ -212,7 +212,7 @@ public class LbfgsBTests
         }
 
         var expected = reduced.Cholesky().Solve(rhs);
-        var solver = new LbfgsB(lower, upper, new LbfgsBOptions { GradientTolerance = 1e-7, FunctionTolerance = 0 });
+        var solver = new LbfgsB(lower, upper, new LbfgsOptions { GradientTolerance = 1e-7, FunctionTolerance = 0 });
         var result = solver.Minimize(new Quadratic(a, b), new double[n]);
         Assert.Equal(MinimizationTermination.GradientTolerance, result.Termination);
         for (int i = 0; i < n; i++)
@@ -239,7 +239,7 @@ public class LbfgsBTests
         var start = new[] { -1.2, 1.0, -1.2, 1.0, 0.5, -0.5 };
         for (int iterations = 1; iterations <= 12; iterations++)
         {
-            var bounded = new LbfgsB(lower, upper, new LbfgsBOptions { HistorySize = 4, MaxIterations = iterations, GradientTolerance = 0, FunctionTolerance = 0 })
+            var bounded = new LbfgsB(lower, upper, new LbfgsOptions { HistorySize = 4, MaxIterations = iterations, GradientTolerance = 0, FunctionTolerance = 0 })
                 .Minimize(new Rosenbrock(), start);
             var free = new Lbfgs(n, new LbfgsOptions { HistorySize = 4, MaxIterations = iterations, GradientTolerance = 0, FunctionTolerance = 0 })
                 .Minimize(new Rosenbrock(), start);
@@ -247,7 +247,7 @@ public class LbfgsBTests
             Assert.True(MaxAbsDifference(free.Point, bounded.Point) < 1e-9, $"iteration {iterations}");
         }
 
-        var full = new LbfgsB(lower, upper, new LbfgsBOptions { GradientTolerance = 1e-10, FunctionTolerance = 0 }).Minimize(new Rosenbrock(), start);
+        var full = new LbfgsB(lower, upper, new LbfgsOptions { GradientTolerance = 1e-10, FunctionTolerance = 0 }).Minimize(new Rosenbrock(), start);
         Assert.True(full.Converged);
         for (int i = 0; i < n; i++)
         {
@@ -263,7 +263,7 @@ public class LbfgsBTests
         var center = RandomVector(n, seed: 41, scale: 1.5);
         var lower = new double[n];
         var upper = Enumerable.Repeat(1.0, n).ToArray();
-        var solver = new LbfgsB(lower, upper, new LbfgsBOptions { GradientTolerance = 1e-6, FunctionTolerance = 0 });
+        var solver = new LbfgsB(lower, upper, new LbfgsOptions { GradientTolerance = 1e-6, FunctionTolerance = 0 });
         var gradient = new double[n];
         double Evaluate(ReadOnlyVectorSpan<double> x, VectorSpan<double> g)
         {
@@ -307,7 +307,7 @@ public class LbfgsBTests
     public void FindsTheBoundaryMinimumOfAConcaveFunction()
     {
         // −Σxᵢ² は範囲の内部に極小がない。曲率が負の組は捨てられ、各変数は近いほうではなく勾配の向きの端へ行く
-        var solver = new LbfgsB([-1.0, -1.0, -1.0], [2.0, 2.0, 2.0], new LbfgsBOptions { GradientTolerance = 0 });
+        var solver = new LbfgsB([-1.0, -1.0, -1.0], [2.0, 2.0, 2.0], new LbfgsOptions { GradientTolerance = 0 });
         var result = solver.Minimize(
             (x, g) =>
             {
@@ -341,7 +341,7 @@ public class LbfgsBTests
             upper[i] = lower[i] + 0.3 + 0.05 * i;
         }
 
-        var solver = new LbfgsB(lower, upper, new LbfgsBOptions { HistorySize = 3, GradientTolerance = 1e-9, FunctionTolerance = 0 });
+        var solver = new LbfgsB(lower, upper, new LbfgsOptions { HistorySize = 3, GradientTolerance = 1e-9, FunctionTolerance = 0 });
         solver.Start(Enumerable.Repeat(5.0, n).ToArray());
         var f = new Rosenbrock();
         var gradient = new double[n];
@@ -389,7 +389,7 @@ public class LbfgsBTests
     [Fact]
     public void AskTellMatchesMinimize()
     {
-        var options = new LbfgsBOptions { HistorySize = 4, GradientTolerance = 1e-10, FunctionTolerance = 0 };
+        var options = new LbfgsOptions { HistorySize = 4, GradientTolerance = 1e-10, FunctionTolerance = 0 };
         double[] lower = [-2.0, 0.2, -2.0], upper = [0.5, 2.0, 2.0];
         var expected = new LbfgsB(lower, upper, options).Minimize(new Rosenbrock(), [-1.0, 2.0, 0.5]);
 

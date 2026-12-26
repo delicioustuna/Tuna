@@ -71,7 +71,7 @@ public readonly partial struct GeometricDistribution : IDiscreteDistribution
 
     // Divide ln(1 - p) by p before multiplying by (1 - p) to avoid overflow of (1 - p)/p near subnormal p.
     /// <inheritdoc/>
-    public double Entropy => _p < 1 ? -Q * (_logQ / _p) - Math.Log(_p) : 0;
+    public double Entropy => _p < 1 ? -Q * (_logQ / _p) - DistributionMath.Log(_p) : 0;
 
     /// <inheritdoc/>
     public long Median => InverseCdf(0.5);
@@ -85,10 +85,10 @@ public readonly partial struct GeometricDistribution : IDiscreteDistribution
     private double LogSurvival(long k) => ((double)k + 1) * _logQ;
 
     /// <inheritdoc/>
-    public double Pmf(long k) => Math.Exp(LogPmf(k));
+    public double Pmf(long k) => DistributionMath.Exp(LogPmf(k));
 
     /// <inheritdoc/>
-    public double LogPmf(long k) => LogPmfValue(k, Math.Log(_p));
+    public double LogPmf(long k) => LogPmfValue(k, DistributionMath.Log(_p));
 
     private double LogPmfValue(long k, double logP) => k < 0 ? double.NegativeInfinity : k == 0 ? logP : logP + k * _logQ;
 
@@ -106,7 +106,7 @@ public readonly partial struct GeometricDistribution : IDiscreteDistribution
     /// </summary>
     /// <param name="k">The integer evaluation point. / 整数の評価点。</param>
     /// <returns>The survival probability <c>P(X &gt; k)</c>. / 生存確率 <c>P(X &gt; k)</c>。</returns>
-    public double Sf(long k) => k < 0 ? 1 : Math.Exp(LogSurvival(k));
+    public double Sf(long k) => k < 0 ? 1 : DistributionMath.Exp(LogSurvival(k));
 
     /// <summary>
     /// Evaluates the natural logarithm of the cumulative distribution function, <c>ln P(X ≤ k)</c>.
@@ -139,7 +139,7 @@ public readonly partial struct GeometricDistribution : IDiscreteDistribution
     public long InverseCdf(double p) => DiscreteMath.InverseCdf(this, p, p >= 0 && p <= 1 ? Guess(DistributionMath.Log1p(-p)) : 0);
 
     /// <inheritdoc/>
-    public long InverseSf(double q) => DiscreteMath.InverseSf(this, q, q >= 0 && q <= 1 ? Guess(Math.Log(q)) : 0);
+    public long InverseSf(double q) => DiscreteMath.InverseSf(this, q, q >= 0 && q <= 1 ? Guess(DistributionMath.Log(q)) : 0);
 
     /// <inheritdoc/>
     public long InverseLogCdf(double logP) => DiscreteMath.InverseLogCdf(this, logP, logP <= 0 ? Guess(DistributionMath.Log1mExp(logP)) : 0);

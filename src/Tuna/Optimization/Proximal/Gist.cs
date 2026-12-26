@@ -13,6 +13,14 @@ namespace Tuna.Optimization.Proximal;
 public sealed class GistOptions
 {
     /// <summary>
+    /// Initializes a new instance with default GIST options.
+    /// <para>既定の GIST 設定でインスタンスを初期化します。</para>
+    /// </summary>
+    public GistOptions()
+    {
+    }
+
+    /// <summary>
     /// Gets the convergence tolerance on the stationarity residual at the new point <c>x⁺</c>.
     /// <para>新しい点 <c>x⁺</c> における停留残差の収束許容誤差を取得します。</para>
     /// </summary>

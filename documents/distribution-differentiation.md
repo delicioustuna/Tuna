@@ -32,7 +32,7 @@
 
 ノードは同じテープから作成します。観測値を受け取る点ごとの API（`LogPdfPointwise`・`LogPmfPointwise`・`LogCdfPointwise`・`LogSfPointwise`・`LogIntervalProbabilityPointwise`）でパラメータがすべてスカラー定数のときは `tape` を指定します。`tape` を指定しない場合は、勾配を記録しない同名の静的メソッドが選ばれ、`Vector<double>` を返します（[勾配を記録しない一括評価](#勾配を記録しない一括評価)）。二項分布の試行回数は共通の `long` または観測数と同じ長さの `ReadOnlyVectorSpan<long>` で指定できます。カテゴリカル分布の `VectorSetNode<double>` には、共通の重みを `VectorNode<double>` で、観測ごとの重みを `MatrixNode<double>` で渡せます。重み行列の行はカテゴリ、列は観測に対応します。
 
-観測値や評価点が空でも、共通のスカラーパラメータやカテゴリの重みは定義域を検証します。一様分布では上下限がともに共通の場合、その大小関係と幅も検証します。入力が有効なら、合計と勾配は 0 になり、点ごとの結果は空ベクトルになります。なお、連続分布の一括対数密度 API で空の観測値として型なしの `default` を渡す場合、C# 13 以降では従来どおり `ReadOnlyVectorSpan<double>` のオーバーロードに解決されますが、C# 12 以前（言語バージョンを 12.0 以下に固定した環境）では `default(ReadOnlyVectorSpan<double>)` のように型を明示してください。
+観測値や評価点が空の場合も、共通のスカラーパラメータやカテゴリの重みが有効範囲にあるかどうかを確認し、範囲外なら例外をスローします。一様分布の上下限がともに共通の場合は、上限が下限より大きく、その差が有限であることも確認します。いずれも有効範囲にあれば、合計と勾配は 0、点ごとの結果は空ベクトルになります。
 
 パラメータの有効範囲はコンストラクタと同じです。パラメータの値や重みの総和が定義域外になると、`ArgumentOutOfRangeException` の派生型 `DistributionParameterOutOfRangeException` をスローします。添字や次元・テープ状態の誤りによる例外とは型で区別できるため、定義域外の試行点を密度ゼロとして扱う処理などに使えます。境界や特殊な入力では次のように振る舞います。
 
@@ -89,7 +89,7 @@ double value = tape.Gradient(likelihood, new VectorSpan<double>(gradient));
 勾配が不要な場面（PSIS-LOO / WAIC の入力、EM、グリッド評価など）では、1 変量分布 22 種（`DiscreteUniformDistribution` を含む）の自動微分を使わない一括評価を利用できます。`destination` を受け取るオーバーロードはアロケーションしません。
 
 - **使い分け**: 全点で共通のパラメータは分布インスタンスの `LogPdf`・`LogPmf`・`LogCdf`・`LogSf`（連続分布は `LogIntervalProbability` も含む）にベクトルを渡します。点ごとに異なるパラメータは静的メソッド `Log*Pointwise` に `ScalarSet<T>`（共通スカラーとベクトルの混在可）で渡し、カテゴリカル分布は列が観測に対応する重み行列を渡します。
-- **既存単点呼び出しへの影響**: 単点メソッドと同名のベクトル版オーバーロードが加わるため、型のない `default` は CS0121、メソッドグループの `var` 推論は CS8917 になります。`default(double)`（離散分布は `default(long)`）や `Func<double, double> logPdf = d.LogPdf;` のように型を明示してください。
+- **既存単点呼び出しへの影響**: 値を 1 つ受け取るメソッドには、ベクトルを受け取る同名のオーバーロードがあります。そのため、型のない `default` は CS0121、メソッドグループの `var` 推論は CS8917 になります。`default(double)`（離散分布は `default(long)`）や `Func<double, double> logPdf = d.LogPdf;` のように型を明示してください。
 
 ## 多変量分布
 

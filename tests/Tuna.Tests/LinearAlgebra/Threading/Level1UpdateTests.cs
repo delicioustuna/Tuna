@@ -50,7 +50,7 @@ public class Level1UpdateTests
     {
         var x = Enumerable.Range(0, length + 8).Select(i => (i % 31 - 15) * 0.0123).ToArray();
         var y = Enumerable.Range(0, length + 8).Select(i => (i % 23 - 11) * 0.0017).ToArray();
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             CheckUpdates(DoubleUpdates, x, y, length, alias);
@@ -61,7 +61,7 @@ public class Level1UpdateTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
@@ -72,13 +72,13 @@ public class Level1UpdateTests
         {
             T[] expectedX = x.ToArray();
             T[] expectedY = alias ? expectedX : y.ToArray();
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             update(expectedX.AsSpan(3, length), expectedY.AsSpan(3, length));
             foreach (int threads in new[] { 2, 3, 4 })
             {
                 T[] actualX = x.ToArray();
                 T[] actualY = alias ? actualX : y.ToArray();
-                LinearAlgebraSettings.MaxDegreeOfParallelism = threads;
+                TunaSettings.MaxDegreeOfParallelism = threads;
                 update(actualX.AsSpan(3, length), actualY.AsSpan(3, length));
                 AssertSameBits(expectedX, actualX);
                 AssertSameBits(expectedY, actualY);
@@ -89,7 +89,7 @@ public class Level1UpdateTests
     [Fact]
     public void ConcurrentUpdatesUseSeparateState()
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             CheckConcurrentUpdates(SingleUpdates);
@@ -98,7 +98,7 @@ public class Level1UpdateTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
@@ -112,7 +112,7 @@ public class Level1UpdateTests
             var ys = new T[callers][];
             var expectedXs = new T[callers][];
             var expectedYs = new T[callers][];
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             for (int i = 0; i < callers; i++)
             {
                 xs[i] = new T[length];
@@ -124,7 +124,7 @@ public class Level1UpdateTests
                 update(expectedXs[i], expectedYs[i]);
             }
 
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 4;
+            TunaSettings.MaxDegreeOfParallelism = 4;
             Parallel.For(0, callers, new ParallelOptions { MaxDegreeOfParallelism = callers }, i => update(xs[i], ys[i]));
             for (int i = 0; i < callers; i++)
             {

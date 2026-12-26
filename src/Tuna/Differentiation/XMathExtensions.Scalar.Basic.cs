@@ -21,7 +21,7 @@ public static partial class XMathExtensions
         public static ScalarNode Exp(ScalarNode x)
         {
             double raw = x.Value;
-            double value = Math.Exp(raw);
+            double value = LinearAlgebra.DenseElementwise.Exp(raw);
             if (x.Tape is null)
             {
                 return new(value);
@@ -208,7 +208,7 @@ public static partial class XMathExtensions
                 return new(value);
             }
 
-            return ScalarNode.Unary(value, x, Math.Exp(raw));
+            return ScalarNode.Unary(value, x, LinearAlgebra.DenseElementwise.Exp(raw));
         }
 
         /// <summary>

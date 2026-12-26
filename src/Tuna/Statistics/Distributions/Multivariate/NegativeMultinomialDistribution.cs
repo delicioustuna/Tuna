@@ -69,11 +69,11 @@ public sealed class NegativeMultinomialDistribution : IMultivariateDiscreteDistr
             failure += value;
         }
 
-        _logSuccess = _p0 > 0.5 ? DistributionMath.Log1p(-failure) : Math.Log(_p0);
+        _logSuccess = _p0 > 0.5 ? DistributionMath.Log1p(-failure) : DistributionMath.Log(_p0);
         _logOdds = new double[_p.Length];
         for (int i = 0; i < _p.Length; i++)
         {
-            _logOdds[i] = Math.Log(_p[i]) - _logSuccess;
+            _logOdds[i] = DistributionMath.Log(_p[i]) - _logSuccess;
         }
     }
 
@@ -127,7 +127,7 @@ public sealed class NegativeMultinomialDistribution : IMultivariateDiscreteDistr
     }
 
     /// <inheritdoc/>
-    public double Pmf(ReadOnlyVectorSpan<long> x) => Math.Exp(LogPmf(x));
+    public double Pmf(ReadOnlyVectorSpan<long> x) => DistributionMath.Exp(LogPmf(x));
 
     /// <inheritdoc/>
     public double LogPmf(ReadOnlyVectorSpan<long> x)
@@ -188,7 +188,7 @@ public sealed class NegativeMultinomialDistribution : IMultivariateDiscreteDistr
 
             double count = x[i];
             stirling -= DistributionMath.StirlingRemainder(count);
-            logs -= 0.5 * Math.Log(count);
+            logs -= 0.5 * DistributionMath.Log(count);
             bins++;
             deviance += DistributionMath.Bd0(count, m);
         }
@@ -221,7 +221,7 @@ public sealed class NegativeMultinomialDistribution : IMultivariateDiscreteDistr
         double logGamma = Sampling.LogStandardGamma(random, _r);
         for (int i = 0; i < _logOdds.Length; i++)
         {
-            destination[i] = Sampling.Poisson(random, Math.Exp(logGamma + _logOdds[i]));
+            destination[i] = Sampling.Poisson(random, DistributionMath.Exp(logGamma + _logOdds[i]));
         }
     }
 

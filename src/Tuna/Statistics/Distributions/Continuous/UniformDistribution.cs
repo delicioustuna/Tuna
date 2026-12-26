@@ -68,7 +68,7 @@ public readonly partial struct UniformDistribution : IContinuousDistribution
     public double ExcessKurtosis => -1.2;
 
     /// <inheritdoc/>
-    public double Entropy => Math.Log(_width);
+    public double Entropy => DistributionMath.Log(_width);
 
     /// <inheritdoc/>
     public double Median => Mean;
@@ -83,7 +83,7 @@ public readonly partial struct UniformDistribution : IContinuousDistribution
     public double Pdf(double x) => double.IsNaN(x) ? double.NaN : x >= _lower && x <= _upper ? 1 / _width : 0;
 
     /// <inheritdoc/>
-    public double LogPdf(double x) => LogPdfValue(x, -Math.Log(_width));
+    public double LogPdf(double x) => LogPdfValue(x, -DistributionMath.Log(_width));
 
     private double LogPdfValue(double x, double logDensity) =>
         double.IsNaN(x) ? double.NaN : x >= _lower && x <= _upper ? logDensity : double.NegativeInfinity;
@@ -101,11 +101,11 @@ public readonly partial struct UniformDistribution : IContinuousDistribution
         if (p < NumericConstants.MinNormal && x > _lower)
         {
             // Take logs before dividing when the ratio underflows or becomes subnormal on very wide intervals.
-            return Math.Log(x - _lower) - Math.Log(_width);
+            return DistributionMath.Log(x - _lower) - DistributionMath.Log(_width);
         }
 
         // Use Log1p(-Sf(x)) above 0.5 to avoid rounding p near 1.
-        return p <= 0.5 ? Math.Log(p) : DistributionMath.Log1p(-Sf(x));
+        return p <= 0.5 ? DistributionMath.Log(p) : DistributionMath.Log1p(-Sf(x));
     }
 
     /// <inheritdoc/>
@@ -114,10 +114,10 @@ public readonly partial struct UniformDistribution : IContinuousDistribution
         double q = Sf(x);
         if (q < NumericConstants.MinNormal && x < _upper)
         {
-            return Math.Log(_upper - x) - Math.Log(_width);
+            return DistributionMath.Log(_upper - x) - DistributionMath.Log(_width);
         }
 
-        return q <= 0.5 ? Math.Log(q) : DistributionMath.Log1p(-Cdf(x));
+        return q <= 0.5 ? DistributionMath.Log(q) : DistributionMath.Log1p(-Cdf(x));
     }
 
     /// <summary>
@@ -205,8 +205,8 @@ public readonly partial struct UniformDistribution : IContinuousDistribution
 
     private double Offset(double logP)
     {
-        double p = Math.Exp(logP);
-        return p >= NumericConstants.MinNormal ? p * _width : Math.Exp(logP + Math.Log(_width));
+        double p = DistributionMath.Exp(logP);
+        return p >= NumericConstants.MinNormal ? p * _width : DistributionMath.Exp(logP + DistributionMath.Log(_width));
     }
 
     /// <inheritdoc/>

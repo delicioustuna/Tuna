@@ -222,7 +222,7 @@ internal static class MultivariateMath
         double sum = 0;
         for (int i = 0; i < n; i++)
         {
-            sum += Math.Log(l[i + i * n]);
+            sum += DistributionMath.Log(l[i + i * n]);
         }
 
         return sum;
@@ -404,11 +404,11 @@ internal static class MultivariateMath
         double y = 0.5 * a * a;
         if (y >= NumericConstants.MinNormal && y < double.PositiveInfinity)
         {
-            logY = Math.Log(y);
+            logY = DistributionMath.Log(y);
             return XMath.Special.LogGammaPrefix(shape, y);
         }
 
-        logY = 2 * Math.Log(a) - XMath.Constants.Ln2;
+        logY = 2 * DistributionMath.Log(a) - XMath.Constants.Ln2;
         return shape * logY - y - XMath.Special.LogGamma(shape);
     }
 
@@ -416,7 +416,7 @@ internal static class MultivariateMath
     internal static double ChiSample(IRandomSource random, double shape) =>
         shape >= 1
             ? Math.Sqrt(2 * Sampling.StandardGamma(random, shape))
-            : Math.Exp(0.5 * (XMath.Constants.Ln2 + Sampling.LogStandardGamma(random, shape)));
+            : DistributionMath.Exp(0.5 * (XMath.Constants.Ln2 + Sampling.LogStandardGamma(random, shape)));
 
     // 下三角 B の B Bᵀ を対称に格納する
     internal static void WriteLowerGram(ReadOnlySpan<double> b, int n, MatrixSpan<double> destination)

@@ -277,7 +277,7 @@ public readonly partial struct UniformDistribution : IPointwiseDistribution<doub
         public PreparedDensity(UniformDistribution distribution)
         {
             _distribution = distribution;
-            _logDensity = -Math.Log(distribution._width);
+            _logDensity = -DistributionMath.Log(distribution._width);
         }
 
         public double Invoke(double x) => _distribution.LogPdfValue(x, _logDensity);

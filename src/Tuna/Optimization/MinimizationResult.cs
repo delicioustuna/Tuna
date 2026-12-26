@@ -1,3 +1,4 @@
+using System.Globalization;
 using Tuna.LinearAlgebra;
 
 namespace Tuna.Optimization;
@@ -68,15 +69,59 @@ public enum MinimizationTermination
 /// Represents the result of a minimization run.
 /// <para>最小化の実行結果を表します。</para>
 /// </summary>
-/// <param name="Point">The returned solution point (copied). For line-search methods this is the last accepted iterate (best evaluated); for deterministic stochastic-gradient runs this is the best evaluated point. / 返される解の点（コピー）。直線探索手法では最後に採用した反復点（評価した中で最良）、確率的勾配法の決定的な最小化では評価した中で最小値の点。</param>
-/// <param name="Value">The objective value at <paramref name="Point"/>. / <paramref name="Point"/> における目的関数値。</param>
-/// <param name="GradientNorm">The infinity norm of the gradient (or projected gradient for bound-constrained problems) at <paramref name="Point"/>; for <see cref="Proximal.Fista"/> the gradient mapping, and for <see cref="Proximal.Gist"/> the stationarity residual. / <paramref name="Point"/> における勾配（範囲制約付き問題では射影勾配）の最大ノルム。<see cref="Proximal.Fista"/> では勾配写像の最大ノルム、<see cref="Proximal.Gist"/> では停留残差。</param>
-/// <param name="Iterations">The number of completed iterations (accepted steps). / 反復回数（採用したステップ数）。</param>
-/// <param name="Evaluations">The total number of objective evaluations. / 目的関数の評価回数。</param>
-/// <param name="Termination">The reason minimization terminated. / 終了理由。</param>
-public sealed record MinimizationResult(
-    Vector<double> Point, double Value, double GradientNorm, int Iterations, long Evaluations, MinimizationTermination Termination)
+public sealed class MinimizationResult
 {
+    internal MinimizationResult(
+        Vector<double> point, double value, double gradientNorm, int iterations, long evaluations, MinimizationTermination termination)
+    {
+        Point = point;
+        Value = value;
+        GradientNorm = gradientNorm;
+        Iterations = iterations;
+        Evaluations = evaluations;
+        Termination = termination;
+    }
+
+    /// <summary>
+    /// Gets a copy of the returned solution point.
+    /// <para>返される解の点のコピーを取得します。</para>
+    /// </summary>
+    /// <remarks>
+    /// <para>For line-search methods this is the last accepted iterate (best evaluated); for deterministic stochastic-gradient runs this is the best evaluated point.</para>
+    /// <para>直線探索手法では最後に採用した反復点（評価した中で最良）、確率的勾配法の決定的な最小化では評価した中で最小値の点です。</para>
+    /// </remarks>
+    public Vector<double> Point { get; }
+
+    /// <summary>
+    /// Gets the objective value at <see cref="Point"/>.
+    /// <para><see cref="Point"/> における目的関数値を取得します。</para>
+    /// </summary>
+    public double Value { get; }
+
+    /// <summary>
+    /// Gets the infinity norm of the gradient (or projected gradient for bound-constrained problems) at <see cref="Point"/>; for <see cref="Proximal.Fista"/> the gradient mapping, and for <see cref="Proximal.Gist"/> the stationarity residual.
+    /// <para><see cref="Point"/> における勾配（範囲制約付き問題では射影勾配）の最大ノルムを取得します。<see cref="Proximal.Fista"/> では勾配写像の最大ノルム、<see cref="Proximal.Gist"/> では停留残差です。</para>
+    /// </summary>
+    public double GradientNorm { get; }
+
+    /// <summary>
+    /// Gets the number of completed iterations (accepted steps).
+    /// <para>反復回数（採用したステップ数）を取得します。</para>
+    /// </summary>
+    public int Iterations { get; }
+
+    /// <summary>
+    /// Gets the total number of objective evaluations.
+    /// <para>目的関数の評価回数を取得します。</para>
+    /// </summary>
+    public long Evaluations { get; }
+
+    /// <summary>
+    /// Gets the reason minimization terminated.
+    /// <para>終了理由を取得します。</para>
+    /// </summary>
+    public MinimizationTermination Termination { get; }
+
     /// <summary>
     /// Gets a value indicating whether minimization terminated by satisfying a convergence tolerance.
     /// <para>収束許容誤差の条件を満たして終了したかどうかを取得します。</para>
@@ -84,4 +129,12 @@ public sealed record MinimizationResult(
     /// <value><see langword="true"/> if minimization satisfied a convergence tolerance; otherwise, <see langword="false"/>. / 収束許容誤差の条件を満たして終了した場合は <see langword="true"/>、それ以外は <see langword="false"/>。</value>
     public bool Converged => Termination is MinimizationTermination.GradientTolerance
         or MinimizationTermination.FunctionTolerance or MinimizationTermination.StepTolerance or MinimizationTermination.ResidualTolerance;
+
+    /// <summary>
+    /// Returns a string containing the objective value, gradient norm, iteration and evaluation counts, and termination reason.
+    /// <para>目的関数値、勾配ノルム、反復回数、評価回数、および終了理由を含む文字列を返します。</para>
+    /// </summary>
+    /// <returns>A string describing this result. / 結果を表す文字列。</returns>
+    public override string ToString() => string.Create(CultureInfo.InvariantCulture,
+        $"MinimizationResult {{ Value = {Value}, GradientNorm = {GradientNorm}, Iterations = {Iterations}, Evaluations = {Evaluations}, Termination = {Termination} }}");
 }

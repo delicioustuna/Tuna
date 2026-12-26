@@ -4,8 +4,8 @@ namespace Tuna.Tests.Statistics;
 
 public partial class PointwiseEvaluationTests
 {
-    // 単点の対数密度・対数確率質量のビット列の基準値（Linux の glibc で生成）。行は各ケースの Points、列は X と Limits を連結した評価点に対応する。
-    // 単点評価と一括評価の両方をこの値と比べ、共通の関数の演算順序が変わったことを検出する。Linux 以外での比べ方は SameAsReference を参照。
+    // 単点の対数密度・対数確率質量のビット列の基準値。行は各ケースの Points、列は X と Limits を連結した評価点に対応する。
+    // 単点評価と一括評価の両方をビット単位で照合し、共通の関数の演算順序が変わったことを検出する。
     private static readonly Dictionary<string, ulong[][]> DensityReferences = new()
     {
         [nameof(BetaDistribution)] =

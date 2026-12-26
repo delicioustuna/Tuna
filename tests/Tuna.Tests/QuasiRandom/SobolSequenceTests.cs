@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Tuna.LinearAlgebra;
@@ -16,7 +17,7 @@ public class SobolSequenceTests
     // 座標 (k + 1/2)·2^-52 の k
     private static ulong Digits(double u) => (ulong)(u * Scale);
 
-    private static string Sha256(Matrix<double> points)
+    private static string Sha256(Matrix<double> points, Func<double, ulong> encode)
     {
         var bytes = new byte[points.Rows * points.Columns * sizeof(ulong)];
         int offset = 0;
@@ -24,7 +25,7 @@ public class SobolSequenceTests
         {
             for (int j = 0; j < points.Rows; j++, offset += sizeof(ulong))
             {
-                BitConverter.TryWriteBytes(bytes.AsSpan(offset), Digits(points[j, i]));
+                BinaryPrimitives.WriteUInt64LittleEndian(bytes.AsSpan(offset), encode(points[j, i]));
             }
         }
 
@@ -41,7 +42,7 @@ public class SobolSequenceTests
         var sobol = new SobolSequence(dimension);
 
         var prefix = sobol.GetPoints(0, root.GetProperty("PrefixCount").GetInt32());
-        Assert.Equal(root.GetProperty("PrefixSha256").GetString(), Sha256(prefix));
+        Assert.Equal(root.GetProperty("PrefixSha256").GetString(), Sha256(prefix, Digits));
 
         int index = 0;
         foreach (var expected in root.GetProperty("FirstPoints").EnumerateArray())
@@ -59,7 +60,7 @@ public class SobolSequenceTests
         {
             var point = new Matrix<double>(dimension, 1);
             sobol.GetPoints(ulong.Parse(entry.GetProperty("Index").GetString()!), point.AsMatrixSpan());
-            Assert.Equal(entry.GetProperty("Sha256").GetString(), Sha256(point));
+            Assert.Equal(entry.GetProperty("Sha256").GetString(), Sha256(point, Digits));
             int j = 0;
             foreach (var value in entry.GetProperty("Head").EnumerateArray())
             {
@@ -258,6 +259,14 @@ public class SobolSequenceTests
         }
 
         Assert.Equal(reference.NextUInt64(), random.NextUInt64());
+    }
+
+    // スクランブルした点列も、同じ乱数源からは OS・CPU・ライブラリの版によらず同じ列になる
+    [Fact]
+    public void ScrambledPointsMatchTheFixedReference()
+    {
+        Assert.Equal("83ddc15aeb53b4889c0903be8c5762562988cbd214bd90a6790f5580076d7a16", Sha256(new SobolSequence(16, new Philox4x32Random(42)).GetPoints(0, 256), BitConverter.DoubleToUInt64Bits));
+        Assert.Equal("f6bc7b5b27981b47442a5fe944adc084e7a97f082951707493a3477c5ce24fe8", Sha256(new SobolSequence(16, new Pcg64DxsmRandom(42)).GetPoints(0, 256), BitConverter.DoubleToUInt64Bits));
     }
 
     [Fact]

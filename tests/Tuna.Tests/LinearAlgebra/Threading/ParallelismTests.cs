@@ -15,7 +15,7 @@ public class ParallelismTests
     [Fact]
     public void RejectsNonPositiveDegree()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => LinearAlgebraSettings.MaxDegreeOfParallelism = 0);
+        Assert.Throws<ArgumentOutOfRangeException>(() => TunaSettings.MaxDegreeOfParallelism = 0);
     }
 
     /// <summary>休止と再開、および参加人数の切り替えで作業を取りこぼさない。</summary>
@@ -27,11 +27,11 @@ public class ParallelismTests
             return;
         }
 
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             int maxThreads = Environment.ProcessorCount;
-            LinearAlgebraSettings.MaxDegreeOfParallelism = maxThreads;
+            TunaSettings.MaxDegreeOfParallelism = maxThreads;
             // 演算カーネルの閾値に依存せず、実際の並列実行器を負荷・休止させる。
             var type = typeof(Matrix<double>).Assembly.GetType("Tuna.LinearAlgebra.Parallelism")!;
             // 同じ名前の、値型の作業を受け取る版と区別する
@@ -62,7 +62,7 @@ public class ParallelismTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
@@ -157,10 +157,10 @@ public class ParallelismTests
     [Fact]
     public void ConcurrentCallsAreCorrect()
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = Environment.ProcessorCount;
+            TunaSettings.MaxDegreeOfParallelism = Environment.ProcessorCount;
             const int n = 260;
             var inputs = Enumerable.Range(0, 8).Select(i => RandomSymmetric(n, 750 + i)).ToArray();
             var results = new SymmetricEigenDecomposition[inputs.Length];
@@ -182,7 +182,7 @@ public class ParallelismTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
@@ -341,18 +341,18 @@ public class ParallelismTests
 
     private static (T One, T Many) RunBoth<T>(Func<T> compute)
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             var one = compute();
-            LinearAlgebraSettings.MaxDegreeOfParallelism = Math.Max(2, Environment.ProcessorCount);
+            TunaSettings.MaxDegreeOfParallelism = Math.Max(2, Environment.ProcessorCount);
             var many = compute();
             return (one, many);
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 

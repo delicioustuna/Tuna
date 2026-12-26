@@ -218,7 +218,10 @@ public class CubatureTests
         Assert.Equal((Math.E - 1) / 2, forward.Value, 1e-14);
 
         var empty = Cubature.Integrate(_ => throw new InvalidOperationException(), [0.0, 2.0, 0.0], [1.0, 2.0, Inf]);
-        Assert.Equal(new IntegrationResult(0, 0, 0, IntegrationTermination.Tolerance), empty);
+        Assert.Equal(0.0, empty.Value);
+        Assert.Equal(0.0, empty.ErrorEstimate);
+        Assert.Equal(0, empty.Evaluations);
+        Assert.Equal(IntegrationTermination.Tolerance, empty.Termination);
     }
 
     [Fact]

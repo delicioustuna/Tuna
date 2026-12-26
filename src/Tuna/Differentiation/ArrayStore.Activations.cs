@@ -57,14 +57,14 @@ internal sealed partial class ArrayStore<T>
     private static (T Shift, T Coefficient) ExponentialLinearTail(T a)
     {
         double alpha = double.CreateTruncating(a);
-        double log = Math.Log(Math.Abs(alpha));
+        double log = DenseElementwise.Log(Math.Abs(alpha));
         if (!(log > 27))
         {
             return (ActivationTail<T>.Shift, a);
         }
 
         double k = Math.Min(Math.Ceiling(log), typeof(T) == typeof(float) ? 64 : 704);
-        return (T.CreateTruncating(ActivationDerivatives.TailShift + k), T.CreateTruncating(alpha * Math.Exp(-k)));
+        return (T.CreateTruncating(ActivationDerivatives.TailShift + k), T.CreateTruncating(alpha * DenseElementwise.Exp(-k)));
     }
 
     private void SiluDerivatives(ReadOnlySpan<T> x, Span<T> d)

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -510,12 +509,11 @@ public sealed class Tensor<TElement> where TElement : unmanaged, INumberBase<TEl
     public void operator /=(TElement scalar) => XMath.InPlace.Divide(this, scalar);
 
     /// <summary>
-    /// Returns a string representation containing the element type and tensor shape.
-    /// <para>要素型とテンソルの形状を表す文字列を返します。</para>
+    /// Returns a string representation containing the tensor shape and up to the leading 8 × 8 elements of each of the first 3 matrices.
+    /// <para>テンソルの形状と、先頭 3 個の行列それぞれの先頭 8 × 8 までの要素を含む文字列表現を返します。</para>
     /// </summary>
-    /// <returns>A string describing the tensor's type and shape. / テンソルの型と形状を表す文字列。</returns>
-    public override string ToString() =>
-        string.Create(CultureInfo.InvariantCulture, $"Tensor<{typeof(TElement).Name}> [{Rows}, {Columns}, {MatrixCount}]");
+    /// <returns>A formatted summary string of the tensor. / テンソルの形状と要素を表す文字列。</returns>
+    public override string ToString() => DenseFormatting.Format<TElement>("Tensor", this);
 
     internal static Tensor<TElement> Wrap(int rows, int columns, int count, TElement[] data) => new(rows, columns, count, data);
 

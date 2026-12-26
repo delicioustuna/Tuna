@@ -240,7 +240,7 @@ public class FistaAdmmTests
             negated[i] = -q[i];
         }
 
-        var reference = new LbfgsB(lower, upper, new LbfgsBOptions { GradientTolerance = 1e-9, FunctionTolerance = 0 })
+        var reference = new LbfgsB(lower, upper, new LbfgsOptions { GradientTolerance = 1e-9, FunctionTolerance = 0 })
             .Minimize(new Quadratic(p, negated), new double[n]);
         Assert.True(MaxAbsDifference(result.Z, reference.Point) < 1e-6, $"difference {MaxAbsDifference(result.Z, reference.Point)}");
     }

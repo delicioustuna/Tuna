@@ -68,7 +68,7 @@ public readonly partial struct CauchyDistribution : IContinuousDistribution
     public double ExcessKurtosis => double.NaN;
 
     /// <inheritdoc/>
-    public double Entropy => Math.Log(4 * Math.PI) + Math.Log(_scale);
+    public double Entropy => DistributionMath.Log(4 * Math.PI) + DistributionMath.Log(_scale);
 
     /// <inheritdoc/>
     public double Median => _location;
@@ -99,14 +99,14 @@ public readonly partial struct CauchyDistribution : IContinuousDistribution
     /// <inheritdoc/>
     public double LogPdf(double x)
     {
-        return LogPdfValue(Standardize(x), -XMath.Constants.LnPi - Math.Log(_scale));
+        return LogPdfValue(Standardize(x), -XMath.Constants.LnPi - DistributionMath.Log(_scale));
     }
 
     private static double LogPdfValue(double t, double constant) => constant - LogOnePlusSquare(Math.Abs(t));
 
     // Overflow-safe ln(1 + t²) for t >= 0.
     private static double LogOnePlusSquare(double t) =>
-        t > 1e150 ? 2 * Math.Log(t) : t > 1 ? 2 * Math.Log(t) + DistributionMath.Log1p(1 / (t * t)) : DistributionMath.Log1p(t * t);
+        t > 1e150 ? 2 * DistributionMath.Log(t) : t > 1 ? 2 * DistributionMath.Log(t) + DistributionMath.Log1p(1 / (t * t)) : DistributionMath.Log1p(t * t);
 
     /// <inheritdoc/>
     public double Cdf(double x)
@@ -138,12 +138,12 @@ public readonly partial struct CauchyDistribution : IContinuousDistribution
 
     // 小さい側の裾 atan2(1, |t|)/π。t だけがオーバーフローする有限の評価点では γ/(π|x - x₀|) とする
     private double SmallTail(double x, double t) =>
-        IsOverflowed(x, t) ? Math.Exp(LogSmallTail(x, t)) : Math.Atan2(1, Math.Abs(t)) / Math.PI;
+        IsOverflowed(x, t) ? DistributionMath.Exp(LogSmallTail(x, t)) : Math.Atan2(1, Math.Abs(t)) / Math.PI;
 
     private double LogSmallTail(double x, double t) =>
         IsOverflowed(x, t)
             ? -XMath.Constants.LnPi - DistributionMath.LogAbsStandardized(x, _location, _scale)
-            : Math.Log(Math.Atan2(1, Math.Abs(t)) / Math.PI);
+            : DistributionMath.Log(Math.Atan2(1, Math.Abs(t)) / Math.PI);
 
     private static bool IsOverflowed(double x, double t) => double.IsInfinity(t) && double.IsFinite(x);
 
@@ -236,7 +236,7 @@ public readonly partial struct CauchyDistribution : IContinuousDistribution
 
         if (logP >= DistributionMath.LogProbabilityLinearLimit)
         {
-            return InverseCdf(Math.Exp(logP));
+            return InverseCdf(DistributionMath.Exp(logP));
         }
 
         // Asymptotic tail -1/tan(πp) ≈ -1/(πp) evaluated in log-space to avoid overflow when scale is small.
@@ -258,7 +258,7 @@ public readonly partial struct CauchyDistribution : IContinuousDistribution
 
         if (logQ >= DistributionMath.LogProbabilityLinearLimit)
         {
-            return InverseSf(Math.Exp(logQ));
+            return InverseSf(DistributionMath.Exp(logQ));
         }
 
         return DistributionMath.UnstandardizeFromLog(_location, _scale, false, -XMath.Constants.LnPi - logQ);

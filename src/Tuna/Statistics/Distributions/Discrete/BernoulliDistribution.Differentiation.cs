@@ -167,7 +167,7 @@ public readonly partial struct BernoulliDistribution
     {
         var distribution = new BernoulliDistribution(probability.Value, forDifferentiation: true);
         bool requiresGradient = probability.RequiresGradient;
-        double logSuccess = Math.Log(distribution._p);
+        double logSuccess = DistributionMath.Log(distribution._p);
         double logFailure = distribution.LogQ;
         double value = 0;
         int successes = 0, failures = 0;

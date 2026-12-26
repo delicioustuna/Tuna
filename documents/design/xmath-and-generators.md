@@ -22,7 +22,7 @@
 - `XMath.Special`: スカラー専用の特殊関数群（配列対応演算が並ぶ `XMath` 直下の IntelliSense の見通しを保つために分離）
 - `XMath.Constants` / `XMath.Constants<T>`: 事前計算した数学定数
 
-`XMath` 本体とは別の名前空間（`Tuna.SignalProcessing` や `Tuna.Differentiation` など）から `XMath` / `XMath.InPlace` / `XMath.Special` へ演算を追加する際は、C# の静的拡張メンバー（`extension(XMath)` 等）を用います。拡張コンテナクラスには `[EditorBrowsable(EditorBrowsableState.Never)]` を付与し、利用者が常に `XMath.*` / `XMath.InPlace.*` / `XMath.Special.*` から探索・呼び出しできるようにしています。
+`XMath` 本体とは別の名前空間（`Tuna.SignalProcessing` や `Tuna.Differentiation` など）から `XMath` / `XMath.InPlace` / `XMath.Special` へ演算を追加する際は、C# 14 の静的拡張メンバー（`extension(XMath)` 等）を用います。そのため、利用側のプロジェクトも C# 14 以降（.NET 10 SDK の既定）を前提とします。拡張コンテナクラスには `[EditorBrowsable(EditorBrowsableState.Never)]` を付与し、利用者が常に `XMath.*` / `XMath.InPlace.*` / `XMath.Special.*` から探索・呼び出しできるようにしています。
 
 ## 3. コンテナとビューの型推論（Source Generator）
 
@@ -41,7 +41,7 @@ Tuna は、出力先と入力の領域が重なっている場合に**暗黙の�
 
 ## 5. ユーザー定義演算子の構造体インターフェース
 
-デリゲート（`Func<T, T>`）経由の呼び出しは間接呼び出しとクロージャ割り当てを伴うため、ゼロオーバーヘッドの拡張点として構造体ベースの演算子インターフェースを用意しています。ステートレスな静的抽象メンバー版とステートフルな値渡し版の 2 系統があり、ジェネリック型引数として構造体を渡すことで JIT によるインライン展開を可能にしています。
+デリゲート（`Func<T, T>`）経由の呼び出しは間接呼び出しとクロージャ割り当てを伴うため、ゼロオーバーヘッドの拡張点として構造体ベースの演算子インターフェースを用意しています。状態を持たない演算子は `IUnaryOperator<T>` などの静的抽象メンバーを実装して型引数で指定し、係数などの状態を持つ演算子は `IStatefulUnaryOperator<T>` などを実装した構造体の値を渡します。どちらも型引数が構造体なので、JIT がインライン展開できます。
 
 ## 6. 初等関数の数値安定性と近似計算オプション（`approximate`）
 
@@ -49,7 +49,7 @@ Tuna は、出力先と入力の領域が重なっている場合に**暗黙の�
 
 一部の初等関数・活性化関数（`Exp` や `Tanh` など）が備える `approximate: true` オプションは、単精度（`float`）で `double` への変換やテーブル参照を省いた高速な近似計算を選ぶためのものです。スカラー・ベクトル・行列・インプレースのいずれでも同じ近似式を使うため、メモリ配置や SIMD 命令セットによって計算結果が変わることはありません。
 
-なお、`double` や `Half` では精度を落としても大きな高速化が見込めないため、`Gelu`（`tanh` 近似式の選択）を除き通常版と同じ値を返します。
+なお、`double` や `Half` では精度を落としても大きな高速化が見込めないため、`Gelu`（`tanh` 近似式の選択）を除き、`approximate: true` を指定しても指定しない場合と同じ値を返します。
 
 ## 7. 定数における浮動小数点の丸め方針（`XMath.Constants`）
 

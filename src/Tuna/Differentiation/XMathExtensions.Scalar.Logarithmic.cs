@@ -28,7 +28,7 @@ public static partial class XMathExtensions
             }
 
             // Avoid value * (1 - value), which underflows to 0 in the positive tail where value rounds to 1.
-            double t = Math.Exp(-Math.Abs(raw));
+            double t = LinearAlgebra.DenseElementwise.Exp(-Math.Abs(raw));
             double denominator = 1 + t;
             return ScalarNode.Unary(value, x, t / (denominator * denominator));
         }
@@ -153,7 +153,7 @@ public static partial class XMathExtensions
             {
                 // For x < -ln 2, eˣ < 1/2 so 1 - eˣ has no cancellation, and this preserves subnormal tails down to x ≈ -745
                 // (whereas -1/expm1(-x) overflows its denominator for x < -709.78).
-                double t = Math.Exp(raw);
+                double t = LinearAlgebra.DenseElementwise.Exp(raw);
                 derivative = -t / (1 - t);
             }
             else

@@ -88,6 +88,25 @@ internal static class LinearAlgebraTestUtilities
         return a;
     }
 
+    /// <summary>
+    /// 二段階縮約を常に使う（<c>"Always"</c>）、または使わない（<c>"Never"</c>）設定で計算する。
+    /// 切替は公開 API ではなく、ライブラリが読む AppContext のデータで行う。
+    /// </summary>
+    internal static T WithTwoStageReduction<T>(string mode, Func<T> compute)
+    {
+        const string name = "Tuna.LinearAlgebra.TwoStageReduction";
+        object? saved = AppContext.GetData(name);
+        try
+        {
+            AppContext.SetData(name, mode);
+            return compute();
+        }
+        finally
+        {
+            AppContext.SetData(name, saved);
+        }
+    }
+
     /// <summary>単純な三重ループによる行列積 <c>op(A)·op(B)</c></summary>
     internal static Matrix<double> MultiplyNaive(Matrix<double> a, Matrix<double> b, bool transposeA = false, bool transposeB = false)
     {

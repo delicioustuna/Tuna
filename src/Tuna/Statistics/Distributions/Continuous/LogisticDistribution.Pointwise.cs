@@ -268,7 +268,7 @@ public readonly partial struct LogisticDistribution : IPointwiseDistribution<dou
         public PreparedDensity(LogisticDistribution distribution)
         {
             _distribution = distribution;
-            _logScale = Math.Log(distribution._scale);
+            _logScale = DistributionMath.Log(distribution._scale);
         }
 
         public double Invoke(double x) => LogPdfValue(_distribution.Standardize(x), _logScale);

@@ -330,10 +330,10 @@ public abstract class Level2DeterminismTests<T> where T : unmanaged, INumberBase
 
     private static void AcrossThreadCounts(Func<T[][]> compute, params int[] degrees)
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             var expected = compute();
             foreach (var result in expected)
             {
@@ -342,7 +342,7 @@ public abstract class Level2DeterminismTests<T> where T : unmanaged, INumberBase
 
             foreach (int degree in degrees.Length == 0 ? new[] { 2, 3, 4, 8, 3 } : degrees)
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
                 var actual = compute();
                 Assert.Equal(expected.Length, actual.Length);
                 for (int i = 0; i < expected.Length; i++)
@@ -353,7 +353,7 @@ public abstract class Level2DeterminismTests<T> where T : unmanaged, INumberBase
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 

@@ -120,7 +120,7 @@ public readonly partial struct InverseGammaDistribution : IContinuousDistributio
 
     /// <inheritdoc/>
     public double Entropy =>
-        Math.Log(_scale) + (XMath.Constants.LnSqrtTwoPi - 1.5 * Math.Log(_shape) + 0.5 + 0.5 / _shape
+        DistributionMath.Log(_scale) + (XMath.Constants.LnSqrtTwoPi - 1.5 * DistributionMath.Log(_shape) + 0.5 + 0.5 / _shape
             + DistributionMath.StirlingRemainder(_shape) + (_shape + 1) * DistributionMath.DigammaRemainder(_shape));
 
     /// <inheritdoc/>
@@ -137,7 +137,7 @@ public readonly partial struct InverseGammaDistribution : IContinuousDistributio
         double y = _scale / x;
         return y >= NumericConstants.MinNormal
             ? XMath.Special.LogRegularizedGammaP(_shape, y)
-            : DistributionMath.LogRegularizedGammaPFromLog(_shape, Math.Log(_scale) - Math.Log(x));
+            : DistributionMath.LogRegularizedGammaPFromLog(_shape, DistributionMath.Log(_scale) - DistributionMath.Log(x));
     }
 
     /// <inheritdoc/>
@@ -163,7 +163,7 @@ public readonly partial struct InverseGammaDistribution : IContinuousDistributio
             }
         }
 
-        return Math.Exp(LogPdf(x));
+        return DistributionMath.Exp(LogPdf(x));
     }
 
     /// <inheritdoc/>
@@ -187,10 +187,10 @@ public readonly partial struct InverseGammaDistribution : IContinuousDistributio
 
         if (y >= NumericConstants.MinNormal)
         {
-            return XMath.Special.LogGammaPrefix(_shape, y) - Math.Log(x);
+            return XMath.Special.LogGammaPrefix(_shape, y) - DistributionMath.Log(x);
         }
 
-        return _shape * Math.Log(_scale) - (_shape + 1) * Math.Log(x) - y - XMath.Special.LogGamma(_shape);
+        return _shape * DistributionMath.Log(_scale) - (_shape + 1) * DistributionMath.Log(x) - y - XMath.Special.LogGamma(_shape);
     }
 
     /// <inheritdoc/>
@@ -214,7 +214,7 @@ public readonly partial struct InverseGammaDistribution : IContinuousDistributio
         }
 
         double y = _scale / x;
-        return y >= NumericConstants.MinNormal ? XMath.Special.RegularizedGammaP(_shape, y) : Math.Exp(LogUpperProbability(x));
+        return y >= NumericConstants.MinNormal ? XMath.Special.RegularizedGammaP(_shape, y) : DistributionMath.Exp(LogUpperProbability(x));
     }
 
     /// <inheritdoc/>
@@ -285,8 +285,8 @@ public readonly partial struct InverseGammaDistribution : IContinuousDistributio
 
     private double FromStandardLog(double t)
     {
-        double y = Math.Exp(t);
-        return y >= NumericConstants.MinNormal && y < double.PositiveInfinity ? _scale / y : Math.Exp(Math.Log(_scale) - t);
+        double y = DistributionMath.Exp(t);
+        return y >= NumericConstants.MinNormal && y < double.PositiveInfinity ? _scale / y : DistributionMath.Exp(DistributionMath.Log(_scale) - t);
     }
 
     /// <inheritdoc/>
@@ -317,7 +317,7 @@ public readonly partial struct InverseGammaDistribution : IContinuousDistributio
         double y = XMath.Special.InverseRegularizedGammaP(_shape, q);
         if (y < NumericConstants.MinNormal && q > 0)
         {
-            return FromStandardLog(GammaDistribution.StandardLowerLogQuantileFromLog(_shape, Math.Log(q)));
+            return FromStandardLog(GammaDistribution.StandardLowerLogQuantileFromLog(_shape, DistributionMath.Log(q)));
         }
 
         return FromStandard(y);
@@ -337,9 +337,9 @@ public readonly partial struct InverseGammaDistribution : IContinuousDistributio
         }
 
         // Same tiny-shape guard as GammaDistribution.InverseLogSf since F(x) = Q(α, β/x).
-        if (logP >= Math.Log(NumericConstants.MinNormal))
+        if (logP >= DistributionMath.Log(NumericConstants.MinNormal))
         {
-            return InverseCdf(Math.Exp(logP));
+            return InverseCdf(DistributionMath.Exp(logP));
         }
 
         if (logP > XMath.Special.LogRegularizedGammaQ(_shape, NumericConstants.MinNormal))
@@ -365,7 +365,7 @@ public readonly partial struct InverseGammaDistribution : IContinuousDistributio
 
         if (logQ >= DistributionMath.LogProbabilityLinearLimit)
         {
-            return InverseSf(Math.Exp(logQ));
+            return InverseSf(DistributionMath.Exp(logQ));
         }
 
         return double.IsNegativeInfinity(logQ)
@@ -393,5 +393,5 @@ public readonly partial struct InverseGammaDistribution : IContinuousDistributio
     private double SampleCore(IRandomSource random) =>
         _shape >= 1
             ? _scale / Sampling.StandardGamma(random, _shape)
-            : Math.Exp(Math.Log(_scale) - Sampling.LogStandardGamma(random, _shape));
+            : DistributionMath.Exp(DistributionMath.Log(_scale) - Sampling.LogStandardGamma(random, _shape));
 }

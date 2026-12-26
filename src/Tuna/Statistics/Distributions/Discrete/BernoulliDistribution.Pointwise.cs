@@ -221,7 +221,7 @@ public readonly partial struct BernoulliDistribution : IPointwiseDistribution<lo
         public PreparedMass(BernoulliDistribution distribution)
         {
             _logQ = distribution.LogQ;
-            _logP = Math.Log(distribution._p);
+            _logP = DistributionMath.Log(distribution._p);
         }
 
         public double Invoke(long k) => k == 0 ? _logQ : k == 1 ? _logP : double.NegativeInfinity;

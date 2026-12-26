@@ -80,7 +80,7 @@ public readonly partial struct PoissonDistribution : IDiscreteDistribution
 
             if (1 / _rate <= DiscreteMath.EntropyExpansionLimit)
             {
-                return DiscreteMath.EntropyExpansion(Math.Log(_rate), Skewness, ExcessKurtosis);
+                return DiscreteMath.EntropyExpansion(DistributionMath.Log(_rate), Skewness, ExcessKurtosis);
             }
 
             var self = this;
@@ -98,7 +98,7 @@ public readonly partial struct PoissonDistribution : IDiscreteDistribution
     public long SupportMaximum => _rate == 0 ? 0 : long.MaxValue;
 
     /// <inheritdoc/>
-    public double Pmf(long k) => Math.Exp(LogPmf(k));
+    public double Pmf(long k) => DistributionMath.Exp(LogPmf(k));
 
     /// <inheritdoc/>
     public double LogPmf(long k) => k < 0 ? double.NegativeInfinity : DistributionMath.LogPoissonProbability(k, _rate);

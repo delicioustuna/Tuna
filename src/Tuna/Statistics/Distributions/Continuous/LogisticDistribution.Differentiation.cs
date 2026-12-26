@@ -255,7 +255,7 @@ public readonly partial struct LogisticDistribution
         double correction = argument > 0 ? DistributionMath.StandardizeCorrection(x, d._location, d._scale, z) : 0;
         var exponent = argument >= 0 ? (-argument, upper ? correction : -correction) : (0, 0);
         return ScalarDistributionLogProbability.LocationScaleTail(z, d._scale, exponent, upper,
-            denominator: 1 + Math.Exp(-Math.Abs(argument)));
+            denominator: 1 + DistributionMath.Exp(-Math.Abs(argument)));
     }
 
     /// <summary>

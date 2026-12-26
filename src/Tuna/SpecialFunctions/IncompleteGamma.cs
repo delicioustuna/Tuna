@@ -139,7 +139,7 @@ public static partial class XMath
 
             // Γ(a) はオーバーフローするので対数で求める。中心付近の下側（Temme の範囲）では P がアンダーフローして 1 - Q = 0 になりうるが、ln P は有限に求まる
             LogIncompleteGammaCore(a, x, out double logP, out _);
-            return Math.Exp(LogGamma(a) + logP);
+            return Exp(LogGamma(a) + logP);
         }
 
         /// <summary>
@@ -191,7 +191,7 @@ public static partial class XMath
 
                 // 下側不完全ガンマ関数と同じく、中心付近の上側で Q がアンダーフローしても ln Q は有限に求まる
                 LogIncompleteGammaCore(a, x, out _, out double logQ);
-                return Math.Exp(LogGamma(a) + logQ);
+                return Exp(LogGamma(a) + logQ);
             }
 
             if (IsInteger(a) && 1 - a < int.MaxValue)
@@ -235,13 +235,13 @@ public static partial class XMath
         // xᵃ·v を xᵃ のみのオーバーフローを避けて計算する（x^(a/2)·v·x^(a/2)）
         private static double PowerTimes(double x, double a, double v)
         {
-            double power = Math.Pow(x, a);
+            double power = Pow(x, a);
             if (!double.IsInfinity(power))
             {
                 return power * v;
             }
 
-            double half = Math.Pow(x, 0.5 * a);
+            double half = Pow(x, 0.5 * a);
             return half * v * half;
         }
 
@@ -256,7 +256,7 @@ public static partial class XMath
                 logRatio -= Log1p(-epsilon / j);
             }
 
-            double value = (Expm1(logRatio) - Expm1(epsilon * Math.Log(x))) / epsilon / FactorialTable[m];
+            double value = (Expm1(logRatio) - Expm1(epsilon * Log(x))) / epsilon / FactorialTable[m];
             return m % 2 == 0 ? value : -value;
         }
 
@@ -361,7 +361,7 @@ public static partial class XMath
 
         // x < 1.1 で P(a, x) の級数を用いるか判定する（false なら UpperGammaSmallA で Q(a, x) を計算）
         private static bool UseLowerGammaSeriesForSmallX(double a, double x) =>
-            x < 0.5 ? -0.4 / Math.Log(x) < a : 0.75 * x < a;
+            x < 0.5 ? -0.4 / Log(x) < a : 0.75 * x < a;
 
         // Temme の一様漸近展開を用いる範囲（大きな a で x ≈ a）かどうか
         private static bool InTemmeGammaRegion(double a, double x) =>
@@ -371,7 +371,7 @@ public static partial class XMath
         private static void IncompleteGammaTemme(double a, double x, out double p, out double q)
         {
             double factor = TemmeGammaTailFactor(a, x, out double halfEta2, out bool upper);
-            double exponential = Math.Exp(-a * halfEta2);
+            double exponential = Exp(-a * halfEta2);
             if (upper)
             {
                 q = exponential * factor;
@@ -420,33 +420,33 @@ public static partial class XMath
             {
                 // xᵃ e⁻ˣ / Γ(a) = √(a/2π) exp(-a φ(x/a) - δ(a))、φ(t) = t - 1 - ln t
                 double u = (x - a) / a;
-                double phi = Math.Abs(u) < 0.5 ? -Log1pmx(u) : u - Math.Log(x / a);
-                return Math.Sqrt(a / (2 * Math.PI)) * Math.Exp(-a * phi - StirlingCorrection(a));
+                double phi = Math.Abs(u) < 0.5 ? -Log1pmx(u) : u - Log(x / a);
+                return Math.Sqrt(a / (2 * Math.PI)) * Exp(-a * phi - StirlingCorrection(a));
             }
 
             if (x < 700)
             {
-                double direct = Math.Pow(x, a) * Math.Exp(-x) * ReciprocalGamma(a);
+                double direct = Pow(x, a) * Exp(-x) * ReciprocalGamma(a);
                 if (direct > 1e-290 && double.IsFinite(direct))
                 {
                     return direct;
                 }
             }
 
-            return Math.Exp(a * Math.Log(x) - x - LogGamma(a));
+            return Exp(a * Log(x) - x - LogGamma(a));
         }
 
         // xᵃ e⁻ˣ · factor をオーバーフロー・アンダーフローを避けて計算する
         private static double PowerTimesExp(double a, double x, double factor)
         {
-            double direct = Math.Pow(x, a) * Math.Exp(-x) * factor;
+            double direct = Pow(x, a) * Exp(-x) * factor;
             if (double.IsFinite(direct) && Math.Abs(direct) > 1e-290)
             {
                 return direct;
             }
 
             // Math.Sign は NaN で例外を送出するので、符号は CopySign で付ける（NaN はそのまま返る）
-            return Math.CopySign(Math.Exp(a * Math.Log(x) - x + Math.Log(Math.Abs(factor))), factor);
+            return Math.CopySign(Exp(a * Log(x) - x + Log(Math.Abs(factor))), factor);
         }
 
         // 級数 Σ xⁿ / (a(a+1)…(a+n))（P(a, x) の級数表示の和の部分）
@@ -511,7 +511,7 @@ public static partial class XMath
         {
             // a Γ(a, x) = (Γ(1+a) - 1) - (xᵃ - 1) - a xᵃ Σ (-x)ⁿ / (n! (a+n))（n ≥ 1）
             double gamma1pm1 = Gamma1pm1(a);
-            double powerMinusOne = Expm1(a * Math.Log(x));
+            double powerMinusOne = Expm1(a * Log(x));
             double sum = 0;
             double term = 1;
             for (int n = 1; n < MaxIterations; n++)
@@ -561,27 +561,27 @@ public static partial class XMath
                 if (!(x > 0) || !double.IsFinite(x))
                 {
                     // P(a, x) ≈ xᵃ / Γ(a + 1)
-                    x = Math.Exp((Math.Log(p) + LogGamma(a + 1)) / a);
+                    x = Exp((Log(p) + LogGamma(a + 1)) / a);
                 }
             }
             else
             {
                 double t = 1 - a * (0.253 + a * 0.12);
-                x = p < t ? Math.Exp(Math.Log(p / t) / a) : 1 - Math.Log(q / (1 - t));
+                x = p < t ? Exp(Log(p / t) / a) : 1 - Log(q / (1 - t));
                 if (!(x > 0) || !double.IsFinite(x))
                 {
                     // 微小な a では t と p = 1 - q が 1 に丸まり、上の式は 1 - t = 0 や負の x を与える。
                     // 1 - t を直接求め、下側の近似 (p/t)^(1/a) を対数の差 ln p - ln t で求める
                     double oneMinusT = a * (0.253 + a * 0.12);
-                    double logRatio = (useQ ? Log1p(-q) : Math.Log(p)) - Log1p(-oneMinusT);
-                    x = logRatio < 0 ? Math.Exp(logRatio / a) : 1 - Math.Log(q / oneMinusT);
+                    double logRatio = (useQ ? Log1p(-q) : Log(p)) - Log1p(-oneMinusT);
+                    x = logRatio < 0 ? Exp(logRatio / a) : 1 - Log(q / oneMinusT);
                 }
             }
 
             // a ≤ 1 では解が x > 100 にある場合に限る（d ln Q/d ln x ≈ -x が小さいと、ln Q の絶対誤差が x の相対誤差に拡大する）
-            if (useQ && q < InverseGammaLogTailQ && (a > 1 || LogRegularizedGammaQ(a, 100) > Math.Log(q)))
+            if (useQ && q < InverseGammaLogTailQ && (a > 1 || LogRegularizedGammaQ(a, 100) > Log(q)))
             {
-                return InverseGammaTailFromLog(a, Math.Log(q), x > 0 && double.IsFinite(x) ? x : -Math.Log(q), upperTail: true, 4 * MachineEpsilon);
+                return InverseGammaTailFromLog(a, Log(q), x > 0 && double.IsFinite(x) ? x : -Log(q), upperTail: true, 4 * MachineEpsilon);
             }
 
             if (x == 0)
@@ -592,14 +592,14 @@ public static partial class XMath
             // 非正規化数の p では P(a, x) の差が p の桁数しか分解できないので、ln P・ln x 空間で解き切る
             if (!useQ && p < MinNormal && double.IsFinite(x))
             {
-                return InverseGammaTailFromLog(a, Math.Log(p), x, upperTail: false, 4 * MachineEpsilon);
+                return InverseGammaTailFromLog(a, Log(p), x, upperTail: false, 4 * MachineEpsilon);
             }
 
             // 初期値の裾確率が目標と桁で離れていると、下の反復はハレー法の補正で 1 回あたりの移動が小さく、上限回数内に届かない。
             // 対数空間のニュートン法で近くまで寄せてから、線形の反復で仕上げる
             if (double.IsFinite(x))
             {
-                double logTail = useQ ? Math.Log(q) : Math.Log(p);
+                double logTail = useQ ? Log(q) : Log(p);
                 if (!(Math.Abs((useQ ? LogRegularizedGammaQ(a, x) : LogRegularizedGammaP(a, x)) - logTail) <= 1))
                 {
                     x = InverseGammaTailFromLog(a, logTail, x, useQ, InverseGammaCoarseStep);
@@ -681,9 +681,9 @@ public static partial class XMath
                     upper = x;
                 }
 
-                double slope = Math.Exp(LogGammaPrefix(a, x) - logTx);
+                double slope = Exp(LogGammaPrefix(a, x) - logTx);
                 double step = upperTail ? error / slope : -error / slope;
-                double next = x * Math.Exp(step);
+                double next = x * Exp(step);
                 if (Math.Abs(step) <= tolerance)
                 {
                     return next;

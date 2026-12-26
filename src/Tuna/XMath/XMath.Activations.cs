@@ -105,7 +105,7 @@ public static partial class XMath
     {
         double hi = v * v;
         double lo = Math.FusedMultiplyAdd(v, v, -hi);
-        double gaussian = Math.Exp(TailExpShift - 0.5 * hi) * (1 - 0.5 * lo);
+        double gaussian = LinearAlgebra.DenseElementwise.Exp(TailExpShift - 0.5 * hi) * (1 - 0.5 * lo);
         return 0.5 * v * XMath.Special.Erfcx(-v * Constants.OneOverSqrt2) * gaussian * TailExpUnshift;
     }
 
@@ -124,8 +124,8 @@ public static partial class XMath
         // x = -∞ では -∞ / ∞ になるため極限値 -0 を返す。
         return T.CreateTruncating(
             double.IsNegativeInfinity(v) ? -0.0
-            : v < SiluTailBelow ? v * Math.Exp(v + TailExpShift) * TailExpUnshift
-            : v / (1 + Math.Exp(-v)));
+            : v < SiluTailBelow ? v * LinearAlgebra.DenseElementwise.Exp(v + TailExpShift) * TailExpUnshift
+            : v / (1 + LinearAlgebra.DenseElementwise.Exp(-v)));
     }
 
     /// <summary>
@@ -142,5 +142,6 @@ public static partial class XMath
         return T.CreateTruncating(SoftplusOf(double.CreateTruncating(x)));
     }
 
-    private static double SoftplusOf(double v) => v > 0 ? v + XMath.Special.Log1p(Math.Exp(-v)) : XMath.Special.Log1p(Math.Exp(v));
+    private static double SoftplusOf(double v) =>
+        v > 0 ? v + XMath.Special.Log1p(LinearAlgebra.DenseElementwise.Exp(-v)) : XMath.Special.Log1p(LinearAlgebra.DenseElementwise.Exp(v));
 }

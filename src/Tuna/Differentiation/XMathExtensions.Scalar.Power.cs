@@ -125,7 +125,7 @@ public static partial class XMathExtensions
             return y < 0 ? 0 : double.PositiveInfinity;
         }
 
-        double logarithm = Math.Log(x);
+        double logarithm = LinearAlgebra.DenseElementwise.Log(x);
         if (double.IsInfinity(y))
         {
             bool grows = (x > 1) == (y > 0);
@@ -157,7 +157,7 @@ public static partial class XMathExtensions
         else
         {
             // When value is subnormal, 0, or ∞, recover the mantissa and exponent via (x^(y/4))^4 to avoid rounding y - 1.
-            double quarter = Math.Pow(x, y / 4);
+            double quarter = LinearAlgebra.DenseElementwise.Pow(x, y / 4);
             if (quarter == 0 || double.IsPositiveInfinity(quarter))
             {
                 // Unrounded quarter^4 is < 2^-4300 or > 2^4095, beyond any finite numerator/denominator ratio (< 2^2098).

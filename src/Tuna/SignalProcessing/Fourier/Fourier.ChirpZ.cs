@@ -50,8 +50,8 @@ public static partial class Fourier
             return destination;
         }
 
-        var logRatio = Complex.Log(ratio);
-        var logStart = Complex.Log(start);
+        var logRatio = ComplexLog(ratio);
+        var logStart = ComplexLog(start);
         Complex[] buffer = RentBluestein(n, m, out int length);
         var u = buffer.AsSpan(0, length);
         var v = buffer.AsSpan(length, length);
@@ -63,19 +63,29 @@ public static partial class Fourier
             double half = 0.5 * t * t;
             if (t < n)
             {
-                u[t] = x[t] * Complex.Exp(new Complex(
-                    logRatio.Real * half - logStart.Real * t, logRatio.Imaginary * half - logStart.Imaginary * t));
+                u[t] = x[t] * ComplexExp(
+                    logRatio.Real * half - logStart.Real * t, logRatio.Imaginary * half - logStart.Imaginary * t);
             }
 
-            PlaceKernel(v, t, n, m, Complex.Exp(new Complex(-logRatio.Real * half, -logRatio.Imaginary * half)));
+            PlaceKernel(v, t, n, m, ComplexExp(-logRatio.Real * half, -logRatio.Imaginary * half));
             if (t < m)
             {
-                output[t] = Complex.Exp(new Complex(logRatio.Real * half, logRatio.Imaginary * half));
+                output[t] = ComplexExp(logRatio.Real * half, logRatio.Imaginary * half);
             }
         }
 
         Convolve(buffer, length, n, destination);
         return destination;
+    }
+
+    private static Complex ComplexLog(Complex z) =>
+        new(DenseElementwise.Log(double.Hypot(z.Real, z.Imaginary)), UnitRoots.Atan2(z.Imaginary, z.Real));
+
+    private static Complex ComplexExp(double real, double imaginary)
+    {
+        double magnitude = DenseElementwise.Exp(real);
+        (double sin, double cos) = UnitRoots.SinCos(imaginary);
+        return new(magnitude * cos, magnitude * sin);
     }
 
     /// <summary>
@@ -321,11 +331,7 @@ public static partial class Fourier
         ArrayPool<Complex>.Shared.Return(buffer);
     }
 
-    private static Complex UnitTurn(double turns)
-    {
-        var (sin, cos) = double.SinCosPi(2 * turns);
-        return new Complex(cos, sin);
-    }
+    private static Complex UnitTurn(double turns) => UnitRoots.UnitTurn(turns);
 
     private static double Wrap(double value) => value - Math.Round(value);
 

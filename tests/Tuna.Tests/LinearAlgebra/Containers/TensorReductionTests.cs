@@ -82,16 +82,16 @@ public class TensorReductionTests
         }
 
         var destination = new Matrix<double>(96, 48);
-        int previous = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int previous = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             var reference = XMath.SumMatrices(input);
             AssertMatchesVectorSum(input, reference);
 
             foreach (int degree in new[] { 1, previous })
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
                 for (int i = 0; i < 20; i++)
                 {
                     XMath.SumMatrices(input, destination);
@@ -113,7 +113,7 @@ public class TensorReductionTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = previous;
+            TunaSettings.MaxDegreeOfParallelism = previous;
         }
     }
 

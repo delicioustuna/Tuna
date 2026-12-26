@@ -78,7 +78,7 @@ public readonly partial struct DiscreteUniformDistribution : IDiscreteDistributi
     }
 
     /// <inheritdoc/>
-    public double Entropy => Math.Log(Count);
+    public double Entropy => DistributionMath.Log(Count);
 
     /// <inheritdoc/>
     public long Median => InverseCdf(0.5);
@@ -93,7 +93,7 @@ public readonly partial struct DiscreteUniformDistribution : IDiscreteDistributi
     public double Pmf(long k) => k >= _lower && k <= _upper ? 1 / Count : 0;
 
     /// <inheritdoc/>
-    public double LogPmf(long k) => LogPmfValue(k, -Math.Log(Count));
+    public double LogPmf(long k) => LogPmfValue(k, -DistributionMath.Log(Count));
 
     private double LogPmfValue(long k, double logMass) => k >= _lower && k <= _upper ? logMass : double.NegativeInfinity;
 
@@ -122,7 +122,7 @@ public readonly partial struct DiscreteUniformDistribution : IDiscreteDistributi
     public double LogCdf(long k)
     {
         double p = Cdf(k);
-        return p <= 0.5 ? Math.Log(p) : DistributionMath.Log1p(-Sf(k));
+        return p <= 0.5 ? DistributionMath.Log(p) : DistributionMath.Log1p(-Sf(k));
     }
 
     /// <summary>
@@ -134,7 +134,7 @@ public readonly partial struct DiscreteUniformDistribution : IDiscreteDistributi
     public double LogSf(long k)
     {
         double q = Sf(k);
-        return q <= 0.5 ? Math.Log(q) : DistributionMath.Log1p(-Cdf(k));
+        return q <= 0.5 ? DistributionMath.Log(q) : DistributionMath.Log1p(-Cdf(k));
     }
 
     private long Guess(double p)
@@ -160,7 +160,7 @@ public readonly partial struct DiscreteUniformDistribution : IDiscreteDistributi
     public long InverseSf(double q) => DiscreteMath.InverseSf(this, q, Guess(1 - q));
 
     /// <inheritdoc/>
-    public long InverseLogCdf(double logP) => DiscreteMath.InverseLogCdf(this, logP, Guess(Math.Exp(logP)));
+    public long InverseLogCdf(double logP) => DiscreteMath.InverseLogCdf(this, logP, Guess(DistributionMath.Exp(logP)));
 
     /// <inheritdoc/>
     public long InverseLogSf(double logQ) => DiscreteMath.InverseLogSf(this, logQ, Guess(-DistributionMath.Expm1(logQ)));

@@ -306,6 +306,6 @@ public class DifferentiationPropertyTests
         var ab = a * b;
         var abv = ab * v;
         var lse = XMath.ColumnLogSumExp<double>(ab);
-        return w.Dot(abv) + v.Dot(lse);
+        return XMath.Dot(w, abv) + XMath.Dot(v, lse);
     }
 }

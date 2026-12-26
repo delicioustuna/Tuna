@@ -149,7 +149,7 @@ internal static class DiscreteMath
         for (long k = mode; k <= maximum; k++)
         {
             double logP = logProbability(k);
-            double term = logP == double.NegativeInfinity ? 0 : -Math.Exp(logP) * logP;
+            double term = logP == double.NegativeInfinity ? 0 : -DistributionMath.Exp(logP) * logP;
             Add(term);
             if (k > mode + 1 && Converged(term, previous, sum))
             {
@@ -167,7 +167,7 @@ internal static class DiscreteMath
         for (long k = mode - 1; k >= minimum; k--)
         {
             double logP = logProbability(k);
-            double term = logP == double.NegativeInfinity ? 0 : -Math.Exp(logP) * logP;
+            double term = logP == double.NegativeInfinity ? 0 : -DistributionMath.Exp(logP) * logP;
             Add(term);
             if (k < mode - 2 && Converged(term, previous, sum))
             {

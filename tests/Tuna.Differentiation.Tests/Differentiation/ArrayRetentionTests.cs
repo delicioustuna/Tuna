@@ -500,12 +500,12 @@ public class ArrayRetentionTests
     [InlineData(1)]
     public void CustomOperationSavedValuesAndBroadcastGradientsAllocateNothingAfterWarmup(int degree)
     {
-        int savedDegree = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int savedDegree = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             if (degree != 0)
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
             }
 
             var tape = new Tape();
@@ -527,7 +527,7 @@ public class ArrayRetentionTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = savedDegree;
+            TunaSettings.MaxDegreeOfParallelism = savedDegree;
         }
     }
 

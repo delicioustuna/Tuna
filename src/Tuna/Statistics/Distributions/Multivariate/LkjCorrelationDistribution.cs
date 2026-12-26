@@ -47,7 +47,7 @@ public sealed partial class LkjCorrelationDistribution : IMatrixContinuousDistri
         for (int k = 1; k < dimension; k++)
         {
             double beta = shape + 0.5 * (dimension - k - 1);
-            logC += (dimension - k) * (0.5 * XMath.Constants.LnPi - 0.5 * Math.Log(beta) - DistributionMath.LogGammaHalfStepCorrection(beta));
+            logC += (dimension - k) * (0.5 * XMath.Constants.LnPi - 0.5 * DistributionMath.Log(beta) - DistributionMath.LogGammaHalfStepCorrection(beta));
         }
 
         return -logC;
@@ -73,7 +73,7 @@ public sealed partial class LkjCorrelationDistribution : IMatrixContinuousDistri
     public Matrix<double> GetMean() => Matrix<double>.Identity(_dimension);
 
     /// <inheritdoc/>
-    public double Pdf(ReadOnlyMatrixSpan<double> x) => Math.Exp(LogPdf(x));
+    public double Pdf(ReadOnlyMatrixSpan<double> x) => DistributionMath.Exp(LogPdf(x));
 
     /// <inheritdoc/>
     public double LogPdf(ReadOnlyMatrixSpan<double> x)
@@ -161,8 +161,8 @@ public sealed partial class LkjCorrelationDistribution : IMatrixContinuousDistri
             // Compute y and 1 - y independently from log-gammas to avoid cancellation near 1.
             double logA = Sampling.LogStandardGamma(random, 0.5 * k);
             double logB = Sampling.LogStandardGamma(random, _shape + 0.5 * (d - k - 1));
-            double y = 1 / (1 + Math.Exp(logB - logA));
-            double complement = 1 / (1 + Math.Exp(logA - logB));
+            double y = 1 / (1 + DistributionMath.Exp(logB - logA));
+            double complement = 1 / (1 + DistributionMath.Exp(logA - logB));
             double radius = Math.Sqrt(y / squaredNorm);
             for (int j = 0; j < k; j++)
             {

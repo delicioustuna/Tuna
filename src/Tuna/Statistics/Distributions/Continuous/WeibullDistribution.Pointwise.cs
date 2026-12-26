@@ -269,8 +269,8 @@ public readonly partial struct WeibullDistribution : IPointwiseDistribution<doub
         public PreparedDensity(WeibullDistribution distribution)
         {
             _distribution = distribution;
-            _logShape = Math.Log(distribution._shape);
-            _logScale = Math.Log(distribution._scale);
+            _logShape = DistributionMath.Log(distribution._shape);
+            _logScale = DistributionMath.Log(distribution._scale);
         }
 
         public double Invoke(double x) => _distribution.LogPdfValue(x, _logShape, _logScale);

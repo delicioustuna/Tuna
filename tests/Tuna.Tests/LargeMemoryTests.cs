@@ -25,7 +25,7 @@ public unsafe class LargeMemoryTests
     {
         int n = Array.MaxLength;
         float* p = (float*)NativeMemory.AllocZeroed((nuint)n, sizeof(float));
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             var data = new Span<float>(p, n);
@@ -39,9 +39,9 @@ public unsafe class LargeMemoryTests
                 return [XMath.Max(x), XMath.Min(x), XMath.NormInfinity(x), XMath.Norm(x), XMath.Sum(x), XMath.Dot(x, x)];
             }
 
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             var one = Reductions();
-            LinearAlgebraSettings.MaxDegreeOfParallelism = Math.Max(2, Environment.ProcessorCount);
+            TunaSettings.MaxDegreeOfParallelism = Math.Max(2, Environment.ProcessorCount);
             var many = Reductions();
             Assert.Equal([3f, -2f, 3f], one[..3]);
             Assert.Equal(MathF.Sqrt(15.25f), one[3], 1e-6f);
@@ -50,7 +50,7 @@ public unsafe class LargeMemoryTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
             NativeMemory.Free(p);
         }
     }
@@ -147,11 +147,11 @@ public unsafe class LargeMemoryTests
     [InlineData(int.MaxValue)]
     public void SwapOfLongFloatVectorReachesTheEnd(int length)
     {
-        float* p = (float*)AllocateRepeated((nuint)length * sizeof(float), out nuint mapped);
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        float* p = (float*)LargeMemory.AllocateRepeated((nuint)length * sizeof(float), out nuint mapped);
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             var x = new Span<float>(p, length);
             x[length - 1] = 3;
             Blas.Swap(x, x);
@@ -159,8 +159,8 @@ public unsafe class LargeMemoryTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
-            Release(p, mapped);
+            TunaSettings.MaxDegreeOfParallelism = saved;
+            LargeMemory.Release(p, mapped);
         }
     }
 
@@ -171,11 +171,11 @@ public unsafe class LargeMemoryTests
     [InlineData(int.MaxValue)]
     public void SwapOfLongDoubleVectorReachesTheEnd(int length)
     {
-        double* p = (double*)AllocateRepeated((nuint)length * sizeof(double), out nuint mapped);
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        double* p = (double*)LargeMemory.AllocateRepeated((nuint)length * sizeof(double), out nuint mapped);
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             var x = new Span<double>(p, length);
             x[length - 1] = 3;
             Blas.Swap(x, x);
@@ -183,8 +183,8 @@ public unsafe class LargeMemoryTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
-            Release(p, mapped);
+            TunaSettings.MaxDegreeOfParallelism = saved;
+            LargeMemory.Release(p, mapped);
         }
     }
 
@@ -211,11 +211,11 @@ public unsafe class LargeMemoryTests
 
     private static void CheckLogSumExpOfZeros<T>(int length, int threads) where T : unmanaged, IFloatingPointIeee754<T>
     {
-        T* p = (T*)AllocateRepeated((nuint)length * (nuint)sizeof(T), out nuint mapped);
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        T* p = (T*)LargeMemory.AllocateRepeated((nuint)length * (nuint)sizeof(T), out nuint mapped);
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = threads;
+            TunaSettings.MaxDegreeOfParallelism = threads;
             T actual = XMath.LogSumExp(new ReadOnlyVectorSpan<T>(new ReadOnlySpan<T>(p, length)));
             // 解析的な値は ln n。式の丸めの 1 ulp の差を許す
             T expected = T.Log(T.CreateChecked(length));
@@ -224,119 +224,8 @@ public unsafe class LargeMemoryTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
-            Release(p, mapped);
+            TunaSettings.MaxDegreeOfParallelism = saved;
+            LargeMemory.Release(p, mapped);
         }
     }
-
-    /// <summary>
-    /// 0 で埋めた書き込み可能な <paramref name="bytes"/> バイトの領域。書き込むと物理メモリを使うので、Linux では 256 MiB の memfd を
-    /// 仮想領域に繰り返し写像する（256 MiB ごとに同じ内容が見える）。ほかでは普通に確保する（<paramref name="mapped"/> は 0）
-    /// </summary>
-    private static void* AllocateRepeated(nuint bytes, out nuint mapped)
-    {
-        if (!OperatingSystem.IsLinux())
-        {
-            mapped = 0;
-            return NativeMemory.AllocZeroed(bytes);
-        }
-
-        const nuint Period = 256 << 20;
-        mapped = (bytes + Period - 1) / Period * Period;
-
-        // PROT_NONE、MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE で仮想領域だけを取り、その上を MAP_SHARED | MAP_FIXED で埋める
-        nint address = Mmap(0, mapped, 0, 0x4022, -1, 0);
-        if (address == -1)
-        {
-            throw new InvalidOperationException($"mmap failed: {Marshal.GetLastPInvokeError()}");
-        }
-
-        int fd;
-        fixed (byte* name = "tuna-large-memory\0"u8)
-        {
-            fd = MemfdCreate(name, 0);
-        }
-
-        try
-        {
-            if (fd < 0)
-            {
-                throw new InvalidOperationException($"memfd_create failed: {Marshal.GetLastPInvokeError()}");
-            }
-
-            if (Ftruncate(fd, (long)Period) != 0)
-            {
-                throw new InvalidOperationException($"ftruncate failed: {Marshal.GetLastPInvokeError()}");
-            }
-
-            for (nuint offset = 0; offset < mapped; offset += Period)
-            {
-                // PROT_READ | PROT_WRITE、MAP_SHARED | MAP_FIXED
-                if (Mmap(address + (nint)offset, Period, 3, 0x11, fd, 0) == -1)
-                {
-                    throw new InvalidOperationException($"mmap failed: {Marshal.GetLastPInvokeError()}");
-                }
-            }
-        }
-        catch
-        {
-            Munmap(address, mapped);
-            throw;
-        }
-        finally
-        {
-            if (fd >= 0)
-            {
-                Close(fd);
-            }
-        }
-
-        return (void*)address;
-    }
-
-    private static void Release(void* p, nuint mapped)
-    {
-        if (mapped == 0)
-        {
-            NativeMemory.Free(p);
-        }
-        else
-        {
-            Munmap((nint)p, mapped);
-        }
-    }
-
-    [DllImport("libc", EntryPoint = "mmap", SetLastError = true)]
-    private static extern nint Mmap(nint address, nuint length, int protection, int flags, int fd, nint offset);
-
-    [DllImport("libc", EntryPoint = "munmap", SetLastError = true)]
-    private static extern int Munmap(nint address, nuint length);
-
-    [DllImport("libc", EntryPoint = "memfd_create", SetLastError = true)]
-    private static extern int MemfdCreate(byte* name, uint flags);
-
-    [DllImport("libc", EntryPoint = "ftruncate", SetLastError = true)]
-    private static extern int Ftruncate(int fd, long length);
-
-    [DllImport("libc", EntryPoint = "close", SetLastError = true)]
-    private static extern int Close(int fd);
-}
-
-/// <summary>環境変数 <c>TUNA_LARGE_MEMORY_TESTS=1</c> がないときはスキップとして報告する <see cref="FactAttribute"/></summary>
-public sealed class LargeMemoryFactAttribute : FactAttribute
-{
-    public LargeMemoryFactAttribute() => Skip = LargeMemory.SkipReason;
-}
-
-/// <summary>環境変数 <c>TUNA_LARGE_MEMORY_TESTS=1</c> がないときはスキップとして報告する <see cref="TheoryAttribute"/>（データの行ごとではなく、メソッド単位でスキップになる）</summary>
-public sealed class LargeMemoryTheoryAttribute : TheoryAttribute
-{
-    public LargeMemoryTheoryAttribute() => Skip = LargeMemory.SkipReason;
-}
-
-internal static class LargeMemory
-{
-    public static string? SkipReason => Environment.GetEnvironmentVariable("TUNA_LARGE_MEMORY_TESTS") == "1"
-        ? null
-        : "Set TUNA_LARGE_MEMORY_TESTS=1 to run tests that map 8-16 GiB of virtual memory.";
 }

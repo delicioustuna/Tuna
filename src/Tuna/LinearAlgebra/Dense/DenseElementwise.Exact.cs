@@ -133,6 +133,11 @@ internal static partial class DenseElementwise
             MapLines(ref x, xStride, ref destination, destinationStride, length, count,
                 new HypotScalarKernel<T>(Unsafe.As<TOperator, XMath.Operators.HypotScalar<T>>(ref op).Y));
         }
+        else if (typeof(TOperator) == typeof(XMath.Operators.PowScalar<float>))
+        {
+            MapPowSingle(ref Unsafe.As<T, float>(ref x), xStride, ref Unsafe.As<T, float>(ref destination), destinationStride, length, count,
+                Unsafe.As<TOperator, XMath.Operators.PowScalar<float>>(ref op).Y);
+        }
         else if (typeof(TOperator) == typeof(XMath.Operators.MaxScalar<T>))
         {
             MapLines(ref x, xStride, ref destination, destinationStride, length, count,
@@ -197,6 +202,11 @@ internal static partial class DenseElementwise
         else if (typeof(TOperator) == typeof(StaticBinaryOperator<T, XMath.Operators.Hypot<T>>))
         {
             ZipLines<T, HypotKernel<T>>(ref x, xStride, ref y, yStride, ref destination, destinationStride, length, count);
+        }
+        else if (typeof(TOperator) == typeof(StaticBinaryOperator<float, XMath.Operators.Pow<float>>))
+        {
+            ZipLines<float, PowSingleKernel>(ref Unsafe.As<T, float>(ref x), xStride, ref Unsafe.As<T, float>(ref y), yStride,
+                ref Unsafe.As<T, float>(ref destination), destinationStride, length, count);
         }
         else
         {

@@ -60,7 +60,7 @@ public readonly partial struct LogisticDistribution : IContinuousDistribution
     public double ExcessKurtosis => 1.2;
 
     /// <inheritdoc/>
-    public double Entropy => Math.Log(_scale) + 2;
+    public double Entropy => DistributionMath.Log(_scale) + 2;
 
     /// <inheritdoc/>
     public double Median => _location;
@@ -77,22 +77,22 @@ public readonly partial struct LogisticDistribution : IContinuousDistribution
     public double Pdf(double x)
     {
         double z = Standardize(x);
-        double e = Math.Exp(-Math.Abs(z));
+        double e = DistributionMath.Exp(-Math.Abs(z));
         double denominator = 1 + e;
         double standard = e / (denominator * denominator);
         // A subnormal or zero standard density loses precision before the division by a small scale; exponentiate the log density instead.
         return standard >= NumericConstants.MinNormal || double.IsNaN(standard)
             ? standard / _scale
-            : Math.Exp(LogPdfValue(z, Math.Log(_scale)));
+            : DistributionMath.Exp(LogPdfValue(z, DistributionMath.Log(_scale)));
     }
 
     /// <inheritdoc/>
-    public double LogPdf(double x) => LogPdfValue(Standardize(x), Math.Log(_scale));
+    public double LogPdf(double x) => LogPdfValue(Standardize(x), DistributionMath.Log(_scale));
 
     private static double LogPdfValue(double z, double logScale)
     {
         double t = Math.Abs(z);
-        return -t - 2 * DistributionMath.Log1p(Math.Exp(-t)) - logScale;
+        return -t - 2 * DistributionMath.Log1p(DistributionMath.Exp(-t)) - logScale;
     }
 
     /// <inheritdoc/>
@@ -150,11 +150,11 @@ public readonly partial struct LogisticDistribution : IContinuousDistribution
     {
         if (t < 0)
         {
-            double e = Math.Exp(t);
+            double e = DistributionMath.Exp(t);
             return e / (1 + e);
         }
 
-        return 1 / (1 + Math.Exp(-t));
+        return 1 / (1 + DistributionMath.Exp(-t));
     }
 
     /// <inheritdoc/>

@@ -143,7 +143,7 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
     /// <para>元の分布において切断区間内に入る確率を取得します。</para>
     /// </summary>
     /// <value>The interval probability <c>P(a ≤ Y ≤ b)</c>, or 0 if it underflows. / 区間確率 <c>P(a ≤ Y ≤ b)</c>。アンダーフローする場合は 0。</value>
-    public double Probability => _mass > 0 ? _mass : Math.Exp(_logMass);
+    public double Probability => _mass > 0 ? _mass : DistributionMath.Exp(_logMass);
 
     /// <summary>
     /// Gets the natural logarithm of the probability that the underlying distribution falls within the truncation interval.
@@ -312,7 +312,7 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
             var integrand = new EntropyIntegrand(this);
             Span<double> sums = stackalloc double[2];
             Integrate(ref integrand, sums);
-            return sums[1] / sums[0] + Math.Log(sums[0]);
+            return sums[1] / sums[0] + DistributionMath.Log(sums[0]);
         }
     }
 
@@ -340,7 +340,7 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
         }
 
         // Fall back to log-space when f or Z is subnormal/underflowed; preserve +∞.
-        return f < double.PositiveInfinity ? Math.Exp(_distribution.LogPdf(x) - _logMass) : f;
+        return f < double.PositiveInfinity ? DistributionMath.Exp(_distribution.LogPdf(x) - _logMass) : f;
     }
 
     /// <inheritdoc/>
@@ -467,7 +467,7 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
             return _upper;
         }
 
-        return p <= 0.5 ? LowerQuantile(p, Math.Log(p)) : UpperQuantile(1 - p, DistributionMath.Log1p(-p));
+        return p <= 0.5 ? LowerQuantile(p, DistributionMath.Log(p)) : UpperQuantile(1 - p, DistributionMath.Log1p(-p));
     }
 
     /// <inheritdoc/>
@@ -488,7 +488,7 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
             return _lower;
         }
 
-        return q <= 0.5 ? UpperQuantile(q, Math.Log(q)) : LowerQuantile(1 - q, DistributionMath.Log1p(-q));
+        return q <= 0.5 ? UpperQuantile(q, DistributionMath.Log(q)) : LowerQuantile(1 - q, DistributionMath.Log1p(-q));
     }
 
     /// <inheritdoc/>
@@ -510,7 +510,7 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
         }
 
         return logP <= -XMath.Constants.Ln2
-            ? LowerQuantile(Math.Exp(logP), logP)
+            ? LowerQuantile(DistributionMath.Exp(logP), logP)
             : UpperQuantile(-DistributionMath.Expm1(logP), DistributionMath.Log1mExp(logP));
     }
 
@@ -533,7 +533,7 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
         }
 
         return logQ <= -XMath.Constants.Ln2
-            ? UpperQuantile(Math.Exp(logQ), logQ)
+            ? UpperQuantile(DistributionMath.Exp(logQ), logQ)
             : LowerQuantile(-DistributionMath.Expm1(logQ), DistributionMath.Log1mExp(logQ));
     }
 
@@ -558,11 +558,11 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
     private double SampleCore(IRandomSource random)
     {
         double u = random.NextDoubleOpen();
-        return u <= 0.5 ? LowerQuantile(u, Math.Log(u)) : UpperQuantile(1 - u, DistributionMath.Log1p(-u));
+        return u <= 0.5 ? LowerQuantile(u, DistributionMath.Log(u)) : UpperQuantile(1 - u, DistributionMath.Log1p(-u));
     }
 
     private double Fraction(double mass, double logMass) =>
-        Math.Min(1, mass > 0 && _mass > 0 ? mass / _mass : Math.Exp(logMass - _logMass));
+        Math.Min(1, mass > 0 && _mass > 0 ? mass / _mass : DistributionMath.Exp(logMass - _logMass));
 
     private double LowerMass(double x, out double logMass) =>
         BaseMass(_lowerCdf, _lowerSf, _lowerLogCdf, _lowerLogSf,
@@ -585,7 +585,7 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
             double mass = cdfSide ? cdfV - cdfU : sfU - sfV;
             if (mass >= CancellationRatio * minuend)
             {
-                logMass = Math.Log(mass);
+                logMass = DistributionMath.Log(mass);
                 return mass;
             }
         }
@@ -651,8 +651,8 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
         }
 
         // Compute linear mass directly without exp(logMass) to avoid ε|ln| amplification.
-        logMass = Math.Log(total) + shift;
-        double linear = total * Math.Exp(shift);
+        logMass = DistributionMath.Log(total) + shift;
+        double linear = total * DistributionMath.Exp(shift);
         return linear >= NumericConstants.MinNormal ? linear : 0;
     }
 
@@ -761,7 +761,7 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
             // Use linear residual when available (log residual leaves ε|ln p| error), otherwise log residual.
             double mass = upper ? UpperMass(x, out double logMass) : LowerMass(x, out logMass);
             double logFraction = logMass - _logMass;
-            double density = Math.Exp(logDensity);
+            double density = DistributionMath.Exp(logDensity);
             double step;
             if (mass > 0 && _mass > 0 && probability >= NumericConstants.MinNormal && density >= NumericConstants.MinNormal)
             {
@@ -769,11 +769,11 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
             }
             else if (logFraction == double.NegativeInfinity)
             {
-                step = -Math.Exp(logProbability - logDensity);
+                step = -DistributionMath.Exp(logProbability - logDensity);
             }
             else
             {
-                step = (logFraction - logProbability) * Math.Exp(logFraction - logDensity);
+                step = (logFraction - logProbability) * DistributionMath.Exp(logFraction - logDensity);
             }
 
             double next = Math.Clamp(upper ? x + step : x - step, _lower, _upper);
@@ -881,7 +881,7 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
     {
         public int Count => 1;
 
-        public double Density(double x) => shift == 0 ? distribution.Pdf(x) : Math.Exp(distribution.LogPdf(x) - shift);
+        public double Density(double x) => shift == 0 ? distribution.Pdf(x) : DistributionMath.Exp(distribution.LogPdf(x) - shift);
 
         public void Evaluate(double x, double density, double mass, Span<double> values) => values[0] = mass;
     }
@@ -915,7 +915,7 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
         public void Evaluate(double x, double density, double mass, Span<double> values)
         {
             values[0] = mass;
-            values[1] = -mass * Math.Log(density);
+            values[1] = -mass * DistributionMath.Log(density);
         }
     }
 }

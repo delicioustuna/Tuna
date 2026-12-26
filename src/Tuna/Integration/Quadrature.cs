@@ -122,7 +122,7 @@ public static class Quadrature
 
         var run = new Adaptive<TIntegrand>(integrand, lowerOrigin, upperOrigin);
         var result = run.Integrate(pieces, options);
-        return result with { Value = sign * result.Value };
+        return new IntegrationResult(sign * result.Value, result.ErrorEstimate, result.Evaluations, result.Termination);
     }
 
     /// <summary>

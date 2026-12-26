@@ -355,6 +355,13 @@ public sealed class Vector<T> where T : unmanaged, INumberBase<T>
     /// <returns>A new array containing the copied elements. / 要素をコピーした新しい配列。</returns>
     public static explicit operator T[](Vector<T> vector) => vector.ToArray();
 
+    /// <summary>
+    /// Returns a string representation containing the vector length and up to the leading 8 elements.
+    /// <para>ベクトルの長さと先頭 8 個までの要素を含む文字列表現を返します。</para>
+    /// </summary>
+    /// <returns>A formatted summary string of the vector. / ベクトルの長さと要素を表す文字列。</returns>
+    public override string ToString() => DenseFormatting.Format<T>("Vector", this);
+
     internal static Vector<T> Wrap(T[] data) => new(data, share: true);
 
     // Allocates uninitialized storage for kernels that overwrite every element (not zero-filled).

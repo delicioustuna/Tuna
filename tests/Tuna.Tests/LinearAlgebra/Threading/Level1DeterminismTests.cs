@@ -187,21 +187,21 @@ public class Level1DeterminismTests
     /// <summary>最大並列数 1 の結果を基準に、並列数を変えた結果のビットが同じことを確かめる</summary>
     private static void AcrossThreadCounts(Func<ulong[]> compute)
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             ulong[] expected = compute();
             foreach (int degree in Degrees)
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
                 ulong[] actual = compute();
                 Assert.True(expected.AsSpan().SequenceEqual(actual), $"並列数 {degree}: [{string.Join(", ", actual.Select(v => v.ToString("X16")))}]、並列数 1: [{string.Join(", ", expected.Select(v => v.ToString("X16")))}]");
             }
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 

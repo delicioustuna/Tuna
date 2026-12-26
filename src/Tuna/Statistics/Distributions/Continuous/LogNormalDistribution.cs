@@ -45,7 +45,7 @@ public readonly partial struct LogNormalDistribution : IContinuousDistribution
     public double Sigma => _sigma;
 
     /// <inheritdoc/>
-    public double Mean => Math.Exp(_mu + 0.5 * _sigma * _sigma);
+    public double Mean => DistributionMath.Exp(_mu + 0.5 * _sigma * _sigma);
 
     /// <inheritdoc/>
     public double Variance
@@ -53,7 +53,7 @@ public readonly partial struct LogNormalDistribution : IContinuousDistribution
         get
         {
             double s2 = _sigma * _sigma;
-            return DistributionMath.Expm1(s2) * Math.Exp(2 * _mu + s2);
+            return DistributionMath.Expm1(s2) * DistributionMath.Exp(2 * _mu + s2);
         }
     }
 
@@ -63,7 +63,7 @@ public readonly partial struct LogNormalDistribution : IContinuousDistribution
         get
         {
             double s2 = _sigma * _sigma;
-            return Math.Sqrt(DistributionMath.Expm1(s2)) * Math.Exp(_mu + 0.5 * s2);
+            return Math.Sqrt(DistributionMath.Expm1(s2)) * DistributionMath.Exp(_mu + 0.5 * s2);
         }
     }
 
@@ -89,10 +89,10 @@ public readonly partial struct LogNormalDistribution : IContinuousDistribution
     }
 
     /// <inheritdoc/>
-    public double Entropy => _mu + 0.5 + XMath.Constants.LnSqrtTwoPi + Math.Log(_sigma);
+    public double Entropy => _mu + 0.5 + XMath.Constants.LnSqrtTwoPi + DistributionMath.Log(_sigma);
 
     /// <inheritdoc/>
-    public double Median => Math.Exp(_mu);
+    public double Median => DistributionMath.Exp(_mu);
 
     /// <inheritdoc/>
     public double SupportMinimum => 0;
@@ -100,7 +100,7 @@ public readonly partial struct LogNormalDistribution : IContinuousDistribution
     /// <inheritdoc/>
     public double SupportMaximum => double.PositiveInfinity;
 
-    private double Standardize(double x) => (Math.Log(x) - _mu) / _sigma;
+    private double Standardize(double x) => (DistributionMath.Log(x) - _mu) / _sigma;
 
     /// <inheritdoc/>
     public double Pdf(double x)
@@ -122,11 +122,11 @@ public readonly partial struct LogNormalDistribution : IContinuousDistribution
         return standard >= NumericConstants.MinNormal && scaled >= NumericConstants.MinNormal
             && value >= NumericConstants.MinNormal && value < double.PositiveInfinity
             ? value
-            : Math.Exp(LogPdf(x));
+            : DistributionMath.Exp(LogPdf(x));
     }
 
     /// <inheritdoc/>
-    public double LogPdf(double x) => LogPdfValue(x, Math.Log(_sigma));
+    public double LogPdf(double x) => LogPdfValue(x, DistributionMath.Log(_sigma));
 
     private double LogPdfValue(double x, double logSigma)
     {
@@ -140,7 +140,7 @@ public readonly partial struct LogNormalDistribution : IContinuousDistribution
             return double.NegativeInfinity;
         }
 
-        double logX = Math.Log(x);
+        double logX = DistributionMath.Log(x);
         return XMath.Special.NormalLogPdf((logX - _mu) / _sigma) - logSigma - logX;
     }
 
@@ -196,22 +196,22 @@ public readonly partial struct LogNormalDistribution : IContinuousDistribution
         IntervalLogProbability.Evaluate(this, lowerLimits, upperLimits);
 
     /// <inheritdoc/>
-    public double InverseCdf(double p) => Math.Exp(_mu + _sigma * XMath.Special.InverseNormalCdf(p));
+    public double InverseCdf(double p) => DistributionMath.Exp(_mu + _sigma * XMath.Special.InverseNormalCdf(p));
 
     /// <inheritdoc/>
-    public double InverseSf(double q) => Math.Exp(_mu + _sigma * XMath.Special.InverseNormalSf(q));
+    public double InverseSf(double q) => DistributionMath.Exp(_mu + _sigma * XMath.Special.InverseNormalSf(q));
 
     /// <inheritdoc/>
-    public double InverseLogCdf(double logP) => Math.Exp(_mu + _sigma * XMath.Special.InverseNormalLogCdf(logP));
+    public double InverseLogCdf(double logP) => DistributionMath.Exp(_mu + _sigma * XMath.Special.InverseNormalLogCdf(logP));
 
     /// <inheritdoc/>
-    public double InverseLogSf(double logQ) => Math.Exp(_mu + _sigma * XMath.Special.InverseNormalLogSf(logQ));
+    public double InverseLogSf(double logQ) => DistributionMath.Exp(_mu + _sigma * XMath.Special.InverseNormalLogSf(logQ));
 
     /// <inheritdoc/>
     public double Sample(IRandomSource random)
     {
         ArgumentNullException.ThrowIfNull(random);
-        return Math.Exp(_mu + _sigma * Ziggurat.StandardNormal(random));
+        return DistributionMath.Exp(_mu + _sigma * Ziggurat.StandardNormal(random));
     }
 
     /// <inheritdoc/>
@@ -220,7 +220,7 @@ public readonly partial struct LogNormalDistribution : IContinuousDistribution
         ArgumentNullException.ThrowIfNull(random);
         for (int i = 0; i < destination.Length; i++)
         {
-            destination[i] = Math.Exp(_mu + _sigma * Ziggurat.StandardNormal(random));
+            destination[i] = DistributionMath.Exp(_mu + _sigma * Ziggurat.StandardNormal(random));
         }
     }
 }

@@ -130,12 +130,12 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
         {
             if (IsNormal)
             {
-                return 0.5 + XMath.Constants.LnSqrtTwoPi + Math.Log(_scale);
+                return 0.5 + XMath.Constants.LnSqrtTwoPi + DistributionMath.Log(_scale);
             }
 
             double half = 0.5 * _degreesOfFreedom;
             return (half + 0.5) * DistributionMath.DigammaHalfStep(half) + XMath.Constants.LnSqrtTwoPi
-                - DistributionMath.LogGammaHalfStepCorrection(half) + Math.Log(_scale);
+                - DistributionMath.LogGammaHalfStepCorrection(half) + DistributionMath.Log(_scale);
         }
     }
 
@@ -158,16 +158,16 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
             double t = Standardize(x);
             double standard = XMath.Special.NormalPdf(t);
             // A subnormal or zero standard density loses precision before the division by a small scale; exponentiate the log density instead.
-            return standard >= NumericConstants.MinNormal || double.IsNaN(standard) ? standard / _scale : Math.Exp(LogPdfStandardized(t));
+            return standard >= NumericConstants.MinNormal || double.IsNaN(standard) ? standard / _scale : DistributionMath.Exp(LogPdfStandardized(t));
         }
 
-        return Math.Exp(LogPdf(x));
+        return DistributionMath.Exp(LogPdf(x));
     }
 
     /// <inheritdoc/>
     public double LogPdf(double x) => LogPdfStandardized(Standardize(x));
 
-    private double LogPdfStandardized(double t) => LogPdfStandardized(t, IsNormal ? 0 : LogPdfConstant(), Math.Log(_scale));
+    private double LogPdfStandardized(double t) => LogPdfStandardized(t, IsNormal ? 0 : LogPdfConstant(), DistributionMath.Log(_scale));
 
     private double LogPdfStandardized(double t, double constant, double logScale) =>
         IsNormal ? XMath.Special.NormalLogPdf(t) - logScale : LogPdfValue(t, constant, logScale);
@@ -212,11 +212,11 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
         double ratio = SquareRatio(a);
         if (ratio < 1e300)
         {
-            return ratio > 1 ? Math.Log(ratio) + DistributionMath.Log1p(1 / ratio) : DistributionMath.Log1p(ratio);
+            return ratio > 1 ? DistributionMath.Log(ratio) + DistributionMath.Log1p(1 / ratio) : DistributionMath.Log1p(ratio);
         }
 
         // For t²/ν >= 1e300, ln(1 + 1/ratio) is below ε.
-        return double.IsNaN(a) ? double.NaN : 2 * Math.Log(a) - Math.Log(_degreesOfFreedom);
+        return double.IsNaN(a) ? double.NaN : 2 * DistributionMath.Log(a) - DistributionMath.Log(_degreesOfFreedom);
     }
 
     // t²/ν。t² だけがオーバーフローまたはアンダーフロー（非正規化数）する場合は t(t/ν) とする
@@ -243,7 +243,7 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
             return 0.5 * XMath.Special.RegularizedIncompleteBetaComplement(0.5, 0.5 * nu, y);
         }
 
-        return 0.5 * Math.Exp(LogTailFromLogA(Math.Log(a)));
+        return 0.5 * DistributionMath.Exp(LogTailFromLogA(DistributionMath.Log(a)));
     }
 
     private double LogTail(double a)
@@ -262,18 +262,18 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
             return XMath.Special.LogRegularizedIncompleteBetaComplement(0.5, 0.5 * nu, y) - XMath.Constants.Ln2;
         }
 
-        return LogTailFromLogA(Math.Log(a)) - XMath.Constants.Ln2;
+        return LogTailFromLogA(DistributionMath.Log(a)) - XMath.Constants.Ln2;
     }
 
     private double LogTailFromLogA(double logA)
     {
-        double logX = Math.Log(_degreesOfFreedom) - 2 * logA;
+        double logX = DistributionMath.Log(_degreesOfFreedom) - 2 * logA;
         return DistributionMath.LogRegularizedIncompleteBetaFromLog(0.5 * _degreesOfFreedom, 0.5, logX);
     }
 
     // 小さい側の裾。|t| だけがオーバーフローする有限の評価点では ln|t| を |x - μ| と σ の対数から求める
     private double TailAt(double x, double a) =>
-        IsOverflowed(x, a) ? 0.5 * Math.Exp(LogOverflowedTail(x)) : Tail(a);
+        IsOverflowed(x, a) ? 0.5 * DistributionMath.Exp(LogOverflowedTail(x)) : Tail(a);
 
     private double LogTailAt(double x, double a) =>
         IsOverflowed(x, a) ? LogOverflowedTail(x) - XMath.Constants.Ln2 : LogTail(a);
@@ -406,7 +406,7 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
         double x = XMath.Special.InverseRegularizedIncompleteBeta(0.5 * nu, 0.5, r);
         if (x < NumericConstants.MinNormal)
         {
-            return DistributionMath.UnstandardizeFromLog(_location, _scale, negative, LogTwoSidedQuantileFromLog(Math.Log(r)));
+            return DistributionMath.UnstandardizeFromLog(_location, _scale, negative, LogTwoSidedQuantileFromLog(DistributionMath.Log(r)));
         }
 
         double a;
@@ -430,12 +430,12 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
         double logX = BetaDistribution.LowerLogQuantileFromLog(0.5 * _degreesOfFreedom, 0.5, logR);
         if (logX <= -XMath.Constants.Ln2)
         {
-            return 0.5 * (Math.Log(_degreesOfFreedom) + DistributionMath.Log1p(-Math.Exp(logX)) - logX);
+            return 0.5 * (DistributionMath.Log(_degreesOfFreedom) + DistributionMath.Log1p(-DistributionMath.Exp(logX)) - logX);
         }
 
         // When x = ν / (ν + a²) exceeds 1/2, 1 - x cancels digits, so solve 1 - I_y(1/2, ν/2) = r again for y = 1 - x.
         double logY = BetaDistribution.UpperLogQuantileFromLog(0.5, 0.5 * _degreesOfFreedom, logR, -DistributionMath.Expm1(logX));
-        return 0.5 * (Math.Log(_degreesOfFreedom) + logY - DistributionMath.Log1p(-Math.Exp(logY)));
+        return 0.5 * (DistributionMath.Log(_degreesOfFreedom) + logY - DistributionMath.Log1p(-DistributionMath.Exp(logY)));
     }
 
     /// <inheritdoc/>
@@ -490,7 +490,7 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
 
         if (logP >= DistributionMath.LogProbabilityLinearLimit)
         {
-            return InverseCdf(Math.Exp(logP));
+            return InverseCdf(DistributionMath.Exp(logP));
         }
 
         return DistributionMath.UnstandardizeFromLog(_location, _scale, true, LogTwoSidedQuantileFromLog(logP + XMath.Constants.Ln2));
@@ -516,7 +516,7 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
 
         if (logQ >= DistributionMath.LogProbabilityLinearLimit)
         {
-            return InverseSf(Math.Exp(logQ));
+            return InverseSf(DistributionMath.Exp(logQ));
         }
 
         return DistributionMath.UnstandardizeFromLog(_location, _scale, false, LogTwoSidedQuantileFromLog(logQ + XMath.Constants.Ln2));
@@ -549,6 +549,6 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
 
         // V = 2G ~ χ²(ν), T = Z * sqrt(ν / V) evaluated in log-space to avoid underflow for tiny ν.
         double logV = XMath.Constants.Ln2 + Sampling.LogStandardGamma(random, 0.5 * _degreesOfFreedom);
-        return DistributionMath.Unstandardize(_location, _scale, z * Math.Exp(0.5 * (Math.Log(_degreesOfFreedom) - logV)));
+        return DistributionMath.Unstandardize(_location, _scale, z * DistributionMath.Exp(0.5 * (DistributionMath.Log(_degreesOfFreedom) - logV)));
     }
 }

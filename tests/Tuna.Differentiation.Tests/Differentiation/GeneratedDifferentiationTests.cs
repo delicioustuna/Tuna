@@ -161,12 +161,12 @@ public class GeneratedDifferentiationTests
     [InlineData(1)]
     public void GeneratedOperationsReuseTheTapeWithoutAllocations(int degree)
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             if (degree != 0)
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
             }
 
             var tape = new Tape();
@@ -188,7 +188,7 @@ public class GeneratedDifferentiationTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
 
         static void Run(Tape tape, DoubleVector values)

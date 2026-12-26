@@ -3,7 +3,7 @@ using static Tuna.Tests.LinearAlgebra.LinearAlgebraTestUtilities;
 
 namespace Tuna.Tests.LinearAlgebra;
 
-// 二段階の縮約（密行列 → 帯幅 64 の帯行列 → 三重・二重対角行列）を Always で強制し、
+// 二段階の縮約（密行列 → 帯幅 64 の帯行列 → 三重・二重対角行列）を強制し、
 // 一段階の縮約と同じ判定比で分解を確かめ、固有値・特異値が一段階の縮約の結果と一致することを確かめる。
 // 帯幅をまたぐ大きさ（端数のパネル、最後のスイープが短い場合）と、バルジ追跡が並列になる大きさを含める。
 [Trait("LinearAlgebra", "TwoStage")]
@@ -18,9 +18,9 @@ public class TwoStageReductionTests
     public void DecomposesSymmetricMatrix(int n)
     {
         var a = RandomSymmetric(n, 900 + n);
-        var reference = Run(TwoStageReduction.Never, () => a.SymmetricEigen());
-        var eig = Run(TwoStageReduction.Always, () => a.SymmetricEigen());
-        var values = Run(TwoStageReduction.Always, () => SymmetricEigenDecomposition.Compute(a, computeVectors: false));
+        var reference = WithTwoStageReduction("Never", () => a.SymmetricEigen());
+        var eig = WithTwoStageReduction("Always", () => a.SymmetricEigen());
+        var values = WithTwoStageReduction("Always", () => SymmetricEigenDecomposition.Compute(a, computeVectors: false));
         Assert.Null(values.Vectors);
         double norm = Norm(a);
         AssertClose(reference.Values, eig.Values, norm, n);
@@ -41,9 +41,9 @@ public class TwoStageReductionTests
     public void DecomposesGeneralMatrix(int m, int n)
     {
         var a = Random(m, n, 7 * m + n);
-        var reference = Run(TwoStageReduction.Never, () => a.Svd());
-        var svd = Run(TwoStageReduction.Always, () => a.Svd());
-        var values = Run(TwoStageReduction.Always, () => SingularValueDecomposition.Compute(a, computeVectors: false));
+        var reference = WithTwoStageReduction("Never", () => a.Svd());
+        var svd = WithTwoStageReduction("Always", () => a.Svd());
+        var values = WithTwoStageReduction("Always", () => SingularValueDecomposition.Compute(a, computeVectors: false));
         Assert.Null(values.U);
         double norm = Norm(a);
         int dim = Math.Max(m, n);
@@ -72,7 +72,7 @@ public class TwoStageReductionTests
         }
 
         var s = SymmetricWithSpectrum(spectrum, 77);
-        var eig = Run(TwoStageReduction.Always, () => s.SymmetricEigen());
+        var eig = WithTwoStageReduction("Always", () => s.SymmetricEigen());
         Array.Sort(spectrum);
         AssertClose(spectrum, eig.Values, Norm(s), n);
         AssertRatio(OrthogonalityError(eig.Vectors!), 1, n, "VᵀV - I");
@@ -84,7 +84,7 @@ public class TwoStageReductionTests
             a[i, 150] = a[i, 10];
         }
 
-        var svd = Run(TwoStageReduction.Always, () => a.Svd());
+        var svd = WithTwoStageReduction("Always", () => a.Svd());
         var usv = MultiplyNaive(MultiplyNaive(svd.U!, Matrix<double>.FromDiagonal(svd.Values)), svd.V!, transposeB: true);
         AssertRatio(Difference(a, usv), Norm(a), 220, "A - UΣVᵀ");
         Assert.True(svd.Values[^1] <= 30 * 220 * Epsilon * svd.Values[0]);
@@ -92,7 +92,7 @@ public class TwoStageReductionTests
     }
 
     /// <summary>
-    /// バルジ追跡を複数のスレッドで進める大きさで、1スレッドと全コアの固有値・特異値が一致する（既定の Auto で二段階になる大きさ）
+    /// バルジ追跡を複数のスレッドで進める大きさで、1スレッドと全コアの固有値・特異値が一致する（既定で二段階になる大きさ）
     /// </summary>
     [Fact]
     public void ParallelBulgeChasingMatchesSequential()
@@ -100,50 +100,48 @@ public class TwoStageReductionTests
         const int n = 2048;
         var s = RandomSymmetric(n, 5);
         var a = Random(n, n, 6);
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             var eigOne = SymmetricEigenDecomposition.Compute(s, computeVectors: false);
             var svdOne = SingularValueDecomposition.Compute(a, computeVectors: false);
-            LinearAlgebraSettings.MaxDegreeOfParallelism = Math.Max(2, Environment.ProcessorCount);
+            TunaSettings.MaxDegreeOfParallelism = Math.Max(2, Environment.ProcessorCount);
             var eigMany = SymmetricEigenDecomposition.Compute(s, computeVectors: false);
             var svdMany = SingularValueDecomposition.Compute(a, computeVectors: false);
-            var eigReference = Run(TwoStageReduction.Never, () => SymmetricEigenDecomposition.Compute(s, computeVectors: false));
-            var svdReference = Run(TwoStageReduction.Never, () => SingularValueDecomposition.Compute(a, computeVectors: false));
+            var eigReference = WithTwoStageReduction("Never", () => SymmetricEigenDecomposition.Compute(s, computeVectors: false));
+            var svdReference = WithTwoStageReduction("Never", () => SingularValueDecomposition.Compute(a, computeVectors: false));
 
             Assert.Equal(eigOne.Values, eigMany.Values);
             Assert.Equal(svdOne.Values, svdMany.Values);
+            Assert.NotEqual(eigReference.Values, eigMany.Values);
+            Assert.NotEqual(svdReference.Values, svdMany.Values);
             AssertClose(eigReference.Values, eigMany.Values, Norm(s), n);
             AssertClose(svdReference.Values, svdMany.Values, Norm(a), n);
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
-    /// <summary>既定は Auto で、範囲外の値は設定できない</summary>
-    [Fact]
-    public void ValidatesSetting()
+    /// <summary>既定では小さい行列とベクトルを求める分解に一段階縮約を使い、切替を設定すると実際に二段階縮約へ切り替わる</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DefaultUsesOneStageForSmallMatrices(bool vectors)
     {
-        Assert.Equal(TwoStageReduction.Auto, LinearAlgebraSettings.TwoStageReduction);
-        Assert.Throws<ArgumentOutOfRangeException>(() => LinearAlgebraSettings.TwoStageReduction = (TwoStageReduction)3);
-        Assert.Equal(TwoStageReduction.Auto, LinearAlgebraSettings.TwoStageReduction);
-    }
+        const int n = 300;
+        var s = RandomSymmetric(n, 91);
+        var a = Random(n, n, 92);
+        double[] Eigenvalues() => SymmetricEigenDecomposition.Compute(s, vectors).Values;
+        double[] SingularValues() => SingularValueDecomposition.Compute(a, vectors).Values;
 
-    private static T Run<T>(TwoStageReduction mode, Func<T> compute)
-    {
-        var saved = LinearAlgebraSettings.TwoStageReduction;
-        try
-        {
-            LinearAlgebraSettings.TwoStageReduction = mode;
-            return compute();
-        }
-        finally
-        {
-            LinearAlgebraSettings.TwoStageReduction = saved;
-        }
+        // 縮約の方式が違えば丸め誤差も違うので、どちらの経路を通ったかは固有値・特異値のビットで分かる
+        Assert.Equal(WithTwoStageReduction("Never", Eigenvalues), Eigenvalues());
+        Assert.NotEqual(WithTwoStageReduction("Always", Eigenvalues), Eigenvalues());
+        Assert.Equal(WithTwoStageReduction("Never", SingularValues), SingularValues());
+        Assert.NotEqual(WithTwoStageReduction("Always", SingularValues), SingularValues());
     }
 
     private static void AssertClose(double[] expected, double[] actual, double scale, int n)

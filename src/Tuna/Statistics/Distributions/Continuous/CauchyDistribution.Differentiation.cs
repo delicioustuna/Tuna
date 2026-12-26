@@ -227,7 +227,7 @@ public readonly partial struct CauchyDistribution
     private LikelihoodEvaluation DensityPoint(double observation, bool requiresLocation, bool requiresScale)
     {
         double t = Standardize(observation);
-        double value = LogPdfValue(t, -XMath.Constants.LnPi - Math.Log(_scale));
+        double value = LogPdfValue(t, -XMath.Constants.LnPi - DistributionMath.Log(_scale));
         if (!requiresLocation && !requiresScale)
         {
             return new(value);
@@ -325,7 +325,7 @@ public readonly partial struct CauchyDistribution
         bool requiresScale = scale.RequiresGradient;
         var locationSum = new ScaledDerivativeSum();
         var scaleSum = new ScaledDerivativeSum();
-        double value = 0, constant = -XMath.Constants.LnPi - Math.Log(distribution._scale);
+        double value = 0, constant = -XMath.Constants.LnPi - DistributionMath.Log(distribution._scale);
         for (int i = 0; i < observations.Length; i++)
         {
             double x = observations[i];

@@ -126,7 +126,7 @@ internal static class IntervalLogProbability
 
         int exponent = (int)Math.Round(r / XMath.Constants.Ln2);
         double reduced = Math.FusedMultiplyAdd(-exponent, XMath.Constants.Ln2, r) - exponent * NumericConstants.Ln2Lo;
-        return new(Math.Exp(reduced), exponent);
+        return new(DistributionMath.Exp(reduced), exponent);
     }
 
     private static ScaledDerivative Scale(ScaledDerivative derivative, double weight)

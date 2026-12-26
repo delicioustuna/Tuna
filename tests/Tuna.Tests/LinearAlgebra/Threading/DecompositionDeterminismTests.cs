@@ -123,17 +123,17 @@ public class DecompositionDeterminismTests
                 Bits<Complex>(e.Values), Bits<double>(e.Vectors!.AsSpan()),
                 Bits<double>(v.Values), Bits<double>(v.U!.AsSpan()), Bits<double>(v.V!.AsSpan())];
         };
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             var expected = run();
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 4;
+            TunaSettings.MaxDegreeOfParallelism = 4;
             Parallel.For(0, 8, new ParallelOptions { MaxDegreeOfParallelism = 4 }, _ => AssertBits(expected, run()));
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
@@ -146,20 +146,20 @@ public class DecompositionDeterminismTests
 
     private static void AssertDegrees(Func<byte[][]> run)
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             var expected = run();
             for (int degree = 2; degree <= 4; degree++)
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
                 AssertBits(expected, run());
             }
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
@@ -168,7 +168,7 @@ public class DecompositionDeterminismTests
         Assert.Equal(expected.Length, actual.Length);
         for (int i = 0; i < expected.Length; i++)
         {
-            Assert.True(expected[i].AsSpan().SequenceEqual(actual[i]), $"Output {i} differs at degree {LinearAlgebraSettings.MaxDegreeOfParallelism}.");
+            Assert.True(expected[i].AsSpan().SequenceEqual(actual[i]), $"Output {i} differs at degree {TunaSettings.MaxDegreeOfParallelism}.");
         }
     }
 }

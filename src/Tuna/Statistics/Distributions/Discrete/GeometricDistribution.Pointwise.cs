@@ -221,7 +221,7 @@ public readonly partial struct GeometricDistribution : IPointwiseDistribution<lo
         public PreparedMass(GeometricDistribution distribution)
         {
             _distribution = distribution;
-            _logP = Math.Log(distribution._p);
+            _logP = DistributionMath.Log(distribution._p);
         }
 
         public double Invoke(long k) => _distribution.LogPmfValue(k, _logP);

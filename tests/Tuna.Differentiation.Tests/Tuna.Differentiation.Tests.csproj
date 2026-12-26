@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <!-- LargeArrayTests は int の上限に近い長さの領域をネイティブメモリに取る -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,6 +28,7 @@
     <Compile Include="..\ReferenceData\ScalarFunctionReferences.Generated.cs" Link="ReferenceData\ScalarFunctionReferences.Generated.cs" />
     <Compile Include="..\ReferenceData\ScalarFunctionReferenceAssert.cs" Link="ReferenceData\ScalarFunctionReferenceAssert.cs" />
     <Compile Include="..\ReferenceData\ReferencePrecision.cs" Link="ReferenceData\ReferencePrecision.cs" />
+    <Compile Include="..\Tuna.Tests\LargeMemory.cs" Link="LargeMemory.cs" />
   </ItemGroup>
 
 </Project>

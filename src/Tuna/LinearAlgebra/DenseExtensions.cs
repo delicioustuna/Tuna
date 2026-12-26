@@ -3,8 +3,8 @@ using System.Numerics;
 namespace Tuna.LinearAlgebra;
 
 /// <summary>
-/// Provides extension methods for converting arrays and spans to dense containers and invoking BLAS operations and matrix decompositions.
-/// <para>配列やスパンから密コンテナへの変換、および BLAS 演算や行列分解を呼び出す拡張メソッドを提供します。</para>
+/// Provides extension methods for converting arrays and spans to dense containers and computing matrix decompositions.
+/// <para>配列やスパンから密コンテナへの変換と、行列分解の計算を行う拡張メソッドを提供します。</para>
 /// </summary>
 public static class DenseExtensions
 {
@@ -49,19 +49,6 @@ public static class DenseExtensions
     /// <returns>A new matrix containing the copied elements. / 要素をコピーした新しい行列。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>. / <paramref name="values"/> が <see langword="null"/> の場合。</exception>
     public static Matrix<T> ToMatrix<T>(this T[,] values) where T : unmanaged, INumberBase<T> => new(values);
-
-    /// <summary>
-    /// Computes the Frobenius norm <c>‖A‖_F</c> of the matrix without intermediate overflow or underflow.
-    /// <para>中間のオーバーフローやアンダーフローを回避して、行列のフロベニウスノルム <c>‖A‖_F</c> を計算します。</para>
-    /// </summary>
-    /// <param name="matrix">The input matrix. / 入力行列。</param>
-    /// <returns>The Frobenius norm of <paramref name="matrix"/>. / <paramref name="matrix"/> のフロベニウスノルム。</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="matrix"/> is <see langword="null"/>. / <paramref name="matrix"/> が <see langword="null"/> の場合。</exception>
-    public static double FrobeniusNorm(this Matrix<double> matrix)
-    {
-        ArgumentNullException.ThrowIfNull(matrix);
-        return Level1Kernels.Norm2(matrix.Data);
-    }
 
     /// <summary>
     /// Computes the Cholesky decomposition <c>A = LLᵀ</c> of the symmetric positive-definite matrix.
@@ -224,64 +211,4 @@ public static class DenseExtensions
     /// <returns>The singular value decomposition of <paramref name="matrix"/>. / <paramref name="matrix"/> の特異値分解結果。</returns>
     public static SingularValueDecomposition Svd(this MatrixSpan<double> matrix, bool computeVectors = true) =>
         SingularValueDecomposition.Compute(matrix.AsReadOnly(), computeVectors);
-
-    /// <summary>
-    /// Computes the dot product of two double-precision vectors.
-    /// <para>2 つの倍精度ベクトルの内積を計算します。</para>
-    /// </summary>
-    /// <param name="x">The first input vector. / 第 1 入力ベクトル。</param>
-    /// <param name="y">The second input vector. / 第 2 入力ベクトル。</param>
-    /// <returns>The dot product <c>Σ x[i]·y[i]</c>. / 内積 <c>Σ x[i]·y[i]</c>。</returns>
-    public static double Dot(this Vector<double> x, Vector<double> y) => Blas.Dot(x.AsSpan(), y.AsSpan());
-
-    /// <summary>
-    /// Computes the dot product of two single-precision vectors.
-    /// <para>2 つの単精度ベクトルの内積を計算します。</para>
-    /// </summary>
-    /// <param name="x">The first input vector. / 第 1 入力ベクトル。</param>
-    /// <param name="y">The second input vector. / 第 2 入力ベクトル。</param>
-    /// <returns>The dot product <c>Σ x[i]·y[i]</c>. / 内積 <c>Σ x[i]·y[i]</c>。</returns>
-    public static float Dot(this Vector<float> x, Vector<float> y) => Blas.Dot(x.AsSpan(), y.AsSpan());
-
-    /// <summary>
-    /// Computes the unconjugated dot product of two complex vectors.
-    /// <para>2 つの複素ベクトルの共役を取らない内積を計算します。</para>
-    /// </summary>
-    /// <param name="x">The first input vector. / 第 1 入力ベクトル。</param>
-    /// <param name="y">The second input vector. / 第 2 入力ベクトル。</param>
-    /// <returns>The unconjugated dot product <c>Σ x[i]·y[i]</c>. / 共役を取らない内積 <c>Σ x[i]·y[i]</c>。</returns>
-    public static Complex Dot(this Vector<Complex> x, Vector<Complex> y) => Blas.Dot(x.AsSpan(), y.AsSpan());
-
-    /// <summary>
-    /// Computes the Hermitian dot product <c>Σ conj(x[i])·y[i]</c> of two complex vectors.
-    /// <para>2 つの複素ベクトルのエルミート内積 <c>Σ conj(x[i])·y[i]</c> を計算します。</para>
-    /// </summary>
-    /// <param name="x">The first input vector (conjugated). / 第 1 入力ベクトル（共役を取ります）。</param>
-    /// <param name="y">The second input vector. / 第 2 入力ベクトル。</param>
-    /// <returns>The conjugate dot product <c>Σ conj(x[i])·y[i]</c>. / 共役内積 <c>Σ conj(x[i])·y[i]</c>。</returns>
-    public static Complex DotConjugate(this Vector<Complex> x, Vector<Complex> y) => Blas.DotConjugate(x.AsSpan(), y.AsSpan());
-
-    /// <summary>
-    /// Computes the Euclidean (L2) norm of a double-precision vector.
-    /// <para>倍精度ベクトルのユークリッドノルム（L2 ノルム）を計算します。</para>
-    /// </summary>
-    /// <param name="x">The input vector. / 入力ベクトル。</param>
-    /// <returns>The Euclidean norm <c>‖x‖₂</c>. / ユークリッドノルム <c>‖x‖₂</c>。</returns>
-    public static double Norm2(this Vector<double> x) => Blas.Norm2(x.AsSpan());
-
-    /// <summary>
-    /// Computes the Euclidean (L2) norm of a single-precision vector.
-    /// <para>単精度ベクトルのユークリッドノルム（L2 ノルム）を計算します。</para>
-    /// </summary>
-    /// <param name="x">The input vector. / 入力ベクトル。</param>
-    /// <returns>The Euclidean norm <c>‖x‖₂</c>. / ユークリッドノルム <c>‖x‖₂</c>。</returns>
-    public static float Norm2(this Vector<float> x) => Blas.Norm2(x.AsSpan());
-
-    /// <summary>
-    /// Computes the Euclidean (L2) norm of a complex vector.
-    /// <para>複素ベクトルのユークリッドノルム（L2 ノルム）を計算します。</para>
-    /// </summary>
-    /// <param name="x">The input vector. / 入力ベクトル。</param>
-    /// <returns>The real-valued Euclidean norm <c>‖x‖₂</c>. / 実数値のユークリッドノルム <c>‖x‖₂</c>。</returns>
-    public static double Norm2(this Vector<Complex> x) => Blas.Norm2(x.AsSpan());
 }

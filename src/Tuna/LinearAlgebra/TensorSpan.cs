@@ -341,6 +341,13 @@ public readonly ref struct ReadOnlyTensorSpan<TElement> where TElement : unmanag
     }
 
     /// <summary>
+    /// Returns a string representation containing the view shape and up to the leading 8 × 8 elements of each of the first 3 matrices.
+    /// <para>ビューの形状と、先頭 3 個の行列それぞれの先頭 8 × 8 までの要素を含む文字列表現を返します。</para>
+    /// </summary>
+    /// <returns>A formatted summary string of the view. / ビューの形状と要素を表す文字列。</returns>
+    public override string ToString() => DenseFormatting.Format<TElement>("ReadOnlyTensorSpan", this);
+
+    /// <summary>
     /// Computes the elementwise sum of two tensor views.
     /// <para>2 つのテンソルビューの要素ごとの和を計算します。</para>
     /// </summary>
@@ -672,6 +679,13 @@ public readonly ref struct TensorSpan<TElement> where TElement : unmanaged, INum
         span = MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(readOnly), readOnly.Length);
         return contiguous;
     }
+
+    /// <summary>
+    /// Returns a string representation containing the view shape and up to the leading 8 × 8 elements of each of the first 3 matrices.
+    /// <para>ビューの形状と、先頭 3 個の行列それぞれの先頭 8 × 8 までの要素を含む文字列表現を返します。</para>
+    /// </summary>
+    /// <returns>A formatted summary string of the view. / ビューの形状と要素を表す文字列。</returns>
+    public override string ToString() => DenseFormatting.Format<TElement>("TensorSpan", AsReadOnly());
 
     internal static TensorSpan<TElement> Writable(ReadOnlyTensorSpan<TElement> view) =>
         new(ref Unsafe.AsRef(in view.Reference), view.Rows, view.Columns, view.MatrixCount, view.RowStride, view.ColumnStride, view.MatrixStride);

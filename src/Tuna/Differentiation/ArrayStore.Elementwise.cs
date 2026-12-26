@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Tuna.LinearAlgebra;
 
 namespace Tuna.Differentiation;
@@ -407,38 +408,56 @@ internal sealed partial class ArrayStore<T>
         }
     }
 
-    // Recomputes x^y in double when T is float so XMathExtensions power derivatives receive full-precision values.
-    private static void PowDerivatives(
+    // For float, the SIMD kernel settles most elements. The rest recompute x^y in double so that
+    // XMathExtensions power derivatives receive full-precision values.
+    internal static void PowDerivatives(
         ReadOnlySpan<T> x, ReadOnlySpan<T> y, ReadOnlySpan<T> z, ReadOnlySpan<T> dz, bool left, bool right, Span<T> dx, Span<T> dy)
     {
+        const int BlockLength = 64;
         bool broadcast = y.Length != dz.Length;
-        for (int i = 0; i < dz.Length; i++)
+        // Advance by the actual block length, so that start does not overflow when dz.Length is close to int.MaxValue.
+        for (int start = 0, length; start < dz.Length; start += length)
         {
-            if (T.IsZero(dz[i]))
+            length = Math.Min(BlockLength, dz.Length - start);
+            ulong pending = ulong.MaxValue >> (BlockLength - length);
+            if (typeof(T) == typeof(float))
             {
+                pending = DenseElementwise.PowDerivativesSingle(
+                    MemoryMarshal.Cast<T, float>(x.Slice(start, length)),
+                    MemoryMarshal.Cast<T, float>(broadcast ? y : y.Slice(start, length)),
+                    left ? MemoryMarshal.Cast<T, float>(dx.Slice(start, length)) : [],
+                    right ? MemoryMarshal.Cast<T, float>(dy.Slice(start, length)) : []);
+            }
+
+            for (; pending != 0; pending &= pending - 1)
+            {
+                int i = start + BitOperations.TrailingZeroCount(pending);
+                if (T.IsZero(dz[i]))
+                {
+                    if (left)
+                    {
+                        dx[i] = T.Zero;
+                    }
+
+                    if (right)
+                    {
+                        dy[i] = T.Zero;
+                    }
+
+                    continue;
+                }
+
+                double a = double.CreateTruncating(x[i]), b = double.CreateTruncating(broadcast ? y[0] : y[i]);
+                double value = typeof(T) == typeof(double) ? double.CreateTruncating(z[i]) : XMath.Pow<double>(a, b);
                 if (left)
                 {
-                    dx[i] = T.Zero;
+                    dx[i] = FromDouble(XMathExtensions.PowerBaseDerivative(a, b, value));
                 }
 
                 if (right)
                 {
-                    dy[i] = T.Zero;
+                    dy[i] = FromDouble(XMathExtensions.PowerExponentDerivative(a, b, value));
                 }
-
-                continue;
-            }
-
-            double a = double.CreateTruncating(x[i]), b = double.CreateTruncating(broadcast ? y[0] : y[i]);
-            double value = typeof(T) == typeof(double) ? double.CreateTruncating(z[i]) : XMath.Pow<double>(a, b);
-            if (left)
-            {
-                dx[i] = FromDouble(XMathExtensions.PowerBaseDerivative(a, b, value));
-            }
-
-            if (right)
-            {
-                dy[i] = FromDouble(XMathExtensions.PowerExponentDerivative(a, b, value));
             }
         }
     }

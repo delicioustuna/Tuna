@@ -1,4 +1,5 @@
 using Tuna.Differentiation;
+using Tuna.LinearAlgebra;
 using static Tuna.Tests.Differentiation.DifferentiationAssert;
 
 namespace Tuna.Tests.Differentiation;
@@ -212,5 +213,54 @@ public class PowerTests
         var y = tape.Leaf(3);
         tape.Backward(XMath.Pow(x, y));
         _ = XMath.Pow((ScalarNode)2, 3).Value;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SinglePrecisionArrayGradientsMatchTheDoublePartialsForEveryElement(bool scalarExponent)
+    {
+        float[] special = [float.NegativeInfinity, -3, -2.5f, -1, -0f, 0, float.Epsilon, 1e-40f, 0.5f, 1, 1.5f, 2, 3, 128, -149,
+            float.MaxValue, float.PositiveInfinity, float.NaN];
+        var random = new Random(272);
+        var tape = new Tape();
+        foreach (int length in new[] { 1, 6, 63, 64, 65, 500 })
+        {
+            for (int sample = 0; sample < 12; sample++)
+            {
+                var x = new float[length];
+                var y = new float[length];
+                var weights = new float[length];
+                for (int i = 0; i < length; i++)
+                {
+                    bool boundary = random.Next(8) == 0;
+                    x[i] = boundary ? special[random.Next(special.Length)] : (float)Math.Exp(6 * random.NextDouble() - 3);
+                    y[i] = boundary ? special[random.Next(special.Length)] : 40 * random.NextSingle() - 20;
+                    weights[i] = random.Next(8) == 0 ? 0 : 1;
+                }
+
+                float exponent = sample % 4 == 0 ? special[random.Next(special.Length)] : y[0];
+                tape.Reset();
+                var left = tape.Leaf(new Vector<float>(x));
+                var right = tape.Leaf(new Vector<float>(y));
+                var value = scalarExponent ? XMath.Pow(left, exponent) : XMath.Pow(left, right);
+                tape.Backward(XMath.Sum(XMath.Hadamard(value, tape.Constant(new Vector<float>(weights)))));
+                var leftGradient = tape.GetGradient(left).ToArray();
+                var rightGradient = scalarExponent ? null : tape.GetGradient(right).ToArray();
+                for (int i = 0; i < length; i++)
+                {
+                    double a = x[i], b = scalarExponent ? exponent : y[i], power = XMath.Pow<double>(a, b);
+                    string context = $"x={a:R}, y={b:R}, weight={weights[i]}, length={length}, i={i}";
+                    AssertGradient(weights[i] == 0 ? 0 : (float)XMathExtensions.PowerBaseDerivative(a, b, power), leftGradient[i], context);
+                    if (rightGradient is not null)
+                    {
+                        AssertGradient(weights[i] == 0 ? 0 : (float)XMathExtensions.PowerExponentDerivative(a, b, power), rightGradient[i], context);
+                    }
+                }
+            }
+        }
+
+        static void AssertGradient(float expected, float actual, string context) =>
+            Assert.True(expected.Equals(actual), $"{context}: expected {expected:R}, actual {actual:R}");
     }
 }

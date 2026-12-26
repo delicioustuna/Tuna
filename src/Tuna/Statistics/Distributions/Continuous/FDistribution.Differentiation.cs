@@ -337,7 +337,7 @@ public readonly partial struct FDistribution
         double da = 0, db = 0, dx = 0;
         if (dA.HasValue || dB.HasValue)
         {
-            double logSmall = small >= NumericConstants.MinNormal ? Math.Log(small) : LogSmallCoordinate(LogR(x), smallUpper);
+            double logSmall = small >= NumericConstants.MinNormal ? DistributionMath.Log(small) : LogSmallCoordinate(LogR(x), smallUpper);
             // 大きい側の座標の対数は、小さい側の座標から計算して桁落ちを避ける。
             double logLarge = DistributionMath.Log1p(-small);
             if (dA is double dBetaA)

@@ -77,7 +77,7 @@ public readonly struct LocationScaleDistribution<TDistribution> : IContinuousDis
     public double ExcessKurtosis => _distribution.ExcessKurtosis;
 
     /// <inheritdoc/>
-    public double Entropy => _distribution.Entropy + Math.Log(_scale);
+    public double Entropy => _distribution.Entropy + DistributionMath.Log(_scale);
 
     /// <inheritdoc/>
     public double Median => Unstandardize(_distribution.Median);
@@ -104,11 +104,11 @@ public readonly struct LocationScaleDistribution<TDistribution> : IContinuousDis
         }
 
         // Fall back to log-space when f or f/σ is subnormal/underflows (e.g., tiny σ compensating for tiny f), preserving ∞ and NaN.
-        return f < double.PositiveInfinity ? Math.Exp(_distribution.LogPdf(z) - Math.Log(_scale)) : density;
+        return f < double.PositiveInfinity ? DistributionMath.Exp(_distribution.LogPdf(z) - DistributionMath.Log(_scale)) : density;
     }
 
     /// <inheritdoc/>
-    public double LogPdf(double x) => _distribution.LogPdf(Standardize(x)) - Math.Log(_scale);
+    public double LogPdf(double x) => _distribution.LogPdf(Standardize(x)) - DistributionMath.Log(_scale);
 
     /// <inheritdoc/>
     public double Cdf(double x) => _distribution.Cdf(Standardize(x));

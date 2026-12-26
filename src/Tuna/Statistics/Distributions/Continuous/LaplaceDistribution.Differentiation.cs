@@ -263,7 +263,7 @@ public readonly partial struct LaplaceDistribution
 
         double correction = DistributionMath.StandardizeCorrection(x, d._location, d._scale, z);
         return ScalarDistributionLogProbability.LocationScaleTail(z, d._scale,
-            (-Math.Abs(z), upper ? correction : -correction), upper, denominator: 2 - Math.Exp(-Math.Abs(z)));
+            (-Math.Abs(z), upper ? correction : -correction), upper, denominator: 2 - DistributionMath.Exp(-Math.Abs(z)));
     }
 
     /// <summary>

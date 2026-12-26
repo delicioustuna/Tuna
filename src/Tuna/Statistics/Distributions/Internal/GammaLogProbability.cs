@@ -105,7 +105,7 @@ internal static class GammaLogProbability
         double denominator = inverse ? x : scale;
         double y = numerator / denominator;
         double logY = y >= NumericConstants.MinNormal && double.IsFinite(y)
-            ? Math.Log(y) : Math.Log(numerator) - Math.Log(denominator);
+            ? DistributionMath.Log(y) : DistributionMath.Log(numerator) - DistributionMath.Log(denominator);
 
         if (kind == LogProbability.Density)
         {
@@ -158,13 +158,13 @@ internal static class GammaLogProbability
             double logP = DistributionMath.LogRegularizedGammaPFromLog(shape, logY);
             double lowerShape = logY - XMath.Special.Digamma(shape + 1);
             double logTailRatio = upper ? logP - value : 0;
-            logSlope = Math.Log(shape) + logTailRatio;
-            dTailShape = upper ? Math.Exp(logTailRatio + Math.Log(-lowerShape)) : lowerShape;
+            logSlope = DistributionMath.Log(shape) + logTailRatio;
+            dTailShape = upper ? DistributionMath.Exp(logTailRatio + DistributionMath.Log(-lowerShape)) : lowerShape;
         }
         else if (double.IsPositiveInfinity(y))
         {
             double fraction = Math.FusedMultiplyAdd(-shape, denominator, numerator) / numerator;
-            logSlope = upper ? logY + Math.Log(fraction) : double.NegativeInfinity;
+            logSlope = upper ? logY + DistributionMath.Log(fraction) : double.NegativeInfinity;
             dTailShape = upper ? logY - XMath.Special.Digamma(shape) : -0.0;
         }
         else
@@ -178,7 +178,7 @@ internal static class GammaLogProbability
         }
 
         double sign = upper == inverse ? 1 : -1;
-        return (dTailShape, -sign * Math.Exp(logSlope - Math.Log(scale)), sign * Math.Exp(logSlope - Math.Log(x)));
+        return (dTailShape, -sign * DistributionMath.Exp(logSlope - DistributionMath.Log(scale)), sign * DistributionMath.Exp(logSlope - DistributionMath.Log(x)));
     }
 
     private static (double Shape, double Scale, double X) AtEndpoint(double shape, double scale, double x,

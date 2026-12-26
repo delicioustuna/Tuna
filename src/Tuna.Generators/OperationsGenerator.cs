@@ -11,12 +11,12 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Tuna.Generators;
 
 /// <summary>
-/// Source generator that emits elementwise, pairwise, type-inference, and fixed-element-type overloads and operator structs for attributed methods.
-/// <para>属性が付与されたメソッドに対して、要素ごと演算・列ペア演算・型推論・要素型固定のオーバーロードおよび演算子構造体を生成するソースジェネレーターです。</para>
+/// Source generator that emits elementwise and pairwise overloads and operator structs for attributed methods, along with internal overload generation for Tuna.
+/// <para>属性が付与されたメソッドに対して、要素ごと演算・列ペア演算のオーバーロードと演算子構造体、および Tuna 内部向けのオーバーロードを生成するソースジェネレーターです。</para>
 /// </summary>
 /// <remarks>
-/// <para>Processes <c>ElementwiseOperationAttribute</c>, <c>PairwiseOperationAttribute</c>, <c>InferenceOverloadsAttribute</c>, and <c>FixedElementTypeOverloadsAttribute</c>.</para>
-/// <para><c>ElementwiseOperationAttribute</c>、<c>PairwiseOperationAttribute</c>、<c>InferenceOverloadsAttribute</c>、<c>FixedElementTypeOverloadsAttribute</c> を処理します。</para>
+/// <para>Processes <c>ElementwiseOperationAttribute</c> and <c>PairwiseOperationAttribute</c>, along with the attributes used internally by Tuna. Attributes with the same names declared in other assemblies are ignored.</para>
+/// <para><c>ElementwiseOperationAttribute</c> と <c>PairwiseOperationAttribute</c>、および Tuna の内部で使う属性を処理します。ほかのアセンブリで宣言された同名の属性は無視します。</para>
 /// </remarks>
 [Generator]
 public sealed partial class OperationsGenerator : IIncrementalGenerator
@@ -56,8 +56,13 @@ public sealed partial class OperationsGenerator : IIncrementalGenerator
         context.SyntaxProvider.ForAttributeWithMetadataName(
             $"{Root}.{attribute}Attribute",
             static (node, _) => node is MethodDeclarationSyntax,
-            (ctx, _) => ctx.Attributes.Select(a => generate((IMethodSymbol)ctx.TargetSymbol, a, ctx.SemanticModel.Compilation)).ToImmutableArray())
+            (ctx, _) => ctx.Attributes.Where(IsTunaAttribute).Select(a => generate((IMethodSymbol)ctx.TargetSymbol, a, ctx.SemanticModel.Compilation)).ToImmutableArray())
             .SelectMany(static (items, _) => items).Collect();
+
+    // 属性は完全修飾名だけで照合されるため、ほかのアセンブリが宣言した同名の属性と、
+    // アクセスできずエラー型になった internal 属性の使用（CS0122）をここで除く。
+    private static bool IsTunaAttribute(AttributeData attribute) =>
+        attribute.AttributeClass is { TypeKind: TypeKind.Class, ContainingAssembly.Name: Root };
 
     private static void Emit(SourceProductionContext spc, ImmutableArray<Generated> items)
     {

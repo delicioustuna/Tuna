@@ -6,7 +6,7 @@ using Tuna.LinearAlgebra;
 namespace Tuna.Tests.Differentiation;
 
 /// <summary>
-/// <see cref="LinearAlgebraSettings.MaxDegreeOfParallelism"/> を書き換えるテストをまとめ、他のテストと同時に走らせない。
+/// <see cref="TunaSettings.MaxDegreeOfParallelism"/> を書き換えるテストをまとめ、他のテストと同時に走らせない。
 /// </summary>
 [CollectionDefinition(nameof(ParallelismCollection), DisableParallelization = true)]
 public class ParallelismCollection;
@@ -20,13 +20,13 @@ public class ArrayParallelismTests
     {
         // 並列の経路に入る大きさ（行列積 300 次、行列ベクトル積 1000 次、内積・ln Σ exp 20 万要素）を含める。
         // 検査する並列数は Environment.ProcessorCount で頭打ちになる（DOTNET_PROCESSOR_COUNT で指定できる）。
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             string? expectedDouble = null, expectedSingle = null;
             for (int degree = 1; degree <= 4; degree++)
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
                 string actualDouble = Fingerprint(new Model<double>(300, 1000, 200_000)) + Fingerprint(new ElementwiseModel<double>(20, 200_000, 300))
                     + Fingerprint(new BroadcastModel<double>(64, 20_000)) + Fingerprint(new ReductionModel<double>(64, 20_000, 200_000))
                     + Fingerprint(new LossModel<double>(64, 20_000, 200_000));
@@ -41,7 +41,7 @@ public class ArrayParallelismTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
@@ -50,12 +50,12 @@ public class ArrayParallelismTests
     [InlineData(0)]
     public void RepeatingTheSameModelAllocatesNoManagedBytes(int degree)
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             if (degree > 0)
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
             }
 
             AssertNoAllocation(new Model<double>(300, 1000, 200_000));
@@ -76,7 +76,7 @@ public class ArrayParallelismTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
@@ -84,13 +84,13 @@ public class ArrayParallelismTests
     public void LinearAlgebraValuesAndGradientsDoNotDependOnTheDegreeOfParallelism()
     {
         // 1000 次の分解・求解と、その逆伝播（Cholesky のブロック版の逆伝播・逆行列・三角求解・Blas.Gemm）は並列の経路に入る。
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             string? expected = null;
             for (int degree = 1; degree <= 4; degree++)
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
                 string actual = Fingerprint(new LinearAlgebraModel(1000)) + Fingerprint(new GaussianProcessModel(300, lu: false))
                     + Fingerprint(new GaussianProcessModel(300, lu: true)) + Fingerprint(new OrthogonalModel(300, 200))
                     + Fingerprint(new OrthogonalModel(200, 500));
@@ -100,7 +100,7 @@ public class ArrayParallelismTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
@@ -109,12 +109,12 @@ public class ArrayParallelismTests
     [InlineData(0)]
     public void RepeatingLinearAlgebraAllocatesNoManagedBytes(int degree)
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             if (degree > 0)
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
             }
 
             AssertNoAllocation(new LinearAlgebraModel(300));
@@ -128,7 +128,7 @@ public class ArrayParallelismTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
@@ -174,7 +174,7 @@ public class ArrayParallelismTests
         }
 
         long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-        Assert.True(allocated == 0, $"{expression} (degree {LinearAlgebraSettings.MaxDegreeOfParallelism}) allocated {allocated} B in 5 runs");
+        Assert.True(allocated == 0, $"{expression} (degree {TunaSettings.MaxDegreeOfParallelism}) allocated {allocated} B in 5 runs");
     }
 
     private static string Fingerprint(IModel model)

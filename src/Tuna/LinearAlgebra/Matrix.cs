@@ -1,7 +1,5 @@
-using System.Globalization;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using System.Text;
 
 namespace Tuna.LinearAlgebra;
 
@@ -779,33 +777,7 @@ public sealed class Matrix<TElement> where TElement : unmanaged, INumberBase<TEl
     /// <para>行列の形状と先頭 8 × 8 までの要素を含む文字列表現を返します。</para>
     /// </summary>
     /// <returns>A formatted summary string of the matrix. / 行列の形状と要素を表す文字列。</returns>
-    public override string ToString()
-    {
-        var sb = new StringBuilder();
-        sb.Append(CultureInfo.InvariantCulture, $"Matrix<{typeof(TElement).Name}> {Rows}x{Columns}");
-        int shownRows = Math.Min(Rows, 8);
-        int shownColumns = Math.Min(Columns, 8);
-        for (int i = 0; i < shownRows; i++)
-        {
-            sb.AppendLine();
-            for (int j = 0; j < shownColumns; j++)
-            {
-                sb.Append(CultureInfo.InvariantCulture, $"{data[i + j * Rows],14:G6}");
-            }
-
-            if (shownColumns < Columns)
-            {
-                sb.Append(" ...");
-            }
-        }
-
-        if (shownRows < Rows)
-        {
-            sb.AppendLine().Append(" ...");
-        }
-
-        return sb.ToString();
-    }
+    public override string ToString() => DenseFormatting.Format<TElement>("Matrix", this);
 
     internal static Matrix<TElement> Wrap(int rows, int columns, TElement[] data) => new(rows, columns, data);
 

@@ -165,7 +165,7 @@ public static partial class XMath
             // e^(x²/2) を2回に分けて掛け、x² の丸め誤差は最後に補正する
             double hi = x * x;
             double lo = Math.FusedMultiplyAdd(x, x, -hi);
-            double half = Math.Exp(0.5 * hi);
+            double half = LinearAlgebra.DenseElementwise.Exp(0.5 * hi);
             double value = TwoOverSqrtPi * Dawson(x) * half * half;
             return double.IsInfinity(value) ? value : value + value * lo;
         }
@@ -286,7 +286,7 @@ public static partial class XMath
             // 結果が非正規化数になる範囲でも、e^(-hi) を先に非正規化数へ丸めた誤差は erfcx(x) ≤ 0.02 倍に縮むため、最後の丸めが支配的
             double hi = x * x;
             double lo = Math.FusedMultiplyAdd(x, x, -hi);
-            return Math.Exp(-hi) * ErfcxPositive(x, 0, -lo);
+            return LinearAlgebra.DenseElementwise.Exp(-hi) * ErfcxPositive(x, 0, -lo);
         }
 
         private static double ErfcxPositive(double x) => ErfcxPositive(x, 0, 0);
@@ -352,7 +352,7 @@ public static partial class XMath
             // f(y) = erf(y) - w、f'(y) = (2/√π) e^(-y²)、f''/f' = -2y
             double z = y * y;
             double residual = Math.FusedMultiplyAdd(y, Polynomial(ErfCoefficients, z), y - w) - wLo;
-            double step = residual * (0.5 * SqrtPi) * Math.Exp(z);
+            double step = residual * (0.5 * SqrtPi) * LinearAlgebra.DenseElementwise.Exp(z);
             return y - step / (1 + y * step);
         }
 
@@ -367,10 +367,10 @@ public static partial class XMath
             if (q < MinNormal)
             {
                 // e^(y²) がオーバーフローする裾。erfc⁻¹(q) = Q⁻¹(q/2)/√2 を対数で解く
-                return InverseNormalLogSfTail(Math.Log(q) - Ln2) * OneOverSqrt2;
+                return InverseNormalLogSfTail(LinearAlgebra.DenseElementwise.Log(q) - Ln2) * OneOverSqrt2;
             }
 
-            double y = InverseErfcInitialGuess(Math.Sqrt(-Math.Log(q)));
+            double y = InverseErfcInitialGuess(Math.Sqrt(-LinearAlgebra.DenseElementwise.Log(q)));
             if (y < 1)
             {
                 // erfc(y) - q = (1 - q) - erf(y)。1 - q を上位と下位に分けると、残差は erf の形で桁落ちなく求まる

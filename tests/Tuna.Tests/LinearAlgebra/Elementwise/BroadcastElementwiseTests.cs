@@ -38,19 +38,19 @@ public class BroadcastElementwiseTests
     [Fact]
     public void BroadcastRowsMatchesScalarBitsAcrossLayoutsAndDegrees()
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             foreach (int degree in new[] { 1, 2, 3, 4 })
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
                 CheckLayouts<double>();
                 CheckLayouts<float>();
             }
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 

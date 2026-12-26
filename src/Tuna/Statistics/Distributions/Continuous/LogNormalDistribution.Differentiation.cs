@@ -250,7 +250,7 @@ public readonly partial struct LogNormalDistribution
             return default;
         }
 
-        double log = Math.Log(x);
+        double log = DistributionMath.Log(x);
         double z = (log - d._mu) / d._sigma;
         var normal = new NormalDistribution(d._mu, d._sigma);
         if (kind == LogProbability.Density)
@@ -267,7 +267,7 @@ public readonly partial struct LogNormalDistribution
         if (location == 0 && x > 0 && double.IsFinite(x) && Math.Abs(z) < 56)
         {
             double logSlope = -(0.5 * z) * z - XMath.Constants.LnSqrtTwoPi - value;
-            dX = sign * Math.Exp(logSlope - Math.Log(d._sigma) - log);
+            dX = sign * DistributionMath.Exp(logSlope - DistributionMath.Log(d._sigma) - log);
         }
 
         return (-sign * location, -sign * scale, dX);

@@ -167,7 +167,7 @@ internal static partial class DenseElementwise
 
     private readonly struct ScalarLanes(double value) : ILanes<ScalarLanes>
     {
-        private static readonly double True = BitConverter.UInt64BitsToDouble(ulong.MaxValue);
+        private static double True => BitConverter.UInt64BitsToDouble(ulong.MaxValue);
 
         public double Value => value;
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -214,7 +214,7 @@ internal static partial class DenseElementwise
             BitConverter.DoubleToUInt64Bits(mask.Value) != 0 ? ifTrue : ifFalse;
     }
 
-    private readonly struct Lanes128(Vector128<double> value) : ILanes<Lanes128>
+    private readonly partial struct Lanes128(Vector128<double> value) : ILanes<Lanes128>
     {
         public Vector128<double> Value => value;
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -259,7 +259,7 @@ internal static partial class DenseElementwise
         public static Lanes128 Select(Lanes128 mask, Lanes128 ifTrue, Lanes128 ifFalse) => new(Vector128.ConditionalSelect(mask.Value, ifTrue.Value, ifFalse.Value));
     }
 
-    private readonly struct Lanes256(Vector256<double> value) : ILanes<Lanes256>
+    private readonly partial struct Lanes256(Vector256<double> value) : ILanes<Lanes256>
     {
         public Vector256<double> Value => value;
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -304,7 +304,7 @@ internal static partial class DenseElementwise
         public static Lanes256 Select(Lanes256 mask, Lanes256 ifTrue, Lanes256 ifFalse) => new(Vector256.ConditionalSelect(mask.Value, ifTrue.Value, ifFalse.Value));
     }
 
-    private readonly struct Lanes512(Vector512<double> value) : ILanes<Lanes512>
+    private readonly partial struct Lanes512(Vector512<double> value) : ILanes<Lanes512>
     {
         public Vector512<double> Value => value;
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -120,12 +120,12 @@ public readonly partial struct NegativeBinomialDistribution : IDiscreteDistribut
             if (Math.Max(skewness * skewness, Math.Abs(kurtosis)) <= DiscreteMath.EntropyExpansionLimit)
             {
                 // Pass log-variance directly because rq/p² can overflow for tiny p (expansion is used when rq >= 1e5).
-                return DiscreteMath.EntropyExpansion(Math.Log(_r * _q) - 2 * Math.Log(_p), skewness, kurtosis);
+                return DiscreteMath.EntropyExpansion(DistributionMath.Log(_r * _q) - 2 * DistributionMath.Log(_p), skewness, kurtosis);
             }
 
             if (_r == 1)
             {
-                return -_q * (DistributionMath.Log1p(-_p) / _p) - Math.Log(_p);
+                return -_q * (DistributionMath.Log1p(-_p) / _p) - DistributionMath.Log(_p);
             }
 
             // Skip direct PMF summation for r < 1 (where p_k scales with r and log-space rounding amplifies via exp) or wide support.
@@ -145,15 +145,15 @@ public readonly partial struct NegativeBinomialDistribution : IDiscreteDistribut
     private double EntropyIntegral()
     {
         double r = _r, p = _p, q = _q;
-        double logP = Math.Log(p);
+        double logP = DistributionMath.Log(p);
         double logQ = DistributionMath.Log1p(-p);
-        double logR = Math.Log(r);
+        double logR = DistributionMath.Log(r);
 
         double logOdds = logQ - logP;
 
         // Integrand (divided by r) behaves as -(r - 1)(q/p)t as t -> 0 and decays as e^(-min(r, 1)t) as t -> Inf.
-        double lower = -Math.Max(logOdds, 0) - 2 * Math.Log(r + 1) - 40;
-        double upper = Math.Log(45) - Math.Min(logR, 0) + 1;
+        double lower = -Math.Max(logOdds, 0) - 2 * DistributionMath.Log(r + 1) - 40;
+        double upper = DistributionMath.Log(45) - Math.Min(logR, 0) + 1;
         const double step = 0.15;
 
         // Factor out r so subnormal r retains accuracy; compute nodes from index k to avoid cumulative step drift.
@@ -163,25 +163,25 @@ public readonly partial struct NegativeBinomialDistribution : IDiscreteDistribut
         {
             double u = lower + k * step;
 
-            double t = Math.Exp(u);
+            double t = DistributionMath.Exp(u);
             double weight, log1pX;
             if (t * (r + 1) < 1e-20)
             {
                 // Small-t limit: (e^-t - e^-rt)/(1 - e^-t) -> r - 1, 1 - e^-t -> t (relative error <= (r+1)t/2).
                 weight = r - 1;
-                log1pX = DistributionMath.Log1p(Math.Exp(u + logOdds));
+                log1pX = DistributionMath.Log1p(DistributionMath.Exp(u + logOdds));
             }
             else
             {
                 double em1 = DistributionMath.Expm1(-t);
 
-                double rt = t < double.PositiveInfinity ? r * t : Math.Exp(u + logR);
+                double rt = t < double.PositiveInfinity ? r * t : DistributionMath.Exp(u + logR);
                 weight = t < 1
-                    ? Math.Exp(-t) * DistributionMath.Expm1(-(r - 1) * t) / em1
-                    : (Math.Exp(-t) - Math.Exp(-rt)) / -em1;
+                    ? DistributionMath.Exp(-t) * DistributionMath.Expm1(-(r - 1) * t) / em1
+                    : (DistributionMath.Exp(-t) - DistributionMath.Exp(-rt)) / -em1;
 
                 double x = q * -em1 / p;
-                log1pX = x < double.PositiveInfinity ? DistributionMath.Log1p(x) : logOdds + Math.Log(-em1);
+                log1pX = x < double.PositiveInfinity ? DistributionMath.Log1p(x) : logOdds + DistributionMath.Log(-em1);
             }
 
             // ((1 + x)^(-r) - 1)/r -> -ln(1 + x) when r*ln(1 + x) < 1e-20.
@@ -205,7 +205,7 @@ public readonly partial struct NegativeBinomialDistribution : IDiscreteDistribut
     public long SupportMaximum => _q == 0 ? 0 : long.MaxValue;
 
     /// <inheritdoc/>
-    public double Pmf(long k) => Math.Exp(LogPmf(k));
+    public double Pmf(long k) => DistributionMath.Exp(LogPmf(k));
 
     /// <inheritdoc/>
     public double LogPmf(long k)
@@ -217,7 +217,7 @@ public readonly partial struct NegativeBinomialDistribution : IDiscreteDistribut
 
         if (k == 0)
         {
-            return _r * Math.Log(_p);
+            return _r * DistributionMath.Log(_p);
         }
 
         if (_q == 0)
@@ -229,14 +229,14 @@ public readonly partial struct NegativeBinomialDistribution : IDiscreteDistribut
         double n = _r + failures;
         if (_r >= 1)
         {
-            return Math.Log(_r / n) + DistributionMath.LogBinomialProbabilityCore(_r, failures, n, _p, _q);
+            return DistributionMath.Log(_r / n) + DistributionMath.LogBinomialProbabilityCore(_r, failures, n, _p, _q);
         }
 
         // For r < 1, r/n can become subnormal and 1/r in S(r) can overflow; group -S(r) - (1/2) ln(n/r) via StirlingRemainderShifted.
         // As in DistributionMath.LogBinomialProbabilityCore, subtract ln √(2π) (with its low part) before the large 0.5 ln(failures) term.
         return DistributionMath.StirlingRemainder(n) - DistributionMath.StirlingRemainderShifted(_r, failures) - DistributionMath.StirlingRemainder(failures)
             - NumericConstants.LnSqrtTwoPiLo - XMath.Constants.LnSqrtTwoPi - DistributionMath.Bd0(_r, n * _p) - DistributionMath.Bd0(failures, n * _q)
-            - 0.5 * Math.Log(failures);
+            - 0.5 * DistributionMath.Log(failures);
     }
 
     /// <summary>
@@ -293,8 +293,8 @@ public readonly partial struct NegativeBinomialDistribution : IDiscreteDistribut
             return 0;
         }
 
-        double logOdds = DistributionMath.Log1p(-_p) - Math.Log(_p);
-        double rate = Math.Exp(Sampling.LogStandardGamma(random, _r) + logOdds);
+        double logOdds = DistributionMath.Log1p(-_p) - DistributionMath.Log(_p);
+        double rate = DistributionMath.Exp(Sampling.LogStandardGamma(random, _r) + logOdds);
         return Sampling.Poisson(random, rate);
     }
 

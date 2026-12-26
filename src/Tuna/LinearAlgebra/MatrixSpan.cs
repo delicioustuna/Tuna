@@ -344,6 +344,13 @@ public readonly ref struct ReadOnlyMatrixSpan<TElement> where TElement : unmanag
     }
 
     /// <summary>
+    /// Returns a string representation containing the view dimensions and up to the leading 8 × 8 elements.
+    /// <para>ビューの形状と先頭 8 × 8 までの要素を含む文字列表現を返します。</para>
+    /// </summary>
+    /// <returns>A formatted summary string of the view. / ビューの形状と要素を表す文字列。</returns>
+    public override string ToString() => DenseFormatting.Format<TElement>("ReadOnlyMatrixSpan", this);
+
+    /// <summary>
     /// Computes the elementwise sum of two matrix views.
     /// <para>2 つの行列ビューの要素ごとの和を計算します。</para>
     /// </summary>
@@ -688,6 +695,13 @@ public readonly ref struct MatrixSpan<TElement> where TElement : unmanaged, INum
         span = MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(readOnly), readOnly.Length);
         return contiguous;
     }
+
+    /// <summary>
+    /// Returns a string representation containing the view dimensions and up to the leading 8 × 8 elements.
+    /// <para>ビューの形状と先頭 8 × 8 までの要素を含む文字列表現を返します。</para>
+    /// </summary>
+    /// <returns>A formatted summary string of the view. / ビューの形状と要素を表す文字列。</returns>
+    public override string ToString() => DenseFormatting.Format<TElement>("MatrixSpan", AsReadOnly());
 
     internal static MatrixSpan<TElement> Writable(ReadOnlyMatrixSpan<TElement> view) =>
         new(ref Unsafe.AsRef(in view.Reference), view.Rows, view.Columns, view.RowStride, view.ColumnStride);

@@ -63,7 +63,7 @@ public static partial class XMath
 
             if (!double.IsFinite(prefix.Hi) || !double.IsFinite(logTail))
             {
-                return (Math.Exp(prefix.Hi - logTail), 0);
+                return (Exp(prefix.Hi - logTail), 0);
             }
 
             var logRatio = DoubleDoubleAdd(prefix, (-logTail, 0));

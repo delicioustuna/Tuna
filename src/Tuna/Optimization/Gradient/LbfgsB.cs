@@ -53,8 +53,8 @@ public sealed class LbfgsB : LineSearchMinimizer
     /// <param name="options">Optional solver configuration, or <see langword="null"/> for defaults. / オプション設定。<see langword="null"/> の場合は既定値を使用します。</param>
     /// <exception cref="ArgumentException">Both bound spans are empty, their lengths differ, a bound is <see cref="double.NaN"/>, a lower bound exceeds an upper bound, or the box is empty. / 上下限が両方とも空、長さが異なる、<see cref="double.NaN"/> を含む、下限が上限を超えている、または実行可能領域が空の場合。</exception>
     /// <exception cref="ArgumentOutOfRangeException">An option value in <paramref name="options"/> is out of range. / <paramref name="options"/> の設定値が有効範囲外の場合。</exception>
-    public LbfgsB(ReadOnlySpan<double> lowerBounds, ReadOnlySpan<double> upperBounds, LbfgsBOptions? options = null)
-        : base(BoundsDimension(lowerBounds, upperBounds), options ??= new LbfgsBOptions())
+    public LbfgsB(ReadOnlySpan<double> lowerBounds, ReadOnlySpan<double> upperBounds, LbfgsOptions? options = null)
+        : base(BoundsDimension(lowerBounds, upperBounds), options ??= new LbfgsOptions())
     {
         Bounds.Validate(lowerBounds, upperBounds, n, allowEmpty: false, out double[]? lo, out double[]? hi);
         lower = lo!;

@@ -69,7 +69,7 @@ public readonly partial struct ExponentialDistribution : IContinuousDistribution
     public double ExcessKurtosis => 6;
 
     /// <inheritdoc/>
-    public double Entropy => 1 - Math.Log(_rate);
+    public double Entropy => 1 - DistributionMath.Log(_rate);
 
     /// <inheritdoc/>
     public double Median => XMath.Constants.Ln2 / _rate;
@@ -88,15 +88,15 @@ public readonly partial struct ExponentialDistribution : IContinuousDistribution
             return 0;
         }
 
-        double standard = Math.Exp(-_rate * x);
+        double standard = DistributionMath.Exp(-_rate * x);
         // A subnormal or zero e^(-λx) loses precision before the multiplication by a large rate; exponentiate the log density instead.
         return standard >= NumericConstants.MinNormal || double.IsNaN(standard)
             ? _rate * standard
-            : Math.Exp(LogPdfValue(x, Math.Log(_rate)));
+            : DistributionMath.Exp(LogPdfValue(x, DistributionMath.Log(_rate)));
     }
 
     /// <inheritdoc/>
-    public double LogPdf(double x) => LogPdfValue(x, Math.Log(_rate));
+    public double LogPdf(double x) => LogPdfValue(x, DistributionMath.Log(_rate));
 
     private double LogPdfValue(double x, double logRate) => x < 0 ? double.NegativeInfinity : logRate - _rate * x;
 
@@ -104,7 +104,7 @@ public readonly partial struct ExponentialDistribution : IContinuousDistribution
     public double Cdf(double x) => x <= 0 ? 0 : -DistributionMath.Expm1(-_rate * x);
 
     /// <inheritdoc/>
-    public double Sf(double x) => x <= 0 ? 1 : Math.Exp(-_rate * x);
+    public double Sf(double x) => x <= 0 ? 1 : DistributionMath.Exp(-_rate * x);
 
     /// <inheritdoc/>
     public double LogCdf(double x)
@@ -116,7 +116,7 @@ public readonly partial struct ExponentialDistribution : IContinuousDistribution
 
         // A subnormal or zero λx has lost digits, so use ln(1 - e^(-λx)) ≈ ln λ + ln x (the omitted -λx/2 is far below ε).
         double t = _rate * x;
-        return t >= NumericConstants.MinNormal ? DistributionMath.Log1mExp(-t) : Math.Log(_rate) + Math.Log(x);
+        return t >= NumericConstants.MinNormal ? DistributionMath.Log1mExp(-t) : DistributionMath.Log(_rate) + DistributionMath.Log(x);
     }
 
     /// <inheritdoc/>
@@ -165,7 +165,7 @@ public readonly partial struct ExponentialDistribution : IContinuousDistribution
     public double InverseCdf(double p) => p >= 0 && p <= 1 ? -DistributionMath.Log1p(-p) / _rate : double.NaN;
 
     /// <inheritdoc/>
-    public double InverseSf(double q) => q >= 0 && q <= 1 ? -Math.Log(q) / _rate : double.NaN;
+    public double InverseSf(double q) => q >= 0 && q <= 1 ? -DistributionMath.Log(q) / _rate : double.NaN;
 
     /// <inheritdoc/>
     public double InverseLogCdf(double logP)
@@ -176,8 +176,8 @@ public readonly partial struct ExponentialDistribution : IContinuousDistribution
         }
 
         // Where e^logP is subnormal, -ln(1 - e^logP) / λ ≈ e^logP / λ is computed as one exponential to keep the digits.
-        double probability = Math.Exp(logP);
-        return probability >= NumericConstants.MinNormal ? -DistributionMath.Log1mExp(logP) / _rate : Math.Exp(logP - Math.Log(_rate));
+        double probability = DistributionMath.Exp(logP);
+        return probability >= NumericConstants.MinNormal ? -DistributionMath.Log1mExp(logP) / _rate : DistributionMath.Exp(logP - DistributionMath.Log(_rate));
     }
 
     /// <inheritdoc/>

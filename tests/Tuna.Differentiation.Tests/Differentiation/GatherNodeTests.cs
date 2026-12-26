@@ -44,10 +44,10 @@ public class GatherNodeTests
 
     private static void CheckBackward<T>(int degree) where T : unmanaged, IFloatingPointIeee754<T>
     {
-        int previous = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int previous = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+            TunaSettings.MaxDegreeOfParallelism = degree;
             const int length = 37;
             var random = new Random(7);
             int[] indices = [.. Enumerable.Range(0, 4099).Select(_ => random.Next(length))];
@@ -67,7 +67,7 @@ public class GatherNodeTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = previous;
+            TunaSettings.MaxDegreeOfParallelism = previous;
         }
     }
 

@@ -90,7 +90,7 @@ public sealed class MultinomialDistribution : IMultivariateDiscreteDistribution
     }
 
     /// <inheritdoc/>
-    public double Pmf(ReadOnlyVectorSpan<long> x) => Math.Exp(LogPmf(x));
+    public double Pmf(ReadOnlyVectorSpan<long> x) => DistributionMath.Exp(LogPmf(x));
 
     /// <inheritdoc/>
     public double LogPmf(ReadOnlyVectorSpan<long> x)
@@ -131,7 +131,7 @@ public sealed class MultinomialDistribution : IMultivariateDiscreteDistribution
         // ln √(2π) is kept out of the log sum (where it would round to a coarse grid in a fixed direction) and added as (1 - nonzero bins) · ln √(2π).
         double n = _trials;
         double stirling = DistributionMath.StirlingRemainder(n);
-        double logs = 0.5 * Math.Log(n);
+        double logs = 0.5 * DistributionMath.Log(n);
         int bins = 0;
         double deviance = 0;
         for (int i = 0; i < x.Length; i++)
@@ -150,7 +150,7 @@ public sealed class MultinomialDistribution : IMultivariateDiscreteDistribution
 
             double count = x[i];
             stirling -= DistributionMath.StirlingRemainder(count);
-            logs -= 0.5 * Math.Log(count);
+            logs -= 0.5 * DistributionMath.Log(count);
             bins++;
             deviance += DistributionMath.Bd0(count, m);
         }

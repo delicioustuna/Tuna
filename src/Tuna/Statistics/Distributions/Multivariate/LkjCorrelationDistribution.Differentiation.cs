@@ -143,7 +143,7 @@ public sealed partial class LkjCorrelationDistribution
             onSupport &= positive && Math.Abs(normSquared - 1) <= (row + 1) * MultivariateMath.SymmetryTolerance;
             if (positive && row > 0)
             {
-                double logarithm = Math.Log(diagonal);
+                double logarithm = DistributionMath.Log(diagonal);
                 logDeterminant += 2 * logarithm;
                 logJacobian += (dimension - 1 - row) * logarithm;
             }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using static Tuna.XMath.Constants;
 using static Tuna.NumericConstants;
 
@@ -94,6 +95,15 @@ public static partial class XMath
         // 2⁵³ 以上はすべて偶数
         private static bool IsOddInteger(double x) => Math.Abs(Math.IEEERemainder(x, 2)) == 1;
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static double Exp(double x) => LinearAlgebra.DenseElementwise.Exp(x);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static double Log(double x) => LinearAlgebra.DenseElementwise.Log(x);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static double Pow(double x, double y) => LinearAlgebra.DenseElementwise.Pow(x, y);
+
         // ln(1 + x) を桁落ちなく計算する
         internal static double Log1p(double x)
         {
@@ -107,10 +117,10 @@ public static partial class XMath
             // 下の補正式の途中の積 ln(u)·x は x ≳ 2.5e305 でオーバーフローする（x = +∞ もここで返る）
             if (u >= 2 / MachineEpsilon)
             {
-                return Math.Log(u);
+                return Log(u);
             }
 
-            return Math.Log(u) * x / (u - 1);
+            return Log(u) * x / (u - 1);
         }
 
         // eˣ - 1 を桁落ちなく計算する
@@ -121,7 +131,7 @@ public static partial class XMath
                 return x + x * x * (0.5 + x / 6);
             }
 
-            double u = Math.Exp(x);
+            double u = LinearAlgebra.DenseElementwise.Exp(x);
             if (u == 1)
             {
                 return x;
@@ -140,14 +150,14 @@ public static partial class XMath
                 return um1;
             }
 
-            return um1 * x / Math.Log(u);
+            return um1 * x / LinearAlgebra.DenseElementwise.Log(u);
         }
 
         // ln(1 - eˣ)（x ≤ 0）を桁落ちなく計算する
         internal static double Log1mExp(double x)
         {
             // x が 0 に近いと 1 - eˣ が、大きな負の数だと ln(1 - eˣ) ≈ -eˣ が桁落ちするので、境界 -ln 2 で式を切り替える
-            return x > -Ln2 ? Math.Log(-Expm1(x)) : Log1p(-Math.Exp(x));
+            return x > -Ln2 ? LinearAlgebra.DenseElementwise.Log(-Expm1(x)) : Log1p(-LinearAlgebra.DenseElementwise.Exp(x));
         }
 
         // ln(1 + u) - u を桁落ちなく計算する

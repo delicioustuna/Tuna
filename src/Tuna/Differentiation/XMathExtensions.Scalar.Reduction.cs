@@ -26,7 +26,7 @@ public static partial class XMathExtensions
         /// </para>
         /// <para>
         /// 局所微分は順に <c>eˣ/(eˣ + eʸ)</c>、<c>eʸ/(eˣ + eʸ)</c> とします。
-        /// 同符号の無限大どうしでは両方を <c>1/2</c> とし、それ以外の無限大の組み合わせでは大きい入力を 1、もう一方を 0 とします。
+        /// 同符号の無限大同士では両方を <c>1/2</c> とし、それ以外の無限大の組み合わせでは大きい入力を 1、もう一方を 0 とします。
         /// いずれかが <c>NaN</c> の場合は両方の局所微分を <c>NaN</c> とします。
         /// </para>
         /// </remarks>
@@ -62,7 +62,7 @@ public static partial class XMathExtensions
         /// <para>
         /// 局所微分は順に <c>1/(1 - eʸ⁻ˣ)</c>、<c>-eʸ⁻ˣ/(1 - eʸ⁻ˣ)</c> とします。
         /// 有限な同値入力では定義域の内側からの極限として <c>+∞</c>、<c>-∞</c> とします。
-        /// <c>x &lt; y</c>、同符号の無限大どうし、または <c>NaN</c> の場合は両方を <c>NaN</c> とします。
+        /// <c>x &lt; y</c>、同符号の無限大同士、または <c>NaN</c> の場合は両方を <c>NaN</c> とします。
         /// <c>x = +∞</c> または <c>y = -∞</c> で <c>x ≠ y</c> の場合は順に 1、0 とします。
         /// </para>
         /// </remarks>
@@ -231,7 +231,7 @@ public static partial class XMathExtensions
             {
                 // Propagate the rounding error of (b - a) into expm1 to avoid cancellation in 1 - exp(b - a).
                 double error = DifferenceError(b, a, difference);
-                denominator = -XMath.Expm1<double>(difference) - Math.Exp(difference) * XMath.Expm1<double>(error);
+                denominator = -XMath.Expm1<double>(difference) - DenseElementwise.Exp(difference) * XMath.Expm1<double>(error);
             }
 
             dx = 1 / denominator;
@@ -254,14 +254,14 @@ public static partial class XMathExtensions
         }
 
         double error = DifferenceError(smaller, larger, difference);
-        double factor = error == 0 ? 1 : Math.Exp(error);
+        double factor = error == 0 ? 1 : LinearAlgebra.DenseElementwise.Exp(error);
         if (difference >= -708)
         {
-            return Math.Exp(difference) * factor / denominator;
+            return LinearAlgebra.DenseElementwise.Exp(difference) * factor / denominator;
         }
 
         // Split the exponent in half so subnormal rounding occurs only once at the final product.
-        double half = Math.Exp(0.5 * difference);
+        double half = LinearAlgebra.DenseElementwise.Exp(0.5 * difference);
         return half * (half * (factor / denominator));
     }
 

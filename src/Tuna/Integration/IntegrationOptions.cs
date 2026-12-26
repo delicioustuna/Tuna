@@ -11,6 +11,14 @@ namespace Tuna.Integration;
 public sealed class IntegrationOptions
 {
     /// <summary>
+    /// Initializes a new instance with default integration options.
+    /// <para>既定の数値積分設定でインスタンスを初期化します。</para>
+    /// </summary>
+    public IntegrationOptions()
+    {
+    }
+
+    /// <summary>
     /// Gets the absolute error tolerance.
     /// <para>絶対許容誤差を取得します。</para>
     /// </summary>

@@ -60,7 +60,7 @@ public readonly partial struct LaplaceDistribution : IContinuousDistribution
     public double ExcessKurtosis => 3;
 
     /// <inheritdoc/>
-    public double Entropy => 1 + XMath.Constants.Ln2 + Math.Log(_scale);
+    public double Entropy => 1 + XMath.Constants.Ln2 + DistributionMath.Log(_scale);
 
     /// <inheritdoc/>
     public double Median => _location;
@@ -77,15 +77,15 @@ public readonly partial struct LaplaceDistribution : IContinuousDistribution
     public double Pdf(double x)
     {
         double t = Standardize(x);
-        double standard = 0.5 * Math.Exp(-Math.Abs(t));
+        double standard = 0.5 * DistributionMath.Exp(-Math.Abs(t));
         // A subnormal or zero standard density loses precision before the division by a small scale; exponentiate the log density instead.
         return standard >= NumericConstants.MinNormal || double.IsNaN(standard)
             ? standard / _scale
-            : Math.Exp(LogPdfValue(t, Math.Log(_scale)));
+            : DistributionMath.Exp(LogPdfValue(t, DistributionMath.Log(_scale)));
     }
 
     /// <inheritdoc/>
-    public double LogPdf(double x) => LogPdfValue(Standardize(x), Math.Log(_scale));
+    public double LogPdf(double x) => LogPdfValue(Standardize(x), DistributionMath.Log(_scale));
 
     private static double LogPdfValue(double t, double logScale) => -Math.Abs(t) - XMath.Constants.Ln2 - logScale;
 
@@ -93,28 +93,28 @@ public readonly partial struct LaplaceDistribution : IContinuousDistribution
     public double Cdf(double x)
     {
         double t = Standardize(x);
-        return t < 0 ? 0.5 * Math.Exp(t) : 1 - 0.5 * Math.Exp(-t);
+        return t < 0 ? 0.5 * DistributionMath.Exp(t) : 1 - 0.5 * DistributionMath.Exp(-t);
     }
 
     /// <inheritdoc/>
     public double Sf(double x)
     {
         double t = Standardize(x);
-        return t > 0 ? 0.5 * Math.Exp(-t) : 1 - 0.5 * Math.Exp(t);
+        return t > 0 ? 0.5 * DistributionMath.Exp(-t) : 1 - 0.5 * DistributionMath.Exp(t);
     }
 
     /// <inheritdoc/>
     public double LogCdf(double x)
     {
         double t = Standardize(x);
-        return t < 0 ? t - XMath.Constants.Ln2 : DistributionMath.Log1p(-0.5 * Math.Exp(-t));
+        return t < 0 ? t - XMath.Constants.Ln2 : DistributionMath.Log1p(-0.5 * DistributionMath.Exp(-t));
     }
 
     /// <inheritdoc/>
     public double LogSf(double x)
     {
         double t = Standardize(x);
-        return t > 0 ? -t - XMath.Constants.Ln2 : DistributionMath.Log1p(-0.5 * Math.Exp(t));
+        return t > 0 ? -t - XMath.Constants.Ln2 : DistributionMath.Log1p(-0.5 * DistributionMath.Exp(t));
     }
 
     /// <summary>
@@ -165,8 +165,8 @@ public readonly partial struct LaplaceDistribution : IContinuousDistribution
         }
 
         return p <= 0.5
-            ? DistributionMath.Unstandardize(_location, _scale, Math.Log(2 * p))
-            : DistributionMath.Unstandardize(_location, _scale, -Math.Log(2 * (1 - p)));
+            ? DistributionMath.Unstandardize(_location, _scale, DistributionMath.Log(2 * p))
+            : DistributionMath.Unstandardize(_location, _scale, -DistributionMath.Log(2 * (1 - p)));
     }
 
     /// <inheritdoc/>
@@ -178,8 +178,8 @@ public readonly partial struct LaplaceDistribution : IContinuousDistribution
         }
 
         return q <= 0.5
-            ? DistributionMath.Unstandardize(_location, _scale, -Math.Log(2 * q))
-            : DistributionMath.Unstandardize(_location, _scale, Math.Log(2 * (1 - q)));
+            ? DistributionMath.Unstandardize(_location, _scale, -DistributionMath.Log(2 * q))
+            : DistributionMath.Unstandardize(_location, _scale, DistributionMath.Log(2 * (1 - q)));
     }
 
     /// <inheritdoc/>
@@ -212,8 +212,8 @@ public readonly partial struct LaplaceDistribution : IContinuousDistribution
     {
         double u = random.NextDoubleOpen();
         return u < 0.5
-            ? DistributionMath.Unstandardize(_location, _scale, Math.Log(2 * u))
-            : DistributionMath.Unstandardize(_location, _scale, -Math.Log(2 * (1 - u)));
+            ? DistributionMath.Unstandardize(_location, _scale, DistributionMath.Log(2 * u))
+            : DistributionMath.Unstandardize(_location, _scale, -DistributionMath.Log(2 * (1 - u)));
     }
 
     /// <inheritdoc/>

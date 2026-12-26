@@ -54,7 +54,7 @@ public readonly partial struct NormalDistribution : IContinuousDistribution
     public double ExcessKurtosis => 0;
 
     /// <inheritdoc/>
-    public double Entropy => 0.5 + XMath.Constants.LnSqrtTwoPi + Math.Log(_standardDeviation);
+    public double Entropy => 0.5 + XMath.Constants.LnSqrtTwoPi + DistributionMath.Log(_standardDeviation);
 
     /// <inheritdoc/>
     public double Median => _mean;
@@ -75,11 +75,11 @@ public readonly partial struct NormalDistribution : IContinuousDistribution
         // A subnormal or zero standard density loses precision before the division by a small σ; exponentiate the log density instead.
         return standard >= NumericConstants.MinNormal || double.IsNaN(standard)
             ? standard / _standardDeviation
-            : Math.Exp(LogPdfValue(z, Math.Log(_standardDeviation)));
+            : DistributionMath.Exp(LogPdfValue(z, DistributionMath.Log(_standardDeviation)));
     }
 
     /// <inheritdoc/>
-    public double LogPdf(double x) => LogPdfValue(Standardize(x), Math.Log(_standardDeviation));
+    public double LogPdf(double x) => LogPdfValue(Standardize(x), DistributionMath.Log(_standardDeviation));
 
     private static double LogPdfValue(double z, double logScale) => XMath.Special.NormalLogPdf(z) - logScale;
 

@@ -268,7 +268,7 @@ public readonly partial struct LogNormalDistribution : IPointwiseDistribution<do
         public PreparedDensity(LogNormalDistribution distribution)
         {
             _distribution = distribution;
-            _logSigma = Math.Log(distribution._sigma);
+            _logSigma = DistributionMath.Log(distribution._sigma);
         }
 
         public double Invoke(double x) => _distribution.LogPdfValue(x, _logSigma);

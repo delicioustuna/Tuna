@@ -57,12 +57,12 @@ public abstract class GemmContractTests<T> where T : unmanaged, IFloatingPointIe
         // 単精度でも C の β 倍が並列化されうる大きさ。β = 1 では -0 と NaN のビットも保つ。
         const int m = 259, n = 257, offset = 3;
         T[] zero = [T.Zero];
-        int savedThreads = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int savedThreads = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             foreach (int threads in new[] { 1, Environment.ProcessorCount })
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = threads;
+                TunaSettings.MaxDegreeOfParallelism = threads;
                 foreach (int extra in new[] { 0, 3 })
                 {
                     foreach (var transA in Enum.GetValues<BlasTranspose>())
@@ -110,7 +110,7 @@ public abstract class GemmContractTests<T> where T : unmanaged, IFloatingPointIe
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = savedThreads;
+            TunaSettings.MaxDegreeOfParallelism = savedThreads;
         }
     }
 

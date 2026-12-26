@@ -143,7 +143,7 @@ public static class Cubature
         var mapped = new Mapped<TIntegrand>(integrand, kinds, origins);
         var run = new Adaptive<TIntegrand>(mapped, rule);
         var result = run.Integrate(regions, options);
-        return result with { Value = sign * result.Value };
+        return new IntegrationResult(sign * result.Value, result.ErrorEstimate, result.Evaluations, result.Termination);
     }
 
     // (−∞, ∞) の軸は t の区間 [−1, 0]（下側の裾）、[0, 1]（上側の裾）、[1, 3]（[−1, 1]）の3つに分割し直積を作る。

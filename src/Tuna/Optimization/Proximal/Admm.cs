@@ -1,3 +1,4 @@
+using System.Globalization;
 using Tuna.LinearAlgebra;
 
 namespace Tuna.Optimization.Proximal;
@@ -12,6 +13,14 @@ namespace Tuna.Optimization.Proximal;
 /// </remarks>
 public sealed class AdmmOptions
 {
+    /// <summary>
+    /// Initializes a new instance with default ADMM options.
+    /// <para>既定の ADMM 設定でインスタンスを初期化します。</para>
+    /// </summary>
+    public AdmmOptions()
+    {
+    }
+
     /// <summary>
     /// Gets the initial augmented Lagrangian penalty parameter ρ.
     /// <para>拡張ラグランジュ法の罰則係数 ρ の初期値を取得します。</para>
@@ -80,25 +89,91 @@ public sealed class AdmmOptions
 /// Represents the result of an <see cref="Admm"/> minimization run.
 /// <para><see cref="Admm"/> による最小化の実行結果を表します。</para>
 /// </summary>
-/// <param name="X">A copy of the final primal iterate <c>x</c>. / 最終主変数 <c>x</c> のコピー。</param>
-/// <param name="Z">A copy of the final split variable <c>z</c> (lies in the domain of <c>g</c> as the output of its proximal operator). / 最終分割変数 <c>z</c> のコピー（<c>g</c> の近接写像の出力のため <c>g</c> の定義域内に属します）。</param>
-/// <param name="ScaledDual">A copy of the final scaled dual variable <c>u = y / ρ</c> (Lagrange multiplier is <c>ρu</c>). / 最終スケール化双対変数 <c>u = y / ρ</c> のコピー（ラグランジュ乗数は <c>ρu</c>）。</param>
-/// <param name="Value">The composite objective value <c>f(x) + g(z)</c>. / 複合目的関数値 <c>f(x) + g(z)</c>。</param>
-/// <param name="PrimalResidual">The Euclidean norm of the primal residual <c>‖Dx − z‖₂</c> (or <c>‖x − z‖₂</c> in consensus form). / 主残差の L2 ノルム <c>‖Dx − z‖₂</c>（合意形式では <c>‖x − z‖₂</c>）。</param>
-/// <param name="DualResidual">The Euclidean norm of the dual residual <c>‖ρDᵀ(z − z_old)‖₂</c>. / 双対残差の L2 ノルム <c>‖ρDᵀ(z − z_old)‖₂</c>。</param>
-/// <param name="Penalty">The final penalty parameter ρ. / 最終的な罰則係数 ρ。</param>
-/// <param name="Iterations">The number of completed iterations. / 完了した反復回数。</param>
-/// <param name="Termination">The termination reason (<see cref="MinimizationTermination.ResidualTolerance"/>, <see cref="MinimizationTermination.MaxIterations"/>, or <see cref="MinimizationTermination.NonFiniteValue"/>). / 終了理由（<see cref="MinimizationTermination.ResidualTolerance"/>、<see cref="MinimizationTermination.MaxIterations"/>、または <see cref="MinimizationTermination.NonFiniteValue"/>）。</param>
-public sealed record AdmmResult(
-    Vector<double> X, Vector<double> Z, Vector<double> ScaledDual, double Value,
-    double PrimalResidual, double DualResidual, double Penalty, int Iterations, MinimizationTermination Termination)
+public sealed class AdmmResult
 {
+    internal AdmmResult(
+        Vector<double> x, Vector<double> z, Vector<double> scaledDual, double value,
+        double primalResidual, double dualResidual, double penalty, int iterations, MinimizationTermination termination)
+    {
+        X = x;
+        Z = z;
+        ScaledDual = scaledDual;
+        Value = value;
+        PrimalResidual = primalResidual;
+        DualResidual = dualResidual;
+        Penalty = penalty;
+        Iterations = iterations;
+        Termination = termination;
+    }
+
+    /// <summary>
+    /// Gets a copy of the final primal iterate <c>x</c>.
+    /// <para>最終主変数 <c>x</c> のコピーを取得します。</para>
+    /// </summary>
+    public Vector<double> X { get; }
+
+    /// <summary>
+    /// Gets a copy of the final split variable <c>z</c>, which lies in the domain of <c>g</c> as the output of its proximal operator.
+    /// <para>最終分割変数 <c>z</c> のコピーを取得します（<c>g</c> の近接写像の出力のため <c>g</c> の定義域内に属します）。</para>
+    /// </summary>
+    public Vector<double> Z { get; }
+
+    /// <summary>
+    /// Gets a copy of the final scaled dual variable <c>u = y / ρ</c> (the Lagrange multiplier is <c>ρu</c>).
+    /// <para>最終スケール化双対変数 <c>u = y / ρ</c> のコピーを取得します（ラグランジュ乗数は <c>ρu</c>）。</para>
+    /// </summary>
+    public Vector<double> ScaledDual { get; }
+
+    /// <summary>
+    /// Gets the composite objective value <c>f(x) + g(z)</c>.
+    /// <para>複合目的関数値 <c>f(x) + g(z)</c> を取得します。</para>
+    /// </summary>
+    public double Value { get; }
+
+    /// <summary>
+    /// Gets the Euclidean norm of the primal residual <c>‖Dx − z‖₂</c> (or <c>‖x − z‖₂</c> in consensus form).
+    /// <para>主残差の L2 ノルム <c>‖Dx − z‖₂</c>（合意形式では <c>‖x − z‖₂</c>）を取得します。</para>
+    /// </summary>
+    public double PrimalResidual { get; }
+
+    /// <summary>
+    /// Gets the Euclidean norm of the dual residual <c>‖ρDᵀ(z − z_old)‖₂</c>.
+    /// <para>双対残差の L2 ノルム <c>‖ρDᵀ(z − z_old)‖₂</c> を取得します。</para>
+    /// </summary>
+    public double DualResidual { get; }
+
+    /// <summary>
+    /// Gets the final penalty parameter ρ.
+    /// <para>最終的な罰則係数 ρ を取得します。</para>
+    /// </summary>
+    public double Penalty { get; }
+
+    /// <summary>
+    /// Gets the number of completed iterations.
+    /// <para>完了した反復回数を取得します。</para>
+    /// </summary>
+    public int Iterations { get; }
+
+    /// <summary>
+    /// Gets the termination reason (<see cref="MinimizationTermination.ResidualTolerance"/>, <see cref="MinimizationTermination.MaxIterations"/>, or <see cref="MinimizationTermination.NonFiniteValue"/>).
+    /// <para>終了理由（<see cref="MinimizationTermination.ResidualTolerance"/>、<see cref="MinimizationTermination.MaxIterations"/>、または <see cref="MinimizationTermination.NonFiniteValue"/>）を取得します。</para>
+    /// </summary>
+    public MinimizationTermination Termination { get; }
+
     /// <summary>
     /// Gets a value indicating whether ADMM terminated by satisfying the residual tolerances.
     /// <para>残差の許容誤差を満たして収束したかどうかを取得します。</para>
     /// </summary>
     /// <value><see langword="true"/> if <see cref="Termination"/> is <see cref="MinimizationTermination.ResidualTolerance"/>; otherwise, <see langword="false"/>. / <see cref="Termination"/> が <see cref="MinimizationTermination.ResidualTolerance"/> の場合は <see langword="true"/>、それ以外は <see langword="false"/>。</value>
     public bool Converged => Termination == MinimizationTermination.ResidualTolerance;
+
+    /// <summary>
+    /// Returns a string containing the objective value, residuals, penalty parameter, iteration count, and termination reason.
+    /// <para>目的関数値、残差、罰則係数、反復回数、および終了理由を含む文字列を返します。</para>
+    /// </summary>
+    /// <returns>A string describing this result. / 結果を表す文字列。</returns>
+    public override string ToString() => string.Create(CultureInfo.InvariantCulture,
+        $"AdmmResult {{ Value = {Value}, PrimalResidual = {PrimalResidual}, DualResidual = {DualResidual}, Penalty = {Penalty}, Iterations = {Iterations}, Termination = {Termination} }}");
 }
 
 /// <summary>

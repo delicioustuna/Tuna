@@ -4,12 +4,12 @@
 
 ## 名前空間と公開型
 
-- [`Tuna`](#tuna) (19 型): [`ElementwiseOperationAttribute`](#class-elementwiseoperationattribute), [`FixedElementTypeOverloadsAttribute`](#class-fixedelementtypeoverloadsattribute), [`IBinaryOperator<T>`](#interface-ibinaryoperatort), [`IIndexOperator<T>`](#interface-iindexoperatort), [`IPairwiseOperator<T>`](#interface-ipairwiseoperatort), [`IStatefulBinaryOperator<T>`](#interface-istatefulbinaryoperatort), [`IStatefulIndexOperator<T>`](#interface-istatefulindexoperatort), [`IStatefulPairwiseOperator<T>`](#interface-istatefulpairwiseoperatort), [`IStatefulTensorIndexOperator<T>`](#interface-istatefultensorindexoperatort), [`IStatefulTernaryOperator<T>`](#interface-istatefulternaryoperatort), [`IStatefulUnaryOperator<T>`](#interface-istatefulunaryoperatort), [`IStatefulVectorIndexOperator<T>`](#interface-istatefulvectorindexoperatort), [`ITensorIndexOperator<T>`](#interface-itensorindexoperatort), [`ITernaryOperator<T>`](#interface-iternaryoperatort), [`IUnaryOperator<T>`](#interface-iunaryoperatort), [`IVectorIndexOperator<T>`](#interface-ivectorindexoperatort), [`InferenceOverloadsAttribute`](#class-inferenceoverloadsattribute), [`PairwiseOperationAttribute`](#class-pairwiseoperationattribute), [`XMath`](#static-class-xmath)
+- [`Tuna`](#tuna) (18 型): [`ElementwiseOperationAttribute`](#class-elementwiseoperationattribute), [`IBinaryOperator<T>`](#interface-ibinaryoperatort), [`IIndexOperator<T>`](#interface-iindexoperatort), [`IPairwiseOperator<T>`](#interface-ipairwiseoperatort), [`IStatefulBinaryOperator<T>`](#interface-istatefulbinaryoperatort), [`IStatefulIndexOperator<T>`](#interface-istatefulindexoperatort), [`IStatefulPairwiseOperator<T>`](#interface-istatefulpairwiseoperatort), [`IStatefulTensorIndexOperator<T>`](#interface-istatefultensorindexoperatort), [`IStatefulTernaryOperator<T>`](#interface-istatefulternaryoperatort), [`IStatefulUnaryOperator<T>`](#interface-istatefulunaryoperatort), [`IStatefulVectorIndexOperator<T>`](#interface-istatefulvectorindexoperatort), [`ITensorIndexOperator<T>`](#interface-itensorindexoperatort), [`ITernaryOperator<T>`](#interface-iternaryoperatort), [`IUnaryOperator<T>`](#interface-iunaryoperatort), [`IVectorIndexOperator<T>`](#interface-ivectorindexoperatort), [`PairwiseOperationAttribute`](#class-pairwiseoperationattribute), [`TunaSettings`](#static-class-tunasettings), [`XMath`](#static-class-xmath)
 - [`Tuna.Differentiation`](#tunadifferentiation) (18 型): [`CholeskyDecompositionNode`](#readonly-struct-choleskydecompositionnode), [`DifferentiableOperationContext<T>`](#readonly-ref-struct-differentiableoperationcontextt), [`IDifferentiableOperation<T>`](#interface-idifferentiableoperationt), [`LuDecompositionNode`](#readonly-struct-ludecompositionnode), [`MatrixNode<TElement>`](#readonly-struct-matrixnodetelement), [`Parameter<T>`](#class-parametert), [`ParameterSet<T>`](#class-parametersett), [`QrDecompositionNode`](#readonly-struct-qrdecompositionnode), [`ScalarNode`](#readonly-struct-scalarnode), [`ScalarSetNode<T>`](#readonly-struct-scalarsetnodet), [`SingularValueDecompositionNode`](#readonly-struct-singularvaluedecompositionnode), [`SymmetricEigenDecompositionNode`](#readonly-struct-symmetriceigendecompositionnode), [`Tape`](#class-tape), [`TensorNode<TElement>`](#readonly-struct-tensornodetelement), [`VectorNode<T>`](#readonly-struct-vectornodet), [`VectorSetNode<T>`](#readonly-struct-vectorsetnodet), [`XMathExtensions`](#static-class-xmathextensions), [`XMathSpecialExtensions`](#static-class-xmathspecialextensions)
 - [`Tuna.Integration`](#tunaintegration) (10 型): [`Cubature`](#static-class-cubature), [`IIntegrand`](#interface-iintegrand), [`IMultivariateIntegrand`](#interface-imultivariateintegrand), [`IntegrationOptions`](#class-integrationoptions), [`IntegrationResult`](#readonly-struct-integrationresult), [`IntegrationTermination`](#enum-integrationtermination), [`Quadrature`](#static-class-quadrature), [`QuasiMonteCarlo`](#static-class-quasimontecarlo), [`QuasiMonteCarloOptions`](#class-quasimontecarlooptions), [`QuasiMonteCarloResult`](#readonly-struct-quasimontecarloresult)
-- [`Tuna.LinearAlgebra`](#tunalinearalgebra) (27 型): [`BatchCholeskyDecomposition`](#class-batchcholeskydecomposition), [`Blas`](#static-class-blas), [`BlasDiagonal`](#enum-blasdiagonal), [`BlasTranspose`](#enum-blastranspose), [`BlasTriangle`](#enum-blastriangle), [`CholeskyDecomposition`](#class-choleskydecomposition), [`DenseExtensions`](#static-class-denseextensions), [`EigenDecomposition`](#class-eigendecomposition), [`LinearAlgebraSettings`](#static-class-linearalgebrasettings), [`LuDecomposition`](#class-ludecomposition), [`Matrix<TElement>`](#class-matrixtelement), [`MatrixSpan<TElement>`](#readonly-ref-struct-matrixspantelement), [`MatrixVectors<TElement>`](#readonly-ref-struct-matrixvectorstelement), [`QrDecomposition`](#class-qrdecomposition), [`ReadOnlyMatrixSpan<TElement>`](#readonly-ref-struct-readonlymatrixspantelement), [`ReadOnlyMatrixVectors<TElement>`](#readonly-ref-struct-readonlymatrixvectorstelement), [`ReadOnlyTensorMatrices<TElement>`](#readonly-ref-struct-readonlytensormatricestelement), [`ReadOnlyTensorSpan<TElement>`](#readonly-ref-struct-readonlytensorspantelement), [`ReadOnlyVectorSpan<T>`](#readonly-ref-struct-readonlyvectorspant), [`SingularValueDecomposition`](#class-singularvaluedecomposition), [`SymmetricEigenDecomposition`](#class-symmetriceigendecomposition), [`Tensor<TElement>`](#class-tensortelement), [`TensorMatrices<TElement>`](#readonly-ref-struct-tensormatricestelement), [`TensorSpan<TElement>`](#readonly-ref-struct-tensorspantelement), [`TwoStageReduction`](#enum-twostagereduction), [`Vector<T>`](#class-vectort), [`VectorSpan<T>`](#readonly-ref-struct-vectorspant)
+- [`Tuna.LinearAlgebra`](#tunalinearalgebra) (25 型): [`BatchCholeskyDecomposition`](#class-batchcholeskydecomposition), [`Blas`](#static-class-blas), [`BlasDiagonal`](#enum-blasdiagonal), [`BlasTranspose`](#enum-blastranspose), [`BlasTriangle`](#enum-blastriangle), [`CholeskyDecomposition`](#class-choleskydecomposition), [`DenseExtensions`](#static-class-denseextensions), [`EigenDecomposition`](#class-eigendecomposition), [`LuDecomposition`](#class-ludecomposition), [`Matrix<TElement>`](#class-matrixtelement), [`MatrixSpan<TElement>`](#readonly-ref-struct-matrixspantelement), [`MatrixVectors<TElement>`](#readonly-ref-struct-matrixvectorstelement), [`QrDecomposition`](#class-qrdecomposition), [`ReadOnlyMatrixSpan<TElement>`](#readonly-ref-struct-readonlymatrixspantelement), [`ReadOnlyMatrixVectors<TElement>`](#readonly-ref-struct-readonlymatrixvectorstelement), [`ReadOnlyTensorMatrices<TElement>`](#readonly-ref-struct-readonlytensormatricestelement), [`ReadOnlyTensorSpan<TElement>`](#readonly-ref-struct-readonlytensorspantelement), [`ReadOnlyVectorSpan<T>`](#readonly-ref-struct-readonlyvectorspant), [`SingularValueDecomposition`](#class-singularvaluedecomposition), [`SymmetricEigenDecomposition`](#class-symmetriceigendecomposition), [`Tensor<TElement>`](#class-tensortelement), [`TensorMatrices<TElement>`](#readonly-ref-struct-tensormatricestelement), [`TensorSpan<TElement>`](#readonly-ref-struct-tensorspantelement), [`Vector<T>`](#class-vectort), [`VectorSpan<T>`](#readonly-ref-struct-vectorspant)
 - [`Tuna.Optimization`](#tunaoptimization) (6 型): [`FiniteDifferenceGradient`](#class-finitedifferencegradient), [`GradientCheck`](#static-class-gradientcheck), [`IDifferentiableObjectiveFunction`](#interface-idifferentiableobjectivefunction), [`IObjectiveFunction`](#interface-iobjectivefunction), [`MinimizationResult`](#class-minimizationresult), [`MinimizationTermination`](#enum-minimizationtermination)
-- [`Tuna.Optimization.Gradient`](#tunaoptimizationgradient) (5 型): [`Lbfgs`](#class-lbfgs), [`LbfgsB`](#class-lbfgsb), [`LbfgsBOptions`](#class-lbfgsboptions), [`LbfgsOptions`](#class-lbfgsoptions), [`LineSearchMinimizer`](#abstract-class-linesearchminimizer)
+- [`Tuna.Optimization.Gradient`](#tunaoptimizationgradient) (4 型): [`Lbfgs`](#class-lbfgs), [`LbfgsB`](#class-lbfgsb), [`LbfgsOptions`](#class-lbfgsoptions), [`LineSearchMinimizer`](#abstract-class-linesearchminimizer)
 - [`Tuna.Optimization.Proximal`](#tunaoptimizationproximal) (25 型): [`Admm`](#class-admm), [`AdmmOptions`](#class-admmoptions), [`AdmmResult`](#class-admmresult), [`BoxConstraint`](#class-boxconstraint), [`CappedL1Penalty`](#class-cappedl1penalty), [`ElasticNetPenalty`](#class-elasticnetpenalty), [`Fista`](#class-fista), [`FistaOptions`](#class-fistaoptions), [`Gist`](#class-gist), [`GistOptions`](#class-gistoptions), [`GroupLassoPenalty`](#class-grouplassopenalty), [`IAdmmSubproblem`](#interface-iadmmsubproblem), [`IProximalOperator`](#interface-iproximaloperator), [`L1BallConstraint`](#class-l1ballconstraint), [`L1Penalty`](#class-l1penalty), [`L2BallConstraint`](#class-l2ballconstraint), [`L2NormPenalty`](#class-l2normpenalty), [`LeastSquaresObjective`](#class-leastsquaresobjective), [`McpPenalty`](#class-mcppenalty), [`NonNegativeConstraint`](#class-nonnegativeconstraint), [`QuadraticAdmmSubproblem`](#class-quadraticadmmsubproblem), [`QuadraticObjective`](#class-quadraticobjective), [`ScadPenalty`](#class-scadpenalty), [`SimplexConstraint`](#class-simplexconstraint), [`ZeroFunction`](#class-zerofunction)
 - [`Tuna.Optimization.Stochastic`](#tunaoptimizationstochastic) (27 型): [`AdaGrad`](#class-adagrad), [`AdaGrad<T>`](#class-adagradt), [`AdaGradOptions`](#class-adagradoptions), [`AdaMax`](#class-adamax), [`AdaMax<T>`](#class-adamaxt), [`AdaMaxOptions`](#class-adamaxoptions), [`Adam`](#class-adam), [`Adam<T>`](#class-adamt), [`AdamOptions`](#class-adamoptions), [`CosineAnnealingSchedule`](#class-cosineannealingschedule), [`ExponentialDecaySchedule`](#class-exponentialdecayschedule), [`ILearningRateSchedule`](#interface-ilearningrateschedule), [`InverseTimeDecaySchedule`](#class-inversetimedecayschedule), [`LinearWarmupSchedule`](#class-linearwarmupschedule), [`NAdam`](#class-nadam), [`NAdam<T>`](#class-nadamt), [`NAdamOptions`](#class-nadamoptions), [`RmsProp`](#class-rmsprop), [`RmsProp<T>`](#class-rmspropt), [`RmsPropOptions`](#class-rmspropoptions), [`StepDecaySchedule`](#class-stepdecayschedule), [`StochasticGradientDescent`](#class-stochasticgradientdescent), [`StochasticGradientDescent<T>`](#class-stochasticgradientdescentt), [`StochasticGradientDescentOptions`](#class-stochasticgradientdescentoptions), [`StochasticGradientOptimizer`](#abstract-class-stochasticgradientoptimizer), [`StochasticGradientOptimizer<T>`](#abstract-class-stochasticgradientoptimizert), [`StochasticGradientOptions`](#abstract-class-stochasticgradientoptions)
 - [`Tuna.QuasiRandom`](#tunaquasirandom) (2 型): [`IPointSequence`](#interface-ipointsequence), [`SobolSequence`](#class-sobolsequence)
@@ -29,7 +29,7 @@ Generates elementwise vector and matrix overloads and a corresponding operator s
 
 | シグネチャ | 説明 |
 | --- | --- |
-| `ElementwiseOperationAttribute()` |  |
+| `ElementwiseOperationAttribute()` | Initializes a new instance of the `ElementwiseOperationAttribute` class. / `ElementwiseOperationAttribute` の新しいインスタンスを初期化します。 |
 
 **プロパティ**
 
@@ -40,24 +40,6 @@ Generates elementwise vector and matrix overloads and a corresponding operator s
 | `string OperatorName { get; set; }` | Gets or sets the name of the generated operator struct. / 生成する演算子構造体の名前を取得または設定します。 |
 | `string[] Over { get; set; }` | Gets or sets the names of 1 to 3 parameters to iterate elementwise. / 要素ごとに反復する 1〜3 個の引数名を取得または設定します。 |
 | `string[] PartialDerivatives { get; set; }` | Gets or sets the partial derivative method names for two or three inputs in `Over` order. / 2 個または 3 個の入力に対応する偏微分のメソッド名を `Over` の指定順で取得または設定します。 |
-
-### `class FixedElementTypeOverloadsAttribute`
-
-Generates overloads with the first type parameter fixed to each specified element type. / 最初の型引数（要素型）を指定した各型に固定したオーバーロードを生成します。
-
-- 継承・実装: `Attribute`
-
-**コンストラクタ**
-
-| シグネチャ | 説明 |
-| --- | --- |
-| `FixedElementTypeOverloadsAttribute(params Type[] elementTypes)` | Initializes a new instance of the `FixedElementTypeOverloadsAttribute` class with the element types to fix. / 固定する要素型の一覧を指定して `FixedElementTypeOverloadsAttribute` クラスの新しいインスタンスを初期化します。 |
-
-**プロパティ**
-
-| メンバー | 説明 |
-| --- | --- |
-| `Type[] ElementTypes { get; }` | Gets the element types for which fixed overloads are generated. / 固定オーバーロードを生成する要素型の一覧を取得します。 |
 
 ### `interface IBinaryOperator<T>`
 
@@ -199,18 +181,6 @@ Represents a stateless operator that computes a vector element from its index. /
 | --- | --- |
 | `static T Invoke(int index)` | Computes the element at the specified zero-based index. / 指定した 0 始まりのインデックスに対応する要素を計算します。 |
 
-### `class InferenceOverloadsAttribute`
-
-Generates overloads that accept containers and writable views so generic element types can be inferred at call sites. / ビューを受け取るジェネリックメソッドに対して、コンテナや書き込み可能ビューから要素型を推論できるオーバーロードを生成します。
-
-- 継承・実装: `Attribute`
-
-**コンストラクタ**
-
-| シグネチャ | 説明 |
-| --- | --- |
-| `InferenceOverloadsAttribute()` |  |
-
 ### `class PairwiseOperationAttribute`
 
 Generates pairwise matrix overloads and a corresponding operator struct for a two-vector scalar method. / 2つのベクトルからスカラーを返すメソッドに対して、行列の列ペアごとのオーバーロードと対応する演算子構造体を生成します。
@@ -221,7 +191,7 @@ Generates pairwise matrix overloads and a corresponding operator struct for a tw
 
 | シグネチャ | 説明 |
 | --- | --- |
-| `PairwiseOperationAttribute()` |  |
+| `PairwiseOperationAttribute()` | Initializes a new instance of the `PairwiseOperationAttribute` class. / `PairwiseOperationAttribute` の新しいインスタンスを初期化します。 |
 
 **プロパティ**
 
@@ -229,6 +199,16 @@ Generates pairwise matrix overloads and a corresponding operator struct for a tw
 | --- | --- |
 | `string OperatorContainer { get; set; }` | Gets or sets the name of a nested static partial class in which to place the generated operator struct. / 生成する演算子構造体を配置する入れ子クラス名を取得または設定します。 |
 | `string OperatorName { get; set; }` | Gets or sets the name of the generated operator struct. / 生成する演算子構造体の名前を取得または設定します。 |
+
+### `static class TunaSettings`
+
+Provides process-wide execution settings shared by all Tuna operations. / Tuna の演算全体に共通する、プロセス単位の実行設定を提供します。
+
+**プロパティ**
+
+| メンバー | 説明 |
+| --- | --- |
+| `static int MaxDegreeOfParallelism { get; set; }` | Gets or sets the maximum number of threads used by a single operation. / 1 回の演算で使用する最大スレッド数を取得または設定します。 |
 
 ### `static class XMath`
 
@@ -1854,7 +1834,7 @@ Specifies options for deterministic numerical integration (`Quadrature` and `Cub
 
 | シグネチャ | 説明 |
 | --- | --- |
-| `IntegrationOptions()` |  |
+| `IntegrationOptions()` | Initializes a new instance with default integration options. / 既定の数値積分設定でインスタンスを初期化します。 |
 
 **プロパティ**
 
@@ -1870,21 +1850,28 @@ Represents the result of deterministic numerical integration (`Quadrature` or `C
 
 - 継承・実装: `IEquatable<IntegrationResult>`
 
-**コンストラクタ**
-
-| シグネチャ | 説明 |
-| --- | --- |
-| `IntegrationResult(double Value, double ErrorEstimate, long Evaluations, IntegrationTermination Termination)` | Represents the result of deterministic numerical integration (`Quadrature` or `Cubature`). / 決定的な数値積分（`Quadrature` または `Cubature`）の結果を表します。 |
-
 **プロパティ**
 
 | メンバー | 説明 |
 | --- | --- |
 | `bool Converged { get; }` | Gets a value indicating whether integration converged within the requested tolerance. / 積分が許容誤差内に収束したかどうかを取得します。 |
-| `double ErrorEstimate { get; set; }` | The estimated absolute error summed over all subregions; not a strict upper bound. / 絶対誤差の見積もり（全小区間の見積もりの和。厳密な上界ではありません）。 |
-| `long Evaluations { get; set; }` | The total number of integrand evaluations performed. / 被積分関数を評価した総回数。 |
-| `IntegrationTermination Termination { get; set; }` | The reason integration terminated. / 積分の終了理由。 |
-| `double Value { get; set; }` | The computed integral value. / 計算された積分値。 |
+| `double ErrorEstimate { get; }` | Gets the estimated absolute error summed over all subregions; this is not a strict upper bound. / 絶対誤差の見積もり（全小区間の見積もりの和）を取得します。厳密な上界ではありません。 |
+| `long Evaluations { get; }` | Gets the total number of integrand evaluations performed. / 被積分関数を評価した総回数を取得します。 |
+| `IntegrationTermination Termination { get; }` | Gets the reason integration terminated. / 積分の終了理由を取得します。 |
+| `double Value { get; }` | Gets the computed integral value. / 計算された積分値を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `bool Equals(IntegrationResult other)` | Determines whether this result is equal to another result by comparing all properties (treating `NaN` values as equal). / すべてのプロパティを比較して別の結果と等しいかどうかを判定します（`NaN` 同士も等しいと判定します）。 |
+| `bool Equals(object obj)` | Determines whether this result is equal to the specified object. / 指定したオブジェクトと等しいかどうかを判定します。 |
+| `int GetHashCode()` | Returns the hash code for this result. / 結果のハッシュコードを返します。 |
+| `string ToString()` | Returns a string containing the integral value, error estimate, evaluation count, and termination reason. / 積分値、誤差の見積もり、評価回数、および終了理由を含む文字列を返します。 |
+
+**演算子**
+
+`bool operator ==(IntegrationResult left, IntegrationResult right)` / `bool operator !=(IntegrationResult left, IntegrationResult right)`
 
 ### `enum IntegrationTermination`
 
@@ -1894,6 +1881,7 @@ Specifies the reason why numerical integration terminated. / 数値積分の終�
 
 | 値 | 説明 |
 | --- | --- |
+| `None` | Integration has not terminated yet. / まだ終了していません。 |
 | `Tolerance` | The error estimate (or standard error for quasi-Monte Carlo integration) met the requested tolerance. / 誤差見積もり（準モンテカルロ積分では標準誤差）が許容誤差以下になりました。 |
 | `MaxEvaluations` | The maximum number of integrand evaluations was reached. / 被積分関数の評価回数が上限に達しました。 |
 | `RoundoffLimited` | Rounding error prevented the requested tolerance from being reached. / 丸め誤差により許容誤差に到達できませんでした。 |
@@ -1938,7 +1926,7 @@ Specifies options for randomized quasi-Monte Carlo integration (`QuasiMonteCarlo
 
 | シグネチャ | 説明 |
 | --- | --- |
-| `QuasiMonteCarloOptions()` |  |
+| `QuasiMonteCarloOptions()` | Initializes a new instance with default randomized quasi-Monte Carlo integration options. / 既定の乱択化準モンテカルロ積分設定でインスタンスを初期化します。 |
 
 **プロパティ**
 
@@ -1956,23 +1944,30 @@ Represents the result of randomized quasi-Monte Carlo integration. / 乱択化�
 
 - 継承・実装: `IEquatable<QuasiMonteCarloResult>`
 
-**コンストラクタ**
-
-| シグネチャ | 説明 |
-| --- | --- |
-| `QuasiMonteCarloResult(double Value, double StandardError, int Replicates, long PointsPerReplicate, long Evaluations, IntegrationTermination Termination)` | Represents the result of randomized quasi-Monte Carlo integration. / 乱択化準モンテカルロ積分の結果を表します。 |
-
 **プロパティ**
 
 | メンバー | 説明 |
 | --- | --- |
 | `bool Converged { get; }` | Gets a value indicating whether integration converged within the requested tolerance. / 積分が許容誤差内に収束したかどうかを取得します。 |
-| `long Evaluations { get; set; }` | The total number of integrand evaluations performed, typically `Replicates * PointsPerReplicate`. / 被積分関数を評価した総回数（通常は `Replicates * PointsPerReplicate`）。 |
-| `long PointsPerReplicate { get; set; }` | The number of points used per replicate (or the target stage count when `Termination` is `NonFiniteValue`). / 各複製で使用した点数（`Termination` が `NonFiniteValue` の場合は評価していた段階の点数）。 |
-| `int Replicates { get; set; }` | The number of independent replicates. / 独立な複製数。 |
-| `double StandardError { get; set; }` | The standard error of the estimate (sample standard deviation across replicates divided by the square root of `Replicates`). / 推定値の標準誤差（複製間の標本標準偏差を `Replicates` の平方根で割った値）。 |
-| `IntegrationTermination Termination { get; set; }` | The reason integration terminated (`Tolerance`, `MaxEvaluations`, or `NonFiniteValue`). / 終了理由（`Tolerance`、`MaxEvaluations`、または `NonFiniteValue`）。 |
-| `double Value { get; set; }` | The estimated integral value (mean of replicate estimates). / 積分の推定値（各複製の推定値の平均）。 |
+| `long Evaluations { get; }` | Gets the total number of integrand evaluations performed, typically `Replicates * PointsPerReplicate`. / 被積分関数を評価した総回数（通常は `Replicates * PointsPerReplicate`）を取得します。 |
+| `long PointsPerReplicate { get; }` | Gets the number of points used per replicate (or the target stage count when `Termination` is `NonFiniteValue`). / 各複製で使用した点数（`Termination` が `NonFiniteValue` の場合は評価していた段階の点数）を取得します。 |
+| `int Replicates { get; }` | Gets the number of independent replicates. / 独立な複製数を取得します。 |
+| `double StandardError { get; }` | Gets the standard error of the estimate (sample standard deviation across replicates divided by the square root of `Replicates`). / 推定値の標準誤差（複製間の標本標準偏差を `Replicates` の平方根で割った値）を取得します。 |
+| `IntegrationTermination Termination { get; }` | Gets the reason integration terminated (`Tolerance`, `MaxEvaluations`, or `NonFiniteValue`; `None` for a default-initialized instance). / 終了理由（`Tolerance`、`MaxEvaluations`、または `NonFiniteValue`。既定値で初期化したインスタンスでは `None`）を取得します。 |
+| `double Value { get; }` | Gets the estimated integral value (mean of replicate estimates). / 積分の推定値（各複製の推定値の平均）を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `bool Equals(QuasiMonteCarloResult other)` | Determines whether this result is equal to another result by comparing all properties (treating `NaN` values as equal). / すべてのプロパティを比較して別の結果と等しいかどうかを判定します（`NaN` 同士も等しいと判定します）。 |
+| `bool Equals(object obj)` | Determines whether this result is equal to the specified object. / 指定したオブジェクトと等しいかどうかを判定します。 |
+| `int GetHashCode()` | Returns the hash code for this result. / 結果のハッシュコードを返します。 |
+| `string ToString()` | Returns a string containing the estimate, standard error, sample counts, and termination reason. / 推定値、標準誤差、評価点数、および終了理由を含む文字列を返します。 |
+
+**演算子**
+
+`bool operator ==(QuasiMonteCarloResult left, QuasiMonteCarloResult right)` / `bool operator !=(QuasiMonteCarloResult left, QuasiMonteCarloResult right)`
 
 ## Tuna.LinearAlgebra
 
@@ -2139,21 +2134,15 @@ Represents the Cholesky decomposition, `A = LLᵀ`, of a symmetric positive defi
 
 ### `static class DenseExtensions`
 
-Provides extension methods for converting arrays and spans to dense containers and invoking BLAS operations and matrix decompositions. / 配列やスパンから密コンテナへの変換、および BLAS 演算や行列分解を呼び出す拡張メソッドを提供します。
+Provides extension methods for converting arrays and spans to dense containers and computing matrix decompositions. / 配列やスパンから密コンテナへの変換と、行列分解の計算を行う拡張メソッドを提供します。
 
 **メソッド**
 
 | メソッド | 説明 |
 | --- | --- |
 | `static CholeskyDecomposition Cholesky(ReadOnlyMatrixSpan<double> matrix)  (+2 overloads)` | Computes the Cholesky decomposition `A = LLᵀ` of the symmetric positive-definite matrix view. / 対称正定値行列ビューのコレスキー分解 `A = LLᵀ` を計算します。 |
-| `static double Dot(Vector<double> x, Vector<double> y)  (+1 overloads)` | Computes the dot product of two double-precision vectors. / 2 つの倍精度ベクトルの内積を計算します。 |
-| `static Complex Dot(Vector<Complex> x, Vector<Complex> y)` | Computes the unconjugated dot product of two complex vectors. / 2 つの複素ベクトルの共役を取らない内積を計算します。 |
-| `static Complex DotConjugate(Vector<Complex> x, Vector<Complex> y)` | Computes the Hermitian dot product `Σ conj(x[i])·y[i]` of two complex vectors. / 2 つの複素ベクトルのエルミート内積 `Σ conj(x[i])·y[i]` を計算します。 |
 | `static EigenDecomposition Eigen(ReadOnlyMatrixSpan<double> matrix, bool computeVectors = true)  (+2 overloads)` | Computes the eigendecomposition `AV = VD` of a general real square matrix view. / 一般の実正方行列ビューの固有値分解 `AV = VD` を計算します。 |
-| `static double FrobeniusNorm(Matrix<double> matrix)` | Computes the Frobenius norm `‖A‖_F` of the matrix without intermediate overflow or underflow. / 中間のオーバーフローやアンダーフローを回避して、行列のフロベニウスノルム `‖A‖_F` を計算します。 |
 | `static LuDecomposition Lu(ReadOnlyMatrixSpan<double> matrix)  (+2 overloads)` | Computes the LU decomposition with partial pivoting `PA = LU` of the square matrix view. / 正方行列ビューの部分ピボット付き LU 分解 `PA = LU` を計算します。 |
-| `static double Norm2(Vector<double> x)  (+1 overloads)` | Computes the Euclidean (L2) norm of a double-precision vector. / 倍精度ベクトルのユークリッドノルム（L2 ノルム）を計算します。 |
-| `static double Norm2(Vector<Complex> x)` | Computes the Euclidean (L2) norm of a complex vector. / 複素ベクトルのユークリッドノルム（L2 ノルム）を計算します。 |
 | `static QrDecomposition Qr(ReadOnlyMatrixSpan<double> matrix)  (+2 overloads)` | Computes the thin QR decomposition `A = QR` of the matrix view. / 行列ビューの薄い QR 分解 `A = QR` を計算します。 |
 | `static SingularValueDecomposition Svd(ReadOnlyMatrixSpan<double> matrix, bool computeVectors = true)  (+2 overloads)` | Computes the thin singular value decomposition `A = UΣVᵀ` of the matrix view. / 行列ビューの薄い特異値分解 `A = UΣVᵀ` を計算します。 |
 | `static SymmetricEigenDecomposition SymmetricEigen(ReadOnlyMatrixSpan<double> matrix, bool computeVectors = true)  (+2 overloads)` | Computes the eigendecomposition `A = VΛVᵀ` of a real symmetric matrix view. / 実対称行列ビューの固有値分解 `A = VΛVᵀ` を計算します。 |
@@ -2180,17 +2169,6 @@ Represents the eigendecomposition `AV = VD` of a general real square matrix. / �
 | `static EigenDecomposition Compute(ReadOnlyMatrixSpan<double> a, bool computeVectors = true)` | Computes the eigendecomposition of a general real square matrix view. / 一般の実正方行列ビューの固有値分解を計算します。 |
 | `static EigenDecomposition Compute(Matrix<double> a, bool computeVectors = true, bool overwriteInput = false)` | Computes the eigendecomposition of a general real square matrix. / 一般の実正方行列の固有値分解を計算します。 |
 | `Complex[] GetVector(int index)` | Extracts the complex eigenvector corresponding to the eigenvalue at `index`. / `index` 番目の固有値に対応する複素固有ベクトルを取り出します。 |
-
-### `static class LinearAlgebraSettings`
-
-Provides global execution settings for linear algebra decompositions and kernels. / 線形代数演算および行列分解のグローバルな実行設定を提供します。
-
-**プロパティ**
-
-| メンバー | 説明 |
-| --- | --- |
-| `static int MaxDegreeOfParallelism { get; set; }` | Gets or sets the maximum number of threads used by a single linear algebra operation. / 1 回の線形代数演算で使用する最大スレッド数を取得または設定します。 |
-| `static TwoStageReduction TwoStageReduction { get; set; }` | Gets or sets the policy controlling two-stage reduction (dense to band to tridiagonal or bidiagonal) in symmetric eigendecomposition and SVD. / 対称行列の固有値分解および特異値分解で、二段階縮約（密行列から帯行列を経由して三重対角・二重対角行列へ縮約）を使用する条件を取得または設定します。 |
 
 ### `class LuDecomposition`
 
@@ -2338,6 +2316,7 @@ Represents a zero-copy, strided writable view over a two-dimensional matrix. / �
 | `VectorSpan<TElement> Row(int row)` | Returns a zero-copy writable view of the specified row. / 指定した行を参照する書き込み可能なビューを返します。 |
 | `TElement[,] ToArray()` | Copies the elements of this view into a new two-dimensional array preserving indices. / 添字を維持してこのビューの要素を新しい 2 次元配列へコピーします。 |
 | `Matrix<TElement> ToMatrix()` | Copies the elements of this view into a new `Matrix`. / このビューの要素を新しい `Matrix` へコピーします。 |
+| `string ToString()` | Returns a string representation containing the view dimensions and up to the leading 8 × 8 elements. / ビューの形状と先頭 8 × 8 までの要素を含む文字列表現を返します。 |
 | `bool TryGetContiguousSpan(out Span<TElement> span)` | Attempts to get the elements of this view as a single contiguous column-major `Span` without copying. / このビューの要素を、コピーせずに 1 つの列優先の連続した `Span` として取得することを試みます。 |
 | `TensorSpan<TElement> Unsqueeze(int axis)` | Returns a zero-copy writable rank-3 tensor view with a length-1 axis inserted at `axis`. / 位置 `axis` に長さ 1 の軸を挿入した、コピーなしの書き込み可能な 3 階テンソルビューを返します。 |
 
@@ -2453,6 +2432,7 @@ Represents a zero-copy, strided read-only view over a two-dimensional matrix. / 
 | `ReadOnlyVectorSpan<TElement> Row(int row)` | Returns a zero-copy read-only view of the specified row. / 指定した行を参照する読み取り専用ビューを返します。 |
 | `TElement[,] ToArray()` | Copies the elements of this view into a new two-dimensional array preserving indices. / 添字を維持してこのビューの要素を新しい 2 次元配列へコピーします。 |
 | `Matrix<TElement> ToMatrix()` | Copies the elements of this view into a new `Matrix`. / このビューの要素を新しい `Matrix` へコピーします。 |
+| `string ToString()` | Returns a string representation containing the view dimensions and up to the leading 8 × 8 elements. / ビューの形状と先頭 8 × 8 までの要素を含む文字列表現を返します。 |
 | `bool TryGetContiguousSpan(out ReadOnlySpan<TElement> span)` | Attempts to get the elements of this view as a single contiguous column-major `ReadOnlySpan` without copying. / このビューの要素を、コピーせずに 1 つの列優先の連続した `ReadOnlySpan` として取得することを試みます。 |
 | `ReadOnlyTensorSpan<TElement> Unsqueeze(int axis)` | Returns a zero-copy read-only rank-3 tensor view with a length-1 axis inserted at `axis`. / 位置 `axis` に長さ 1 の軸を挿入した、コピーなしの読み取り専用 3 階テンソルビューを返します。 |
 
@@ -2563,6 +2543,7 @@ Represents a zero-copy, strided read-only view over a rank-3 tensor. / ストラ
 | `ReadOnlyMatrixSpan<TElement> GetMatrix(int index)` | Returns a zero-copy read-only view of matrix `index` (`Lengths[0] × Lengths[1]`). / 第 `index` 行列（`Lengths[0] × Lengths[1]`）を参照する読み取り専用ビューを返します。 |
 | `ReadOnlyVectorSpan<TElement> GetVector(int column, int index)` | Returns a zero-copy read-only view of column `column` of matrix `index`. / 第 `index` 行列の第 `column` 列を参照する読み取り専用ビューを返します。 |
 | `TElement[,,] ToArray()` | Copies the elements of this view into a new three-dimensional array preserving `[row, column, index]` indices. / `[row, column, index]` の添字を維持してこのビューの要素を新しい 3 次元配列へコピーします。 |
+| `string ToString()` | Returns a string representation containing the view shape and up to the leading 8 × 8 elements of each of the first 3 matrices. / ビューの形状と、先頭 3 個の行列それぞれの先頭 8 × 8 までの要素を含む文字列表現を返します。 |
 | `Tensor<TElement> ToTensor()` | Copies the elements of this view into a new `Tensor`. / このビューの要素を新しい `Tensor` へコピーします。 |
 | `bool TryGetContiguousSpan(out ReadOnlySpan<TElement> span)` | Attempts to get the elements of this view as a single contiguous first-index-fastest `ReadOnlySpan` without copying. / このビューの要素を、コピーせずに先頭軸が最も速く変化する順の 1 つの連続した `ReadOnlySpan` として取得することを試みます。 |
 
@@ -2605,6 +2586,7 @@ Represents a zero-copy, strided read-only view over a one-dimensional vector. / 
 | `static ReadOnlyVectorSpan<T> Create(in T reference, ReadOnlySpan<IntPtr> lengths, ReadOnlySpan<IntPtr> strides)` | Creates a read-only view from a reference to the first element, length, and stride. / 先頭要素への参照・長さ・ストライドから読み取り専用ビューを作成します。 |
 | `Enumerator<T> GetEnumerator()` | Returns an enumerator that iterates through the elements of this view in index order without allocation. / このビューの要素を添字順にアロケーションなしで列挙する列挙子を返します。 |
 | `T[] ToArray()` | Copies the elements of this view into a new array. / このビューの要素を新しい配列へコピーします。 |
+| `string ToString()` | Returns a string representation containing the view length and up to the leading 8 elements. / ビューの長さと先頭 8 個までの要素を含む文字列表現を返します。 |
 | `Vector<T> ToVector()` | Copies the elements of this view into a new `Vector`. / このビューの要素を新しい `Vector` へコピーします。 |
 | `bool TryGetContiguousSpan(out ReadOnlySpan<T> span)` | Attempts to get the elements of this view as a single contiguous `ReadOnlySpan` without copying. / このビューの要素を、コピーせずに 1 つの連続した `ReadOnlySpan` として取得することを試みます。 |
 
@@ -2721,7 +2703,7 @@ Represents a dense rank-3 multidimensional numerical array storing a batch of co
 | `VectorSpan<TElement> GetVector(int column, int index)` | Returns a zero-copy contiguous writable view of column `column` of matrix `index`. / 第 `index` 行列の第 `column` 列（長さ `Lengths[0]` の連続領域）を参照する書き込み可能なビューを返します。 |
 | `static Tensor<TElement> Identity(int size, int count)` | Creates a rank-3 tensor consisting of `count` identity matrices of order `size`. / `size` 次の単位行列を `count` 個並べた 3 階テンソルを作成します。 |
 | `TElement[,,] ToArray()` | Copies the elements of this tensor into a new three-dimensional array preserving `[row, column, index]` indices. / `[row, column, index]` の添字を維持してこのテンソルの要素を新しい 3 次元配列へコピーします。 |
-| `string ToString()` | Returns a string representation containing the element type and tensor shape. / 要素型とテンソルの形状を表す文字列を返します。 |
+| `string ToString()` | Returns a string representation containing the tensor shape and up to the leading 8 × 8 elements of each of the first 3 matrices. / テンソルの形状と、先頭 3 個の行列それぞれの先頭 8 × 8 までの要素を含む文字列表現を返します。 |
 
 **演算子**
 
@@ -2804,24 +2786,13 @@ Represents a zero-copy, strided writable view over a rank-3 tensor. / ストラ�
 | `MatrixSpan<TElement> GetMatrix(int index)` | Returns a zero-copy writable view of matrix `index` (`Lengths[0] × Lengths[1]`). / 第 `index` 行列（`Lengths[0] × Lengths[1]`）を参照する書き込み可能なビューを返します。 |
 | `VectorSpan<TElement> GetVector(int column, int index)` | Returns a zero-copy writable view of column `column` of matrix `index`. / 第 `index` 行列の第 `column` 列を参照する書き込み可能なビューを返します。 |
 | `TElement[,,] ToArray()` | Copies the elements of this view into a new three-dimensional array preserving `[row, column, index]` indices. / `[row, column, index]` の添字を維持してこのビューの要素を新しい 3 次元配列へコピーします。 |
+| `string ToString()` | Returns a string representation containing the view shape and up to the leading 8 × 8 elements of each of the first 3 matrices. / ビューの形状と、先頭 3 個の行列それぞれの先頭 8 × 8 までの要素を含む文字列表現を返します。 |
 | `Tensor<TElement> ToTensor()` | Copies the elements of this view into a new `Tensor`. / このビューの要素を新しい `Tensor` へコピーします。 |
 | `bool TryGetContiguousSpan(out Span<TElement> span)` | Attempts to get the elements of this view as a single contiguous first-index-fastest `Span` without copying. / このビューの要素を、コピーせずに先頭軸が最も速く変化する順の 1 つの連続した `Span` として取得することを試みます。 |
 
 **演算子**
 
 `Tensor<TElement> operator +(TensorSpan<TElement> a, TensorSpan<TElement> b)` / `Tensor<TElement> operator /(TensorSpan<TElement> a, TElement scalar)` / `implicit operator ReadOnlyTensorSpan<TElement>(TensorSpan<TElement> view)` / `Tensor<TElement> operator *(TElement scalar, TensorSpan<TElement> a)` / `Tensor<TElement> operator *(TensorSpan<TElement> a, TElement scalar)` / `Tensor<TElement> operator *(TensorSpan<TElement> a, TensorSpan<TElement> b)` / `Tensor<TElement> operator -(TensorSpan<TElement> a, TensorSpan<TElement> b)` / `Tensor<TElement> operator -(TensorSpan<TElement> a)`
-
-### `enum TwoStageReduction`
-
-Specifies when two-stage reduction is used by `TwoStageReduction`. / `TwoStageReduction` で二段階縮約を使用する条件を指定します。
-
-- 継承・実装: `IComparable`, `IConvertible`, `IFormattable`, `ISpanFormattable`
-
-| 値 | 説明 |
-| --- | --- |
-| `Auto` | Uses two-stage reduction only when vectors are not computed and the matrix order is at least 2048. / 固有ベクトルまたは特異ベクトルを求めない、次数 2048 以上の行列でのみ使用します。 |
-| `Never` | Disables two-stage reduction and always uses single-stage reduction. / 二段階縮約を使用せず、常に一段階縮約を実行します。 |
-| `Always` | Always uses two-stage reduction whenever the matrix order exceeds twice the band width, including when vectors are computed. / ベクトルを求める場合も含め、次数が帯幅の 2 倍を超える行列で常に二段階縮約を使用します。 |
 
 ### `class Vector<T>`
 
@@ -2860,6 +2831,7 @@ Represents a dense one-dimensional numerical vector. / 1 次元の密ベクト�
 | `Enumerator<T> GetEnumerator()` | Returns an enumerator that iterates through the elements of this vector without allocation. / このベクトルの要素をアロケーションなしで順に列挙する列挙子を返します。 |
 | `T[] ToArray()` | Copies the elements of the vector to a new array. / ベクトルの要素を新しい配列へコピーします。 |
 | `Matrix<T> ToMatrix(int rows, int columns)` | Copies the elements of this vector into a new column-major matrix with the specified dimensions. / このベクトルの要素を指定した形状の新しい列優先行列へコピーします。 |
+| `string ToString()` | Returns a string representation containing the vector length and up to the leading 8 elements. / ベクトルの長さと先頭 8 個までの要素を含む文字列表現を返します。 |
 
 **演算子**
 
@@ -2902,6 +2874,7 @@ Represents a zero-copy, strided writable view over a one-dimensional vector. / �
 | `void Fill(T value)` | Fills all elements of the vector view with the specified value. / ベクトルビューのすべての要素を指定した値で埋めます。 |
 | `Enumerator<T> GetEnumerator()` | Returns an enumerator that iterates through the elements of this view in index order without allocation. / このビューの要素を添字順にアロケーションなしで列挙する列挙子を返します。 |
 | `T[] ToArray()` | Copies the elements of this view into a new array. / このビューの要素を新しい配列へコピーします。 |
+| `string ToString()` | Returns a string representation containing the view length and up to the leading 8 elements. / ビューの長さと先頭 8 個までの要素を含む文字列表現を返します。 |
 | `Vector<T> ToVector()` | Copies the elements of this view into a new `Vector`. / このビューの要素を新しい `Vector` へコピーします。 |
 | `bool TryGetContiguousSpan(out Span<T> span)` | Attempts to get the elements of this view as a single contiguous `Span` without copying. / このビューの要素を、コピーせずに 1 つの連続した `Span` として取得することを試みます。 |
 
@@ -2991,25 +2964,23 @@ Represents an objective function to minimize over ℝⁿ. / ℝⁿ 上で最小�
 
 Represents the result of a minimization run. / 最小化の実行結果を表します。
 
-- 継承・実装: `IEquatable<MinimizationResult>`
-
-**コンストラクタ**
-
-| シグネチャ | 説明 |
-| --- | --- |
-| `MinimizationResult(Vector<double> Point, double Value, double GradientNorm, int Iterations, long Evaluations, MinimizationTermination Termination)` | Represents the result of a minimization run. / 最小化の実行結果を表します。 |
-
 **プロパティ**
 
 | メンバー | 説明 |
 | --- | --- |
 | `bool Converged { get; }` | Gets a value indicating whether minimization terminated by satisfying a convergence tolerance. / 収束許容誤差の条件を満たして終了したかどうかを取得します。 |
-| `long Evaluations { get; set; }` | The total number of objective evaluations. / 目的関数の評価回数。 |
-| `double GradientNorm { get; set; }` | The infinity norm of the gradient (or projected gradient for bound-constrained problems) at `Point`; for `Fista` the gradient mapping, and for `Gist` the stationarity residual. / `Point` における勾配（範囲制約付き問題では射影勾配）の最大ノルム。`Fista` では勾配写像の最大ノルム、`Gist` では停留残差。 |
-| `int Iterations { get; set; }` | The number of completed iterations (accepted steps). / 反復回数（採用したステップ数）。 |
-| `Vector<double> Point { get; set; }` | The returned solution point (copied). For line-search methods this is the last accepted iterate (best evaluated); for deterministic stochastic-gradient runs this is the best evaluated point. / 返される解の点（コピー）。直線探索手法では最後に採用した反復点（評価した中で最良）、確率的勾配法の決定的な最小化では評価した中で最小値の点。 |
-| `MinimizationTermination Termination { get; set; }` | The reason minimization terminated. / 終了理由。 |
-| `double Value { get; set; }` | The objective value at `Point`. / `Point` における目的関数値。 |
+| `long Evaluations { get; }` | Gets the total number of objective evaluations. / 目的関数の評価回数を取得します。 |
+| `double GradientNorm { get; }` | Gets the infinity norm of the gradient (or projected gradient for bound-constrained problems) at `Point`; for `Fista` the gradient mapping, and for `Gist` the stationarity residual. / `Point` における勾配（範囲制約付き問題では射影勾配）の最大ノルムを取得します。`Fista` では勾配写像の最大ノルム、`Gist` では停留残差です。 |
+| `int Iterations { get; }` | Gets the number of completed iterations (accepted steps). / 反復回数（採用したステップ数）を取得します。 |
+| `Vector<double> Point { get; }` | Gets a copy of the returned solution point. / 返される解の点のコピーを取得します。 |
+| `MinimizationTermination Termination { get; }` | Gets the reason minimization terminated. / 終了理由を取得します。 |
+| `double Value { get; }` | Gets the objective value at `Point`. / `Point` における目的関数値を取得します。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `string ToString()` | Returns a string containing the objective value, gradient norm, iteration and evaluation counts, and termination reason. / 目的関数値、勾配ノルム、反復回数、評価回数、および終了理由を含む文字列を返します。 |
 
 ### `enum MinimizationTermination`
 
@@ -3060,7 +3031,7 @@ Minimizes a differentiable objective function subject to simple box bounds using
 
 | シグネチャ | 説明 |
 | --- | --- |
-| `LbfgsB(ReadOnlySpan<double> lowerBounds, ReadOnlySpan<double> upperBounds, LbfgsBOptions options = null)` | Initializes a new L-BFGS-B minimizer over the box `[lowerBounds[i], upperBounds[i]]`. / ボックス領域 `[lowerBounds[i], upperBounds[i]]` 上で最小化を行う L-BFGS-B オプティマイザーを初期化します。 |
+| `LbfgsB(ReadOnlySpan<double> lowerBounds, ReadOnlySpan<double> upperBounds, LbfgsOptions options = null)` | Initializes a new L-BFGS-B minimizer over the box `[lowerBounds[i], upperBounds[i]]`. / ボックス領域 `[lowerBounds[i], upperBounds[i]]` 上で最小化を行う L-BFGS-B オプティマイザーを初期化します。 |
 
 **プロパティ**
 
@@ -3071,18 +3042,6 @@ Minimizes a differentiable objective function subject to simple box bounds using
 | `ReadOnlySpan<double> LowerBounds { get; }` | Gets the lower bounds for each variable. / 各変数の下限を取得します。 |
 | `ReadOnlySpan<double> UpperBounds { get; }` | Gets the upper bounds for each variable. / 各変数の上限を取得します。 |
 
-### `class LbfgsBOptions`
-
-Configures options for `LbfgsB`. / `LbfgsB` の設定オプションを表します（設定項目は `LbfgsOptions` と同一です）。
-
-- 継承・実装: `LbfgsOptions`
-
-**コンストラクタ**
-
-| シグネチャ | 説明 |
-| --- | --- |
-| `LbfgsBOptions()` |  |
-
 ### `class LbfgsOptions`
 
 Configures options for `Lbfgs` and `LbfgsB`. / `Lbfgs` および `LbfgsB` の設定オプションを表します。
@@ -3091,7 +3050,7 @@ Configures options for `Lbfgs` and `LbfgsB`. / `Lbfgs` および `LbfgsB` の設
 
 | シグネチャ | 説明 |
 | --- | --- |
-| `LbfgsOptions()` |  |
+| `LbfgsOptions()` | Initializes a new instance with default L-BFGS / L-BFGS-B options. / 既定の L-BFGS / L-BFGS-B 設定でインスタンスを初期化します。 |
 
 **プロパティ**
 
@@ -3163,7 +3122,7 @@ Configures options for `Admm`. / `Admm` の設定オプションを表します�
 
 | シグネチャ | 説明 |
 | --- | --- |
-| `AdmmOptions()` |  |
+| `AdmmOptions()` | Initializes a new instance with default ADMM options. / 既定の ADMM 設定でインスタンスを初期化します。 |
 
 **プロパティ**
 
@@ -3183,28 +3142,26 @@ Configures options for `Admm`. / `Admm` の設定オプションを表します�
 
 Represents the result of an `Admm` minimization run. / `Admm` による最小化の実行結果を表します。
 
-- 継承・実装: `IEquatable<AdmmResult>`
-
-**コンストラクタ**
-
-| シグネチャ | 説明 |
-| --- | --- |
-| `AdmmResult(Vector<double> X, Vector<double> Z, Vector<double> ScaledDual, double Value, double PrimalResidual, double DualResidual, double Penalty, int Iterations, MinimizationTermination Termination)` | Represents the result of an `Admm` minimization run. / `Admm` による最小化の実行結果を表します。 |
-
 **プロパティ**
 
 | メンバー | 説明 |
 | --- | --- |
 | `bool Converged { get; }` | Gets a value indicating whether ADMM terminated by satisfying the residual tolerances. / 残差の許容誤差を満たして収束したかどうかを取得します。 |
-| `double DualResidual { get; set; }` | The Euclidean norm of the dual residual `‖ρDᵀ(z − z_old)‖₂`. / 双対残差の L2 ノルム `‖ρDᵀ(z − z_old)‖₂`。 |
-| `int Iterations { get; set; }` | The number of completed iterations. / 完了した反復回数。 |
-| `double Penalty { get; set; }` | The final penalty parameter ρ. / 最終的な罰則係数 ρ。 |
-| `double PrimalResidual { get; set; }` | The Euclidean norm of the primal residual `‖Dx − z‖₂` (or `‖x − z‖₂` in consensus form). / 主残差の L2 ノルム `‖Dx − z‖₂`（合意形式では `‖x − z‖₂`）。 |
-| `Vector<double> ScaledDual { get; set; }` | A copy of the final scaled dual variable `u = y / ρ` (Lagrange multiplier is `ρu`). / 最終スケール化双対変数 `u = y / ρ` のコピー（ラグランジュ乗数は `ρu`）。 |
-| `MinimizationTermination Termination { get; set; }` | The termination reason (`ResidualTolerance`, `MaxIterations`, or `NonFiniteValue`). / 終了理由（`ResidualTolerance`、`MaxIterations`、または `NonFiniteValue`）。 |
-| `double Value { get; set; }` | The composite objective value `f(x) + g(z)`. / 複合目的関数値 `f(x) + g(z)`。 |
-| `Vector<double> X { get; set; }` | A copy of the final primal iterate `x`. / 最終主変数 `x` のコピー。 |
-| `Vector<double> Z { get; set; }` | A copy of the final split variable `z` (lies in the domain of `g` as the output of its proximal operator). / 最終分割変数 `z` のコピー（`g` の近接写像の出力のため `g` の定義域内に属します）。 |
+| `double DualResidual { get; }` | Gets the Euclidean norm of the dual residual `‖ρDᵀ(z − z_old)‖₂`. / 双対残差の L2 ノルム `‖ρDᵀ(z − z_old)‖₂` を取得します。 |
+| `int Iterations { get; }` | Gets the number of completed iterations. / 完了した反復回数を取得します。 |
+| `double Penalty { get; }` | Gets the final penalty parameter ρ. / 最終的な罰則係数 ρ を取得します。 |
+| `double PrimalResidual { get; }` | Gets the Euclidean norm of the primal residual `‖Dx − z‖₂` (or `‖x − z‖₂` in consensus form). / 主残差の L2 ノルム `‖Dx − z‖₂`（合意形式では `‖x − z‖₂`）を取得します。 |
+| `Vector<double> ScaledDual { get; }` | Gets a copy of the final scaled dual variable `u = y / ρ` (the Lagrange multiplier is `ρu`). / 最終スケール化双対変数 `u = y / ρ` のコピーを取得します（ラグランジュ乗数は `ρu`）。 |
+| `MinimizationTermination Termination { get; }` | Gets the termination reason (`ResidualTolerance`, `MaxIterations`, or `NonFiniteValue`). / 終了理由（`ResidualTolerance`、`MaxIterations`、または `NonFiniteValue`）を取得します。 |
+| `double Value { get; }` | Gets the composite objective value `f(x) + g(z)`. / 複合目的関数値 `f(x) + g(z)` を取得します。 |
+| `Vector<double> X { get; }` | Gets a copy of the final primal iterate `x`. / 最終主変数 `x` のコピーを取得します。 |
+| `Vector<double> Z { get; }` | Gets a copy of the final split variable `z`, which lies in the domain of `g` as the output of its proximal operator. / 最終分割変数 `z` のコピーを取得します（`g` の近接写像の出力のため `g` の定義域内に属します）。 |
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `string ToString()` | Returns a string containing the objective value, residuals, penalty parameter, iteration count, and termination reason. / 目的関数値、残差、罰則係数、反復回数、および終了理由を含む文字列を返します。 |
 
 ### `class BoxConstraint`
 
@@ -3317,7 +3274,7 @@ Configures options for `Fista`. / `Fista` の設定オプションを表しま�
 
 | シグネチャ | 説明 |
 | --- | --- |
-| `FistaOptions()` |  |
+| `FistaOptions()` | Initializes a new instance with default FISTA options. / 既定の FISTA 設定でインスタンスを初期化します。 |
 
 **プロパティ**
 
@@ -3355,7 +3312,7 @@ Configures options for `Gist`. / `Gist` の設定オプションを表します�
 
 | シグネチャ | 説明 |
 | --- | --- |
-| `GistOptions()` |  |
+| `GistOptions()` | Initializes a new instance with default GIST options. / 既定の GIST 設定でインスタンスを初期化します。 |
 
 **プロパティ**
 
@@ -3599,7 +3556,7 @@ Represents the indicator function of the non-negative orthant `{x | x ≥ 0}`. /
 
 | シグネチャ | 説明 |
 | --- | --- |
-| `NonNegativeConstraint()` |  |
+| `NonNegativeConstraint()` | Initializes a new instance of the `NonNegativeConstraint` class. / `NonNegativeConstraint` の新しいインスタンスを初期化します。 |
 
 **メソッド**
 
@@ -3725,7 +3682,7 @@ Represents the identically zero function, whose proximal operator is the identit
 
 | シグネチャ | 説明 |
 | --- | --- |
-| `ZeroFunction()` |  |
+| `ZeroFunction()` | Initializes a new instance of the `ZeroFunction` class. / `ZeroFunction` の新しいインスタンスを初期化します。 |
 
 **メソッド**
 
@@ -4487,7 +4444,7 @@ Represents a mother wavelet basis (`ψ₀` and its Fourier transform `ψ̂₀`) 
 | `static ContinuousWavelet Morlet(double centralFrequency)` | Returns the complex Morlet wavelet with the specified central angular frequency. / 指定した中心角周波数の複素 Morlet ウェーブレットを返します。 |
 | `static ContinuousWavelet Paul()` | Returns the default 4th-order complex Paul wavelet. / 既定の 4 次複素 Paul ウェーブレットを返します。 |
 | `static ContinuousWavelet Paul(int order)` | Returns the complex Paul wavelet of the specified order. / 指定した次数の複素 Paul ウェーブレットを返します。 |
-| `string ToString()` |  |
+| `string ToString()` | Returns the wavelet name. / ウェーブレット名を返します。 |
 
 ### `enum ConvolutionMethod`
 
@@ -4541,7 +4498,7 @@ Represents a discrete wavelet filter bank consisting of decomposition and recons
 | `static DiscreteWavelet FromName(string name)` | Looks up a built-in discrete wavelet by name (case-insensitive, ignoring surrounding whitespace). / 名前から組み込みの離散ウェーブレットを取得します（前後の空白および大文字・小文字を区別しません）。 |
 | `static DiscreteWavelet ReverseBiorthogonal(int reconstructionOrder, int decompositionOrder)` | Returns the reverse biorthogonal wavelet obtained by swapping the decomposition and reconstruction filters of `Biorthogonal`. / `Biorthogonal` の分解フィルタと再構成フィルタを入れ替えた逆双直交ウェーブレットを返します。 |
 | `static DiscreteWavelet Symlet(int order)` | Returns the Symlet (least-asymmetric Daubechies) wavelet of the specified order. / 指定した次数の Symlet ウェーブレットを返します。 |
-| `string ToString()` |  |
+| `string ToString()` | Returns the wavelet name. / ウェーブレット名を返します。 |
 
 ### `static class Fourier`
 

@@ -72,7 +72,7 @@ public class TensorTests
         Assert.Equal(1 + 2 * 2 + 6 * 3, b[1, 2, 3]);
         Assert.Equal(new double[,] { { 6, 8, 10 }, { 7, 9, 11 } }, b.GetMatrix(1).ToArray());
         Assert.Equal(new double[] { 8, 9 }, b.GetVector(1, 1).ToArray());
-        Assert.Equal("Tensor<Double> [2, 3, 4]", b.ToString());
+        Assert.StartsWith("Tensor<Double> [2, 3, 4]" + Environment.NewLine, b.ToString());
 
         var array = b.ToArray();
         Assert.Equal(new[] { 2, 3, 4 }, new[] { array.GetLength(0), array.GetLength(1), array.GetLength(2) });

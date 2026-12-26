@@ -99,15 +99,15 @@ public class LogSumExpParallelTests
         const int length = 524353;
         var x = Values<T>(length);
         var matrix = Matrix<T>.FromColumnMajor(length, 1, x);
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             T expected = XMath.LogSumExp(matrix.Column(0));
             var expectedSoftmax = XMath.LogSoftmax<T>(matrix.Column(0));
             foreach (int degree in new[] { 2, 3, 4 })
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
                 AssertBits(expected, XMath.ColumnLogSumExp<T>(matrix)[0]);
                 var actual = XMath.ColumnLogSoftmax<T>(matrix);
                 for (int i = 0; i < length; i++)
@@ -118,7 +118,7 @@ public class LogSumExpParallelTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
@@ -129,18 +129,18 @@ public class LogSumExpParallelTests
         var x = new Half[length];
         var single = new float[length];
         Half expected = (Half)XMath.LogSumExp(new ReadOnlyVectorSpan<float>(single));
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             foreach (int degree in new[] { 1, 2, 4 })
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
                 Assert.Equal(expected, XMath.LogSumExp(new ReadOnlyVectorSpan<Half>(x)));
             }
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
@@ -148,12 +148,12 @@ public class LogSumExpParallelTests
     public async Task ConcurrentAndNestedCallsKeepTheSameBits()
     {
         var x = Values<double>(524353);
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             double expected = XMath.LogSumExp(new ReadOnlyVectorSpan<double>(x));
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 4;
+            TunaSettings.MaxDegreeOfParallelism = 4;
             await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(() =>
             {
                 for (int call = 0; call < 4; call++)
@@ -163,7 +163,7 @@ public class LogSumExpParallelTests
             })));
 
             // 既存の実行器の並列区間から呼び、内側の逐次フォールバックも検査する。
-            var run = typeof(LinearAlgebraSettings).Assembly.GetType("Tuna.LinearAlgebra.Parallelism")!
+            var run = typeof(TunaSettings).Assembly.GetType("Tuna.LinearAlgebra.Parallelism")!
                 .GetMethods(BindingFlags.NonPublic | BindingFlags.Static)
                 .Single(m => m.Name == "ForStatic" && !m.IsGenericMethod)
                 .CreateDelegate<Action<int, Action<int>>>();
@@ -171,27 +171,27 @@ public class LogSumExpParallelTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
     private static void WithDegrees<T>(Func<T> compute, Action<T>? check = null) where T : unmanaged, IFloatingPointIeee754<T>
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             T expected = compute();
             check?.Invoke(expected);
             foreach (int degree in new[] { 2, 3, 4 })
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+                TunaSettings.MaxDegreeOfParallelism = degree;
                 AssertBits(expected, compute());
             }
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 

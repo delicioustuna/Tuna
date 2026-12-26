@@ -113,7 +113,7 @@ double dydx = tape.GetGradient(x); // cos(2) + 4
 
 ## 動作環境
 
-- .NET 10 (`net10.0`)
+- .NET 10 以降（`net10.0`）と C# 14 以降（.NET 10 SDK の既定の言語バージョン）
 - トリミングと NativeAOT による発行に対応
 
 ## ドキュメント

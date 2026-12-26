@@ -214,7 +214,7 @@ public static partial class Wavelets
     {
         RequireNoiseLevel(noiseLevel);
         ArgumentOutOfRangeException.ThrowIfLessThan(count, 1);
-        return noiseLevel * Math.Sqrt(2.0 * Math.Log(count));
+        return noiseLevel * Math.Sqrt(2.0 * XMath.Log<double>(count));
     }
 
     /// <summary>

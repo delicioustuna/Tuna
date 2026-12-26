@@ -375,10 +375,10 @@ public class TensorNodeTests
     [InlineData(4)]
     public void TensorAndEmbeddingRecordingReusesItsBuffers(int degree)
     {
-        int previous = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int previous = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = degree;
+            TunaSettings.MaxDegreeOfParallelism = degree;
             var tape = new Tape();
             var left = new Matrix<double>(17, 33);
             var right = new Tensor<double>(33, 37, 32);
@@ -407,7 +407,7 @@ public class TensorNodeTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = previous;
+            TunaSettings.MaxDegreeOfParallelism = previous;
         }
     }
 

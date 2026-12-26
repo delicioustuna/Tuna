@@ -50,7 +50,7 @@ public readonly partial struct FDistribution : IContinuousDistribution
         _numerator = numeratorDegreesOfFreedom;
         _denominator = denominatorDegreesOfFreedom;
         _ratio = numeratorDegreesOfFreedom / denominatorDegreesOfFreedom;
-        _logRatio = Math.Log(numeratorDegreesOfFreedom) - Math.Log(denominatorDegreesOfFreedom);
+        _logRatio = DistributionMath.Log(numeratorDegreesOfFreedom) - DistributionMath.Log(denominatorDegreesOfFreedom);
         _ratioIsRegular = _ratio >= NumericConstants.MinNormal && _ratio < double.PositiveInfinity;
     }
 
@@ -145,7 +145,7 @@ public readonly partial struct FDistribution : IContinuousDistribution
         get
         {
             double a = A, b = B, s = a + b;
-            double logarithms = XMath.Constants.LnSqrtTwoPi + 0.5 * (DistributionMath.Log1p(a / b) - Math.Log(a));
+            double logarithms = XMath.Constants.LnSqrtTwoPi + 0.5 * (DistributionMath.Log1p(a / b) - DistributionMath.Log(a));
             double rational = 0.5 - 0.5 / a + 0.5 / b;
             double stirling = DistributionMath.StirlingRemainder(a) + DistributionMath.StirlingRemainder(b)
                 - DistributionMath.StirlingRemainder(s);
@@ -180,16 +180,16 @@ public readonly partial struct FDistribution : IContinuousDistribution
             return true;
         }
 
-        double logR = _logRatio + Math.Log(x);
+        double logR = _logRatio + DistributionMath.Log(x);
         bool upper = logR > 0;
-        small = Math.Exp(LogSmallCoordinate(logR, upper));
+        small = DistributionMath.Exp(LogSmallCoordinate(logR, upper));
         return upper;
     }
 
     private static double LogSmallCoordinate(double logR, bool upper) =>
         upper ? -DistributionMath.Log1pExp(logR) : logR - DistributionMath.Log1pExp(logR);
 
-    private double LogR(double x) => _logRatio + Math.Log(x);
+    private double LogR(double x) => _logRatio + DistributionMath.Log(x);
 
     // 小さい側の座標 z が正規化数未満のときの小さい側の裾の対数 ln I_z。もう一方の形状と z の積 v は z を経由せずに求める。
     private double LogDeepSmallTail(double x, bool smallUpper) => smallUpper
@@ -216,7 +216,7 @@ public readonly partial struct FDistribution : IContinuousDistribution
         double a = A, b = B;
         if (x == 0)
         {
-            return a < 1 ? double.PositiveInfinity : a == 1 ? Math.Exp(_logRatio) * b : 0;
+            return a < 1 ? double.PositiveInfinity : a == 1 ? DistributionMath.Exp(_logRatio) * b : 0;
         }
 
         bool upper = SmallCoordinate(x, out double small);
@@ -236,7 +236,7 @@ public readonly partial struct FDistribution : IContinuousDistribution
             }
         }
 
-        return Math.Exp(LogPdf(x));
+        return DistributionMath.Exp(LogPdf(x));
     }
 
     /// <inheritdoc/>
@@ -254,7 +254,7 @@ public readonly partial struct FDistribution : IContinuousDistribution
 
         if (x == 0)
         {
-            return Math.Log(Pdf(0));
+            return DistributionMath.Log(Pdf(0));
         }
 
         double a = A, b = B;
@@ -264,12 +264,12 @@ public readonly partial struct FDistribution : IContinuousDistribution
             double logPrefix = upper
                 ? XMath.Special.LogBetaPrefix(b, a, small, 1 - small)
                 : XMath.Special.LogBetaPrefix(a, b, small, 1 - small);
-            return logPrefix - Math.Log(x);
+            return logPrefix - DistributionMath.Log(x);
         }
 
         // Deep tail where r or 1/r < MinNormal: ln(1 + r) and ln(1 + 1/r) are negligible relative to ln x.
         double logBeta = XMath.Special.LogBeta(a, b);
-        double logX = Math.Log(x);
+        double logX = DistributionMath.Log(x);
         return upper
             ? -b * _logRatio - (b + 1) * logX - logBeta
             : a * _logRatio + (a - 1) * logX - logBeta;
@@ -299,7 +299,7 @@ public readonly partial struct FDistribution : IContinuousDistribution
 
         return small >= NumericConstants.MinNormal
             ? XMath.Special.RegularizedIncompleteBeta(a, b, small)
-            : Math.Exp(LogDeepSmallTail(x, smallUpper: false));
+            : DistributionMath.Exp(LogDeepSmallTail(x, smallUpper: false));
     }
 
     /// <inheritdoc/>
@@ -321,7 +321,7 @@ public readonly partial struct FDistribution : IContinuousDistribution
         {
             return small >= NumericConstants.MinNormal
                 ? XMath.Special.RegularizedIncompleteBeta(b, a, small)
-                : Math.Exp(LogDeepSmallTail(x, smallUpper: true));
+                : DistributionMath.Exp(LogDeepSmallTail(x, smallUpper: true));
         }
 
         return small >= NumericConstants.MinNormal
@@ -431,13 +431,13 @@ public readonly partial struct FDistribution : IContinuousDistribution
             return x;
         }
 
-        return Math.Exp((isV ? -1 : 1) * (Math.Log(small) - DistributionMath.Log1p(-small)) - _logRatio);
+        return DistributionMath.Exp((isV ? -1 : 1) * (DistributionMath.Log(small) - DistributionMath.Log1p(-small)) - _logRatio);
     }
 
     private double FromLogCoordinate(bool isV, double logSmall)
     {
         double logOdds = logSmall - DistributionMath.Log1mExp(logSmall);
-        return Math.Exp((isV ? -logOdds : logOdds) - _logRatio);
+        return DistributionMath.Exp((isV ? -logOdds : logOdds) - _logRatio);
     }
 
     // Solves I_s(first, second) = probability; when s > 0.5, re-solves for the complementary coordinate 1 - s directly.
@@ -446,7 +446,7 @@ public readonly partial struct FDistribution : IContinuousDistribution
         double s = XMath.Special.InverseRegularizedIncompleteBeta(first, second, probability);
         if (s < NumericConstants.MinNormal)
         {
-            return FromLogCoordinate(isV, BetaDistribution.LowerLogQuantileFromLog(first, second, Math.Log(probability)));
+            return FromLogCoordinate(isV, BetaDistribution.LowerLogQuantileFromLog(first, second, DistributionMath.Log(probability)));
         }
 
         if (s <= 0.5)
@@ -494,7 +494,7 @@ public readonly partial struct FDistribution : IContinuousDistribution
             return InverseSf(-DistributionMath.Expm1(logP));
         }
 
-        return logP >= DistributionMath.LogProbabilityLinearLimit ? InverseCdf(Math.Exp(logP)) : QuantileFromLog(A, B, logP, false);
+        return logP >= DistributionMath.LogProbabilityLinearLimit ? InverseCdf(DistributionMath.Exp(logP)) : QuantileFromLog(A, B, logP, false);
     }
 
     /// <inheritdoc/>
@@ -510,7 +510,7 @@ public readonly partial struct FDistribution : IContinuousDistribution
             return InverseCdf(-DistributionMath.Expm1(logQ));
         }
 
-        return logQ >= DistributionMath.LogProbabilityLinearLimit ? InverseSf(Math.Exp(logQ)) : QuantileFromLog(B, A, logQ, true);
+        return logQ >= DistributionMath.LogProbabilityLinearLimit ? InverseSf(DistributionMath.Exp(logQ)) : QuantileFromLog(B, A, logQ, true);
     }
 
     /// <inheritdoc/>
@@ -534,6 +534,6 @@ public readonly partial struct FDistribution : IContinuousDistribution
     {
         double logA = Sampling.LogStandardGamma(random, A);
         double logB = Sampling.LogStandardGamma(random, B);
-        return Math.Exp(logA - logB - _logRatio);
+        return DistributionMath.Exp(logA - logB - _logRatio);
     }
 }

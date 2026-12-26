@@ -270,7 +270,7 @@ public sealed partial class CategoricalDistribution
         double upper = k < 0 ? 1 : k >= n - 1 ? 0 : UpperSum(weights, total, (int)k);
         double p = kind == LogProbability.LowerTail ? lower : upper;
         double q = kind == LogProbability.LowerTail ? upper : lower;
-        return p <= 0.5 ? Math.Log(p) : DistributionMath.Log1p(-q);
+        return p <= 0.5 ? DistributionMath.Log(p) : DistributionMath.Log1p(-q);
     }
 
     private static double LogMass(ReadOnlyVectorSpan<double> weights, double total, int k)
@@ -278,7 +278,7 @@ public sealed partial class CategoricalDistribution
         double probability = weights[k] / total;
         if (probability <= 0.5)
         {
-            return Math.Log(probability);
+            return DistributionMath.Log(probability);
         }
 
         double sum = 0, compensation = 0;

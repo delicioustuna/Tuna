@@ -100,7 +100,7 @@ public readonly partial struct BetaDistribution : IContinuousDistribution
             // including the low part of ln √(2π).
             ReadOnlySpan<double> terms =
             [
-                XMath.Constants.LnSqrtTwoPi, 0.5 * Math.Log(a / s), 0.5 * Math.Log(b / s), -0.5 * Math.Log(s),
+                XMath.Constants.LnSqrtTwoPi, 0.5 * DistributionMath.Log(a / s), 0.5 * DistributionMath.Log(b / s), -0.5 * DistributionMath.Log(s),
                 0.5, -0.5 / a, -0.5 / b, 1 / s,
                 DistributionMath.StirlingRemainder(a), DistributionMath.StirlingRemainder(b), -DistributionMath.StirlingRemainder(s),
                 (a - 1) * DistributionMath.DigammaRemainder(a), (b - 1) * DistributionMath.DigammaRemainder(b),
@@ -159,7 +159,7 @@ public readonly partial struct BetaDistribution : IContinuousDistribution
             return prefix / x / y;
         }
 
-        return Math.Exp(LogPdf(x));
+        return DistributionMath.Exp(LogPdf(x));
     }
 
     /// <inheritdoc/>
@@ -177,16 +177,16 @@ public readonly partial struct BetaDistribution : IContinuousDistribution
 
         if (x == 0)
         {
-            return Math.Log(EndpointDensity(_alpha, _beta));
+            return DistributionMath.Log(EndpointDensity(_alpha, _beta));
         }
 
         if (x == 1)
         {
-            return Math.Log(EndpointDensity(_beta, _alpha));
+            return DistributionMath.Log(EndpointDensity(_beta, _alpha));
         }
 
         double y = 1 - x;
-        return XMath.Special.LogBetaPrefix(_alpha, _beta, x, y) - Math.Log(x) - DistributionMath.Log1p(-x);
+        return XMath.Special.LogBetaPrefix(_alpha, _beta, x, y) - DistributionMath.Log(x) - DistributionMath.Log1p(-x);
     }
 
     /// <inheritdoc/>
@@ -253,7 +253,7 @@ public readonly partial struct BetaDistribution : IContinuousDistribution
         double x = XMath.Special.InverseRegularizedIncompleteBeta(_alpha, _beta, p);
         if (x < NumericConstants.MinNormal && p > 0)
         {
-            return Math.Exp(LowerLogQuantileFromLog(_alpha, _beta, Math.Log(p)));
+            return DistributionMath.Exp(LowerLogQuantileFromLog(_alpha, _beta, DistributionMath.Log(p)));
         }
 
         return x;
@@ -270,7 +270,7 @@ public readonly partial struct BetaDistribution : IContinuousDistribution
         double x = XMath.Special.InverseRegularizedIncompleteBetaComplement(_alpha, _beta, q);
         if (x < NumericConstants.MinNormal && q < 1)
         {
-            return Math.Exp(LowerLogQuantileFromLog(_alpha, _beta, DistributionMath.Log1p(-q)));
+            return DistributionMath.Exp(LowerLogQuantileFromLog(_alpha, _beta, DistributionMath.Log1p(-q)));
         }
 
         return x;
@@ -291,10 +291,10 @@ public readonly partial struct BetaDistribution : IContinuousDistribution
 
         if (logP >= DistributionMath.LogProbabilityLinearLimit)
         {
-            return InverseCdf(Math.Exp(logP));
+            return InverseCdf(DistributionMath.Exp(logP));
         }
 
-        return Math.Exp(LowerLogQuantileFromLog(_alpha, _beta, logP));
+        return DistributionMath.Exp(LowerLogQuantileFromLog(_alpha, _beta, logP));
     }
 
     /// <inheritdoc/>
@@ -312,7 +312,7 @@ public readonly partial struct BetaDistribution : IContinuousDistribution
 
         if (logQ >= DistributionMath.LogProbabilityLinearLimit)
         {
-            return InverseSf(Math.Exp(logQ));
+            return InverseSf(DistributionMath.Exp(logQ));
         }
 
         // In extreme upper tails, solve for ln(1 - x) via symmetry Beta(β, α).
@@ -323,20 +323,20 @@ public readonly partial struct BetaDistribution : IContinuousDistribution
         }
 
         // For 1 - x > 1/2, recovering x from 1 - x cancels digits, so solve again for ln x.
-        return Math.Exp(UpperLogQuantileFromLog(_alpha, _beta, logQ, -DistributionMath.Expm1(logY)));
+        return DistributionMath.Exp(UpperLogQuantileFromLog(_alpha, _beta, logQ, -DistributionMath.Expm1(logY)));
     }
 
     // Solves ln(1 - I_x(a, b)) = logQ for s = ln x, giving an upper quantile x < 1/2 without going through 1 - x.
     // estimate approximates x; a nonpositive estimate starts the search from the smallest normal number.
     internal static double UpperLogQuantileFromLog(double a, double b, double logQ, double estimate)
     {
-        double guess = Math.Log(Math.Max(estimate, NumericConstants.MinNormal));
+        double guess = DistributionMath.Log(Math.Max(estimate, NumericConstants.MinNormal));
         return DistributionMath.SolveIncreasing(
             (double s, out double derivative) =>
             {
-                double x = Math.Exp(s);
+                double x = DistributionMath.Exp(s);
                 double value = XMath.Special.LogRegularizedIncompleteBetaComplement(a, b, x);
-                derivative = Math.Exp(XMath.Special.LogBetaPrefix(a, b, x, 1 - x) - DistributionMath.Log1p(-x) - value);
+                derivative = DistributionMath.Exp(XMath.Special.LogBetaPrefix(a, b, x, 1 - x) - DistributionMath.Log1p(-x) - value);
                 return -value;
             },
             -logQ, guess, NumericConstants.SqrtMachineEpsilon, upper: -XMath.Constants.Ln2);
@@ -350,9 +350,9 @@ public readonly partial struct BetaDistribution : IContinuousDistribution
             return double.NegativeInfinity;
         }
 
-        double logMinNormal = Math.Log(NumericConstants.MinNormal);
+        double logMinNormal = DistributionMath.Log(NumericConstants.MinNormal);
         // Asymptotic initial guess from I_x(a, b) ≈ x^a / (a B(a, b)).
-        double guess = Math.Min((logP + Math.Log(a) + XMath.Special.LogBeta(a, b)) / a, -NumericConstants.MachineEpsilon);
+        double guess = Math.Min((logP + DistributionMath.Log(a) + XMath.Special.LogBeta(a, b)) / a, -NumericConstants.MachineEpsilon);
         return DistributionMath.SolveIncreasing(
             (double t, out double derivative) =>
             {
@@ -363,9 +363,9 @@ public readonly partial struct BetaDistribution : IContinuousDistribution
                 }
                 else
                 {
-                    double x = Math.Exp(t);
+                    double x = DistributionMath.Exp(t);
                     double y = 1 - x;
-                    derivative = Math.Exp(XMath.Special.LogBetaPrefix(a, b, x, y) - DistributionMath.Log1p(-x) - value);
+                    derivative = DistributionMath.Exp(XMath.Special.LogBetaPrefix(a, b, x, y) - DistributionMath.Log1p(-x) - value);
                 }
 
                 return value;
@@ -394,6 +394,6 @@ public readonly partial struct BetaDistribution : IContinuousDistribution
     {
         double logA = Sampling.LogStandardGamma(random, _alpha);
         double logB = Sampling.LogStandardGamma(random, _beta);
-        return 1 / (1 + Math.Exp(logB - logA));
+        return 1 / (1 + DistributionMath.Exp(logB - logA));
     }
 }

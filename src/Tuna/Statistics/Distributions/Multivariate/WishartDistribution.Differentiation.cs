@@ -93,7 +93,7 @@ public sealed partial class WishartDistribution
                     int diagonal = i * order + i;
                     double entry = whitened[diagonal];
                     double logRatio = entry >= NumericConstants.MinNormal && double.IsFinite(entry)
-                        ? Math.Log(entry) : Math.Log(observed[diagonal]) - Math.Log(l[diagonal]);
+                        ? DistributionMath.Log(entry) : DistributionMath.Log(observed[diagonal]) - DistributionMath.Log(l[diagonal]);
                     double halfDegree = 0.5 * (nu - i);
                     dNu += logRatio - 0.5 * (XMath.Constants.Ln2 + XMath.Special.Digamma(halfDegree));
                 }

@@ -24,12 +24,12 @@ public class Level1AllocationTests
         float[] ys = Array.ConvertAll(y, v => (float)v);
         Complex[] xc = Array.ConvertAll(x, v => new Complex(v, v));
         Complex[] yc = Array.ConvertAll(y, v => new Complex(v, -v));
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
             if (threads > 0)
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = threads;
+                TunaSettings.MaxDegreeOfParallelism = threads;
             }
 
             AssertNoAllocation(() => Blas.Axpy(0.25, x, y));
@@ -51,7 +51,7 @@ public class Level1AllocationTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 
@@ -71,10 +71,10 @@ public class Level1AllocationTests
         float[] ys = Array.ConvertAll(y, v => (float)v);
         Complex[] xc = Array.ConvertAll(x, v => new Complex(v, v));
         Complex[] yc = Array.ConvertAll(y, v => new Complex(v, 0));
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = threads;
+            TunaSettings.MaxDegreeOfParallelism = threads;
             double result = 0;
             AssertNoAllocation(() => result = Blas.Dot(x, y));
             Assert.Equal(-length / 8.0, result);
@@ -98,7 +98,7 @@ public class Level1AllocationTests
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 

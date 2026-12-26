@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Tuna.Integration.Internal;
 using Tuna.LinearAlgebra;
 using Tuna.QuasiRandom;
@@ -15,6 +17,14 @@ namespace Tuna.Integration;
 /// </remarks>
 public sealed class QuasiMonteCarloOptions
 {
+    /// <summary>
+    /// Initializes a new instance with default randomized quasi-Monte Carlo integration options.
+    /// <para>既定の乱択化準モンテカルロ積分設定でインスタンスを初期化します。</para>
+    /// </summary>
+    public QuasiMonteCarloOptions()
+    {
+    }
+
     /// <summary>
     /// Gets the number of independently randomized Sobol' sequences.
     /// <para>独立に乱択化する Sobol' 列の複製数を取得します。</para>
@@ -81,21 +91,116 @@ public sealed class QuasiMonteCarloOptions
 /// Represents the result of randomized quasi-Monte Carlo integration.
 /// <para>乱択化準モンテカルロ積分の結果を表します。</para>
 /// </summary>
-/// <param name="Value">The estimated integral value (mean of replicate estimates). / 積分の推定値（各複製の推定値の平均）。</param>
-/// <param name="StandardError">The standard error of the estimate (sample standard deviation across replicates divided by the square root of <paramref name="Replicates"/>). / 推定値の標準誤差（複製間の標本標準偏差を <paramref name="Replicates"/> の平方根で割った値）。</param>
-/// <param name="Replicates">The number of independent replicates. / 独立な複製数。</param>
-/// <param name="PointsPerReplicate">The number of points used per replicate (or the target stage count when <paramref name="Termination"/> is <see cref="IntegrationTermination.NonFiniteValue"/>). / 各複製で使用した点数（<paramref name="Termination"/> が <see cref="IntegrationTermination.NonFiniteValue"/> の場合は評価していた段階の点数）。</param>
-/// <param name="Evaluations">The total number of integrand evaluations performed, typically <c>Replicates * PointsPerReplicate</c>. / 被積分関数を評価した総回数（通常は <c>Replicates * PointsPerReplicate</c>）。</param>
-/// <param name="Termination">The reason integration terminated (<see cref="IntegrationTermination.Tolerance"/>, <see cref="IntegrationTermination.MaxEvaluations"/>, or <see cref="IntegrationTermination.NonFiniteValue"/>). / 終了理由（<see cref="IntegrationTermination.Tolerance"/>、<see cref="IntegrationTermination.MaxEvaluations"/>、または <see cref="IntegrationTermination.NonFiniteValue"/>）。</param>
-public readonly record struct QuasiMonteCarloResult(
-    double Value, double StandardError, int Replicates, long PointsPerReplicate, long Evaluations, IntegrationTermination Termination)
+/// <remarks>
+/// <para>A default-initialized instance has <see cref="Termination"/> equal to <see cref="IntegrationTermination.None"/>. Equality compares all properties, and floating-point properties are compared with <see cref="double.Equals(double)"/>, so <see cref="double.NaN"/> values are equal to each other.</para>
+/// <para>既定値で初期化したインスタンスの <see cref="Termination"/> は <see cref="IntegrationTermination.None"/> です。等価比較はすべてのプロパティを比較し、浮動小数点数のプロパティは <see cref="double.Equals(double)"/> で比較するため、<see cref="double.NaN"/> 同士も等しいと判定します。</para>
+/// </remarks>
+public readonly struct QuasiMonteCarloResult : IEquatable<QuasiMonteCarloResult>
 {
+    internal QuasiMonteCarloResult(
+        double value, double standardError, int replicates, long pointsPerReplicate, long evaluations, IntegrationTermination termination)
+    {
+        Value = value;
+        StandardError = standardError;
+        Replicates = replicates;
+        PointsPerReplicate = pointsPerReplicate;
+        Evaluations = evaluations;
+        Termination = termination;
+    }
+
+    /// <summary>
+    /// Gets the estimated integral value (mean of replicate estimates).
+    /// <para>積分の推定値（各複製の推定値の平均）を取得します。</para>
+    /// </summary>
+    public double Value { get; }
+
+    /// <summary>
+    /// Gets the standard error of the estimate (sample standard deviation across replicates divided by the square root of <see cref="Replicates"/>).
+    /// <para>推定値の標準誤差（複製間の標本標準偏差を <see cref="Replicates"/> の平方根で割った値）を取得します。</para>
+    /// </summary>
+    public double StandardError { get; }
+
+    /// <summary>
+    /// Gets the number of independent replicates.
+    /// <para>独立な複製数を取得します。</para>
+    /// </summary>
+    public int Replicates { get; }
+
+    /// <summary>
+    /// Gets the number of points used per replicate (or the target stage count when <see cref="Termination"/> is <see cref="IntegrationTermination.NonFiniteValue"/>).
+    /// <para>各複製で使用した点数（<see cref="Termination"/> が <see cref="IntegrationTermination.NonFiniteValue"/> の場合は評価していた段階の点数）を取得します。</para>
+    /// </summary>
+    public long PointsPerReplicate { get; }
+
+    /// <summary>
+    /// Gets the total number of integrand evaluations performed, typically <c>Replicates * PointsPerReplicate</c>.
+    /// <para>被積分関数を評価した総回数（通常は <c>Replicates * PointsPerReplicate</c>）を取得します。</para>
+    /// </summary>
+    public long Evaluations { get; }
+
+    /// <summary>
+    /// Gets the reason integration terminated (<see cref="IntegrationTermination.Tolerance"/>, <see cref="IntegrationTermination.MaxEvaluations"/>, or <see cref="IntegrationTermination.NonFiniteValue"/>; <see cref="IntegrationTermination.None"/> for a default-initialized instance).
+    /// <para>終了理由（<see cref="IntegrationTermination.Tolerance"/>、<see cref="IntegrationTermination.MaxEvaluations"/>、または <see cref="IntegrationTermination.NonFiniteValue"/>。既定値で初期化したインスタンスでは <see cref="IntegrationTermination.None"/>）を取得します。</para>
+    /// </summary>
+    public IntegrationTermination Termination { get; }
+
     /// <summary>
     /// Gets a value indicating whether integration converged within the requested tolerance.
     /// <para>積分が許容誤差内に収束したかどうかを取得します。</para>
     /// </summary>
     /// <value><see langword="true"/> if <see cref="Termination"/> is <see cref="IntegrationTermination.Tolerance"/>; otherwise, <see langword="false"/>. / <see cref="Termination"/> が <see cref="IntegrationTermination.Tolerance"/> の場合は <see langword="true"/>、それ以外は <see langword="false"/>。</value>
     public bool Converged => Termination == IntegrationTermination.Tolerance;
+
+    /// <summary>
+    /// Determines whether two results are equal.
+    /// <para>2 つの結果が等しいかどうかを判定します。</para>
+    /// </summary>
+    /// <param name="left">The first result to compare. / 比較する 1 つ目の結果。</param>
+    /// <param name="right">The second result to compare. / 比較する 2 つ目の結果。</param>
+    /// <returns><see langword="true"/> if all properties are equal; otherwise, <see langword="false"/>. / すべてのプロパティが等しい場合は <see langword="true"/>、それ以外は <see langword="false"/>。</returns>
+    public static bool operator ==(QuasiMonteCarloResult left, QuasiMonteCarloResult right) => left.Equals(right);
+
+    /// <summary>
+    /// Determines whether two results are not equal.
+    /// <para>2 つの結果が等しくないかどうかを判定します。</para>
+    /// </summary>
+    /// <param name="left">The first result to compare. / 比較する 1 つ目の結果。</param>
+    /// <param name="right">The second result to compare. / 比較する 2 つ目の結果。</param>
+    /// <returns><see langword="true"/> if any property differs; otherwise, <see langword="false"/>. / いずれかのプロパティが異なる場合は <see langword="true"/>、それ以外は <see langword="false"/>。</returns>
+    public static bool operator !=(QuasiMonteCarloResult left, QuasiMonteCarloResult right) => !left.Equals(right);
+
+    /// <summary>
+    /// Determines whether this result is equal to another result by comparing all properties (treating <see cref="double.NaN"/> values as equal).
+    /// <para>すべてのプロパティを比較して別の結果と等しいかどうかを判定します（<see cref="double.NaN"/> 同士も等しいと判定します）。</para>
+    /// </summary>
+    /// <param name="other">The result to compare with this instance. / このインスタンスと比較する結果。</param>
+    /// <returns><see langword="true"/> if all properties are equal; otherwise, <see langword="false"/>. / すべてのプロパティが等しい場合は <see langword="true"/>、それ以外は <see langword="false"/>。</returns>
+    public bool Equals(QuasiMonteCarloResult other) =>
+        Value.Equals(other.Value) && StandardError.Equals(other.StandardError) && Replicates == other.Replicates
+        && PointsPerReplicate == other.PointsPerReplicate && Evaluations == other.Evaluations && Termination == other.Termination;
+
+    /// <summary>
+    /// Determines whether this result is equal to the specified object.
+    /// <para>指定したオブジェクトと等しいかどうかを判定します。</para>
+    /// </summary>
+    /// <param name="obj">The object to compare with this instance. / このインスタンスと比較するオブジェクト。</param>
+    /// <returns><see langword="true"/> if <paramref name="obj"/> is a <see cref="QuasiMonteCarloResult"/> equal to this instance; otherwise, <see langword="false"/>. / <paramref name="obj"/> がこのインスタンスと等しい <see cref="QuasiMonteCarloResult"/> の場合は <see langword="true"/>、それ以外は <see langword="false"/>。</returns>
+    public override bool Equals([NotNullWhen(true)] object? obj) => obj is QuasiMonteCarloResult other && Equals(other);
+
+    /// <summary>
+    /// Returns the hash code for this result.
+    /// <para>結果のハッシュコードを返します。</para>
+    /// </summary>
+    /// <returns>A 32-bit signed integer hash code. / 32 ビット符号付き整数のハッシュコード。</returns>
+    public override int GetHashCode() => HashCode.Combine(Value, StandardError, Replicates, PointsPerReplicate, Evaluations, Termination);
+
+    /// <summary>
+    /// Returns a string containing the estimate, standard error, sample counts, and termination reason.
+    /// <para>推定値、標準誤差、評価点数、および終了理由を含む文字列を返します。</para>
+    /// </summary>
+    /// <returns>A string describing this result. / 結果を表す文字列。</returns>
+    public override string ToString() => string.Create(CultureInfo.InvariantCulture,
+        $"QuasiMonteCarloResult {{ Value = {Value}, StandardError = {StandardError}, Replicates = {Replicates}, PointsPerReplicate = {PointsPerReplicate}, Evaluations = {Evaluations}, Termination = {Termination} }}");
 }
 
 /// <summary>

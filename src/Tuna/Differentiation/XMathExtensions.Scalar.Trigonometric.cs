@@ -99,7 +99,7 @@ public static partial class XMathExtensions
                 return new(value);
             }
 
-            double t = Math.Exp(-Math.Abs(raw));
+            double t = LinearAlgebra.DenseElementwise.Exp(-Math.Abs(raw));
             return ScalarNode.Unary(value, x, TanhDerivativeFromExp<double>.Invoke(t));
         }
 

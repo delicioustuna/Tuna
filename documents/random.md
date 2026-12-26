@@ -7,7 +7,7 @@
 
 ## 疑似乱数（`Tuna.RandomSource`）
 
-すべての乱数生成器は `IRandomSource` を実装します。同じシード・`streamId`・API 呼び出し列であれば、CPU のエンディアンや `.NET` の `System.Random` の実装によらず同じ値列を再現します。
+すべての乱数生成器は `IRandomSource` を実装します。同じシード・`streamId`・API 呼び出し列であれば、OS や CPU、`.NET` の `System.Random` の実装によらず同じ値列を再現します。生成器が直接返す 32-bit / 64-bit の整数（`NextUInt32()`・`NextUInt64()`）と、そのビットから決まる `NextDouble` などの一様乱数は Tuna のバージョンをまたいでも同じ列を保証し、範囲を指定した整数・`Shuffle`・`Permutation` は同一メジャーバージョン内で保証します（確率分布のサンプリングは対象外です。詳細は [再現性の保証範囲](design/README.md#再現性の保証範囲) を参照してください）。
 
 | クラス | アルゴリズム | 特徴 |
 | --- | --- | --- |
@@ -19,7 +19,7 @@
 ```csharp
 using Tuna.RandomSource;
 
-// シードを明示すると同一メジャーバージョン内で完全に再現可能
+// 同じシードから同じ列を再現できる
 var rng = new Pcg64DxsmRandom(seed: 20261021);
 
 double u = rng.NextDouble();         // [0, 1)
@@ -82,7 +82,7 @@ sampler.Sample(rng, sample);
 
 ## 準乱数（`Tuna.QuasiRandom`）
 
-`SobolSequence`（`IPointSequence` 実装）は、1〜1,111 次元・最大 2^64 点の Sobol 列を生成します。インスタンス作成後の点列は不変かつスレッドセーフであり、点の範囲を分割して並列生成しても一括生成と一致します。
+`SobolSequence`（`IPointSequence` 実装）は、1〜1,111 次元・最大 2^64 点の Sobol 列を生成します。OS・CPU・Tuna のバージョンによらず同じ列を再現し、インスタンス作成後の点列は不変かつスレッドセーフであり、点の範囲を分割して並列生成しても一括生成と一致します。
 
 ```csharp
 using Tuna.LinearAlgebra;
@@ -102,7 +102,7 @@ sobol.GetPoint(index: 5, pt);
 
 - Sobol 列の均等性（デジタルネット性）は `start: 0`, `count: 1 << m` で成り立ちます。先頭の点（非スクランブル時の原点）を捨てると均等性が崩れるため、先頭から捨てずに使うか、原点を避けたい場合はスクランブルを使ってください。
 - 前の次元ほど 2 次元射影の均等性が高いため、結果への寄与が大きい変数を小さい次元番号へ割り当てると収束が速くなります。
-- 各座標は 0 と 1 を返さないシフトされた形となるため、`XMath.Special.InverseNormalCdf` などの逆関数へそのまま渡しても無限大にはなりません。（棄却法ではなく逆関数法と組み合わせてください）
+- 各座標は 0 と 1 を返さないシフトされた形となるため、`XMath.Special.InverseNormalCdf` などの逆関数へそのまま渡しても無限大にはなりません（棄却法ではなく逆関数法と組み合わせてください）。
 - コンストラクタに `IRandomSource` を渡すとスクランブルされた Sobol 列になります。独立な `streamId` で複数本生成して平均と標準誤差を取ることで、不偏推定と誤差評価ができます。
 
 ```csharp

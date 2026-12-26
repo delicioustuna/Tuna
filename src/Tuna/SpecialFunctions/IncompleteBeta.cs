@@ -95,8 +95,8 @@ public static partial class XMath
             }
 
             // 最後の手段として対数から戻す（正則化値が非正規化数や 0 なら対数版で再計算する）
-            double logRegularized = regularized >= MinNormal ? Math.Log(regularized) : LogRegularizedIncompleteBeta(a, b, x);
-            return Math.Exp(logRegularized + LogBeta(a, b));
+            double logRegularized = regularized >= MinNormal ? Log(regularized) : LogRegularizedIncompleteBeta(a, b, x);
+            return Exp(logRegularized + LogBeta(a, b));
         }
 
         // Bₓ(a, b) = xᵃ yᵇ · f を B(a, b) や前因子の対数を経由せずに計算する（連分数で下側を求める経路に限る）。
@@ -114,14 +114,14 @@ public static partial class XMath
 
             double y = 1 - x;
             double fraction = IncompleteBetaTailFraction(a, b, x, y, BetaPrefix(a, b, x, y), log: false, out bool upper, out bool direct);
-            double yb = Math.Pow(y, b);
+            double yb = Pow(y, b);
             if (x < 0.5)
             {
                 // y^b = (y + y_lo)^b ≈ y^b (1 + b·y_lo/y)。b·|y_lo/y| ≤ 2²⁶·2⁻⁵³ なので 2 次の項は無視できる
                 yb += yb * (b * (((1 - y) - x) / y));
             }
 
-            double half = Math.Pow(x, 0.5 * a);
+            double half = Pow(x, 0.5 * a);
             if (upper || direct || !(fraction > 0) || !double.IsFinite(fraction) || !(yb >= MinNormal) || !(half >= MinNormal))
             {
                 return false;
@@ -255,7 +255,7 @@ public static partial class XMath
                 double logLowerScaledPrefix = 0;
                 if (lowerScaled)
                 {
-                    lowerTail = SmallParameterBetaScaledPrefix(a, b, x, Math.Log(x), x < 0.5 ? Log1p(-x) : Math.Log(y),
+                    lowerTail = SmallParameterBetaScaledPrefix(a, b, x, Log(x), x < 0.5 ? Log1p(-x) : Log(y),
                         out logLowerScaledPrefix) * lowerContinuedFraction;
                 }
 
@@ -265,8 +265,8 @@ public static partial class XMath
                     if (b <= 1 ? x <= 0.7 : b * x <= 1)
                     {
                         double complementValue = log
-                            ? SmallParameterBetaLogComplement(a, b, x, Math.Log(x))
-                            : SmallParameterBetaComplement(a, b, x, Math.Log(x));
+                            ? SmallParameterBetaLogComplement(a, b, x, Log(x))
+                            : SmallParameterBetaComplement(a, b, x, Log(x));
                         if (!double.IsNaN(complementValue))
                         {
                             upper = true;
@@ -289,7 +289,7 @@ public static partial class XMath
                 if (lowerScaled)
                 {
                     direct = true;
-                    return log ? logLowerScaledPrefix + Math.Log(lowerContinuedFraction) : lowerTail;
+                    return log ? logLowerScaledPrefix + Log(lowerContinuedFraction) : lowerTail;
                 }
 
                 return lowerFraction;
@@ -308,7 +308,7 @@ public static partial class XMath
             double logUpperScaledPrefix = 0;
             if (upperScaled)
             {
-                upperTail = SmallParameterBetaScaledPrefix(b, a, y, x < 0.5 ? Log1p(-x) : Math.Log(y), Math.Log(x),
+                upperTail = SmallParameterBetaScaledPrefix(b, a, y, x < 0.5 ? Log1p(-x) : Log(y), Log(x),
                     out logUpperScaledPrefix) * upperContinuedFraction;
             }
 
@@ -317,7 +317,7 @@ public static partial class XMath
                 // Iₓ を、級数が使えるなら小さな b のべき級数から、そうでなく補関数 > 0.9 なら BFRAC で直接求める
                 if (a <= 1 ? y <= 0.7 : a * y <= 1)
                 {
-                    double lny = x < 0.5 ? Log1p(-x) : Math.Log(y);
+                    double lny = x < 0.5 ? Log1p(-x) : Log(y);
                     double value = log
                         ? SmallParameterBetaLogComplement(b, a, y, lny)
                         : SmallParameterBetaComplement(b, a, y, lny);
@@ -343,7 +343,7 @@ public static partial class XMath
             if (upperScaled)
             {
                 direct = true;
-                return log ? logUpperScaledPrefix + Math.Log(upperContinuedFraction) : upperTail;
+                return log ? logUpperScaledPrefix + Log(upperContinuedFraction) : upperTail;
             }
 
             return upperFraction;
@@ -363,7 +363,7 @@ public static partial class XMath
         private static double SmallParameterBetaLogComplement(double p, double q, double z, double lnz)
         {
             double logValue = SmallParameterBetaLogValue(p, q, z, lnz, out double scaledLogValue);
-            return double.IsNaN(scaledLogValue) ? Log1mExp(logValue) : Math.Log(p) + Math.Log(-scaledLogValue);
+            return double.IsNaN(scaledLogValue) ? Log1mExp(logValue) : Log(p) + Log(-scaledLogValue);
         }
 
         // べき級数による ln I_z(p, q)。|ln I| < SmallParameterBetaScaledLogMax なら極限式 σ = ln I / p を scaledLogValue に返す
@@ -374,7 +374,7 @@ public static partial class XMath
             // 打ち消しの判定はコストの低い項から順に行い、級数の和は最後に求める。
             // q ≥ 10 では p ln z と ln(Γ(q + p)/Γ(q)) ≈ p ln q がともに大きく打ち消し合うので、p ln(zq) と ln(Γ(q + p)/(Γ(q) qᵖ)) にまとめる
             bool scaled = q >= 10;
-            double logPower = scaled ? p * (z * q >= MinNormal ? Math.Log(z * q) : lnz + Math.Log(q)) : p * lnz;
+            double logPower = scaled ? p * (z * q >= MinNormal ? Log(z * q) : lnz + Log(q)) : p * lnz;
             if (!(Math.Abs(logPower) <= 2))
             {
                 return double.NaN;
@@ -426,31 +426,31 @@ public static partial class XMath
             double logRatio = 0;
             if (q < 1)
             {
-                power = Math.Pow(z, p);
+                power = Pow(z, p);
                 logGamma = LogGammaShift(1 + q, p) - LogGammaShift(1, p);
                 ratio = q / (p + q);
 
                 // ln(q/(p + q)) = -ln(1 + p/q)。p/q ≥ 2⁵² では ln(p/q) との差は ε 未満で、Log1p の途中の積がオーバーフローするのも避ける（p/q がオーバーフローするなら対数の差）
                 double pq = p / q;
-                logRatio = -(pq < 1 / MachineEpsilon ? Log1p(pq) : pq <= double.MaxValue ? Math.Log(pq) : Math.Log(p) - Math.Log(q));
+                logRatio = -(pq < 1 / MachineEpsilon ? Log1p(pq) : pq <= double.MaxValue ? Log(pq) : Log(p) - Log(q));
             }
             else if (q < 10)
             {
-                power = Math.Pow(z, p);
+                power = Pow(z, p);
                 logGamma = LogGammaShift(q, p) - LogGammaShift(1, p);
             }
             else
             {
                 // zq が非正規化数なら丸め誤差が累乗で拡大するので、zᵖ と qᵖ を別に求める
                 double zq = z * q;
-                power = zq >= MinNormal ? Math.Pow(zq, p) : Math.Pow(z, p) * Math.Pow(q, p);
+                power = zq >= MinNormal ? Pow(zq, p) : Pow(z, p) * Pow(q, p);
                 logGamma = LogScaledGammaShiftRatio(q, p) - LogGammaShift(1, p);
-                logRatio = p * Math.Log(q);
+                logRatio = p * Log(q);
             }
 
             double exponent = q * lnw + logGamma;
             logValue = p * lnz + exponent + logRatio;
-            return power * Math.Exp(exponent) * ratio;
+            return power * Exp(exponent) * ratio;
         }
 
         // 高次級数の範囲外で一様漸近展開の先頭 2 項 c₀ のみを使う min(a, b) の下限
@@ -559,7 +559,7 @@ public static partial class XMath
                 return false;
             }
 
-            double exponential = Math.Exp(exponent);
+            double exponential = Exp(exponent);
             if (lower)
             {
                 i = exponential * factor;
@@ -601,7 +601,7 @@ public static partial class XMath
 
             // η²/2 = -(x₀ (ln(1 + u) - u) + (1-x₀)(ln(1 + v) - v))（1 次の項は打ち消し合う）
             double y = 1 - x;
-            IncompleteBetaCenterLogRatios(a, b, x, y, x < 0.5 ? Log1p(-x) : Math.Log(y), u, v, out double lu, out double lv);
+            IncompleteBetaCenterLogRatios(a, b, x, y, x < 0.5 ? Log1p(-x) : Log(y), u, v, out double lu, out double lv);
             double halfEta2 = -(x0 * lu + y0 * lv);
             double eta = Math.CopySign(Math.Sqrt(2 * halfEta2), d);
 
@@ -624,7 +624,7 @@ public static partial class XMath
                 : 1 / eta - 1 / tau;
 
             exponent = -(a * halfEta2 + b * halfEta2);
-            double rho = Math.Exp(StirlingCorrection(a + b) - StirlingCorrection(a) - StirlingCorrection(b));
+            double rho = Exp(StirlingCorrection(a + b) - StirlingCorrection(a) - StirlingCorrection(b));
             double sum = series ? IncompleteBetaTemmeSeries(tau, r, 0.5 / halfMu) : c0;
             double remainder = rho * sum / Math.Sqrt(4 * Math.PI) / Math.Sqrt(halfMu);
             lower = eta <= 0;
@@ -664,15 +664,15 @@ public static partial class XMath
         {
             double scaled = p * a * Beta(a, b);
             return scaled >= MinNormal && double.IsFinite(scaled)
-                ? Math.Pow(scaled, 1 / a)
-                : Math.Exp((Math.Log(p) + Math.Log(a) + LogBeta(a, b)) / a);
+                ? Pow(scaled, 1 / a)
+                : Exp((Log(p) + Log(a) + LogBeta(a, b)) / a);
         }
 
         // ln(z(1 + r)) を |ln z| と ln(1 + r) の打ち消しを避けて計算する
         private static double LogScaledCoordinate(double z, double lnz, double r)
         {
             double scaled = z * (1 + r);
-            return scaled >= MinNormal && scaled <= double.MaxValue ? Math.Log(scaled) : lnz + Log1p(r);
+            return scaled >= MinNormal && scaled <= double.MaxValue ? Log(scaled) : lnz + Log1p(r);
         }
 
         // 中心 x₀ = a/(a+b) からの相対的なずれ u = x/x₀ - 1、v = y/(1 - x₀) - 1 に対する ln(1 + u) - u と ln(1 + v) - v（lny は ln y）。
@@ -680,14 +680,14 @@ public static partial class XMath
         private static void IncompleteBetaCenterLogRatios(double a, double b, double x, double y, double lny, double u, double v,
             out double lu, out double lv)
         {
-            lu = u > -0.5 ? Log1pmx(u) : LogScaledCoordinate(x, Math.Log(x), b / a) - u;
+            lu = u > -0.5 ? Log1pmx(u) : LogScaledCoordinate(x, Log(x), b / a) - u;
             lv = v > -0.5 ? Log1pmx(v) : LogScaledCoordinate(y, lny, a / b) - v;
         }
 
         // 前因子 xᵃ yᵇ / B(a, b) をオーバーフロー・桁落ちを避けて計算する（y = 1 - x。x < 1/2 では y の丸め誤差拡大を避け x から対数を求める）
         internal static double BetaPrefix(double a, double b, double x, double y)
         {
-            double lny = x < 0.5 ? Log1p(-x) : Math.Log(y);
+            double lny = x < 0.5 ? Log1p(-x) : Log(y);
             if (a >= 10 && b >= 10)
             {
                 // x₀ = a/(a+b) からのずれで表すと、指数部の大きな項が解析的に打ち消し合う。
@@ -698,12 +698,12 @@ public static partial class XMath
                 IncompleteBetaCenterLogRatios(a, b, x, y, lny, u, v, out double lu, out double lv);
                 double exponent = a * lu + b * lv
                     + StirlingCorrection(a + b) - StirlingCorrection(a) - StirlingCorrection(b);
-                return Math.Sqrt(a / (1 + a / b) / (2 * Math.PI)) * Math.Exp(exponent);
+                return Math.Sqrt(a / (1 + a / b) / (2 * Math.PI)) * Exp(exponent);
             }
 
             // b < 10 では y の丸め誤差の拡大は 5ε 以下、x ≥ 1/2 では y は正確なので、累乗をそのまま使う
-            double xa = Math.Pow(x, a);
-            double yb = b >= 10 && x < 0.5 ? Math.Exp(b * lny) : Math.Pow(y, b);
+            double xa = Pow(x, a);
+            double yb = b >= 10 && x < 0.5 ? Exp(b * lny) : Pow(y, b);
             double beta = Beta(a, b);
             double product = xa * yb;
             double direct = product / beta;
@@ -719,8 +719,8 @@ public static partial class XMath
             // 対数を経由すると指数部 |L| の大きさに比例した誤差 |L|ε が入るので、先にこちらを試す
             if (a < 10 && b >= 10)
             {
-                double scaledPower = Math.Pow(x * b, a);
-                double scaled = scaledPower * yb * ReciprocalGamma(a) * Math.Exp(LogScaledGammaShiftRatio(b, a));
+                double scaledPower = Pow(x * b, a);
+                double scaled = scaledPower * yb * ReciprocalGamma(a) * Exp(LogScaledGammaShiftRatio(b, a));
                 if (scaledPower >= MinNormal && yb >= MinNormal && scaledPower * yb >= MinNormal && double.IsFinite(scaled) && scaled >= MinNormal)
                 {
                     return scaled;
@@ -728,8 +728,8 @@ public static partial class XMath
             }
             else if (b < 10 && a >= 10)
             {
-                double scaledPower = Math.Pow(y * a, b);
-                double scaled = scaledPower * xa * ReciprocalGamma(b) * Math.Exp(LogScaledGammaShiftRatio(a, b));
+                double scaledPower = Pow(y * a, b);
+                double scaled = scaledPower * xa * ReciprocalGamma(b) * Exp(LogScaledGammaShiftRatio(a, b));
                 if (scaledPower >= MinNormal && xa >= MinNormal && scaledPower * xa >= MinNormal && double.IsFinite(scaled) && scaled >= MinNormal)
                 {
                     return scaled;
@@ -737,7 +737,7 @@ public static partial class XMath
             }
 
             // それでも範囲外なら対数で求める（a ln x と ln B(a, b) の大きな項の打ち消しは LogBetaPrefix が解析的に除く）
-            return Math.Exp(LogBetaPrefix(a, b, x, y));
+            return Exp(LogBetaPrefix(a, b, x, y));
         }
 
         // 中心 x₀ = a/(a+b) からのずれ x(a+b) - a = xb - ya を FMA と Sterbenz の補題（yLo = (1 - y) - x）で丸め誤差込みに計算する
@@ -912,16 +912,16 @@ public static partial class XMath
                 double h = 2 / (1 / (2 * a - 1) + 1 / (2 * b - 1));
                 double w = z * Math.Sqrt(al + h) / h
                     - (1 / (2 * b - 1) - 1 / (2 * a - 1)) * (al + 5.0 / 6 - 2 / (3 * h));
-                x = a / (a + b * Math.Exp(2 * w));
+                x = a / (a + b * Exp(2 * w));
             }
             else
             {
-                double lna = Math.Log(a / (a + b));
-                double lnb = Math.Log(b / (a + b));
-                double t = Math.Exp(a * lna) / a;
-                double u = Math.Exp(b * lnb) / b;
+                double lna = Log(a / (a + b));
+                double lnb = Log(b / (a + b));
+                double t = Exp(a * lna) / a;
+                double u = Exp(b * lnb) / b;
                 double w = t + u;
-                x = p < t / w ? Math.Pow(a * w * p, 1 / a) : 1 - Math.Pow(b * w * q, 1 / b);
+                x = p < t / w ? Pow(a * w * p, 1 / a) : 1 - Pow(b * w * q, 1 / b);
             }
 
             // 裾では上の近似が大きく外れ、反復の上限までに収束しないことがある。

@@ -167,7 +167,7 @@ public sealed class WaveletPacketTree
             double square = coefficients[i] * coefficients[i];
             if (square > 0.0)
             {
-                sum -= square * Math.Log(square);
+                sum -= square * XMath.Log<double>(square);
             }
         }
 

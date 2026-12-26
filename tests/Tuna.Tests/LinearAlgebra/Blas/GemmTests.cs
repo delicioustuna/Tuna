@@ -344,15 +344,15 @@ public class GemmTests
 
     private static T WithThreads<T>(int threads, Func<T> action)
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = threads;
+            TunaSettings.MaxDegreeOfParallelism = threads;
             return action();
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 

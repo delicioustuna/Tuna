@@ -95,7 +95,7 @@ public readonly partial struct BinomialDistribution : IDiscreteDistribution
             double skewness = Skewness, kurtosis = ExcessKurtosis;
             if (Math.Max(skewness * skewness, Math.Abs(kurtosis)) <= DiscreteMath.EntropyExpansionLimit)
             {
-                return DiscreteMath.EntropyExpansion(Math.Log(Variance), skewness, kurtosis);
+                return DiscreteMath.EntropyExpansion(DistributionMath.Log(Variance), skewness, kurtosis);
             }
 
             var self = this;
@@ -114,7 +114,7 @@ public readonly partial struct BinomialDistribution : IDiscreteDistribution
     public long SupportMaximum => _p == 0 ? 0 : _trials;
 
     /// <inheritdoc/>
-    public double Pmf(long k) => Math.Exp(LogPmf(k));
+    public double Pmf(long k) => DistributionMath.Exp(LogPmf(k));
 
     /// <inheritdoc/>
     public double LogPmf(long k) =>

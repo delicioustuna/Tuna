@@ -253,7 +253,7 @@ public readonly partial struct GumbelDistribution
 
         if (kind == LogProbability.UpperTail)
         {
-            double t = Math.Exp(-z) * Math.Exp(-correction);
+            double t = DistributionMath.Exp(-z) * DistributionMath.Exp(-correction);
             if (t < NumericConstants.MinNormal)
             {
                 return ScalarDistributionLogProbability.LocationScaleTail(z, d._scale, (0, 0), negative: true);
@@ -270,7 +270,7 @@ public readonly partial struct GumbelDistribution
                 negative: true, numerator: power.Hi, denominator: -DistributionMath.Expm1(-power.Hi));
         }
 
-        double slope = z < -16 ? Math.Exp(-z) * Math.Exp(-correction) - 1 : DistributionMath.Expm1(-z);
+        double slope = z < -16 ? DistributionMath.Exp(-z) * DistributionMath.Exp(-correction) - 1 : DistributionMath.Expm1(-z);
         if (double.IsPositiveInfinity(slope))
         {
             return ScalarDistributionLogProbability.LocationScaleTail(z, d._scale, (-z, -correction), negative: false);

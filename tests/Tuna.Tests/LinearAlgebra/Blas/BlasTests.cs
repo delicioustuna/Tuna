@@ -494,15 +494,15 @@ public class BlasTests
 
     private static void WithThreads(int threads, Action action)
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = threads;
+            TunaSettings.MaxDegreeOfParallelism = threads;
             action();
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 

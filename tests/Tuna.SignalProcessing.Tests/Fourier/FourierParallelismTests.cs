@@ -7,7 +7,7 @@ namespace Tuna.Tests.SignalProcessing;
 
 /// <summary>
 /// 作業スレッドに分けた経路（Stockham の各段、実数 FFT の前後処理、行列の行ごとの変換、DCT の行、CWT のスケール）が、
-/// 1スレッドとビット単位で同じ結果を返すことを確かめる。<see cref="LinearAlgebraSettings.MaxDegreeOfParallelism"/> を書き換えるので、他のテストと同時に走らせない
+/// 1スレッドとビット単位で同じ結果を返すことを確かめる。<see cref="TunaSettings.MaxDegreeOfParallelism"/> を書き換えるので、他のテストと同時に走らせない
 /// </summary>
 [Trait("Fourier", "Parallelism")]
 [Collection(nameof(ParallelismCollection))]
@@ -98,15 +98,15 @@ public class FourierParallelismTests
 
     private static T WithThreads<T>(int threads, Func<T> action)
     {
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = threads;
+            TunaSettings.MaxDegreeOfParallelism = threads;
             return action();
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
     }
 }

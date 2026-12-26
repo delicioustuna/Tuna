@@ -150,7 +150,7 @@ public sealed class SymmetricEigenDecomposition
         Span<double> z = computeVectors ? Vectors!.Data : default;
         double scale = Scaling.ScaleLowerSymmetric(n, work, n);
         bool converged;
-        if (LinearAlgebraSettings.UseTwoStage(n, TwoStageTridiagonal.Bandwidth, computeVectors))
+        if (TwoStageReductionPolicy.UseTwoStage(n, TwoStageTridiagonal.Bandwidth, computeVectors))
         {
             int b = TwoStageTridiagonal.Bandwidth;
             var bandTau = tau[..Math.Max(n - b, 1)];

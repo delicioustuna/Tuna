@@ -70,13 +70,13 @@ public sealed partial class DirichletDistribution
             }
             else
             {
-                double previous = 0, logSum = Math.Log(sum), normalization = exponents.Value / sum;
+                double previous = 0, logSum = DistributionMath.Log(sum), normalization = exponents.Value / sum;
                 for (int i = 0; i < n; i++)
                 {
                     double entry = coordinates[i], exponent = a[i] - 1;
                     dX[i] = (exponent == 0 ? 0 : exponent / entry) - normalization;
                     dAlpha[i] = !alpha[i].RequiresGradient ? 0 : entry == 0 ? double.NegativeInfinity
-                        : Math.Log(entry) - logSum - XMath.Special.LogBetaDerivative(a[i], previous + suffix[i + 1]);
+                        : DistributionMath.Log(entry) - logSum - XMath.Special.LogBetaDerivative(a[i], previous + suffix[i + 1]);
                     previous += a[i];
                 }
             }

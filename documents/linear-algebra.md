@@ -93,7 +93,6 @@ Vector<double> logDets = batchChol.LogDeterminants();
 Matrix<double> solutions = batchChol.Solve(rhsMatrix); // 第 k 列が第 k 行列の右辺
 ```
 
-## 並列度とアルゴリズム設定（`LinearAlgebraSettings`）
+## 並列度の設定（`TunaSettings`）
 
-`LinearAlgebraSettings.MaxDegreeOfParallelism` で線形代数カーネル（BLAS・分解・並列縮約）が使用する最大スレッド数を制御できます（既定は物理コア数ベース）。
-また、`LinearAlgebraSettings.TwoStageReduction` で、対称行列の固有値分解と特異値分解に二段階縮約を使う条件を指定できます。
+`TunaSettings.MaxDegreeOfParallelism` で、線形代数（BLAS・分解・並列縮約）や信号処理を含む Tuna の各演算が使用する最大スレッド数を制御できます（既定は物理コア数ベース）。

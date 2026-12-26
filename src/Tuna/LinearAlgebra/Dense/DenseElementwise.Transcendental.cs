@@ -22,24 +22,21 @@ internal static partial class DenseElementwise
     private const long DoubleShiftBits = 0x4338000000000000;     // 0x1.8p52 のビット列。整数を足して引き戻すと double になる
     private const ulong QuietBit = 1UL << 51;                    // NaN を静かにするビット
 
+    private const double TwoPow54 = 18014398509481984.0;          // 2^54。非正規化数を正規化数へ誤差なく移す
+    private const double TwoPow53 = 9007199254740992.0;           // 2^53。これ以上の有限 double はすべて偶数整数
+
     // e^r - 1 ≈ r + r²·(1/2 + r/6 + r²/24 + r³/120 + r⁴/720)。|r| ≤ ln2/256 で打ち切り誤差は 2^-68 未満
     private const double ExpC2 = 0.5, ExpC3 = 1.0 / 6, ExpC4 = 1.0 / 24, ExpC5 = 1.0 / 120, ExpC6 = 1.0 / 720;
 
     // ln(1 + r) - r ≈ r²·(-1/2 + r/3 - r²/4 + … + r⁷/9)。|r| ≤ 2^-7 で打ち切り誤差は相対 2^-66 未満
     private const double LogA2 = -0.5, LogA3 = 1.0 / 3, LogA4 = -0.25, LogA5 = 0.2, LogA6 = -1.0 / 6, LogA7 = 1.0 / 7, LogA8 = -0.125, LogA9 = 1.0 / 9;
 
-    private static readonly double Ln2Hi = BitConverter.UInt64BitsToDouble(Ln2HiBits);
-    private static readonly double Ln2Lo = BitConverter.UInt64BitsToDouble(Ln2LoBits);
-    private static readonly double ExpLn2HiN = BitConverter.UInt64BitsToDouble(ExpLn2HiNBits);
-    private static readonly double ExpLn2LoN = BitConverter.UInt64BitsToDouble(ExpLn2LoNBits);
-    private static readonly double ExpInvLn2N = BitConverter.UInt64BitsToDouble(ExpInvLn2NBits);
-
-    // AggressiveOptimization メソッドの JIT 前に static readonly フィールドを初期化し、定数畳み込みと境界チェック除去を有効にする。
-    static DenseElementwise()
-    {
-        RuntimeHelpers.RunClassConstructor(typeof(ElementwiseTables).TypeHandle);
-        RuntimeHelpers.RunClassConstructor(typeof(ScalarLanes).TypeHandle);
-    }
+    // AggressiveOptimization のメソッドは再コンパイルされない。静的初期化の前に JIT されても定数に畳み込まれるよう、フィールドに置かない。
+    private static double Ln2Hi => BitConverter.UInt64BitsToDouble(Ln2HiBits);
+    private static double Ln2Lo => BitConverter.UInt64BitsToDouble(Ln2LoBits);
+    private static double ExpLn2HiN => BitConverter.UInt64BitsToDouble(ExpLn2HiNBits);
+    private static double ExpLn2LoN => BitConverter.UInt64BitsToDouble(ExpLn2LoNBits);
+    private static double ExpInvLn2N => BitConverter.UInt64BitsToDouble(ExpInvLn2NBits);
 
     // ---------- 指数関数 ----------
 
@@ -82,10 +79,60 @@ internal static partial class DenseElementwise
 
         if (!(Math.Abs(x) <= ExpExactLimit))
         {
-            return Math.Exp(x);
+            return ExpEdge(x);
         }
 
         return ExpNormal(x);
+    }
+
+    // |x| ∈ (708, 746) の非正規化数・オーバーフロー境界領域。正規化数のまま e^(x - m ln 2) を評価し Math.ScaleB で 1 回だけスケーリングする。
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static double ExpEdge(double x) => ExpDoubleDoubleScaled(x, 0);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double ExpDoubleDoubleScaled(double hi, double lo)
+    {
+        double z = Math.FusedMultiplyAdd(hi, ExpInvLn2N, ExpShift);
+        double kd = z - ExpShift;
+        long k = BitConverter.DoubleToInt64Bits(z) - DoubleShiftBits;
+        double r = Math.FusedMultiplyAdd(kd, -ExpLn2HiN, hi);
+        r = Math.FusedMultiplyAdd(kd, -ExpLn2LoN, r) + lo;
+        int j = (int)(k & ExpTableMask);
+        int m = (int)(k >> 7);
+        ref ulong table = ref MemoryMarshal.GetReference(ExpTableBits);
+        double scale0 = BitConverter.UInt64BitsToDouble(Unsafe.Add(ref table, 2 * j) + ((ulong)j << 45));
+        double tail = BitConverter.UInt64BitsToDouble(Unsafe.Add(ref table, 2 * j + 1));
+        double r2 = r * r;
+        double q = Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(ExpC6, r, ExpC5), r, ExpC4), r, ExpC3), r, ExpC2);
+        double p = Math.FusedMultiplyAdd(r2, q, r);
+        double t = tail + p;
+        double sHi = Math.FusedMultiplyAdd(scale0, t, scale0);
+        if (m > -1022 || (m == -1022 && sHi >= 1.0))
+        {
+            return Math.ScaleB(sHi, m);
+        }
+
+        if (m < -1076)
+        {
+            return 0.0;
+        }
+
+        // 非正規化領域では mantissa の丸めと ScaleB の二重丸めを避け、2^-1074 単位で 1 回だけ最近接偶数へ丸める。
+        double sLo = Math.FusedMultiplyAdd(scale0, t, scale0 - sHi);
+        double uHi = Math.ScaleB(sHi, m + 1074);
+        double uLo = Math.ScaleB(sLo, m + 1074);
+        double n = Math.Floor(uHi);
+        double frac = (uHi - n) + uLo;
+        if (frac > 0.5 || (frac == 0.5 && ((long)n & 1L) != 0))
+        {
+            n += 1.0;
+        }
+        else if (frac < -0.5 || (frac == -0.5 && ((long)n & 1L) != 0))
+        {
+            n -= 1.0;
+        }
+
+        return Math.ScaleB(n, -1074);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -219,6 +266,22 @@ internal static partial class DenseElementwise
 
     // ---------- 対数関数 ----------
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static T Log<T>(T x) where T : ILogarithmicFunctions<T>
+    {
+        if (typeof(T) == typeof(double))
+        {
+            return Unsafe.BitCast<double, T>(Log(Unsafe.BitCast<T, double>(x)));
+        }
+
+        if (typeof(T) == typeof(float))
+        {
+            return Unsafe.BitCast<float, T>(LogSingle(Unsafe.BitCast<T, float>(x)));
+        }
+
+        return T.Log(x);
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal static double Log(double x)
     {
@@ -245,12 +308,23 @@ internal static partial class DenseElementwise
 
         if (ix - MinNormalBits >= PositiveNormalRange)
         {
-            return Math.Log(x);
+            return LogSubnormal(x);
         }
 
+        return LogNormalCore(ix, 0);
+    }
+
+    // 正の非正規化数を 2^54 倍して正規化数へ移し、指数 k から 54 を差し引くことで通常の表引き式と同じ精度を保つ。
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static double LogSubnormal(double x) =>
+        LogNormalCore(BitConverter.DoubleToUInt64Bits(x * TwoPow54), -54);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double LogNormalCore(ulong ix, long exponentOffset)
+    {
         ulong tmp = ix - LogOffset;
         int i = (int)((tmp >> 45) & LogTableMask);
-        long k = (long)tmp >> 52;
+        long k = ((long)tmp >> 52) + exponentOffset;
         double z = BitConverter.UInt64BitsToDouble(ix - (tmp & (0xFFFUL << 52)));
         double invc = BitConverter.UInt64BitsToDouble(Unsafe.Add(ref MemoryMarshal.GetReference(LogInverseCenterBits), i));
         double chi = BitConverter.UInt64BitsToDouble(Unsafe.Add(ref MemoryMarshal.GetReference(LogCenterHighBits), i));
@@ -384,6 +458,207 @@ internal static partial class DenseElementwise
         return Vector512.EqualsAll(special.AsUInt64(), Vector512<ulong>.Zero) ? y : FallbackLanes<MathLog>(x, y, special);
     }
 
+    // ---------- 冪乗 ----------
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static T Pow<T>(T x, T y) where T : IPowerFunctions<T>
+    {
+        if (typeof(T) == typeof(double))
+        {
+            return Unsafe.BitCast<double, T>(Pow(Unsafe.BitCast<T, double>(x), Unsafe.BitCast<T, double>(y)));
+        }
+
+        if (typeof(T) == typeof(float))
+        {
+            return Unsafe.BitCast<float, T>(PowSingle(Unsafe.BitCast<T, float>(x), Unsafe.BitCast<T, float>(y)));
+        }
+
+        return T.Pow(x, y);
+    }
+
+    // IEEE 754-2008 / C99 pow の特殊値規則に従い、既存の対数・指数テーブルの倍々精度評価で OS・libm に依存しない x^y を求める。
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    internal static double Pow(double x, double y)
+    {
+        if (y == 0)
+        {
+            return 1;
+        }
+
+        if (x == 1)
+        {
+            return 1;
+        }
+
+        if (double.IsNaN(x) || double.IsNaN(y))
+        {
+            return double.NaN;
+        }
+
+        if (y == 1)
+        {
+            return x;
+        }
+
+        if (x == 0)
+        {
+            bool oddNegativeZero = double.IsNegative(x) && IsOddInteger(y);
+            if (y < 0)
+            {
+                return oddNegativeZero ? double.NegativeInfinity : double.PositiveInfinity;
+            }
+
+            return oddNegativeZero ? -0.0 : 0.0;
+        }
+
+        if (double.IsInfinity(x))
+        {
+            if (x > 0)
+            {
+                return y > 0 ? double.PositiveInfinity : 0.0;
+            }
+
+            bool odd = IsOddInteger(y);
+            if (y > 0)
+            {
+                return odd ? double.NegativeInfinity : double.PositiveInfinity;
+            }
+
+            return odd ? -0.0 : 0.0;
+        }
+
+        if (double.IsInfinity(y))
+        {
+            double absX = Math.Abs(x);
+            if (absX == 1)
+            {
+                return 1;
+            }
+
+            return (absX > 1) == (y > 0) ? double.PositiveInfinity : 0.0;
+        }
+
+        if (x < 0)
+        {
+            if (y != Math.Truncate(y))
+            {
+                return double.NaN;
+            }
+
+            double magnitude = PowPositive(-x, y);
+            return IsOddInteger(y) ? -magnitude : magnitude;
+        }
+
+        return PowPositive(x, y);
+    }
+
+    private static bool IsOddInteger(double y) =>
+        double.IsFinite(y) && Math.Abs(y) < TwoPow53 && y == Math.Truncate(y) && ((long)y & 1L) != 0;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double PowPositive(double x, double y)
+    {
+        if (x == 1)
+        {
+            return 1;
+        }
+
+        if (y == 2)
+        {
+            return x * x;
+        }
+
+        if (y == -1)
+        {
+            return 1 / x;
+        }
+
+        if (y == 0.5)
+        {
+            return Math.Sqrt(x);
+        }
+
+        ulong ix = BitConverter.DoubleToUInt64Bits(x);
+        bool isPowerOfTwo = ix >= MinNormalBits ? (ix & 0x000F_FFFF_FFFF_FFFFUL) == 0 : BitOperations.IsPow2(ix);
+        if (isPowerOfTwo && Math.Abs(y) <= 4096 && y == Math.Truncate(y))
+        {
+            long exponent = (long)Math.ILogB(x) * (long)y;
+            if (exponent > 1023)
+            {
+                return double.PositiveInfinity;
+            }
+
+            if (exponent < -1075)
+            {
+                return 0.0;
+            }
+
+            return Math.ScaleB(1.0, (int)exponent);
+        }
+
+        (double logHi, double logLo) = LogDoubleDouble(x, ix);
+        double pHi = y * logHi;
+        if (pHi >= ExpInfinityAbove)
+        {
+            return double.PositiveInfinity;
+        }
+
+        if (pHi <= ExpZeroBelow)
+        {
+            return 0.0;
+        }
+
+        double pLo = Math.FusedMultiplyAdd(y, logHi, -pHi) + y * logLo;
+        return ExpDoubleDoubleScaled(pHi, pLo);
+    }
+
+    // 正の有限 x に対する ln x を倍々精度 (Hi, Lo) で求める。
+    private static (double Hi, double Lo) LogDoubleDouble(double x, ulong ix)
+    {
+        long exponentOffset = 0;
+        if (ix < MinNormalBits)
+        {
+            ix = BitConverter.DoubleToUInt64Bits(x * TwoPow54);
+            exponentOffset = -54;
+        }
+
+        ulong tmp = ix - LogOffset;
+        int i = (int)((tmp >> 45) & LogTableMask);
+        long k = ((long)tmp >> 52) + exponentOffset;
+        double z = BitConverter.UInt64BitsToDouble(ix - (tmp & (0xFFFUL << 52)));
+        double invc = BitConverter.UInt64BitsToDouble(Unsafe.Add(ref MemoryMarshal.GetReference(LogInverseCenterBits), i));
+        double chi = BitConverter.UInt64BitsToDouble(Unsafe.Add(ref MemoryMarshal.GetReference(LogCenterHighBits), i));
+        double clo = BitConverter.UInt64BitsToDouble(Unsafe.Add(ref MemoryMarshal.GetReference(LogCenterLowBits), i));
+        double kd = BitConverter.Int64BitsToDouble(k + DoubleShiftBits) - ExpShift;
+
+        double p = z * invc;
+        double pLo = Math.FusedMultiplyAdd(z, invc, -p);
+        double r = p - 1;
+        double w = Math.FusedMultiplyAdd(kd, Ln2Hi, chi);
+
+        double sHi = w + r;
+        double sv = sHi - w;
+        double sLo = (w - (sHi - sv)) + (r - sv);
+
+        double r2 = r * r;
+        double r2Lo = Math.FusedMultiplyAdd(r, r, -r2);
+        double halfR2 = -0.5 * r2;
+        double halfR2Lo = -0.5 * r2Lo;
+
+        double qTail = Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(
+            Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(LogA9, r, LogA8), r, LogA7), r, LogA6), r, LogA5), r, LogA4), r, LogA3);
+        double pLoCorrection = Math.FusedMultiplyAdd(pLo, Math.FusedMultiplyAdd(r, r, -r), pLo);
+        double tail = Math.FusedMultiplyAdd(r2 * r, qTail, halfR2Lo + pLoCorrection + Math.FusedMultiplyAdd(kd, Ln2Lo, clo));
+
+        double tHi = sHi + halfR2;
+        double tv = tHi - sHi;
+        double tLo = sLo + ((sHi - (tHi - tv)) + (halfR2 - tv)) + tail;
+
+        double hi = tHi + tLo;
+        double lo = (tHi - hi) + tLo;
+        return (hi, lo);
+    }
+
     // ---------- 特殊入力 ----------
 
     private static double Quiet(double x) => BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(x) | QuietBit);
@@ -395,15 +670,15 @@ internal static partial class DenseElementwise
 
     private readonly struct MathExp : IMathFunction
     {
-        public static double Invoke(double x) => Math.Exp(x);
+        public static double Invoke(double x) => ExpEdge(x);
     }
 
     private readonly struct MathLog : IMathFunction
     {
-        public static double Invoke(double x) => Math.Log(x);
+        public static double Invoke(double x) => LogSubnormal(x);
     }
 
-    // テーブル式が使えない有限入力（非正規化領域・オーバーフロー境界付近）のレーンのみ Math.Exp / Math.Log へフォールバックする。
+    // テーブルの直接評価が使えない有限入力（非正規化領域・オーバーフロー境界付近）のレーンのみ自前の境界関数へフォールバックする。
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static Vector128<double> FallbackLanes<TMath>(Vector128<double> x, Vector128<double> y, Vector128<double> special) where TMath : IMathFunction
     {

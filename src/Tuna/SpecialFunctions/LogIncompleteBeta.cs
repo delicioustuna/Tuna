@@ -23,7 +23,7 @@ public static partial class XMath
         {
             if (TryIncompleteBetaSpecialCase(a, b, x, out double i, out _))
             {
-                return Math.Log(i);
+                return Log(i);
             }
 
             LogIncompleteBetaCore(a, b, x, 1 - x, out double logI, out _);
@@ -47,7 +47,7 @@ public static partial class XMath
         {
             if (TryIncompleteBetaSpecialCase(a, b, x, out _, out double complement))
             {
-                return Math.Log(complement);
+                return Log(complement);
             }
 
             LogIncompleteBetaCore(a, b, x, 1 - x, out _, out double logComplement);
@@ -61,13 +61,13 @@ public static partial class XMath
             if (Math.Min(a, b) >= IncompleteBetaExpansionMin
                 && TryIncompleteBetaAsymptoticTailFactor(a, b, x, out double factor, out double exponent, out bool lower))
             {
-                AssignLogTails(exponent + Math.Log(factor), upper: !lower, out logI, out logComplement);
+                AssignLogTails(exponent + Log(factor), upper: !lower, out logI, out logComplement);
                 return;
             }
 
             double logPrefix = LogBetaPrefix(a, b, x, y);
-            double fraction = IncompleteBetaTailFraction(a, b, x, y, Math.Exp(logPrefix), log: true, out bool upper, out bool direct);
-            AssignLogTails(direct ? fraction : logPrefix + Math.Log(fraction), upper, out logI, out logComplement);
+            double fraction = IncompleteBetaTailFraction(a, b, x, y, Exp(logPrefix), log: true, out bool upper, out bool direct);
+            AssignLogTails(direct ? fraction : logPrefix + Log(fraction), upper, out logI, out logComplement);
         }
 
         internal static double LogBetaTailPrefixRatio(double a, double b, double x, double logTail, bool upper)
@@ -82,17 +82,17 @@ public static partial class XMath
                 {
                     if (upper != lower)
                     {
-                        return 0.5 * Math.Log(a / (1 + a / b) / (2 * Math.PI))
-                            + StirlingCorrection(a + b) - StirlingCorrection(a) - StirlingCorrection(b) - Math.Log(factor);
+                        return 0.5 * Log(a / (1 + a / b) / (2 * Math.PI))
+                            + StirlingCorrection(a + b) - StirlingCorrection(a) - StirlingCorrection(b) - Log(factor);
                     }
                 }
                 else
                 {
-                    double fraction = IncompleteBetaTailFraction(a, b, x, y, Math.Exp(logPrefix), log: true,
+                    double fraction = IncompleteBetaTailFraction(a, b, x, y, Exp(logPrefix), log: true,
                         out bool directUpper, out bool direct);
                     if (upper == directUpper && !direct)
                     {
-                        return -Math.Log(fraction);
+                        return -Log(fraction);
                     }
                 }
             }
@@ -111,13 +111,13 @@ public static partial class XMath
                 && TryIncompleteBetaAsymptoticTailFactor(a, b, x, out double factor, out _, out bool lower))
             {
                 double normalization = Math.Sqrt(a / (1 + a / b) / (2 * Math.PI)) *
-                    Math.Exp(StirlingCorrection(a + b) - StirlingCorrection(a) - StirlingCorrection(b));
+                    Exp(StirlingCorrection(a + b) - StirlingCorrection(a) - StirlingCorrection(b));
                 directUpper = !lower;
                 fraction = factor / normalization;
             }
             else
             {
-                fraction = IncompleteBetaTailFraction(a, b, x, y, Math.Exp(logPrefix), log: true, out directUpper, out bool direct);
+                fraction = IncompleteBetaTailFraction(a, b, x, y, Exp(logPrefix), log: true, out directUpper, out bool direct);
                 if (direct)
                 {
                     fraction = double.NaN;
@@ -196,7 +196,7 @@ public static partial class XMath
         internal static double LogRegularizedIncompleteBetaLeadingTerm(double a, double b, double logX) =>
             a is > 0 and <= 1 && a <= b
                 ? a * logX - (LogGammaShift(1, a) - LogGammaShift(b, a))
-                : a * logX - Math.Log(a) - LogBeta(a, b);
+                : a * logX - Log(a) - LogBeta(a, b);
 
         // ln(xᵃ yᵇ / B(a, b))（y は 1 - x を倍精度に丸めた値）。
         // BetaPrefix と同様に大きな項を解析的に打ち消して対数のまま評価し、x < 1/2 での y の丸め誤差を x から補正する
@@ -204,8 +204,8 @@ public static partial class XMath
         {
             // y = 1 - x の丸め誤差 yLo = (1 - x) - y = (1 - y) - x（Sterbenz の補題により 2 回の減算は正確）。x ≥ 1/2 では 0
             double yLo = (1 - y) - x;
-            double lnx = Math.Log(x);
-            double lny = x < 0.5 ? Log1p(-x) : Math.Log(y);
+            double lnx = Log(x);
+            double lny = x < 0.5 ? Log1p(-x) : Log(y);
 
             if (a >= 10 && b >= 10)
             {
@@ -213,7 +213,7 @@ public static partial class XMath
                 double u = deviation / a;
                 double v = -deviation / b;
                 IncompleteBetaCenterLogRatios(a, b, x, y, lny, u, v, out double lu, out double lv);
-                return 0.5 * Math.Log(a / (1 + a / b) / (2 * Math.PI)) + a * lu + b * lv
+                return 0.5 * Log(a / (1 + a / b) / (2 * Math.PI)) + a * lu + b * lv
                     + StirlingCorrection(a + b) - StirlingCorrection(a) - StirlingCorrection(b);
             }
 
@@ -221,7 +221,7 @@ public static partial class XMath
             {
                 // xᵃ yᵇ / B(a, b) = (xb)ᵃ yᵇ / Γ(a) · Γ(b + a)/(Γ(b) bᵃ)。最頻値の近くでは xb ≈ a で、各項が O(a ln a) に収まる
                 double xb = x * b;
-                double lnxb = xb >= MinNormal ? Math.Log(xb) : lnx + Math.Log(b);
+                double lnxb = xb >= MinNormal ? Log(xb) : lnx + Log(b);
                 return a * lnxb + b * lny - LogGamma(a) + LogScaledGammaShiftRatio(b, a);
             }
 
@@ -229,7 +229,7 @@ public static partial class XMath
             {
                 // a と b、x と y の役割を入れ替えた式。y の丸め誤差は ln(ya) に yLo/y として加える
                 double ya = y * a;
-                double lnya = ya >= MinNormal ? Math.Log(ya) + yLo / y : lny + Math.Log(a);
+                double lnya = ya >= MinNormal ? Log(ya) + yLo / y : lny + Log(a);
                 return b * lnya + a * lnx - LogGamma(b) + LogScaledGammaShiftRatio(a, b);
             }
 

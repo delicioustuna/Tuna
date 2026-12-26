@@ -213,6 +213,13 @@ public readonly ref struct ReadOnlyVectorSpan<T> where T : unmanaged, INumberBas
     }
 
     /// <summary>
+    /// Returns a string representation containing the view length and up to the leading 8 elements.
+    /// <para>ビューの長さと先頭 8 個までの要素を含む文字列表現を返します。</para>
+    /// </summary>
+    /// <returns>A formatted summary string of the view. / ビューの長さと要素を表す文字列。</returns>
+    public override string ToString() => DenseFormatting.Format<T>("ReadOnlyVectorSpan", this);
+
+    /// <summary>
     /// Returns an enumerator that iterates through the elements of this view in index order without allocation.
     /// <para>このビューの要素を添字順にアロケーションなしで列挙する列挙子を返します。</para>
     /// </summary>
@@ -569,6 +576,13 @@ public readonly ref struct VectorSpan<T> where T : unmanaged, INumberBase<T>
         span = MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(readOnly), readOnly.Length);
         return contiguous;
     }
+
+    /// <summary>
+    /// Returns a string representation containing the view length and up to the leading 8 elements.
+    /// <para>ビューの長さと先頭 8 個までの要素を含む文字列表現を返します。</para>
+    /// </summary>
+    /// <returns>A formatted summary string of the view. / ビューの長さと要素を表す文字列。</returns>
+    public override string ToString() => DenseFormatting.Format<T>("VectorSpan", AsReadOnly());
 
     /// <summary>
     /// Returns an enumerator that iterates through the elements of this view in index order without allocation.

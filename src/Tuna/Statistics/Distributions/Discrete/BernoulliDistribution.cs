@@ -45,7 +45,7 @@ public readonly partial struct BernoulliDistribution : IDiscreteDistribution
     /// </summary>
     public double Probability => _p;
 
-    private double LogQ => _p < 0.5 ? DistributionMath.Log1p(-_p) : Math.Log(_q);
+    private double LogQ => _p < 0.5 ? DistributionMath.Log1p(-_p) : DistributionMath.Log(_q);
 
     /// <inheritdoc/>
     public double Mean => _p;
@@ -63,7 +63,7 @@ public readonly partial struct BernoulliDistribution : IDiscreteDistribution
     public double ExcessKurtosis => _p > 0 && _q > 0 ? (1 - 6 * _p * _q) / (_p * _q) : double.NaN;
 
     /// <inheritdoc/>
-    public double Entropy => (_q > 0 ? -_q * LogQ : 0) + (_p > 0 ? -_p * Math.Log(_p) : 0);
+    public double Entropy => (_q > 0 ? -_q * LogQ : 0) + (_p > 0 ? -_p * DistributionMath.Log(_p) : 0);
 
     /// <inheritdoc/>
     public long Median => _p <= 0.5 ? 0 : 1;
@@ -78,7 +78,7 @@ public readonly partial struct BernoulliDistribution : IDiscreteDistribution
     public double Pmf(long k) => k == 0 ? _q : k == 1 ? _p : 0;
 
     /// <inheritdoc/>
-    public double LogPmf(long k) => k == 0 ? LogQ : k == 1 ? Math.Log(_p) : double.NegativeInfinity;
+    public double LogPmf(long k) => k == 0 ? LogQ : k == 1 ? DistributionMath.Log(_p) : double.NegativeInfinity;
 
     /// <summary>
     /// Evaluates the cumulative distribution function (CDF), <c>P(X ≤ k)</c>.
@@ -110,7 +110,7 @@ public readonly partial struct BernoulliDistribution : IDiscreteDistribution
     /// </summary>
     /// <param name="k">The integer evaluation point. / 整数の評価点。</param>
     /// <returns><c>ln P(X &gt; k)</c>, or <see cref="double.NegativeInfinity"/> when the probability is 0. / <c>ln P(X &gt; k)</c>。確率が 0 の場合は <see cref="double.NegativeInfinity"/>。</returns>
-    public double LogSf(long k) => k < 0 ? 0 : k == 0 ? Math.Log(_p) : double.NegativeInfinity;
+    public double LogSf(long k) => k < 0 ? 0 : k == 0 ? DistributionMath.Log(_p) : double.NegativeInfinity;
 
     /// <inheritdoc/>
     public long InverseCdf(double p) => DiscreteMath.InverseCdf(this, p, 0);

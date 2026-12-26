@@ -104,7 +104,7 @@ public sealed partial class MultivariateNormalDistribution : IMultivariateContin
     public Matrix<double> GetCovariance() => Matrix<double>.FromColumnMajor(Dimension, Dimension, _covariance);
 
     /// <inheritdoc/>
-    public double Pdf(ReadOnlyVectorSpan<double> x) => Math.Exp(LogPdf(x));
+    public double Pdf(ReadOnlyVectorSpan<double> x) => DistributionMath.Exp(LogPdf(x));
 
     /// <inheritdoc/>
     public double LogPdf(ReadOnlyVectorSpan<double> x)

@@ -76,7 +76,7 @@ public readonly partial struct GumbelDistribution : IContinuousDistribution
     public double ExcessKurtosis => 2.4;
 
     /// <inheritdoc/>
-    public double Entropy => Math.Log(_scale) + (XMath.Special.EulerGamma + 1);
+    public double Entropy => DistributionMath.Log(_scale) + (XMath.Special.EulerGamma + 1);
 
     /// <inheritdoc/>
     public double Median => DistributionMath.Unstandardize(_location, _scale, StandardMedian);
@@ -93,40 +93,40 @@ public readonly partial struct GumbelDistribution : IContinuousDistribution
     public double Pdf(double x)
     {
         double z = Standardize(x);
-        double t = Math.Exp(-z);
+        double t = DistributionMath.Exp(-z);
         // exp(-t) underflows to 0 for t > 746; guard avoids Inf * 0 = NaN when t = +Inf.
-        double standard = t > 746 ? 0 : t * Math.Exp(-t);
+        double standard = t > 746 ? 0 : t * DistributionMath.Exp(-t);
         if (standard >= NumericConstants.MinNormal)
         {
             return standard / _scale;
         }
 
-        return double.IsNaN(standard) ? double.NaN : Math.Exp(LogPdf(x));
+        return double.IsNaN(standard) ? double.NaN : DistributionMath.Exp(LogPdf(x));
     }
 
     /// <inheritdoc/>
-    public double LogPdf(double x) => LogPdfValue(Standardize(x), Math.Log(_scale));
+    public double LogPdf(double x) => LogPdfValue(Standardize(x), DistributionMath.Log(_scale));
 
     private static double LogPdfValue(double z, double logScale)
     {
-        double t = Math.Exp(-z);
+        double t = DistributionMath.Exp(-z);
         return double.IsPositiveInfinity(t) ? double.NegativeInfinity : -z - t - logScale;
     }
 
     /// <inheritdoc/>
-    public double Cdf(double x) => Math.Exp(-Math.Exp(-Standardize(x)));
+    public double Cdf(double x) => DistributionMath.Exp(-DistributionMath.Exp(-Standardize(x)));
 
     /// <inheritdoc/>
-    public double Sf(double x) => -DistributionMath.Expm1(-Math.Exp(-Standardize(x)));
+    public double Sf(double x) => -DistributionMath.Expm1(-DistributionMath.Exp(-Standardize(x)));
 
     /// <inheritdoc/>
-    public double LogCdf(double x) => -Math.Exp(-Standardize(x));
+    public double LogCdf(double x) => -DistributionMath.Exp(-Standardize(x));
 
     /// <inheritdoc/>
     public double LogSf(double x)
     {
         double z = Standardize(x);
-        double t = Math.Exp(-z);
+        double t = DistributionMath.Exp(-z);
         // When t is subnormal, ln(1 - exp(-t)) = ln(t) + O(t) = -z within floating-point precision.
         return t >= NumericConstants.MinNormal ? DistributionMath.Log1mExp(-t) : -z;
     }
@@ -171,10 +171,10 @@ public readonly partial struct GumbelDistribution : IContinuousDistribution
         IntervalLogProbability.Evaluate(this, lowerLimits, upperLimits);
 
     private double FromNegativeLogP(double negativeLogP) =>
-        DistributionMath.Unstandardize(_location, _scale, -Math.Log(negativeLogP));
+        DistributionMath.Unstandardize(_location, _scale, -DistributionMath.Log(negativeLogP));
 
     /// <inheritdoc/>
-    public double InverseCdf(double p) => p >= 0 && p <= 1 ? FromNegativeLogP(-Math.Log(p)) : double.NaN;
+    public double InverseCdf(double p) => p >= 0 && p <= 1 ? FromNegativeLogP(-DistributionMath.Log(p)) : double.NaN;
 
     /// <inheritdoc/>
     public double InverseSf(double q) => q >= 0 && q <= 1 ? FromNegativeLogP(-DistributionMath.Log1p(-q)) : double.NaN;
@@ -196,7 +196,7 @@ public readonly partial struct GumbelDistribution : IContinuousDistribution
             : FromNegativeLogP(-DistributionMath.Log1mExp(logQ));
     }
 
-    private double SampleCore(IRandomSource random) => FromNegativeLogP(-Math.Log(random.NextDoubleOpen()));
+    private double SampleCore(IRandomSource random) => FromNegativeLogP(-DistributionMath.Log(random.NextDoubleOpen()));
 
     /// <inheritdoc/>
     public double Sample(IRandomSource random)

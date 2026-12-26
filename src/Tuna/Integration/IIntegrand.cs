@@ -8,7 +8,7 @@ namespace Tuna.Integration;
 /// </summary>
 /// <remarks>
 /// <para>Implementations must be deterministic and return the same value for the same input. Implementing this interface on a value type (<see langword="struct"/>) allows the JIT compiler to inline evaluations when passed to generic overloads.</para>
-/// <para>実装は決定的であり、同じ入力に対して常に同じ値を返す必要があります。値型（<see langword="struct"/>）で実装してジェネリック版オーバーロードに渡すと、JIT コンパイラが評価呼び出しをインライン化できます。</para>
+/// <para>実装は決定的であり、同じ入力に対して常に同じ値を返す必要があります。値型（<see langword="struct"/>）で実装し、被積分関数の型を型引数に取るオーバーロードに渡すと、JIT コンパイラが評価呼び出しをインライン化できます。</para>
 /// </remarks>
 public interface IIntegrand
 {
@@ -27,7 +27,7 @@ public interface IIntegrand
 /// </summary>
 /// <remarks>
 /// <para>Implementations must be deterministic and return the same value for the same input. Implementing this interface on a value type (<see langword="struct"/>) allows the JIT compiler to inline evaluations when passed to generic overloads.</para>
-/// <para>実装は決定的であり、同じ入力に対して常に同じ値を返す必要があります。値型（<see langword="struct"/>）で実装してジェネリック版オーバーロードに渡すと、JIT コンパイラが評価呼び出しをインライン化できます。</para>
+/// <para>実装は決定的であり、同じ入力に対して常に同じ値を返す必要があります。値型（<see langword="struct"/>）で実装し、被積分関数の型を型引数に取るオーバーロードに渡すと、JIT コンパイラが評価呼び出しをインライン化できます。</para>
 /// </remarks>
 public interface IMultivariateIntegrand
 {

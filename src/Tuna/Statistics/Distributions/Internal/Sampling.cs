@@ -43,7 +43,7 @@ internal static class Sampling
     }
 
     internal static double StandardGamma(IRandomSource random, double shape) =>
-        shape >= 1 ? MarsagliaTsang(random, shape) : Math.Exp(LogStandardGamma(random, shape));
+        shape >= 1 ? MarsagliaTsang(random, shape) : DenseElementwise.Exp(LogStandardGamma(random, shape));
 
     // shape < 1 では Marsaglia & Tsang (2000) 第 6 節の G(a) = G(a + 1) U^(1/a) を対数空間で計算しアンダーフローを避ける
     internal static double LogStandardGamma(IRandomSource random, double shape) => LogStandardGamma(random, shape, out _);
@@ -54,11 +54,11 @@ internal static class Sampling
         if (shape >= 1)
         {
             logUniform = double.NaN;
-            return Math.Log(MarsagliaTsang(random, shape));
+            return DenseElementwise.Log(MarsagliaTsang(random, shape));
         }
 
-        double logGamma = Math.Log(MarsagliaTsang(random, shape + 1));
-        logUniform = Math.Log(random.NextDoubleOpen());
+        double logGamma = DenseElementwise.Log(MarsagliaTsang(random, shape + 1));
+        logUniform = DenseElementwise.Log(random.NextDoubleOpen());
         return logGamma + logUniform / shape;
     }
 
@@ -85,7 +85,7 @@ internal static class Sampling
                 return d * v;
             }
 
-            if (Math.Log(u) < 0.5 * x2 + d * (1 - v + Math.Log(v)))
+            if (DenseElementwise.Log(u) < 0.5 * x2 + d * (1 - v + DenseElementwise.Log(v)))
             {
                 return d * v;
             }
@@ -126,7 +126,7 @@ internal static class Sampling
 
     private static long PoissonInversion(IRandomSource random, double rate)
     {
-        double start = Math.Exp(-rate);
+        double start = DenseElementwise.Exp(-rate);
         while (true)
         {
             double u = random.NextDouble();
@@ -155,7 +155,7 @@ internal static class Sampling
         double a = -0.059 + 0.02483 * b;
         double inverseAlpha = 1.1239 + 1.1328 / (b - 3.4);
         double vr = 0.9277 - 3.6224 / (b - 2);
-        double logInverseAlpha = Math.Log(inverseAlpha);
+        double logInverseAlpha = DenseElementwise.Log(inverseAlpha);
         while (true)
         {
             double u = random.NextDoubleOpen() - 0.5;
@@ -172,7 +172,7 @@ internal static class Sampling
                 continue;
             }
 
-            if (Math.Log(v) + logInverseAlpha - Math.Log(a / (us * us) + b)
+            if (DenseElementwise.Log(v) + logInverseAlpha - DenseElementwise.Log(a / (us * us) + b)
                 <= PoissonAcceptanceLogProbability(kd, rate))
             {
                 return (long)kd;
@@ -199,7 +199,7 @@ internal static class Sampling
             for (int i = 0; i < weights.Length; i++)
             {
                 weights[i] = 0;
-                double key = Math.Log(-logUniform[i]) - Math.Log(alpha[i]);
+                double key = DenseElementwise.Log(-logUniform[i]) - DenseElementwise.Log(alpha[i]);
                 if (key < smallest)
                 {
                     smallest = key;
@@ -214,7 +214,7 @@ internal static class Sampling
         double sum = 0;
         for (int i = 0; i < weights.Length; i++)
         {
-            weights[i] = Math.Exp(weights[i] - largest);
+            weights[i] = DenseElementwise.Exp(weights[i] - largest);
             sum += weights[i];
         }
 
@@ -270,7 +270,7 @@ internal static class Sampling
     private static long BinomialInversion(IRandomSource random, long trials, double p, double q)
     {
         double n = trials;
-        double start = Math.Exp(n * DistributionMath.Log1p(-p));
+        double start = DenseElementwise.Exp(n * DistributionMath.Log1p(-p));
         double ratio = p / q;
         while (true)
         {
@@ -319,7 +319,7 @@ internal static class Sampling
                 return (long)kd;
             }
 
-            if (Math.Log(v * alpha / (a / (us * us) + b))
+            if (DenseElementwise.Log(v * alpha / (a / (us * us) + b))
                 <= BinomialAcceptanceLogProbability(kd, n, p, q) - logModeProbability)
             {
                 return (long)kd;
@@ -333,7 +333,7 @@ internal static class Sampling
     private const double LnDoubleTau = 1.8378770664093453;
 
     private static double PoissonAcceptanceLogProbability(double x, double rate) =>
-        x == 0 ? -rate : -DistributionMath.StirlingRemainder(x) - DistributionMath.Bd0(x, rate) - 0.5 * (LnDoubleTau + Math.Log(x));
+        x == 0 ? -rate : -DistributionMath.StirlingRemainder(x) - DistributionMath.Bd0(x, rate) - 0.5 * (LnDoubleTau + DenseElementwise.Log(x));
 
     private static double BinomialAcceptanceLogProbability(double x, double n, double p, double q)
     {
@@ -345,6 +345,6 @@ internal static class Sampling
         double y = n - x;
         double lc = DistributionMath.StirlingRemainder(n) - DistributionMath.StirlingRemainder(x) - DistributionMath.StirlingRemainder(y)
             - DistributionMath.Bd0(x, n * p) - DistributionMath.Bd0(y, n * q);
-        return lc - 0.5 * (LnDoubleTau + Math.Log(x) + Math.Log(y) - Math.Log(n));
+        return lc - 0.5 * (LnDoubleTau + DenseElementwise.Log(x) + DenseElementwise.Log(y) - DenseElementwise.Log(n));
     }
 }

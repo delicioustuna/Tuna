@@ -20,19 +20,19 @@ public class QrLargeDecompositionTests
     public void FactorsLargeMatrix(int m, int n)
     {
         var a = Random(m, n, m + 7 * n);
-        int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+        int saved = TunaSettings.MaxDegreeOfParallelism;
         QrDecomposition one;
         QrDecomposition many;
         try
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = 1;
+            TunaSettings.MaxDegreeOfParallelism = 1;
             one = a.Qr();
-            LinearAlgebraSettings.MaxDegreeOfParallelism = Math.Max(2, Environment.ProcessorCount);
+            TunaSettings.MaxDegreeOfParallelism = Math.Max(2, Environment.ProcessorCount);
             many = a.Qr();
         }
         finally
         {
-            LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+            TunaSettings.MaxDegreeOfParallelism = saved;
         }
 
         Check(a, one);

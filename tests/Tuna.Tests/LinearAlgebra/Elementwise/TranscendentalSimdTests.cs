@@ -566,4 +566,89 @@ public class TranscendentalSimdTests
         var mismatches = actual.Where(a => !(expected.TryGetValue(a.Name, out ulong value) && value == a.Hash)).Select(a => $"[\"{a.Name}\"] = 0x{a.Hash:X16},").ToList();
         Assert.True(mismatches.Count == 0, string.Join(Environment.NewLine, mismatches));
     }
+
+    [Fact]
+    public void PowMatchesIeee754SpecialValuesAndStaysWithinOneUlp()
+    {
+        double[] bases =
+        [
+            double.NegativeInfinity, -double.MaxValue, -2, -1, -0.5, -double.Epsilon,
+            -0.0, 0.0, double.Epsilon, 0.5, 1, 2, double.MaxValue, double.PositiveInfinity, double.NaN,
+        ];
+        double[] exponents =
+        [
+            double.NegativeInfinity, -3, -2, -1, -0.5, -double.Epsilon,
+            -0.0, 0.0, double.Epsilon, 0.5, 1, 2, 3, double.MaxValue, double.PositiveInfinity, double.NaN,
+        ];
+        foreach (double x in bases)
+        {
+            foreach (double y in exponents)
+            {
+                double expected = Math.Pow(x, y);
+                double actual = Pow(x, y);
+                if (double.IsNaN(expected))
+                {
+                    Assert.True(double.IsNaN(actual), $"Pow({x:R}, {y:R}): expected NaN, actual {actual:R}");
+                }
+                else if (expected == 0 || !double.IsFinite(expected) || !double.IsFinite(x) || !double.IsFinite(y)
+                    || x == 0 || Math.Abs(x) == 1 || y == 0 || y == 1)
+                {
+                    Assert.True(Bits(expected) == Bits(actual), $"Pow({x:R}, {y:R}): expected {expected:R} ({Bits(expected):X16}), actual {actual:R} ({Bits(actual):X16})");
+                }
+                else
+                {
+                    // 有限・非特殊領域は C ランタイム側の Math.Pow 自体が最大 1 ulp 揺れるため 1 ulp 以内で照合する。
+                    Assert.True(Math.Abs(Ordinal(expected) - Ordinal(actual)) <= 1, $"Pow({x:R}, {y:R}): expected {expected:R} ({Bits(expected):X16}), actual {actual:R} ({Bits(actual):X16})");
+                }
+            }
+        }
+
+        Assert.Equal(Bits(Math.Sqrt(double.MaxValue)), Bits(Pow(double.MaxValue, 0.5)));
+
+        // 正・負の底、分数・整数指数、非正規化・オーバーフロー境界付近で Math.Pow と 1 ulp 以内で一致することを確認する。
+        (double X, double Y)[] samples =
+        [
+            (4.0 / 3, 1.4), (Math.PI, -0.25), (1.0000001, 1e6), (0.9999999, 1e6),
+            (2.0, 0.125), (2.0, -1074), (2.0, 1023), (0.5, 1074),
+            (double.Epsilon, 0.5), (double.MaxValue, 0.5), (1.5, 1700), (1.5, -1800),
+            (-3.25, 5), (-3.25, -4), (1e-100, 3.1), (1e100, -3.1),
+        ];
+        foreach (var (x, y) in samples)
+        {
+            double reference = Math.Pow(x, y);
+            double actual = Pow(x, y);
+            Assert.True(Math.Abs(Ordinal(reference) - Ordinal(actual)) <= 1, $"Pow({x:R}, {y:R}): reference {reference:R}, actual {actual:R}");
+        }
+    }
+
+    [Fact]
+    public void EdgeExpAndSubnormalLogAreAccurateAndConsistent()
+    {
+        double[] edgeExp = [-745.1, -744.4400719213812, -720.5, -708.5, -708.417, 708.5, 709.782712893384];
+        var expVector = Exp(new Vector<double>(edgeExp));
+        for (int i = 0; i < edgeExp.Length; i++)
+        {
+            double reference = Math.Exp(edgeExp[i]);
+            Assert.True(Math.Abs(Ordinal(reference) - Ordinal(expVector[i])) <= 1, $"Exp({edgeExp[i]:R}): reference {reference:R}, actual {expVector[i]:R}");
+        }
+
+        // 非正規化域の二重丸めを起こさず 110 桁参照値の最近接 double に丸まることを確認する。
+        Assert.Equal(0x000FAC8F5679E8B9L, Bits(expVector[4])); // Exp(-708.417)
+        Assert.Equal(0x000CC9861E8F0829L, Bits(Pow(10.0, -307.75)));
+
+        // 底が 1 に近く指数が大きい正規化域でも 110 桁参照値の最近接 double から 1 ulp 以内に収まることを確認する。
+        double nearOneLargeExp = Pow(1.0078, 81528.0);
+        Assert.True(Math.Abs(Ordinal(BitConverter.UInt64BitsToDouble(0x790D619198F90F39UL)) - Ordinal(nearOneLargeExp)) <= 1,
+            $"Pow(1.0078, 81528.0): actual {Bits(nearOneLargeExp):X16}");
+
+        double[] subnormalLog = [double.Epsilon, 2 * double.Epsilon, 1e-315, 1e-310, BitConverter.UInt64BitsToDouble(0x000F_FFFF_FFFF_FFFF)];
+        var logVector = Log(new Vector<double>(subnormalLog));
+        for (int i = 0; i < subnormalLog.Length; i++)
+        {
+            double scalar = Log(subnormalLog[i]);
+            Assert.Equal(Bits(scalar), Bits(logVector[i]));
+            double reference = Math.Log(subnormalLog[i]);
+            Assert.True(Math.Abs(Ordinal(reference) - Ordinal(scalar)) <= 1, $"Log({subnormalLog[i]:R}): reference {reference:R}, actual {scalar:R}");
+        }
+    }
 }

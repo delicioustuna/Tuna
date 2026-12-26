@@ -52,6 +52,11 @@ internal static partial class DenseElementwise
         {
             ZipScalarLines<T, HypotKernel<T>>(ref values, valueStride, ref scalars, scalarStride, ref destination, destinationStride, length, count, scalarOnLeft);
         }
+        else if (typeof(TOperator) == typeof(StaticBinaryOperator<float, XMath.Operators.Pow<float>>))
+        {
+            ZipScalarLines<float, PowSingleKernel>(ref Unsafe.As<T, float>(ref values), valueStride, ref Unsafe.As<T, float>(ref scalars), scalarStride,
+                ref Unsafe.As<T, float>(ref destination), destinationStride, length, count, scalarOnLeft);
+        }
         else if (typeof(TOperator) == typeof(StaticBinaryOperator<T, XMath.Operators.Min<T>>))
         {
             ZipScalarLines<T, MinKernel<T>>(ref values, valueStride, ref scalars, scalarStride, ref destination, destinationStride, length, count, scalarOnLeft);

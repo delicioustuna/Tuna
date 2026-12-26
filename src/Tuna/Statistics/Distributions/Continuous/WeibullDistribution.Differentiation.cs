@@ -269,13 +269,13 @@ public readonly partial struct WeibullDistribution
             return kind == LogProbability.LowerTail ? default : (double.NegativeInfinity, double.PositiveInfinity, edge);
         }
 
-        double logX = Math.Log(x), logScale = Math.Log(scale);
+        double logX = DistributionMath.Log(x), logScale = DistributionMath.Log(scale);
         double ratio = x / scale;
         double logRatio = Math.Abs(ratio - 1) < 0.5
             ? DistributionMath.Log1p((x - scale) / scale)
-            : ratio >= NumericConstants.MinNormal && double.IsFinite(ratio) ? Math.Log(ratio) : logX - logScale;
+            : ratio >= NumericConstants.MinNormal && double.IsFinite(ratio) ? DistributionMath.Log(ratio) : logX - logScale;
         double logPower = a * logRatio;
-        double power = Math.Exp(logPower);
+        double power = DistributionMath.Exp(logPower);
         if (kind != LogProbability.Density)
         {
             bool upper = kind == LogProbability.UpperTail;
@@ -312,11 +312,11 @@ public readonly partial struct WeibullDistribution
         double delta = -DistributionMath.Expm1(logPower);
         double dDensityShape = 1 / a + delta * logRatio;
         double dScale = double.IsFinite(delta) ? -DistributionMath.ScaledRatio([a, delta], [scale])
-            : Math.Exp(logPower + Math.Log(a) - logScale);
+            : DistributionMath.Exp(logPower + DistributionMath.Log(a) - logScale);
         double dX = a == 1 ? -1 / scale
             : power < 0.5 && a is >= 0.5 and <= 2 ? Math.FusedMultiplyAdd(-a, power, a - 1) / x
             : double.IsFinite(delta) ? Math.FusedMultiplyAdd(a, delta, -1) / x
-            : -Math.Exp(logPower + Math.Log(a) - logX);
+            : -DistributionMath.Exp(logPower + DistributionMath.Log(a) - logX);
         return (dDensityShape, dScale, dX);
     }
 

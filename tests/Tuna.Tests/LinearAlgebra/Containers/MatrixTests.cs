@@ -29,9 +29,9 @@ public class MatrixTests
     [Fact]
     public void FrobeniusNormAvoidsOverflow()
     {
-        Assert.Equal(5e300, Matrix<double>.FromColumnMajor(2, 1, [3e300, 4e300]).FrobeniusNorm(), 1e286);
-        Assert.Equal(5e-300, Matrix<double>.FromColumnMajor(2, 1, [3e-300, 4e-300]).FrobeniusNorm(), 1e-314);
-        Assert.Equal(0.0, new Matrix<double>(3, 3).FrobeniusNorm());
+        Assert.Equal(5e300, Blas.Norm2(Matrix<double>.FromColumnMajor(2, 1, [3e300, 4e300]).AsSpan()), 1e286);
+        Assert.Equal(5e-300, Blas.Norm2(Matrix<double>.FromColumnMajor(2, 1, [3e-300, 4e-300]).AsSpan()), 1e-314);
+        Assert.Equal(0.0, Blas.Norm2(new Matrix<double>(3, 3).AsSpan()));
     }
 
     /// <summary>行列積が単純な三重ループと丸め誤差の範囲で一致する（転置の4通り、端数のある大きさ）</summary>

@@ -68,6 +68,6 @@ Tuna は暗黙の一時バッファ確保を行いません。`destination` が�
 
 ## 6. 並列度と決定性の制御
 
-- **スレッド数の制御**: `LinearAlgebraSettings.MaxDegreeOfParallelism` で内部の並列化スレッド上限を設定できます。すでに呼び出し側で `Parallel.For` などの外側並列を行っている場合は、`MaxDegreeOfParallelism = 1` に設定してスレッドの過剰競合（oversubscription）を防ぎます。
-- **再現性（決定性）**: 要素別演算の SIMD カーネルやペアワイズ加算・並列縮約は、FMA によるハードウェア依存の丸め差を避け、固定ブロック構造で集約するよう設計されているため、同一アーキテクチャ上での再現性が高くなっています。
-- **大規模対称行列の固有値計算**: 固有値のみが必要な大規模行列では `LinearAlgebraSettings.TwoStageReduction`（既定 `Auto`）により、キャッシュ効率の高い二段階三重対角化が自動的に選ばれます。
+- **スレッド数の制御**: `Tuna.TunaSettings.MaxDegreeOfParallelism` で内部の並列化スレッド上限を設定できます。すでに呼び出し側で `Parallel.For` などの外側並列を行っている場合は、`MaxDegreeOfParallelism = 1` に設定してスレッドの過剰競合（oversubscription）を防ぎます。
+- **再現性（決定性）**: 要素別演算の SIMD カーネルやペアワイズ加算・並列縮約は、FMA や OS の C ランタイムの丸めによる誤差を避け、固定ブロック構造で集約するよう設計されているため、SIMD 命令セット・スレッド数・OS の C ランタイム実装によらず同じ結果になります（`XMath.Phase`・BLAS・行列分解・特殊関数などを含めた対象範囲は [再現性の保証範囲](../design/README.md#再現性の保証範囲) を参照してください）。
+- **大規模行列の固有値・特異値計算**: 対称固有値分解や特異値分解で固有値・特異値のみが必要な大規模行列では、`computeVectors: false` を指定するとキャッシュ効率の高い二段階縮約が自動的に選ばれます。

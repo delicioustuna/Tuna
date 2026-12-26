@@ -268,7 +268,7 @@ public readonly partial struct CauchyDistribution : IPointwiseDistribution<doubl
         public PreparedDensity(CauchyDistribution distribution)
         {
             _distribution = distribution;
-            _constant = -XMath.Constants.LnPi - Math.Log(distribution._scale);
+            _constant = -XMath.Constants.LnPi - DistributionMath.Log(distribution._scale);
         }
 
         public double Invoke(double x) => LogPdfValue(_distribution.Standardize(x), _constant);

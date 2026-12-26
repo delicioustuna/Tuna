@@ -8,6 +8,14 @@ namespace Tuna.Optimization.Proximal;
 /// </summary>
 public sealed class ZeroFunction : IProximalOperator, ISeparableSubdifferential
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ZeroFunction"/> class.
+    /// <para><see cref="ZeroFunction"/> の新しいインスタンスを初期化します。</para>
+    /// </summary>
+    public ZeroFunction()
+    {
+    }
+
     /// <inheritdoc/>
     public void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)
     {

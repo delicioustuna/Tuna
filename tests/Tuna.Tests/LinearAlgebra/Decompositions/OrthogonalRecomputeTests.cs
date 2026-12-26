@@ -282,10 +282,8 @@ public class OrthogonalRecomputeTests
     [InlineData(300, true)]
     public void RecomputeWithTwoStageReductionMatchesFreshDecomposition(int n, bool vectors)
     {
-        var saved = LinearAlgebraSettings.TwoStageReduction;
-        try
+        WithTwoStageReduction("Always", () =>
         {
-            LinearAlgebraSettings.TwoStageReduction = TwoStageReduction.Always;
             var symmetric = RandomSymmetric(n, 61);
             var eig = SymmetricEigenDecomposition.Compute(RandomSymmetric(n, 62), vectors);
             eig.Recompute(symmetric);
@@ -300,10 +298,7 @@ public class OrthogonalRecomputeTests
             Assert.Equal(freshSvd.Values, svd.Values);
             Assert.Equal(freshSvd.U?.ToArray(), svd.U?.ToArray());
             Assert.Equal(freshSvd.V?.ToArray(), svd.V?.ToArray());
-        }
-        finally
-        {
-            LinearAlgebraSettings.TwoStageReduction = saved;
-        }
+            return true;
+        });
     }
 }

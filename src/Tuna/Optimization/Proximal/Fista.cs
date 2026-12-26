@@ -13,6 +13,14 @@ namespace Tuna.Optimization.Proximal;
 public sealed class FistaOptions
 {
     /// <summary>
+    /// Initializes a new instance with default FISTA options.
+    /// <para>既定の FISTA 設定でインスタンスを初期化します。</para>
+    /// </summary>
+    public FistaOptions()
+    {
+    }
+
+    /// <summary>
     /// Gets the convergence tolerance on the infinity norm of the gradient mapping <c>(y − x⁺) / t</c>.
     /// <para>勾配写像 <c>(y − x⁺) / t</c> の最大ノルムに対する収束許容誤差を取得します。</para>
     /// </summary>

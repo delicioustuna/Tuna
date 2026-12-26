@@ -239,7 +239,10 @@ public class GeneratedOperationsTests
         Assert.DoesNotContain(typeof(Activations.InPlace).GetMethods(), method => method.Name is "Hypot" or "Affine" or "Blend");
     }
 
-    private static (ImmutableArray<Diagnostic> Generator, Compilation Output) RunGenerator(string source)
+    // [InferenceOverloads]・[FixedElementTypeOverloads] は internal なので、これらを使うソースは Tuna が内部を公開しているアセンブリ名でコンパイルする
+    private const string FriendAssemblyName = "Tuna.Differentiation.Tests";
+
+    private static (ImmutableArray<Diagnostic> Generator, Compilation Output) RunGenerator(string source, string assemblyName = "User")
     {
         var references = AppDomain.CurrentDomain.GetAssemblies()
             .Where(a => !a.IsDynamic && a.Location.Length > 0)
@@ -247,7 +250,7 @@ public class GeneratedOperationsTests
             .Append(typeof(ElementwiseOperationAttribute).Assembly.Location)
             .Distinct()
             .Select(location => MetadataReference.CreateFromFile(location));
-        var compilation = CSharpCompilation.Create("User", [CSharpSyntaxTree.ParseText(source)], references,
+        var compilation = CSharpCompilation.Create(assemblyName, [CSharpSyntaxTree.ParseText(source)], references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         CSharpGeneratorDriver.Create(new OperationsGenerator())
             .RunGeneratorsAndUpdateCompilation(compilation, out var output, out ImmutableArray<Diagnostic> diagnostics);
@@ -319,7 +322,7 @@ public class GeneratedOperationsTests
                 }
             }
             """;
-        var (diagnostics, output) = RunGenerator(source);
+        var (diagnostics, output) = RunGenerator(source, FriendAssemblyName);
         Assert.Empty(diagnostics);
         Assert.Empty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
         var generated = Assert.Single(output.SyntaxTrees, t => Path.GetFileName(t.FilePath).StartsWith("global.SignalLike.Extension_XMath_", StringComparison.Ordinal));
@@ -370,7 +373,7 @@ public class GeneratedOperationsTests
                 }
             }
             """;
-        var (diagnostics, output) = RunGenerator(source);
+        var (diagnostics, output) = RunGenerator(source, FriendAssemblyName);
         Assert.Empty(diagnostics);
         Assert.Empty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
         var files = output.SyntaxTrees.Select(t => Path.GetFileName(t.FilePath))
@@ -432,7 +435,7 @@ public class GeneratedOperationsTests
                 }
             }
             """;
-        var (diagnostics, output) = RunGenerator(source);
+        var (diagnostics, output) = RunGenerator(source, FriendAssemblyName);
         Assert.Empty(diagnostics);
         Assert.Empty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
         string[] files = [.. output.SyntaxTrees.Select(t => Path.GetFileName(t.FilePath)).Where(name => name.EndsWith(".g.cs", StringComparison.Ordinal))];
@@ -444,6 +447,69 @@ public class GeneratedOperationsTests
         }
 
         Assert.Equal(files.Length, files.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+    }
+
+    [Fact]
+    public void InternalAttributesAreRejectedOutsideTuna()
+    {
+        // 利用者のアセンブリからは内部向けの属性を使えず（CS0122）、オーバーロードも生成されない
+        const string source = """
+            using Tuna;
+            using Tuna.LinearAlgebra;
+            public static partial class User
+            {
+                [InferenceOverloads]
+                public static T Head<T>(ReadOnlyVectorSpan<T> x) where T : unmanaged, System.Numerics.INumberBase<T> => x[0];
+
+                [FixedElementTypeOverloads(typeof(double))]
+                public static T Tail<T, TState>(ReadOnlyVectorSpan<T> x, TState state) where T : unmanaged, System.Numerics.INumberBase<T> => x[x.Length - 1];
+            }
+            """;
+        var (diagnostics, output) = RunGenerator(source);
+        Assert.Empty(diagnostics);
+        Assert.Equal(["CS0122", "CS0122"], output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.Id));
+        Assert.Single(output.SyntaxTrees);
+
+        // 同じソースが、Tuna の内部を参照できるアセンブリでは両方のオーバーロードを生成する
+        (diagnostics, output) = RunGenerator(source, FriendAssemblyName);
+        Assert.Empty(diagnostics);
+        Assert.Empty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
+        Assert.Equal(["global.User.FixedElementTypeOverloads.g.cs", "global.User.InferenceOverloads.g.cs"],
+            output.SyntaxTrees.Select(t => Path.GetFileName(t.FilePath)).Where(name => name.Length > 0).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void SameNamedAttributesDeclaredOutsideTunaAreIgnored()
+    {
+        // 利用者が Tuna 名前空間に同じ名前の属性を宣言しても、Tuna アセンブリの属性ではないので生成器は反応しない
+        const string source = """
+            using Tuna;
+            using Tuna.LinearAlgebra;
+            namespace Tuna
+            {
+                internal sealed class InferenceOverloadsAttribute : System.Attribute;
+                internal sealed class FixedElementTypeOverloadsAttribute(params System.Type[] types) : System.Attribute
+                {
+                    public System.Type[] Types { get; } = types;
+                }
+                internal sealed class PairwiseOperationAttribute : System.Attribute;
+            }
+            public static class NotPartial
+            {
+                [InferenceOverloads]
+                public static T Head<T>(ReadOnlyVectorSpan<T> x) where T : unmanaged, System.Numerics.INumberBase<T> => x[0];
+
+                [FixedElementTypeOverloads(typeof(double))]
+                public static T Tail<T>(ReadOnlyVectorSpan<T> x) where T : unmanaged, System.Numerics.INumberBase<T> => x[x.Length - 1];
+
+                [PairwiseOperation]
+                public static double NotPairwise(double x) => x;
+            }
+            """;
+        var (diagnostics, output) = RunGenerator(source);
+        Assert.Empty(diagnostics);
+        Assert.Empty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
+        Assert.Single(output.SyntaxTrees);
     }
 
     [Fact]

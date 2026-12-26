@@ -264,7 +264,7 @@ public sealed partial class CategoricalDistribution
             for (int j = 0; j < n; j++)
             {
                 double p = weights[j] / total;
-                logMass[j] = p <= 0.5 ? Math.Log(p) : RecordValue(weights, total, j, j + 1, LogProbability.Density).Value;
+                logMass[j] = p <= 0.5 ? DistributionMath.Log(p) : RecordValue(weights, total, j, j + 1, LogProbability.Density).Value;
             }
 
             bool requiresGradient = !derivatives.IsEmpty;
@@ -419,7 +419,7 @@ public sealed partial class CategoricalDistribution
         }
 
         double p = Math.Min(1, inside + insideCompensation), q = Math.Min(1, outside + outsideCompensation);
-        return (p <= 0.5 ? Math.Log(p) : DistributionMath.Log1p(-q), selected, rest);
+        return (p <= 0.5 ? DistributionMath.Log(p) : DistributionMath.Log1p(-q), selected, rest);
     }
 
     private static double ValidateWeights(WeightValues weights)

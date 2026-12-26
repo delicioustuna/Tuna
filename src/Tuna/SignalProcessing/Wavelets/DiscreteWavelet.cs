@@ -86,7 +86,11 @@ public sealed class DiscreteWavelet
     /// </summary>
     public ReadOnlySpan<double> ReconstructionHigh => reconstructionHigh;
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Returns the wavelet name.
+    /// <para>ウェーブレット名を返します。</para>
+    /// </summary>
+    /// <returns>The value of <see cref="Name"/>. / <see cref="Name"/> の値。</returns>
     public override string ToString() => Name;
 
     /// <summary>
@@ -291,7 +295,7 @@ public sealed class DiscreteWavelet
             double sum = 0, magnitude = 0;
             for (int k = 0; k < filter.Length; k++)
             {
-                double term = (k % 2 == 0 ? 1.0 : -1.0) * Math.Pow(k, p) * filter[k];
+                double term = (k % 2 == 0 ? 1.0 : -1.0) * XMath.Pow<double>(k, p) * filter[k];
                 sum += term;
                 magnitude += Math.Abs(term);
             }

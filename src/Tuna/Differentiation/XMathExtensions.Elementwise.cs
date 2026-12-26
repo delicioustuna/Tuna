@@ -799,7 +799,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node holding <c>x^y</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
         /// <remarks>
         /// <para>Local derivatives follow the scalar <c>Pow(ScalarNode, ScalarNode)</c> rules, evaluated per element in <see langword="double"/> precision and converted back to <typeparamref name="T"/>.</para>
-        /// <para>局所微分はスカラー版 <c>Pow(ScalarNode, ScalarNode)</c> と同じ規則に従い、要素ごとに <see langword="double"/> 精度で求めて <typeparamref name="T"/> へ変換します。</para>
+        /// <para>局所微分は <c>Pow(ScalarNode, ScalarNode)</c> と同じ規則に従い、要素ごとに <see langword="double"/> 精度で求めて <typeparamref name="T"/> へ変換します。</para>
         /// </remarks>
         /// <exception cref="ArgumentException">Thrown if the vectors do not have the same length. / ベクトルの要素数が一致しない場合。</exception>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
@@ -816,7 +816,7 @@ public static partial class XMathExtensions
         /// <returns>A matrix node holding <c>x^y</c>. / 各要素の演算結果を格納した行列ノード。</returns>
         /// <remarks>
         /// <para>Local derivatives follow the scalar <c>Pow(ScalarNode, ScalarNode)</c> rules, evaluated per element in <see langword="double"/> precision and converted back to <typeparamref name="T"/>.</para>
-        /// <para>局所微分はスカラー版 <c>Pow(ScalarNode, ScalarNode)</c> と同じ規則に従い、要素ごとに <see langword="double"/> 精度で求めて <typeparamref name="T"/> へ変換します。</para>
+        /// <para>局所微分は <c>Pow(ScalarNode, ScalarNode)</c> と同じ規則に従い、要素ごとに <see langword="double"/> 精度で求めて <typeparamref name="T"/> へ変換します。</para>
         /// </remarks>
         /// <exception cref="ArgumentException">Thrown if the matrices do not have the same shape. / 行列の形状が一致しない場合。</exception>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
@@ -833,7 +833,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node holding <c>ln(eˣ + eʸ)</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
         /// <remarks>
         /// <para>Local derivatives follow the scalar <c>LogAddExp(ScalarNode, ScalarNode)</c> rules, evaluated per element in <see langword="double"/> precision and converted back to <typeparamref name="T"/>.</para>
-        /// <para>局所微分はスカラー版 <c>LogAddExp(ScalarNode, ScalarNode)</c> と同じ規則に従い、要素ごとに <see langword="double"/> 精度で求めて <typeparamref name="T"/> へ変換します。</para>
+        /// <para>局所微分は <c>LogAddExp(ScalarNode, ScalarNode)</c> と同じ規則に従い、要素ごとに <see langword="double"/> 精度で求めて <typeparamref name="T"/> へ変換します。</para>
         /// </remarks>
         /// <exception cref="ArgumentException">Thrown if the vectors do not have the same length. / ベクトルの要素数が一致しない場合。</exception>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
@@ -850,7 +850,7 @@ public static partial class XMathExtensions
         /// <returns>A matrix node holding <c>ln(eˣ + eʸ)</c>. / 各要素の演算結果を格納した行列ノード。</returns>
         /// <remarks>
         /// <para>Local derivatives follow the scalar <c>LogAddExp(ScalarNode, ScalarNode)</c> rules, evaluated per element in <see langword="double"/> precision and converted back to <typeparamref name="T"/>.</para>
-        /// <para>局所微分はスカラー版 <c>LogAddExp(ScalarNode, ScalarNode)</c> と同じ規則に従い、要素ごとに <see langword="double"/> 精度で求めて <typeparamref name="T"/> へ変換します。</para>
+        /// <para>局所微分は <c>LogAddExp(ScalarNode, ScalarNode)</c> と同じ規則に従い、要素ごとに <see langword="double"/> 精度で求めて <typeparamref name="T"/> へ変換します。</para>
         /// </remarks>
         /// <exception cref="ArgumentException">Thrown if the matrices do not have the same shape. / 行列の形状が一致しない場合。</exception>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
@@ -867,7 +867,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node holding <c>ln(eˣ - eʸ)</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
         /// <remarks>
         /// <para>Local derivatives follow the scalar <c>LogSubExp(ScalarNode, ScalarNode)</c> rules, evaluated per element in <see langword="double"/> precision and converted back to <typeparamref name="T"/>.</para>
-        /// <para>局所微分はスカラー版 <c>LogSubExp(ScalarNode, ScalarNode)</c> と同じ規則に従い、要素ごとに <see langword="double"/> 精度で求めて <typeparamref name="T"/> へ変換します。</para>
+        /// <para>局所微分は <c>LogSubExp(ScalarNode, ScalarNode)</c> と同じ規則に従い、要素ごとに <see langword="double"/> 精度で求めて <typeparamref name="T"/> へ変換します。</para>
         /// </remarks>
         /// <exception cref="ArgumentException">Thrown if the vectors do not have the same length. / ベクトルの要素数が一致しない場合。</exception>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
@@ -884,7 +884,7 @@ public static partial class XMathExtensions
         /// <returns>A matrix node holding <c>ln(eˣ - eʸ)</c>. / 各要素の演算結果を格納した行列ノード。</returns>
         /// <remarks>
         /// <para>Local derivatives follow the scalar <c>LogSubExp(ScalarNode, ScalarNode)</c> rules, evaluated per element in <see langword="double"/> precision and converted back to <typeparamref name="T"/>.</para>
-        /// <para>局所微分はスカラー版 <c>LogSubExp(ScalarNode, ScalarNode)</c> と同じ規則に従い、要素ごとに <see langword="double"/> 精度で求めて <typeparamref name="T"/> へ変換します。</para>
+        /// <para>局所微分は <c>LogSubExp(ScalarNode, ScalarNode)</c> と同じ規則に従い、要素ごとに <see langword="double"/> 精度で求めて <typeparamref name="T"/> へ変換します。</para>
         /// </remarks>
         /// <exception cref="ArgumentException">Thrown if the matrices do not have the same shape. / 行列の形状が一致しない場合。</exception>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>

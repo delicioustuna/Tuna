@@ -12,6 +12,14 @@ namespace Tuna.Optimization.Proximal;
 /// </remarks>
 public sealed class NonNegativeConstraint : IProximalOperator, ISeparableSubdifferential
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="NonNegativeConstraint"/> class.
+    /// <para><see cref="NonNegativeConstraint"/> の新しいインスタンスを初期化します。</para>
+    /// </summary>
+    public NonNegativeConstraint()
+    {
+    }
+
     /// <inheritdoc/>
     public void Apply(ReadOnlyVectorSpan<double> v, double step, VectorSpan<double> destination)
     {

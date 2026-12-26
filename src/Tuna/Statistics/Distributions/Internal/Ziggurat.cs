@@ -38,7 +38,7 @@ internal static partial class Ziggurat
             }
 
             double y = table.F[i] + random.NextDouble() * (table.F[i + 1] - table.F[i]);
-            if (y < Math.Exp(-0.5 * x * x))
+            if (y < LinearAlgebra.DenseElementwise.Exp(-0.5 * x * x))
             {
                 return negative ? -x : x;
             }
@@ -67,7 +67,7 @@ internal static partial class Ziggurat
             }
 
             double y = table.F[i] + random.NextDouble() * (table.F[i + 1] - table.F[i]);
-            if (y < Math.Exp(-x))
+            if (y < LinearAlgebra.DenseElementwise.Exp(-x))
             {
                 return offset + x;
             }

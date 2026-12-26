@@ -10,6 +10,9 @@ using Tuna.LinearAlgebra;
 // using Complex = System.Numerics.Complex;
 ```
 
+> **動作要件**
+> .NET 10 以降と C# 14 以降（.NET 10 SDK の既定）が必要です。プロジェクトで `<LangVersion>` を 13 以前に固定していると、一部の拡張メンバー（`XMath` に追加される演算など）の呼び出しがコンパイルエラー（`CS9260`）になります。
+
 > **補足: `using static Tuna.XMath;` の使い分け**
 > `XMath` の数式だけを短く書きたい場合は `using static Tuna.XMath;` が便利です。ただし、名前空間 `Tuna.Differentiation`・`Tuna.SignalProcessing` が `XMath` に追加するメンバーは C# の仕様上 `using static` でインポートされないため、これらを併用するときは `XMath.Sum(...)`・`XMath.Convolve(...)` のように `XMath.` を付けて呼び出してください。
 
@@ -75,6 +78,26 @@ Matrix<double> kept = A[0..2, ..].ToMatrix();
 ```
 
 ビューは `ref struct` のためフィールドや非同期メソッドをまたいで保持できませんが、そのまま `XMath` の引数や演算子に渡せます。
+
+## 中身の表示（`ToString`）
+
+コンテナとビューの `ToString()` は、型と形状に続けて先頭の要素を有効数字 6 桁で右揃えに表示します。ベクトルは先頭 8 要素、行列は先頭 8 × 8、テンソルは先頭 3 個の行列をそれぞれ 8 × 8 まで表示し、残りは `...` で省略します。すべての要素が必要な場合は `ToArray()` や添字アクセス（ベクトルは `foreach` も可）で取り出してください。
+
+```csharp
+var x = new Vector<double>([0.5, 1.25, Math.PI]);
+Console.WriteLine(x);
+// Vector<Double> [3]
+//            0.5          1.25       3.14159
+
+var A = Matrix<double>.FromRowMajor(2, 3, [1, 2, 3, 4, 5, 6]);
+Console.WriteLine(A.T.ToString()); // ビューは ToString() を明示的に呼び出す
+// MatrixSpan<Double> 3x2
+//              1             4
+//              2             5
+//              3             6
+```
+
+ビューは `ref struct` のため、`Console.WriteLine(view)` や補間文字列 `$"{view}"` には直接渡せません（コンパイルエラー `CS1503`・`CS9244`）。`view.ToString()` を明示的に呼び出してください。
 
 ## コレクション・外部メモリとの受け渡し
 

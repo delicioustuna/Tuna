@@ -225,7 +225,7 @@ public readonly partial struct DiscreteUniformDistribution : IPointwiseDistribut
         public PreparedMass(DiscreteUniformDistribution distribution)
         {
             _distribution = distribution;
-            _logMass = -Math.Log(distribution.Count);
+            _logMass = -DistributionMath.Log(distribution.Count);
         }
 
         public double Invoke(long k) => _distribution.LogPmfValue(k, _logMass);

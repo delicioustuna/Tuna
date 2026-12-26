@@ -132,7 +132,7 @@ public sealed class InverseWishartDistribution : IMatrixContinuousDistribution
     }
 
     /// <inheritdoc/>
-    public double Pdf(ReadOnlyMatrixSpan<double> x) => Math.Exp(LogPdf(x));
+    public double Pdf(ReadOnlyMatrixSpan<double> x) => DistributionMath.Exp(LogPdf(x));
 
     /// <inheritdoc/>
     public double LogPdf(ReadOnlyMatrixSpan<double> x)

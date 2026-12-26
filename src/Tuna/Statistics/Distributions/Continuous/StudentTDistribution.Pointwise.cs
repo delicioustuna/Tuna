@@ -278,7 +278,7 @@ public readonly partial struct StudentTDistribution : IPointwiseDistribution<dou
         {
             _distribution = distribution;
             _constant = distribution.IsNormal ? 0 : distribution.LogPdfConstant();
-            _logScale = Math.Log(distribution._scale);
+            _logScale = DistributionMath.Log(distribution._scale);
         }
 
         public double Invoke(double x) => _distribution.LogPdfStandardized(_distribution.Standardize(x), _constant, _logScale);

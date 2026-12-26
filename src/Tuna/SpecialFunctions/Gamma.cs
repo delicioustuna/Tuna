@@ -104,7 +104,7 @@ public static partial class XMath
 
             double u = d / x;
             double log1pU = Log1p(u);
-            return sum + (x * Log1pmx(u) - 0.5 * log1pU + d * Math.Log(x + d) + StirlingCorrectionShift(x, d, u, log1pU));
+            return sum + (x * Log1pmx(u) - 0.5 * log1pU + d * Log(x + d) + StirlingCorrectionShift(x, d, u, log1pU));
         }
 
         // スターリング補正項の差 δ(x + d) - δ(x)（x ≥ 10、u = d/x、log1pU = ln(1 + u)）。
@@ -229,30 +229,30 @@ public static partial class XMath
             double r;
             if (x < 0)
             {
-                r = -Math.PI / double.SinPi(absx) / absx * Math.Exp(y) / LanczosSum(absx);
+                r = -Math.PI / double.SinPi(absx) / absx * Exp(y) / LanczosSum(absx);
                 r -= z * r;
                 if (absx < 140)
                 {
-                    r /= Math.Pow(y, absx - 0.5);
+                    r /= Pow(y, absx - 0.5);
                 }
                 else
                 {
-                    double sqrtPow = Math.Pow(y, absx / 2 - 0.25);
+                    double sqrtPow = Pow(y, absx / 2 - 0.25);
                     r /= sqrtPow;
                     r /= sqrtPow;
                 }
             }
             else
             {
-                r = LanczosSum(absx) / Math.Exp(y);
+                r = LanczosSum(absx) / Exp(y);
                 r += z * r;
                 if (absx < 140)
                 {
-                    r *= Math.Pow(y, absx - 0.5);
+                    r *= Pow(y, absx - 0.5);
                 }
                 else
                 {
-                    double sqrtPow = Math.Pow(y, absx / 2 - 0.25);
+                    double sqrtPow = Pow(y, absx / 2 - 0.25);
                     r *= sqrtPow;
                     r *= sqrtPow;
                 }
@@ -288,7 +288,7 @@ public static partial class XMath
             if (Math.Abs(x) < 0.25)
             {
                 // ln |Γ(x)| = ln Γ(1 + x) - ln |x|。|x| が非正規化数だと反射公式の sin(π|x|) の精度が落ちるので、負の x でも反射公式を使わない
-                return LogGamma1pSeries(x) - Math.Log(Math.Abs(x));
+                return LogGamma1pSeries(x) - Log(Math.Abs(x));
             }
 
             if (x < 0)
@@ -296,7 +296,7 @@ public static partial class XMath
                 // Γ(x)Γ(-x) = -π / (x sin(πx))
                 double absx = -x;
                 double logGammaOfAbs = LogGamma(absx);
-                double value = LnPi - Math.Log(Math.Abs(double.SinPi(absx))) - Math.Log(absx) - logGammaOfAbs;
+                double value = LnPi - Log(Math.Abs(double.SinPi(absx))) - Log(absx) - logGammaOfAbs;
                 // 対数にした反射項と ln Γ(|x|) が打ち消す場合は、Γ(x)Γ(1 - x) = π / sin(πx) で
                 // 丸め誤差を保って再評価し、ln |Γ| の負の零点付近の値と符号を保つ
                 return double.IsFinite(value) && Math.Abs(value) < GammaReflectionCancellationRatio * Math.Max(1, Math.Abs(logGammaOfAbs))
@@ -317,10 +317,10 @@ public static partial class XMath
 
             if (x < 10)
             {
-                return Math.Log(Gamma(x));
+                return Log(Gamma(x));
             }
 
-            double lnx = Math.Log(x);
+            double lnx = Log(x);
             return x * (lnx - 1) - 0.5 * lnx + LnSqrtTwoPi + StirlingCorrection(x);
         }
 
@@ -387,7 +387,7 @@ public static partial class XMath
 
             if (x > 0)
             {
-                return x < 171 ? 1 / Gamma(x) : Math.Exp(-LogGamma(x));
+                return x < 171 ? 1 / Gamma(x) : Exp(-LogGamma(x));
             }
 
             // 1/Γ(x) = Γ(1-x) sin(πx) / π。1 - x は 2 の冪をまたぐと丸まるので、丸めた値 u の誤差 e を Γ(u + e) ≈ Γ(u)(1 + ψ(u)e) で補う
@@ -399,7 +399,7 @@ public static partial class XMath
                 return Gamma(oneMinusX) * (1 + shift) * sinPi / Math.PI;
             }
 
-            return Math.Sign(sinPi) * Math.Exp(LogGamma(oneMinusX) + shift + Math.Log(Math.Abs(sinPi)) - LnPi);
+            return Math.Sign(sinPi) * Exp(LogGamma(oneMinusX) + shift + Log(Math.Abs(sinPi)) - LnPi);
         }
 
         /// <summary>
@@ -462,7 +462,7 @@ public static partial class XMath
                 if (a >= 10 && b >= 10)
                 {
                     // ln Γ(a) - ln Γ(b) = (a - 1/2) ln(a/b) + (a - b)(ln b - 1) + δ(a) - δ(b)
-                    return Math.Exp((a - 0.5) * Log1p(d / b) + d * (Math.Log(b) - 1)
+                    return Exp((a - 0.5) * Log1p(d / b) + d * (Log(b) - 1)
                         + StirlingCorrection(a) - StirlingCorrection(b));
                 }
 
@@ -471,7 +471,7 @@ public static partial class XMath
                     return Gamma(a) / Gamma(b);
                 }
 
-                return Math.Exp(LogGamma(a) - LogGamma(b));
+                return Exp(LogGamma(a) - LogGamma(b));
             }
 
             double ga = Gamma(a);
@@ -482,7 +482,7 @@ public static partial class XMath
                 return ratio;
             }
 
-            return SignGamma(a) * SignGamma(b) * Math.Exp(LogGamma(a) - LogGamma(b));
+            return SignGamma(a) * SignGamma(b) * Exp(LogGamma(a) - LogGamma(b));
         }
 
         /// <summary>
@@ -576,15 +576,15 @@ public static partial class XMath
             if (x >= 10 && y >= 10 && double.IsFinite(x))
             {
                 // 対数を経由すると d ln x の丸め誤差 |d ln x|ε が exp で相対誤差になるので、x^d は Pow で別に求める
-                double power = Math.Pow(x, invert ? -d : d);
+                double power = Pow(x, invert ? -d : d);
                 if (power >= NumericConstants.MinNormal && power < double.PositiveInfinity)
                 {
                     double scaled = LogScaledGammaShiftRatio(x, d);
-                    return power * Math.Exp(invert ? -scaled : scaled);
+                    return power * Exp(invert ? -scaled : scaled);
                 }
 
                 double log = StirlingLogGammaShift(x, d, y);
-                return Math.Exp(invert ? -log : log);
+                return Exp(invert ? -log : log);
             }
 
             return invert ? GammaRatio(x, y) : GammaRatio(y, x);
@@ -601,7 +601,7 @@ public static partial class XMath
         private static double StirlingLogGammaShift(double x, double d, double y)
         {
             double log1pRatio = Log1p(d / x);
-            return (x - 0.5) * log1pRatio + d * (Math.Log(x) + log1pRatio - 1)
+            return (x - 0.5) * log1pRatio + d * (Log(x) + log1pRatio - 1)
                 + StirlingCorrection(y) - StirlingCorrection(x);
         }
 

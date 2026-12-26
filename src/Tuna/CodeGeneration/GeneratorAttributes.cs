@@ -37,6 +37,14 @@ namespace Tuna;
 public sealed class ElementwiseOperationAttribute : System.Attribute
 {
     /// <summary>
+    /// Initializes a new instance of the <see cref="ElementwiseOperationAttribute"/> class.
+    /// <para><see cref="ElementwiseOperationAttribute"/> の新しいインスタンスを初期化します。</para>
+    /// </summary>
+    public ElementwiseOperationAttribute()
+    {
+    }
+
+    /// <summary>
     /// Gets or sets the names of 1 to 3 parameters to iterate elementwise.
     /// <para>要素ごとに反復する 1〜3 個の引数名を取得または設定します。</para>
     /// </summary>
@@ -105,6 +113,14 @@ public sealed class ElementwiseOperationAttribute : System.Attribute
 public sealed class PairwiseOperationAttribute : System.Attribute
 {
     /// <summary>
+    /// Initializes a new instance of the <see cref="PairwiseOperationAttribute"/> class.
+    /// <para><see cref="PairwiseOperationAttribute"/> の新しいインスタンスを初期化します。</para>
+    /// </summary>
+    public PairwiseOperationAttribute()
+    {
+    }
+
+    /// <summary>
     /// Gets or sets the name of the generated operator struct.
     /// <para>生成する演算子構造体の名前を取得または設定します。</para>
     /// </summary>
@@ -125,50 +141,17 @@ public sealed class PairwiseOperationAttribute : System.Attribute
     public string? OperatorContainer { get; set; }
 }
 
-/// <summary>
-/// Generates overloads that accept containers and writable views so generic element types can be inferred at call sites.
-/// <para>ビューを受け取るジェネリックメソッドに対して、コンテナや書き込み可能ビューから要素型を推論できるオーバーロードを生成します。</para>
-/// </summary>
-/// <remarks>
-/// <para>
-/// Because C# type inference does not consider user-defined implicit conversions, calling <c>F&lt;T&gt;(ReadOnlyVectorSpan&lt;T&gt;)</c> with a <c>Vector&lt;double&gt;</c> cannot infer <c>T</c>.
-/// This attribute generates companion overloads taking container types (<c>Vector</c>, <c>Matrix</c>, <c>Tensor</c>) and writable view types, forwarding to the base method.
-/// </para>
-/// <para>
-/// C# の型推論はユーザー定義の暗黙変換を考慮しないため、<c>F&lt;T&gt;(ReadOnlyVectorSpan&lt;T&gt;)</c> に <c>Vector&lt;double&gt;</c> を渡しても <c>T</c> を推論できません。
-/// この属性は、コンテナ型（<c>Vector</c>、<c>Matrix</c>、<c>Tensor</c>）や書き込み可能ビューを受け取って元のメソッドへ転送するオーバーロードを生成します。
-/// </para>
-/// </remarks>
+// ビューを受け取るジェネリックメソッドに対して、コンテナや書き込み可能ビューを受け取るオーバーロードを生成する。
+// C# の型推論はユーザー定義の暗黙変換を考慮しないため、これらを元のメソッドへ渡しても要素型を推論できない。
 [System.AttributeUsage(System.AttributeTargets.Method)]
-public sealed class InferenceOverloadsAttribute : System.Attribute
+internal sealed class InferenceOverloadsAttribute : System.Attribute
 {
 }
 
-/// <summary>
-/// Generates overloads with the first type parameter fixed to each specified element type.
-/// <para>最初の型引数（要素型）を指定した各型に固定したオーバーロードを生成します。</para>
-/// </summary>
-/// <remarks>
-/// <para>
-/// Because C# does not support partial type-argument inference, these overloads allow callers to specify only the remaining type arguments (for example, <c>Map&lt;Softplus&gt;(x)</c>).
-/// </para>
-/// <para>
-/// C# では一部の型引数だけを推論できないため、この属性により残りの型引数のみを指定して呼び出せるオーバーロード（例: <c>Map&lt;Softplus&gt;(x)</c>）を生成します。
-/// </para>
-/// </remarks>
+// 最初の型引数（要素型）を指定した各型に固定したオーバーロードを生成する。
+// C# は型引数の一部だけを推論できないため、残りの型引数だけで呼び出せるようにする（例: Map<Softplus>(x)）。
 [System.AttributeUsage(System.AttributeTargets.Method)]
-public sealed class FixedElementTypeOverloadsAttribute : System.Attribute
+internal sealed class FixedElementTypeOverloadsAttribute(params System.Type[] elementTypes) : System.Attribute
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="FixedElementTypeOverloadsAttribute"/> class with the element types to fix.
-    /// <para>固定する要素型の一覧を指定して <see cref="FixedElementTypeOverloadsAttribute"/> クラスの新しいインスタンスを初期化します。</para>
-    /// </summary>
-    /// <param name="elementTypes">The element types for which to generate fixed overloads. / 固定オーバーロードを生成する要素型の一覧。</param>
-    public FixedElementTypeOverloadsAttribute(params System.Type[] elementTypes) => ElementTypes = elementTypes;
-
-    /// <summary>
-    /// Gets the element types for which fixed overloads are generated.
-    /// <para>固定オーバーロードを生成する要素型の一覧を取得します。</para>
-    /// </summary>
-    public System.Type[] ElementTypes { get; }
+    public System.Type[] ElementTypes { get; } = elementTypes;
 }

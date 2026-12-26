@@ -51,10 +51,10 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
     public double Mean => _scale * XMath.Special.Gamma(1 + 1 / _shape);
 
     /// <inheritdoc/>
-    public double Variance => Math.Exp(LogVariance());
+    public double Variance => DistributionMath.Exp(LogVariance());
 
     /// <inheritdoc/>
-    public double StandardDeviation => Math.Exp(0.5 * LogVariance());
+    public double StandardDeviation => DistributionMath.Exp(0.5 * LogVariance());
 
     private double LogVariance()
     {
@@ -62,10 +62,10 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
         double logGamma1 = XMath.Special.LogGamma(1 + epsilon);
         if (_shape >= SeriesShape)
         {
-            return 2 * (Math.Log(_scale) + logGamma1 + Math.Log(epsilon)) + Math.Log(Series(Mu2Series, epsilon));
+            return 2 * (DistributionMath.Log(_scale) + logGamma1 + DistributionMath.Log(epsilon)) + DistributionMath.Log(Series(Mu2Series, epsilon));
         }
 
-        return 2 * (Math.Log(_scale) + logGamma1) + LogExpm1(LogMomentRatio(2, epsilon));
+        return 2 * (DistributionMath.Log(_scale) + logGamma1) + LogExpm1(LogMomentRatio(2, epsilon));
     }
 
     /// <inheritdoc/>
@@ -88,7 +88,7 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
                 return (DistributionMath.Expm1(a3) - 3 * mu2) / (mu2 * Math.Sqrt(mu2));
             }
 
-            return Math.Exp(a3 - 1.5 * LogExpm1(a2)) * (1 - 3 * Math.Exp(a2 - a3) + 2 * Math.Exp(-a3));
+            return DistributionMath.Exp(a3 - 1.5 * LogExpm1(a2)) * (1 - 3 * DistributionMath.Exp(a2 - a3) + 2 * DistributionMath.Exp(-a3));
         }
     }
 
@@ -114,8 +114,8 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
                 return mu4 / (mu2 * mu2) - 3;
             }
 
-            return Math.Exp(a4 - 2 * LogExpm1(a2))
-                * (1 - 4 * Math.Exp(a3 - a4) + 6 * Math.Exp(a2 - a4) - 3 * Math.Exp(-a4)) - 3;
+            return DistributionMath.Exp(a4 - 2 * LogExpm1(a2))
+                * (1 - 4 * DistributionMath.Exp(a3 - a4) + 6 * DistributionMath.Exp(a2 - a4) - 3 * DistributionMath.Exp(-a4)) - 3;
         }
     }
 
@@ -160,7 +160,7 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
         return values;
     }
 
-    private static double LogExpm1(double a) => a > 30 ? a + DistributionMath.Log1p(-Math.Exp(-a)) : Math.Log(DistributionMath.Expm1(a));
+    private static double LogExpm1(double a) => a > 30 ? a + DistributionMath.Log1p(-DistributionMath.Exp(-a)) : DistributionMath.Log(DistributionMath.Expm1(a));
 
     private static double Series(double[] coefficients, double epsilon)
     {
@@ -174,7 +174,7 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
     }
 
     /// <inheritdoc/>
-    public double Entropy => XMath.Special.EulerGamma * (1 - 1 / _shape) + Math.Log(_scale) - Math.Log(_shape) + 1;
+    public double Entropy => XMath.Special.EulerGamma * (1 - 1 / _shape) + DistributionMath.Log(_scale) - DistributionMath.Log(_shape) + 1;
 
     /// <inheritdoc/>
     public double Median => Quantile(XMath.Constants.Ln2);
@@ -190,34 +190,34 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
         double z = x / _scale;
         if (z >= NumericConstants.MinNormal && z < double.PositiveInfinity)
         {
-            return Math.Pow(z, _shape);
+            return DistributionMath.Pow(z, _shape);
         }
 
-        return Math.Exp(_shape * (Math.Log(x) - Math.Log(_scale)));
+        return DistributionMath.Exp(_shape * (DistributionMath.Log(x) - DistributionMath.Log(_scale)));
     }
 
     private double LogPower(double x)
     {
         double z = x / _scale;
         return z >= NumericConstants.MinNormal && z < double.PositiveInfinity
-            ? _shape * Math.Log(z)
-            : _shape * (Math.Log(x) - Math.Log(_scale));
+            ? _shape * DistributionMath.Log(z)
+            : _shape * (DistributionMath.Log(x) - DistributionMath.Log(_scale));
     }
 
     // A subnormal w^(1/k) has lost digits that the multiplication by λ cannot restore, so both quantile helpers fall back to logarithms
     // unless the standardized quantile and the result are normal.
     private double QuantileFromLog(double logW)
     {
-        double standard = Math.Exp(logW / _shape);
+        double standard = DistributionMath.Exp(logW / _shape);
         double value = _scale * standard;
         return standard >= NumericConstants.MinNormal && value >= NumericConstants.MinNormal && value < double.PositiveInfinity
             ? value
-            : Math.Exp(Math.Log(_scale) + logW / _shape);
+            : DistributionMath.Exp(DistributionMath.Log(_scale) + logW / _shape);
     }
 
     private double Quantile(double w)
     {
-        double standard = Math.Pow(w, 1 / _shape);
+        double standard = DistributionMath.Pow(w, 1 / _shape);
         double value = _scale * standard;
         if (standard >= NumericConstants.MinNormal && value >= NumericConstants.MinNormal && value < double.PositiveInfinity
             || w == 0 || double.IsPositiveInfinity(w))
@@ -225,7 +225,7 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
             return value;
         }
 
-        return Math.Exp(Math.Log(_scale) + Math.Log(w) / _shape);
+        return DistributionMath.Exp(DistributionMath.Log(_scale) + DistributionMath.Log(w) / _shape);
     }
 
     /// <inheritdoc/>
@@ -247,18 +247,18 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
         }
 
         double z = x / _scale;
-        double power = Math.Pow(z, _shape - 1);
-        double tail = Math.Exp(-Math.Pow(z, _shape));
+        double power = DistributionMath.Pow(z, _shape - 1);
+        double tail = DistributionMath.Exp(-DistributionMath.Pow(z, _shape));
         double value = _shape / _scale * power * tail;
         // A subnormal factor loses digits that the scaling cannot restore; exponentiate the log density instead.
         return z >= NumericConstants.MinNormal && power >= NumericConstants.MinNormal && tail >= NumericConstants.MinNormal
             && double.IsFinite(value) && value >= NumericConstants.MinNormal
             ? value
-            : Math.Exp(LogPdf(x));
+            : DistributionMath.Exp(LogPdf(x));
     }
 
     /// <inheritdoc/>
-    public double LogPdf(double x) => LogPdfValue(x, Math.Log(_shape), Math.Log(_scale));
+    public double LogPdf(double x) => LogPdfValue(x, DistributionMath.Log(_shape), DistributionMath.Log(_scale));
 
     private double LogPdfValue(double x, double logShape, double logScale)
     {
@@ -277,7 +277,7 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
             return _shape < 1 ? double.PositiveInfinity : _shape == 1 ? -logScale : double.NegativeInfinity;
         }
 
-        double logZ = Math.Log(x) - logScale;
+        double logZ = DistributionMath.Log(x) - logScale;
         return logShape - logScale + (_shape - 1) * logZ - Power(x);
     }
 
@@ -285,7 +285,7 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
     public double Cdf(double x) => x <= 0 ? 0 : -DistributionMath.Expm1(-Power(x));
 
     /// <inheritdoc/>
-    public double Sf(double x) => x <= 0 ? 1 : Math.Exp(-Power(x));
+    public double Sf(double x) => x <= 0 ? 1 : DistributionMath.Exp(-Power(x));
 
     /// <inheritdoc/>
     public double LogCdf(double x)
@@ -346,7 +346,7 @@ public readonly partial struct WeibullDistribution : IContinuousDistribution
     public double InverseCdf(double p) => p >= 0 && p <= 1 ? Quantile(-DistributionMath.Log1p(-p)) : double.NaN;
 
     /// <inheritdoc/>
-    public double InverseSf(double q) => q >= 0 && q <= 1 ? Quantile(-Math.Log(q)) : double.NaN;
+    public double InverseSf(double q) => q >= 0 && q <= 1 ? Quantile(-DistributionMath.Log(q)) : double.NaN;
 
     /// <inheritdoc/>
     public double InverseLogCdf(double logP)

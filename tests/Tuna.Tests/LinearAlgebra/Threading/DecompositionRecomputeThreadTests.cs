@@ -23,10 +23,10 @@ public class DecompositionRecomputeThreadTests
         double[,]? luFactors = null, transposed = null, transposedVector = null, choleskyFactor = null;
         foreach (int threads in new[] { 1, 2, 3, 4 })
         {
-            int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+            int saved = TunaSettings.MaxDegreeOfParallelism;
             try
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = threads;
+                TunaSettings.MaxDegreeOfParallelism = threads;
                 var lu = Random(n, n, 993 + n).Lu();
                 lu.Recompute(general);
                 var x = lu.SolveTransposed(b).ToArray();
@@ -48,7 +48,7 @@ public class DecompositionRecomputeThreadTests
             }
             finally
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+                TunaSettings.MaxDegreeOfParallelism = saved;
             }
         }
     }
@@ -70,10 +70,10 @@ public class DecompositionRecomputeThreadTests
         double[]? values = null, singular = null;
         foreach (int threads in new[] { 1, 2, 3, 4 })
         {
-            int saved = LinearAlgebraSettings.MaxDegreeOfParallelism;
+            int saved = TunaSettings.MaxDegreeOfParallelism;
             try
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = threads;
+                TunaSettings.MaxDegreeOfParallelism = threads;
                 var qr = Random(n, n, 1993 + n).Qr();
                 qr.Recompute(general);
                 var eig = RandomSymmetric(n, 1994 + n).SymmetricEigen();
@@ -104,7 +104,7 @@ public class DecompositionRecomputeThreadTests
             }
             finally
             {
-                LinearAlgebraSettings.MaxDegreeOfParallelism = saved;
+                TunaSettings.MaxDegreeOfParallelism = saved;
             }
         }
     }

@@ -40,7 +40,7 @@ internal static class Parallelism
     internal static int SlotCount => Workers + 1;
 
     // 利用可能な最大スレッド数（Sequential スコープ内では 1）。
-    internal static int MaxThreads => sequentialDepth > 0 ? 1 : Math.Min(LinearAlgebraSettings.MaxDegreeOfParallelism, Workers + 1);
+    internal static int MaxThreads => sequentialDepth > 0 ? 1 : Math.Min(TunaSettings.MaxDegreeOfParallelism, Workers + 1);
 
     // 破棄されるまでこのスレッドからの並列化を抑止する（小規模部分問題での同期オーバーヘッド回避用）。
     internal static SequentialScope Sequential(bool enabled = true)

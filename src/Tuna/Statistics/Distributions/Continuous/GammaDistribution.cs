@@ -80,7 +80,7 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
     public double ExcessKurtosis => 6 / _shape;
 
     /// <inheritdoc/>
-    public double Entropy => Math.Log(_scale) + StandardEntropy(_shape);
+    public double Entropy => DistributionMath.Log(_scale) + StandardEntropy(_shape);
 
     internal static double StandardEntropy(double shape)
     {
@@ -90,7 +90,7 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
         }
 
         // Adding ln √(2π) to 0.5 ln k first rounds it to a coarse grid in the same direction for every k; add it to the small k-dependent terms first.
-        return 0.5 * Math.Log(shape) + (XMath.Constants.LnSqrtTwoPi + (0.5 - 0.5 / shape
+        return 0.5 * DistributionMath.Log(shape) + (XMath.Constants.LnSqrtTwoPi + (0.5 - 0.5 / shape
             + DistributionMath.StirlingRemainder(shape) + (shape - 1) * DistributionMath.DigammaRemainder(shape)));
     }
 
@@ -133,7 +133,7 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
             }
         }
 
-        return Math.Exp(LogPdf(x));
+        return DistributionMath.Exp(LogPdf(x));
     }
 
     /// <inheritdoc/>
@@ -151,17 +151,17 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
 
         if (x == 0)
         {
-            return _shape < 1 ? double.PositiveInfinity : _shape == 1 ? -Math.Log(_scale) : double.NegativeInfinity;
+            return _shape < 1 ? double.PositiveInfinity : _shape == 1 ? -DistributionMath.Log(_scale) : double.NegativeInfinity;
         }
 
         double y = x / _scale;
         if (IsRegular(y))
         {
-            return XMath.Special.LogGammaPrefix(_shape, y) - Math.Log(x);
+            return XMath.Special.LogGammaPrefix(_shape, y) - DistributionMath.Log(x);
         }
 
-        double logY = Math.Log(x) - Math.Log(_scale);
-        return (_shape - 1) * logY - y - XMath.Special.LogGamma(_shape) - Math.Log(_scale);
+        double logY = DistributionMath.Log(x) - DistributionMath.Log(_scale);
+        return (_shape - 1) * logY - y - XMath.Special.LogGamma(_shape) - DistributionMath.Log(_scale);
     }
 
     private double LogLowerProbability(double x)
@@ -169,7 +169,7 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
         double y = x / _scale;
         return y >= NumericConstants.MinNormal
             ? XMath.Special.LogRegularizedGammaP(_shape, y)
-            : DistributionMath.LogRegularizedGammaPFromLog(_shape, Math.Log(x) - Math.Log(_scale));
+            : DistributionMath.LogRegularizedGammaPFromLog(_shape, DistributionMath.Log(x) - DistributionMath.Log(_scale));
     }
 
     /// <inheritdoc/>
@@ -181,7 +181,7 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
         }
 
         double y = x / _scale;
-        return y >= NumericConstants.MinNormal ? XMath.Special.RegularizedGammaP(_shape, y) : Math.Exp(LogLowerProbability(x));
+        return y >= NumericConstants.MinNormal ? XMath.Special.RegularizedGammaP(_shape, y) : DistributionMath.Exp(LogLowerProbability(x));
     }
 
     /// <inheritdoc/>
@@ -271,7 +271,7 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
         double y = XMath.Special.InverseRegularizedGammaP(_shape, p);
         if (y < NumericConstants.MinNormal && p > 0)
         {
-            return LowerQuantileFromLog(Math.Log(p));
+            return LowerQuantileFromLog(DistributionMath.Log(p));
         }
 
         return _scale * y;
@@ -309,7 +309,7 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
 
         if (logP >= DistributionMath.LogProbabilityLinearLimit)
         {
-            return InverseCdf(Math.Exp(logP));
+            return InverseCdf(DistributionMath.Exp(logP));
         }
 
         return LowerQuantileFromLog(logP);
@@ -330,14 +330,14 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
 
         if (logQ >= DistributionMath.LogProbabilityLinearLimit)
         {
-            return InverseSf(Math.Exp(logQ));
+            return InverseSf(DistributionMath.Exp(logQ));
         }
 
         // For tiny shapes, Q(k, y) ≈ k*E₁(y) is tiny even for tiny y (e.g., k = 1e-308, logQ = -703 => y = 1e-208);
         // linear-space solver StandardUpperQuantileFromLog cannot reach near 0, so route through InverseSf or lower-tail log solve.
-        if (logQ >= Math.Log(NumericConstants.MinNormal))
+        if (logQ >= DistributionMath.Log(NumericConstants.MinNormal))
         {
-            return InverseSf(Math.Exp(logQ));
+            return InverseSf(DistributionMath.Exp(logQ));
         }
 
         if (logQ > XMath.Special.LogRegularizedGammaQ(_shape, NumericConstants.MinNormal))
@@ -356,7 +356,7 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
         }
 
         double t = StandardLowerLogQuantileFromLog(_shape, logP);
-        return Math.Exp(t + Math.Log(_scale));
+        return DistributionMath.Exp(t + DistributionMath.Log(_scale));
     }
 
     // Solves ln P(shape, e^t) = logP for t = ln(x/scale).
@@ -368,21 +368,21 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
             double approximation = DistributionMath.WilsonHilferty(shape, XMath.Special.InverseNormalLogCdf(logP));
             if (approximation > 0)
             {
-                guess = Math.Max(guess, Math.Log(approximation));
+                guess = Math.Max(guess, DistributionMath.Log(approximation));
             }
         }
 
-        double logMinNormal = Math.Log(NumericConstants.MinNormal);
+        double logMinNormal = DistributionMath.Log(NumericConstants.MinNormal);
         return DistributionMath.SolveIncreasing(
             (double t, out double derivative) =>
             {
                 double value = DistributionMath.LogRegularizedGammaPFromLog(shape, t);
                 derivative = t < logMinNormal
                     ? shape
-                    : Math.Exp(XMath.Special.LogGammaPrefix(shape, Math.Exp(t)) - value);
+                    : DistributionMath.Exp(XMath.Special.LogGammaPrefix(shape, DistributionMath.Exp(t)) - value);
                 return value;
             },
-            logP, guess, 1 / Math.Sqrt(Math.Max(shape, 1)), upper: Math.Log(shape) + 1);
+            logP, guess, 1 / Math.Sqrt(Math.Max(shape, 1)), upper: DistributionMath.Log(shape) + 1);
     }
 
     // Solves ln Q(shape, y) = logQ for y in the deep upper tail.
@@ -394,7 +394,7 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
         }
 
         // Asymptotic initial guess from Q(k, y) ≈ y^(k-1) e^(-y) / Γ(k).
-        double guess = -logQ + (shape - 1) * Math.Log(-logQ) - XMath.Special.LogGamma(shape);
+        double guess = -logQ + (shape - 1) * DistributionMath.Log(-logQ) - XMath.Special.LogGamma(shape);
         if (shape > 1)
         {
             double approximation = DistributionMath.WilsonHilferty(shape, XMath.Special.InverseNormalLogSf(logQ));
@@ -413,7 +413,7 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
             (double y, out double derivative) =>
             {
                 double value = -XMath.Special.LogRegularizedGammaQ(shape, y);
-                derivative = Math.Exp(XMath.Special.LogGammaPrefix(shape, y) - Math.Log(y) + value);
+                derivative = DistributionMath.Exp(XMath.Special.LogGammaPrefix(shape, y) - DistributionMath.Log(y) + value);
                 return value;
             },
             -logQ, guess, Math.Max(1, Math.Sqrt(shape)), lower: 0);
@@ -439,5 +439,5 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
     private double SampleCore(IRandomSource random) =>
         _shape >= 1
             ? _scale * Sampling.StandardGamma(random, _shape)
-            : Math.Exp(Sampling.LogStandardGamma(random, _shape) + Math.Log(_scale));
+            : DistributionMath.Exp(Sampling.LogStandardGamma(random, _shape) + DistributionMath.Log(_scale));
 }

@@ -112,7 +112,7 @@ public sealed partial class DirichletDistribution : IMultivariateContinuousDistr
     }
 
     /// <inheritdoc/>
-    public double Pdf(ReadOnlyVectorSpan<double> x) => Math.Exp(LogPdf(x));
+    public double Pdf(ReadOnlyVectorSpan<double> x) => DistributionMath.Exp(LogPdf(x));
 
     /// <inheritdoc/>
     public double LogPdf(ReadOnlyVectorSpan<double> x)
@@ -184,7 +184,7 @@ public sealed partial class DirichletDistribution : IMultivariateContinuousDistr
         }
 
         // Factor Dirichlet log-density as stick-breaking Beta prefixes to avoid Stirling cancellation for large α.
-        double result = k * Math.Log(sum);
+        double result = k * DistributionMath.Log(sum);
         for (int i = 0; i < k - 1; i++)
         {
             double a = alpha[i];
@@ -199,7 +199,7 @@ public sealed partial class DirichletDistribution : IMultivariateContinuousDistr
 
         for (int i = 0; i < k; i++)
         {
-            result -= Math.Log(x[i]);
+            result -= DistributionMath.Log(x[i]);
         }
 
         return result;
@@ -207,7 +207,7 @@ public sealed partial class DirichletDistribution : IMultivariateContinuousDistr
 
     private static double BoundaryLogPdf(ReadOnlyVectorSpan<double> x, double sum, ReadOnlySpan<double> alpha)
     {
-        double logSum = Math.Log(sum);
+        double logSum = DistributionMath.Log(sum);
         double result = 0;
         bool positiveInfinity = false;
         bool negativeInfinity = false;
@@ -221,7 +221,7 @@ public sealed partial class DirichletDistribution : IMultivariateContinuousDistr
                 continue;
             }
 
-            result += exponent * (Math.Log(x[i]) - logSum);
+            result += exponent * (DistributionMath.Log(x[i]) - logSum);
         }
 
         if (positiveInfinity)

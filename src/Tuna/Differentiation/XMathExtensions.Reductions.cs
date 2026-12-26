@@ -93,7 +93,7 @@ public static partial class XMathExtensions
         /// <returns>A scalar node holding <c>ln Σ exp(x[i])</c> widened to <see langword="double"/>, or <c>-∞</c> if <paramref name="x"/> is empty. / 指数の総和の対数を <see langword="double"/> に拡幅したスカラーノード。入力が空の場合は <c>-∞</c>。</returns>
         /// <remarks>
         /// <para>The local derivative is <c>softmax(x)</c>. When the maximum is non-finite, weights follow the scalar <c>LogSumExp</c> limit rules (equal share among <c>+∞</c> entries, equal share across all entries if all are <c>-∞</c>, and <c>NaN</c> if any entry is <c>NaN</c>).</para>
-        /// <para>局所微分は <c>softmax(x)</c> とします。最大値が有限でない場合はスカラー版 <c>LogSumExp</c> と同じ極限の扱い（<c>+∞</c> がある場合はその要素のみで等分、すべて <c>-∞</c> なら全要素で等分、<c>NaN</c> を含む場合はすべて <c>NaN</c>）に従います。</para>
+        /// <para>局所微分は <c>softmax(x)</c> とします。最大値が有限でない場合は <c>LogSumExp(ReadOnlySpan&lt;ScalarNode&gt;)</c> と同じ極限の扱い（<c>+∞</c> がある場合はその要素のみで等分、すべて <c>-∞</c> なら全要素で等分、<c>NaN</c> を含む場合はすべて <c>NaN</c>）に従います。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if the node is uninitialized, belongs to a stale generation, or the tape's backward pass has completed. / ノードが未初期化、世代が古い、または逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static ScalarNode LogSumExp<T>(VectorNode<T> x) where T : unmanaged, IFloatingPointIeee754<T>
@@ -322,7 +322,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node of length <c>x.Columns</c> holding each column's log-sum-exp. / 各列の <c>ln Σ exp</c> を格納した長さ <c>x.Columns</c> のベクトルノード。</returns>
         /// <remarks>
         /// <para>The local derivative is <c>ColumnSoftmax(X)</c>, using the same non-finite limit weights as vector <c>LogSumExp</c>.</para>
-        /// <para>局所微分は <c>ColumnSoftmax(X)</c> とし、最大値が有限でない列にはベクトル版 <c>LogSumExp</c> と同じ極限重みを適用します。</para>
+        /// <para>局所微分は <c>ColumnSoftmax(X)</c> とし、最大値が有限でない列には <c>LogSumExp(VectorNode&lt;T&gt;)</c> と同じ極限重みを適用します。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if the node is uninitialized, belongs to a stale generation, or the tape's backward pass has completed. / ノードが未初期化、世代が古い、または逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static VectorNode<T> ColumnLogSumExp<T>(MatrixNode<T> x) where T : unmanaged, IFloatingPointIeee754<T>
@@ -337,7 +337,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node of length <c>x.Rows</c> holding each row's log-sum-exp. / 各行の <c>ln Σ exp</c> を格納した長さ <c>x.Rows</c> のベクトルノード。</returns>
         /// <remarks>
         /// <para>The local derivative is <c>RowSoftmax(X)</c>, using the same non-finite limit weights as vector <c>LogSumExp</c>.</para>
-        /// <para>局所微分は <c>RowSoftmax(X)</c> とし、最大値が有限でない行にはベクトル版 <c>LogSumExp</c> と同じ極限重みを適用します。</para>
+        /// <para>局所微分は <c>RowSoftmax(X)</c> とし、最大値が有限でない行には <c>LogSumExp(VectorNode&lt;T&gt;)</c> と同じ極限重みを適用します。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if the node is uninitialized, belongs to a stale generation, or the tape's backward pass has completed. / ノードが未初期化、世代が古い、または逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static VectorNode<T> RowLogSumExp<T>(MatrixNode<T> x) where T : unmanaged, IFloatingPointIeee754<T>

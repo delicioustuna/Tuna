@@ -231,7 +231,7 @@ public readonly partial struct NormalDistribution
     private LikelihoodEvaluation DensityPoint(double observation, bool requiresLocation, bool requiresScale)
     {
         double z = Standardize(observation);
-        double value = LogPdfValue(z, Math.Log(_standardDeviation));
+        double value = LogPdfValue(z, DistributionMath.Log(_standardDeviation));
         double dMean = requiresLocation ? LogPdfMeanDerivative(observation, z) : 0;
         double dScale = requiresScale ? LogPdfScaleDerivative(observation, z) : 0;
         return new(value, new(dMean), new(dScale), X: new(-dMean));
@@ -386,12 +386,12 @@ public readonly partial struct NormalDistribution
         double factor = XMath.Constants.OneOverSqrtTwoPi * (1 - exponentError) / XMath.Special.NormalCdf(absolute);
         if (halfSquare < 700)
         {
-            double hazard = factor * Math.Exp(-halfSquare);
+            double hazard = factor * DistributionMath.Exp(-halfSquare);
             return (hazard / _standardDeviation, requiresScale ? (z * hazard) / _standardDeviation : 0);
         }
 
         // 密度が非正規化数や0に丸まる裾では、σ で割った後に丸める。
-        double part = Math.Exp(-0.25 * halfSquare);
+        double part = DistributionMath.Exp(-0.25 * halfSquare);
         double location = DistributionMath.ScaledRatio([factor, part, part, part, part], [_standardDeviation]);
         double derivative = requiresScale ? DistributionMath.ScaledRatio([z, factor, part, part, part, part], [_standardDeviation]) : 0;
         return (location, derivative);
@@ -418,7 +418,7 @@ public readonly partial struct NormalDistribution
 
     internal (double Value, double Mean, double Scale) LogPdfSum(ReadOnlyVectorSpan<double> observations, bool requiresMean, bool requiresScale)
     {
-        double value = 0, logScale = Math.Log(_standardDeviation);
+        double value = 0, logScale = DistributionMath.Log(_standardDeviation);
         double nonfinite = 0, largestObservation = Math.Abs(_mean);
         bool hasNaN = false, needsScaledSquares = false;
         var residuals = new CompensatedSum();

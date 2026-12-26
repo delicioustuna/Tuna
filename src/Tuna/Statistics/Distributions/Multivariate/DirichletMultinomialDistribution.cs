@@ -117,7 +117,7 @@ public sealed class DirichletMultinomialDistribution : IMultivariateDiscreteDist
     }
 
     /// <inheritdoc/>
-    public double Pmf(ReadOnlyVectorSpan<long> x) => Math.Exp(LogPmf(x));
+    public double Pmf(ReadOnlyVectorSpan<long> x) => DistributionMath.Exp(LogPmf(x));
 
     /// <inheritdoc/>
     public double LogPmf(ReadOnlyVectorSpan<long> x)
@@ -164,13 +164,13 @@ public sealed class DirichletMultinomialDistribution : IMultivariateDiscreteDist
         bool small = a0 < 1;
         double divisor = small ? a0 : 1;
         double counts = DistributionMath.StirlingRemainder(n);
-        double logs = 0.5 * Math.Log(n);
+        double logs = 0.5 * DistributionMath.Log(n);
         int bins = 0;
         double concentrations = (small ? DistributionMath.StirlingRemainderShiftedWithoutLog(a0, n) : DistributionMath.StirlingRemainderShifted(a0, n))
             - DistributionMath.StirlingRemainder(total);
         // For x_i = 0, bd0(0, T*α_i) + bd0(α_i, U*α_i) = α_i * ln(1 + n/α₀).
         double ratio = n / a0;
-        double empty = double.IsFinite(ratio) ? DistributionMath.Log1p(ratio) : Math.Log(n) - Math.Log(a0);
+        double empty = double.IsFinite(ratio) ? DistributionMath.Log1p(ratio) : DistributionMath.Log(n) - DistributionMath.Log(a0);
         double deviance = 0;
         for (int i = 0; i < x.Length; i++)
         {
@@ -185,11 +185,11 @@ public sealed class DirichletMultinomialDistribution : IMultivariateDiscreteDist
             double w = a + count;
             double share = w / total;
             counts -= DistributionMath.StirlingRemainder(count);
-            logs -= 0.5 * Math.Log(count);
+            logs -= 0.5 * DistributionMath.Log(count);
             bins++;
             if (small)
             {
-                concentrations += DistributionMath.StirlingRemainder(w) - DistributionMath.StirlingRemainderShiftedWithoutLog(a, count) + Math.Log(a / divisor);
+                concentrations += DistributionMath.StirlingRemainder(w) - DistributionMath.StirlingRemainderShiftedWithoutLog(a, count) + DistributionMath.Log(a / divisor);
                 divisor = 1;
             }
             else
@@ -211,7 +211,7 @@ public sealed class DirichletMultinomialDistribution : IMultivariateDiscreteDist
         double m = a0 * share;
         if (m < NumericConstants.MinNormal)
         {
-            return a * (Math.Log(a / a0) - Math.Log(share)) + (m - a);
+            return a * (DistributionMath.Log(a / a0) - DistributionMath.Log(share)) + (m - a);
         }
 
         if (u >= NumericConstants.MinNormal && m >= 0.5 * a && m <= 2 * a)

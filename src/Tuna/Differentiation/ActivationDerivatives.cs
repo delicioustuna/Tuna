@@ -40,15 +40,15 @@ internal static class ActivationDerivatives
         double lo = Math.FusedMultiplyAdd(x, x, -hi);
         if (x >= 0)
         {
-            double gaussian = Math.Exp(-0.5 * hi) * (1 - 0.5 * lo);
+            double gaussian = LinearAlgebra.DenseElementwise.Exp(-0.5 * hi) * (1 - 0.5 * lo);
             return 0.5 * XMath.Special.Erfc(-x * XMath.Constants.OneOverSqrt2) + x * gaussian * XMath.Constants.OneOverSqrtTwoPi;
         }
 
         double bracket = 0.5 * XMath.Special.Erfcx(-x * XMath.Constants.OneOverSqrt2) + x * XMath.Constants.OneOverSqrtTwoPi;
         // Shift exponent by +64 below -37.5 so exp(-x^2/2) stays normal until the final product.
         return x < -37.5
-            ? Math.Exp(TailShift - 0.5 * hi) * (1 - 0.5 * lo) * bracket * TailUnshift
-            : Math.Exp(-0.5 * hi) * (1 - 0.5 * lo) * bracket;
+            ? LinearAlgebra.DenseElementwise.Exp(TailShift - 0.5 * hi) * (1 - 0.5 * lo) * bracket * TailUnshift
+            : LinearAlgebra.DenseElementwise.Exp(-0.5 * hi) * (1 - 0.5 * lo) * bracket;
     }
 
     // Derivative of tanh-approximated GELU x*sigma(z), with z = k*(x + c*x^3) evaluated in double-double to preserve exp(-|z|) accuracy.
@@ -81,7 +81,7 @@ internal static class ActivationDerivatives
         double w = x * GeluTanhScaleHigh * (1 + 3 * GeluTanhCubicHigh * square);
         if (z >= 0)
         {
-            double e = Math.Exp(-z) * (1 - zLow);
+            double e = LinearAlgebra.DenseElementwise.Exp(-z) * (1 - zLow);
             double onePlus = 1 + e;
             return (onePlus + w * e) / (onePlus * onePlus);
         }
@@ -89,10 +89,10 @@ internal static class ActivationDerivatives
         // For z < -700, 1 + exp(z) rounds to 1; shift by +64 to avoid premature subnormal underflow.
         if (z < -700)
         {
-            return Math.Exp(z + TailShift) * (1 + zLow) * (1 + w) * TailUnshift;
+            return LinearAlgebra.DenseElementwise.Exp(z + TailShift) * (1 + zLow) * (1 + w) * TailUnshift;
         }
 
-        double t = Math.Exp(z) * (1 + zLow);
+        double t = LinearAlgebra.DenseElementwise.Exp(z) * (1 + zLow);
         double denominator = 1 + t;
         return t * (denominator + w) / (denominator * denominator);
     }

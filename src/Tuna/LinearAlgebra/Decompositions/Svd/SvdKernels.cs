@@ -58,7 +58,7 @@ internal static class SvdKernels
 
     private static void ComputeDirect(int m, int n, Span<double> a, bool vectors, Span<double> values, Span<double> u, Span<double> v)
     {
-        if (LinearAlgebraSettings.UseTwoStage(n, TwoStageBidiagonal.Bandwidth, vectors))
+        if (TwoStageReductionPolicy.UseTwoStage(n, TwoStageBidiagonal.Bandwidth, vectors))
         {
             ComputeTwoStage(m, n, a, vectors, values, u, v);
             return;

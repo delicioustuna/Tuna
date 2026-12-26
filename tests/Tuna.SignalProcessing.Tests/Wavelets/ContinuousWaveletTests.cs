@@ -505,4 +505,35 @@ public class ContinuousWaveletTests
             }
         }
     }
+
+    [Fact]
+    public void MorletEvaluatePreservesMagnitudeAndPhaseAtLargeFrequencies()
+    {
+        // 大きな有限中心角周波数でも Payne-Hanek 還元により有限性・振幅・位相と共役対称性が保たれること（参照値は 500 桁精度）
+        const double expectedMagnitude = 0.45558067201133251; // π^(-1/4) * exp(-1/2)
+        (double Frequency, double ExpectedReal, double ExpectedImaginary)[] cases =
+        [
+            (1e18, 0.053927990851159117, -0.45237763042955015),
+            (1e100, 0.4212864901157739, -0.17341119328413979),
+            (1e300, -0.26213479155160802, -0.37261119114767927),
+        ];
+
+        foreach (var (omega, expectedReal, expectedImag) in cases)
+        {
+            var w = ContinuousWavelet.Morlet(omega);
+            Complex z = w.Evaluate(1.0);
+            Assert.True(double.IsFinite(z.Real) && double.IsFinite(z.Imaginary), $"Morlet({omega:E}) returned non-finite {z}");
+            Assert.True(Math.Abs(z.Magnitude - expectedMagnitude) <= 1e-14, $"Morlet({omega:E}) magnitude: {z.Magnitude:R}");
+            Assert.True(Math.Abs(z.Real - expectedReal) <= 1e-14, $"Morlet({omega:E}) real: expected {expectedReal:R}, actual {z.Real:R}");
+            Assert.True(Math.Abs(z.Imaginary - expectedImag) <= 1e-14, $"Morlet({omega:E}) imag: expected {expectedImag:R}, actual {z.Imaginary:R}");
+
+            Complex conj = w.Evaluate(-1.0);
+            Assert.Equal(z.Real, conj.Real);
+            Assert.Equal(-z.Imaginary, conj.Imaginary);
+        }
+
+        Complex maxZ = ContinuousWavelet.Morlet(double.MaxValue).Evaluate(1.0);
+        Assert.True(double.IsFinite(maxZ.Real) && double.IsFinite(maxZ.Imaginary));
+        Assert.True(Math.Abs(maxZ.Magnitude - expectedMagnitude) <= 1e-14, $"Morlet(MaxValue) magnitude: {maxZ.Magnitude:R}");
+    }
 }

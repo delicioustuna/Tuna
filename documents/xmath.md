@@ -3,7 +3,7 @@
 `Tuna.XMath` は、Tuna の数値計算における統一的な入口となる静的クラスです。
 スカラーの初等関数から、ベクトル・行列・テンソルに対する要素別演算、縮約、行列積、連立一次方程式、ソート、ユーザー定義演算子までを一貫したインターフェースで呼び出せます。
 
-数式を短く書きたい場合は `using static Tuna.XMath;` と書くことで `XMath` 宣言を省略することができます。
+数式を短く書きたい場合は `using static Tuna.XMath;` と書くことで `XMath` の修飾を省略できます。
 
 ```csharp
 using Tuna;
@@ -90,7 +90,7 @@ Matrix<double> scaled = Hadamard(X, scale.BroadcastRows(X.Rows));
 - **複素数**: `Real`, `Imaginary`, `Magnitude`, `Phase`
 - **連立一次方程式・対数行列式**: `Solve`, `Inverse`, `SolveLowerTriangular`, `SolveUpperTriangular`, `CholeskyLogDeterminant`
 
-全てのメソッドの一覧は [Tuna API リファレンス](api/Tuna.md#static-class-xmath) を参照してください。
+すべてのメソッドの一覧は [Tuna API リファレンス](api/Tuna.md#static-class-xmath) を参照してください。
 
 ## 数学定数
 

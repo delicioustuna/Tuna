@@ -72,7 +72,7 @@ public static partial class XMath
                 return double.NaN;
             }
 
-            return n < FactorialTable.Length ? Math.Log(FactorialTable[n]) : LogGamma(n + 1.0);
+            return n < FactorialTable.Length ? Log(FactorialTable[n]) : LogGamma(n + 1.0);
         }
 
         /// <summary>
@@ -225,8 +225,8 @@ public static partial class XMath
             }
 
             // 係数も含めて対数で合成し最後に 1 回だけ指数へ戻す (途中のオーバーフロー回避)
-            double log = Math.Log(Math.Abs(factor)) - Math.Log(scale) + (reciprocal ? -LogBeta(p, q) : LogBeta(p, q));
-            return Math.Sign(factor) * Math.Exp(log);
+            double log = Log(Math.Abs(factor)) - Log(scale) + (reciprocal ? -LogBeta(p, q) : LogBeta(p, q));
+            return Math.Sign(factor) * Exp(log);
         }
 
         // 実数引数の二項係数 Γ(a)/(Γ(b)Γ(c)) (a = n + 1, b = k + 1, c = n - k + 1) を
@@ -356,7 +356,7 @@ public static partial class XMath
         private static double LogBinomialProduct(double n, int k)
         {
             double product = ScaledBinomialProduct(n, k, out int exponent);
-            return product == 0 ? double.NegativeInfinity : Math.Log(Math.Abs(product)) + exponent * Ln2;
+            return product == 0 ? double.NegativeInfinity : Log(Math.Abs(product)) + exponent * Ln2;
         }
 
         /// <summary>
@@ -398,7 +398,7 @@ public static partial class XMath
 
                 if (double.IsFinite(value))
                 {
-                    return Math.Log(Math.Abs(value));
+                    return Log(Math.Abs(value));
                 }
             }
 
@@ -424,13 +424,13 @@ public static partial class XMath
                 double binomial = RealBinomial(n, k);
                 if (double.IsFinite(binomial) && Math.Abs(binomial) >= MinNormal)
                 {
-                    return Math.Log(Math.Abs(binomial));
+                    return Log(Math.Abs(binomial));
                 }
             }
 
             // 正引数またはオーバーフロー・非正規化数領域はベータ関数形式の対数で直接計算する
             var (factor, scale, p, q, reciprocal) = BinomialAsBeta(n, k, c.Hi);
-            return Math.Log(Math.Abs(factor)) - Math.Log(scale) + (reciprocal ? -LogBeta(p, q) : LogBeta(p, q));
+            return Log(Math.Abs(factor)) - Log(scale) + (reciprocal ? -LogBeta(p, q) : LogBeta(p, q));
         }
 
         /// <summary>

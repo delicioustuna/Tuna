@@ -88,7 +88,7 @@ public sealed class MultivariateStudentTDistribution : IMultivariateContinuousDi
         double normalization = double.IsPositiveInfinity(nu)
             ? -d * XMath.Constants.LnSqrtTwoPi
             : DistributionMath.LogGammaShiftCorrection(0.5 * nu, 0.5 * d) - d * XMath.Constants.LnSqrtTwoPi;
-        return (Math.Log(nu), halfLogDeterminant, normalization);
+        return (DistributionMath.Log(nu), halfLogDeterminant, normalization);
     }
 
     /// <inheritdoc/>
@@ -163,7 +163,7 @@ public sealed class MultivariateStudentTDistribution : IMultivariateContinuousDi
     }
 
     /// <inheritdoc/>
-    public double Pdf(ReadOnlyVectorSpan<double> x) => Math.Exp(LogPdf(x));
+    public double Pdf(ReadOnlyVectorSpan<double> x) => DistributionMath.Exp(LogPdf(x));
 
     /// <inheritdoc/>
     public double LogPdf(ReadOnlyVectorSpan<double> x)
@@ -220,14 +220,14 @@ public sealed class MultivariateStudentTDistribution : IMultivariateContinuousDi
         double ratio = squaredNorm / _degreesOfFreedom;
         if (ratio < 1e300)
         {
-            return ratio > 1 ? Math.Log(ratio) + DistributionMath.Log1p(1 / ratio) : DistributionMath.Log1p(ratio);
+            return ratio > 1 ? DistributionMath.Log(ratio) + DistributionMath.Log1p(1 / ratio) : DistributionMath.Log1p(ratio);
         }
 
         // For ||z||²/ν >= 1e300, ln(1 + ν/||z||²) < ε; rescale by max component if ||z||² overflows.
         double logSquaredNorm;
         if (squaredNorm < double.PositiveInfinity)
         {
-            logSquaredNorm = Math.Log(squaredNorm);
+            logSquaredNorm = DistributionMath.Log(squaredNorm);
         }
         else
         {
@@ -244,7 +244,7 @@ public sealed class MultivariateStudentTDistribution : IMultivariateContinuousDi
                 scaled += r * r;
             }
 
-            logSquaredNorm = 2 * Math.Log(largest) + Math.Log(scaled);
+            logSquaredNorm = 2 * DistributionMath.Log(largest) + DistributionMath.Log(scaled);
         }
 
         return logSquaredNorm - _logDegreesOfFreedom;
@@ -324,7 +324,7 @@ public sealed class MultivariateStudentTDistribution : IMultivariateContinuousDi
         {
             // V = 2G ~ χ²(ν), w = sqrt(ν / V).
             double logV = XMath.Constants.Ln2 + Sampling.LogStandardGamma(random, 0.5 * _degreesOfFreedom);
-            double w = Math.Exp(0.5 * (_logDegreesOfFreedom - logV));
+            double w = DistributionMath.Exp(0.5 * (_logDegreesOfFreedom - logV));
             bool finite = true;
             for (int i = 0; i < t.Length; i++)
             {

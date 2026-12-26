@@ -15,7 +15,7 @@ public class LineSearchTerminationTests
     {
         const double gradientTolerance = 1e-12;
         LineSearchMinimizer solver = bounded
-            ? new LbfgsB([-10.0, -10.0], [10.0, 10.0], new LbfgsBOptions
+            ? new LbfgsB([-10.0, -10.0], [10.0, 10.0], new LbfgsOptions
             {
                 FunctionTolerance = tolerance,
                 GradientTolerance = gradientTolerance,

@@ -11,7 +11,7 @@
       NuGet パッケージの共通メタデータ。VersionPrefix は次に公開する版で、バージョンを指定しないビルドとパックは X.Y.Z-dev になり、
       公開済みの版と取り違えない。リリースでは -p:Version=X.Y.Z で上書きし、公開した後で VersionPrefix を次の版へ上げる。
     -->
-    <VersionPrefix>0.8.0</VersionPrefix>
+    <VersionPrefix>0.9.0</VersionPrefix>
     <VersionSuffix>dev</VersionSuffix>
     <Authors>delicioustuna</Authors>
     <Copyright>Copyright (c) 2026 delicioustuna</Copyright>
@@ -23,6 +23,20 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
   </PropertyGroup>
+
+  <!--
+    AssemblyVersion の方針。メジャー番号が 1 以上の版では Major.0.0.0 に固定し、マイナーとパッチの更新でアセンブリの参照先の版が変わらないようにする。
+    0.x の版はマイナーの更新でも破壊的変更があり得るので、SDK の既定どおり Major.Minor.Patch に合わせる。
+    SDK の GetAssemblyVersion が Version（-p:Version、なければ VersionPrefix と VersionSuffix）から AssemblyVersion を決め、
+    その値を FileVersion の既定にした直後に置き換えるので、FileVersion・InformationalVersion・PackageVersion には完全な版が残る。
+    Source Generator は実行時に参照されず固定する利点がないので、同じプロセスに読み込まれた別の版と区別できるよう完全な版のままにする。
+  -->
+  <Target Name="_TunaPinAssemblyVersion" AfterTargets="GetAssemblyVersion" Condition="'$(MSBuildProjectName)' != 'Tuna.Generators'">
+    <PropertyGroup>
+      <_TunaMajorVersion>$([System.Version]::Parse('$(AssemblyVersion)').Major)</_TunaMajorVersion>
+      <AssemblyVersion Condition="'$(_TunaMajorVersion)' != '0'">$(_TunaMajorVersion).0.0.0</AssemblyVersion>
+    </PropertyGroup>
+  </Target>
 
   <!--
     GitHub Actions でのビルドは ContinuousIntegrationBuild とし、PDB と DLL に記録するパスをビルド環境に依存しない /_/ 起点にする。

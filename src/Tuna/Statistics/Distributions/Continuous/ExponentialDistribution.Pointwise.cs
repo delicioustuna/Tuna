@@ -260,7 +260,7 @@ public readonly partial struct ExponentialDistribution : IPointwiseDistribution<
         public PreparedDensity(ExponentialDistribution distribution)
         {
             _distribution = distribution;
-            _logRate = Math.Log(distribution._rate);
+            _logRate = DistributionMath.Log(distribution._rate);
         }
 
         public double Invoke(double x) => _distribution.LogPdfValue(x, _logRate);

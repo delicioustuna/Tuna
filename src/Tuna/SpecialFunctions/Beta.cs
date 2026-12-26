@@ -47,7 +47,7 @@ public static partial class XMath
                     }
                 }
 
-                return Math.Exp(LogBeta(a, b));
+                return Exp(LogBeta(a, b));
             }
 
             double sum = a + b;
@@ -75,7 +75,7 @@ public static partial class XMath
                     return shifted;
                 }
 
-                return SignGamma(negative) * Math.Exp(LogBeta(a, b));
+                return SignGamma(negative) * Exp(LogBeta(a, b));
             }
 
             double value = Gamma(a) * Gamma(b) * ReciprocalGamma(sum);
@@ -84,7 +84,7 @@ public static partial class XMath
                 return value;
             }
 
-            return SignGamma(a) * SignGamma(b) * SignGamma(sum) * Math.Exp(LogGamma(a) + LogGamma(b) - LogGamma(sum));
+            return SignGamma(a) * SignGamma(b) * SignGamma(sum) * Exp(LogGamma(a) + LogGamma(b) - LogGamma(sum));
         }
 
         /// <summary>
@@ -121,7 +121,7 @@ public static partial class XMath
                     // スターリング展開で ln Γ の主要項を解析的に打ち消す。
                     // large + small のオーバーフローを避けるため ln(small/(large + small)) = -ln(1 + large/small) とする
                     double sum = large + small;
-                    return LnSqrtTwoPi - 0.5 * Math.Log(small) - small * Log1p(large / small)
+                    return LnSqrtTwoPi - 0.5 * Log(small) - small * Log1p(large / small)
                         - (large - 0.5) * Log1p(small / large)
                         + StirlingCorrection(large) + StirlingCorrection(small) - StirlingCorrection(sum);
                 }
@@ -130,7 +130,7 @@ public static partial class XMath
                 {
                     // ln Γ(large) - ln Γ(large + small) をスターリング展開で計算する
                     double sum = large + small;
-                    return LogGamma(small) - (large - 0.5) * Log1p(small / large) - small * Math.Log(sum) + small
+                    return LogGamma(small) - (large - 0.5) * Log1p(small / large) - small * Log(sum) + small
                         + StirlingCorrection(large) - StirlingCorrection(sum);
                 }
 

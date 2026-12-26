@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using Tuna.LinearAlgebra;
 
 namespace Tuna;
@@ -15,7 +16,7 @@ public static partial class XMath
     [ElementwiseOperation(OperatorName = "Log", OperatorContainer = "Operators")]
     public static T Log<T>(T x)
         where T : unmanaged, ILogarithmicFunctions<T> =>
-        T.Log(x);
+        DenseElementwise.Log(x);
 
     /// <summary>
     /// Computes the square root <c>√x</c>.
@@ -99,7 +100,7 @@ public static partial class XMath
     [ElementwiseOperation(Over = [nameof(x), nameof(y)], OperatorName = "Pow", OperatorContainer = "Operators")]
     public static T Pow<T>(T x, T y)
         where T : unmanaged, IPowerFunctions<T> =>
-        T.Pow(x, y);
+        DenseElementwise.Pow(x, y);
 
     /// <summary>
     /// Computes the quotient <c>x / y</c>.
@@ -202,14 +203,11 @@ public static partial class XMath
     /// <param name="x">The input value. / 入力値。</param>
     /// <returns>The hyperbolic tangent of <paramref name="x"/>. / <paramref name="x"/> の双曲線正接。</returns>
     /// <remarks>
-    /// <para>For <see langword="float"/> and <see langword="double"/>, zeros retain their sign, NaN yields NaN, infinities map to the corresponding <c>±1</c>, and scalar and elementwise overloads use the same evaluation.</para>
-    /// <para><see langword="float"/> と <see langword="double"/> では、ゼロの符号を保持し、NaN には NaN、無限大には符号に応じた <c>±1</c> を返します。スカラー版と要素別オーバーロードは同じ式で評価します。</para>
+    /// <para>For <see langword="float"/> and <see langword="double"/>, zeros retain their sign, NaN yields NaN, and infinities map to the corresponding <c>±1</c>. Passing a vector or matrix gives the same result for each element as passing that element alone.</para>
+    /// <para><see langword="float"/> と <see langword="double"/> では、ゼロの符号を保持し、NaN には NaN、無限大には符号に応じた <c>±1</c> を返します。ベクトルや行列を渡した場合も、各要素の結果は、その値を 1 つだけ渡した場合と一致します。</para>
     /// </remarks>
     [ElementwiseOperation(OperatorName = "Tanh", OperatorContainer = "Operators")]
-    public static T Tanh<T>(T x) where T : unmanaged, IHyperbolicFunctions<T> =>
-        typeof(T) == typeof(double) || typeof(T) == typeof(float)
-            ? T.CreateTruncating(DenseElementwise.Tanh(double.CreateTruncating(x)))
-            : T.Tanh(x);
+    public static T Tanh<T>(T x) where T : unmanaged, IHyperbolicFunctions<T> => DenseElementwise.Tanh(x);
 
     /// <summary>
     /// Computes the logistic sigmoid function <c>σ(x) = 1 / (1 + e⁻ˣ)</c>.
@@ -222,11 +220,20 @@ public static partial class XMath
     public static T Logistic<T>(T x)
         where T : unmanaged, IFloatingPointIeee754<T>
     {
+        if (typeof(T) == typeof(float))
+        {
+            return Unsafe.BitCast<float, T>(DenseElementwise.LogisticSingle(Unsafe.BitCast<T, float>(x)));
+        }
+
         return T.CreateTruncating(LogisticOf(double.CreateTruncating(x)));
     }
 
     // x < 0 では e⁻ˣ がオーバーフローし得るため、eˣ / (1 + eˣ) で評価する。
-    private static double LogisticOf(double v) => v >= 0 ? 1 / (1 + Math.Exp(-v)) : Math.Exp(v) / (1 + Math.Exp(v));
+    internal static double LogisticOf(double v)
+    {
+        double e = DenseElementwise.Exp(v >= 0 ? -v : v);
+        return v >= 0 ? 1 / (1 + e) : e / (1 + e);
+    }
 
     /// <summary>
     /// Computes the logit function <c>ln(p / (1 - p))</c>, the inverse of <see cref="Logistic{T}(T)"/>.
@@ -241,7 +248,7 @@ public static partial class XMath
     {
         double v = double.CreateTruncating(p);
         // p ≈ 1/2 付近では p/(1 - p) ≈ 1 で ln が桁落ちするため、ln(1 + (2p - 1)/(1 - p)) で評価する（[1/4, 3/4] では 2p - 1 に丸め誤差がない）。
-        return T.CreateTruncating(v is >= 0.25 and <= 0.75 ? XMath.Special.Log1p((2 * v - 1) / (1 - v)) : Math.Log(v / (1 - v)));
+        return T.CreateTruncating(v is >= 0.25 and <= 0.75 ? XMath.Special.Log1p((2 * v - 1) / (1 - v)) : DenseElementwise.Log(v / (1 - v)));
     }
 
     /// <summary>
@@ -343,7 +350,7 @@ public static partial class XMath
             return double.IsNaN(b) ? b : a;
         }
 
-        return a + XMath.Special.Log1p(Math.Exp(b - a));
+        return a + XMath.Special.Log1p(DenseElementwise.Exp(b - a));
     }
 
     private static double LogSubExpOf(double a, double b)

@@ -147,7 +147,7 @@ public readonly partial struct NegativeBinomialDistribution
     private LikelihoodEvaluation MassPoint(long k, bool requiresShape, bool requiresProbability)
     {
         double value = LogPmf(k);
-        double dr = k >= 0 && requiresShape ? ShapeDerivative(k, Math.Log(_p)) : 0;
+        double dr = k >= 0 && requiresShape ? ShapeDerivative(k, DistributionMath.Log(_p)) : 0;
         double dp = k >= 0 && requiresProbability ? ProbabilityDerivative(k) : 0;
         return new(value, new(dr), new(dp));
     }
@@ -203,7 +203,7 @@ public readonly partial struct NegativeBinomialDistribution
     {
         var d = new NegativeBinomialDistribution(successes.Value, probability.Value, forDifferentiation: true);
         bool differentiateShape = successes.RequiresGradient, differentiateProbability = probability.RequiresGradient;
-        double logP = differentiateShape ? Math.Log(d._p) : 0;
+        double logP = differentiateShape ? DistributionMath.Log(d._p) : 0;
         // 小さい観測値の出現回数を数え、同じ形状微分を繰り返し計算しない。
         Span<int> counts = differentiateShape ? stackalloc int[64] : [];
         counts.Clear();

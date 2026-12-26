@@ -1,9 +1,20 @@
+using System.Runtime.CompilerServices;
+
 namespace Tuna.Statistics.Distributions;
 
 internal static class DistributionMath
 {
     // e^x が正規化数となる下限よりやや大きい閾値。これ未満では線形確率を経由せず対数空間で逆関数を解く
     internal const double LogProbabilityLinearLimit = -700;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static double Exp(double x) => LinearAlgebra.DenseElementwise.Exp(x);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static double Log(double x) => LinearAlgebra.DenseElementwise.Log(x);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static double Pow(double x, double y) => LinearAlgebra.DenseElementwise.Pow(x, y);
 
     internal static double Log1p(double x) => XMath.Special.Log1p(x);
 
@@ -16,7 +27,7 @@ internal static class DistributionMath
 
     // ln(|x - location|/scale)。標準化した値だけがオーバーフローする有限の評価点で、裾の漸近形に渡す
     internal static double LogAbsStandardized(double x, double location, double scale) =>
-        Math.Log(Math.Abs(0.5 * x - 0.5 * location)) + XMath.Constants.Ln2 - Math.Log(scale);
+        Log(Math.Abs(0.5 * x - 0.5 * location)) + XMath.Constants.Ln2 - Log(scale);
 
     internal static double StandardizeCorrection(double x, double location, double scale, double z)
     {
@@ -50,13 +61,13 @@ internal static class DistributionMath
     // z = ±e^logZ がオーバーフローする場合は scale * z / 2 = ±e^(logZ + ln(scale) - ln 2) から計算する
     internal static double UnstandardizeFromLog(double location, double scale, bool negative, double logZ)
     {
-        double z = Math.Exp(logZ);
+        double z = Exp(logZ);
         if (double.IsFinite(z))
         {
             return Unstandardize(location, scale, negative ? -z : z);
         }
 
-        double half = Math.Exp(logZ + Math.Log(scale) - XMath.Constants.Ln2);
+        double half = Exp(logZ + Log(scale) - XMath.Constants.Ln2);
         return 2 * (0.5 * location + (negative ? -half : half));
     }
 
@@ -69,18 +80,18 @@ internal static class DistributionMath
     {
         if (x <= -37)
         {
-            return Math.Exp(x);
+            return Exp(x);
         }
 
         if (x <= 18)
         {
-            return Log1p(Math.Exp(x));
+            return Log1p(Exp(x));
         }
 
-        return x <= 33.3 ? x + Math.Exp(-x) : x;
+        return x <= 33.3 ? x + Exp(-x) : x;
     }
 
-    internal static double Logit(double p) => Math.Log(p) - Log1p(-p);
+    internal static double Logit(double p) => Log(p) - Log1p(-p);
 
     internal static double Log1pmx(double u) => XMath.Special.Log1pmx(u);
 
@@ -173,11 +184,11 @@ internal static class DistributionMath
 
     // S(a) + (1/2) ln(1 + x/a)。a < 1 では ln Γ(a) - a ln a + a - ln √(2π) + (1/2) ln(a + x) として 1/a のオーバーフローを防ぐ
     internal static double StirlingRemainderShifted(double a, double x) =>
-        a >= 1 ? StirlingRemainder(a) + 0.5 * Log1p(x / a) : StirlingRemainderShiftedWithoutLog(a, x) - Math.Log(a);
+        a >= 1 ? StirlingRemainder(a) + 0.5 * Log1p(x / a) : StirlingRemainderShiftedWithoutLog(a, x) - Log(a);
 
     // a < 1 での StirlingRemainderShifted + ln a。呼び出し側が -ln a を他項の対数と組み合わせて桁落ちを防ぐために使う
     internal static double StirlingRemainderShiftedWithoutLog(double a, double x) =>
-        XMath.Special.LogGamma(1 + a) - a * Math.Log(a) + a - XMath.Constants.LnSqrtTwoPi + 0.5 * Math.Log(a + x);
+        XMath.Special.LogGamma(1 + a) - a * Log(a) + a - XMath.Constants.LnSqrtTwoPi + 0.5 * Log(a + x);
 
     // ディガンマ漸近残差 R(x) = ln x - 1/(2x) - ψ(x)。
     // x < 10 は漸化差 R(y) - R(y+1) = 2 Σ 2k t^(2k+1)/(2k+1)（t = 1/(2y+1)）を正項級数で加算する（y < 1 は直接式）。
@@ -249,14 +260,14 @@ internal static class DistributionMath
     }
 
     // ln(Γ(x + 1/2) / Γ(x))
-    internal static double LogGammaHalfStepRatio(double x) => 0.5 * Math.Log(x) + LogGammaHalfStepCorrection(x);
+    internal static double LogGammaHalfStepRatio(double x) => 0.5 * Log(x) + LogGammaHalfStepCorrection(x);
 
     // ln(Γ(x + 1/2) / (Γ(x) √x)) をスターリング残差と Log1pmx で桁落ちなく求める
     internal static double LogGammaHalfStepCorrection(double x)
     {
         if (x < 1)
         {
-            return XMath.Special.LogGamma(x + 0.5) - XMath.Special.LogGamma(x) - 0.5 * Math.Log(x);
+            return XMath.Special.LogGamma(x + 0.5) - XMath.Special.LogGamma(x) - 0.5 * Log(x);
         }
 
         // x ln(1 + u) - 1/2 = x (ln(1 + u) - u)（u = 1/(2x)）
@@ -273,7 +284,7 @@ internal static class DistributionMath
 
         if (x < 1)
         {
-            return XMath.Special.LogGamma(x + h) - XMath.Special.LogGamma(x) - h * Math.Log(x);
+            return XMath.Special.LogGamma(x + h) - XMath.Special.LogGamma(x) - h * Log(x);
         }
 
         double u = h / x;
@@ -306,7 +317,7 @@ internal static class DistributionMath
             }
         }
 
-        double logRatio = Math.Log(x) - Math.Log(m);
+        double logRatio = Log(x) - Log(m);
         return x * logRatio + (m - x);
     }
 
@@ -330,12 +341,12 @@ internal static class DistributionMath
 
         if (x == 0)
         {
-            return n == 0 ? 0 : n * (p < 0.5 ? Log1p(-p) : Math.Log(q));
+            return n == 0 ? 0 : n * (p < 0.5 ? Log1p(-p) : Log(q));
         }
 
         if (x == n)
         {
-            return n * (q < 0.5 ? Log1p(-q) : Math.Log(p));
+            return n * (q < 0.5 ? Log1p(-q) : Log(p));
         }
 
         return LogBinomialProbabilityCore(x, n - x, n, p, q);
@@ -348,7 +359,7 @@ internal static class DistributionMath
             - Bd0(x, n * p) - Bd0(y, n * q);
         // ln √(2π) を ln x などの大きい項に加えると粗い刻みへ常に同じ向きに丸められ、エントロピーの総和で偏りが積み上がる。
         // 点ごとに値が変わる lc に先に加え、double-double の下位部分も含めて偏りを除く
-        return (lc - NumericConstants.LnSqrtTwoPiLo - XMath.Constants.LnSqrtTwoPi) - 0.5 * (Math.Log(x) + Math.Log(y) - Math.Log(n));
+        return (lc - NumericConstants.LnSqrtTwoPiLo - XMath.Constants.LnSqrtTwoPi) - 0.5 * (Log(x) + Log(y) - Log(n));
     }
 
     // Loader (2000) の鞍点展開による ln(e^(-λ) λ^x / x!)
@@ -375,20 +386,20 @@ internal static class DistributionMath
         }
 
         // ln √(2π) は LogBinomialProbabilityCore と同じく小さい項に先に加える
-        return -((StirlingRemainder(x) + NumericConstants.LnSqrtTwoPiLo) + XMath.Constants.LnSqrtTwoPi) - Bd0(x, lambda) - 0.5 * Math.Log(x);
+        return -((StirlingRemainder(x) + NumericConstants.LnSqrtTwoPiLo) + XMath.Constants.LnSqrtTwoPi) - Bd0(x, lambda) - 0.5 * Log(x);
     }
 
     // ln x から ln I_x(a, b) を求める。x < NumericConstants.MinNormal の極裾は v = bx から I_x(a, b) ≈ K P(a, v) とする
     // （v が ε 未満なら先頭項 x^a / (a B(a, b))）
     internal static double LogRegularizedIncompleteBetaFromLog(double a, double b, double logX) =>
-        LogRegularizedIncompleteBetaFromLog(a, b, logX, Math.Exp(Math.Log(b) + logX));
+        LogRegularizedIncompleteBetaFromLog(a, b, logX, Exp(Log(b) + logX));
 
     // v = bx を x を経由せずに求められる呼び出し側は、その値を渡す
     internal static double LogRegularizedIncompleteBetaFromLog(double a, double b, double logX, double v)
     {
-        if (logX >= Math.Log(NumericConstants.MinNormal))
+        if (logX >= Log(NumericConstants.MinNormal))
         {
-            return XMath.Special.LogRegularizedIncompleteBeta(a, b, Math.Exp(logX));
+            return XMath.Special.LogRegularizedIncompleteBeta(a, b, Exp(logX));
         }
 
         return XMath.Special.LogRegularizedIncompleteBetaBelowMinNormal(a, b, logX, v);
@@ -397,9 +408,9 @@ internal static class DistributionMath
     // ln x から ln P(a, x) を求める。x < NumericConstants.MinNormal の極裾は先頭項 x^a / Γ(a + 1) で近似する
     internal static double LogRegularizedGammaPFromLog(double a, double logX)
     {
-        if (logX >= Math.Log(NumericConstants.MinNormal))
+        if (logX >= Log(NumericConstants.MinNormal))
         {
-            return XMath.Special.LogRegularizedGammaP(a, Math.Exp(logX));
+            return XMath.Special.LogRegularizedGammaP(a, Exp(logX));
         }
 
         return a * logX - XMath.Special.LogGamma1p(a);

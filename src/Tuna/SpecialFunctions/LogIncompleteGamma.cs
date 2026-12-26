@@ -25,7 +25,7 @@ public static partial class XMath
         {
             if (TryIncompleteGammaSpecialCase(a, x, out double p, out _))
             {
-                return Math.Log(p);
+                return Log(p);
             }
 
             LogIncompleteGammaCore(a, x, out double logP, out _);
@@ -48,7 +48,7 @@ public static partial class XMath
         {
             if (TryIncompleteGammaSpecialCase(a, x, out _, out double q))
             {
-                return Math.Log(q);
+                return Log(q);
             }
 
             LogIncompleteGammaCore(a, x, out _, out double logQ);
@@ -62,7 +62,7 @@ public static partial class XMath
             if (InTemmeGammaRegion(a, x))
             {
                 double factor = TemmeGammaTailFactor(a, x, out double halfEta2, out bool upper);
-                AssignLogTails(Math.Log(factor) - a * halfEta2, upper, out logP, out logQ);
+                AssignLogTails(Log(factor) - a * halfEta2, upper, out logP, out logQ);
                 return;
             }
 
@@ -70,7 +70,7 @@ public static partial class XMath
             {
                 if (UseLowerGammaSeriesForSmallX(a, x))
                 {
-                    AssignLogTails(Math.Log(LowerGammaSum(a, x)) + LogGammaPrefix(a, x), upper: false, out logP, out logQ);
+                    AssignLogTails(Log(LowerGammaSum(a, x)) + LogGammaPrefix(a, x), upper: false, out logP, out logQ);
                 }
                 else
                 {
@@ -82,11 +82,11 @@ public static partial class XMath
 
             if (x < a + 1)
             {
-                AssignLogTails(Math.Log(LowerGammaSum(a, x)) + LogGammaPrefix(a, x), upper: false, out logP, out logQ);
+                AssignLogTails(Log(LowerGammaSum(a, x)) + LogGammaPrefix(a, x), upper: false, out logP, out logQ);
             }
             else
             {
-                AssignLogTails(Math.Log(UpperGammaFraction(a, x)) + LogGammaPrefix(a, x), upper: true, out logP, out logQ);
+                AssignLogTails(Log(UpperGammaFraction(a, x)) + LogGammaPrefix(a, x), upper: true, out logP, out logQ);
             }
         }
 
@@ -116,23 +116,23 @@ public static partial class XMath
                 else
                 {
                     double ratio = x / a;
-                    phi = u - (ratio >= MinNormal ? Math.Log(ratio) : Math.Log(x) - Math.Log(a));
+                    phi = u - (ratio >= MinNormal ? Log(ratio) : Log(x) - Log(a));
                 }
 
-                return 0.5 * Math.Log(a / (2 * Math.PI)) - a * phi - StirlingCorrection(a);
+                return 0.5 * Log(a / (2 * Math.PI)) - a * phi - StirlingCorrection(a);
             }
 
             if (x < 700)
             {
                 // 正規化数で表せる範囲では、各因子を相対 ε で求めてから対数をとる方が、大きな項の和より誤差が小さい
-                double direct = Math.Pow(x, a) * Math.Exp(-x) * ReciprocalGamma(a);
+                double direct = Pow(x, a) * Exp(-x) * ReciprocalGamma(a);
                 if (direct > 1e-290 && double.IsFinite(direct))
                 {
-                    return Math.Log(direct);
+                    return Log(direct);
                 }
             }
 
-            return a * Math.Log(x) - x - LogGamma(a);
+            return a * Log(x) - x - LogGamma(a);
         }
 
         // ln Q(a, x)（x < 1.1 で UseLowerGammaSeriesForSmallX が偽の範囲）
@@ -140,10 +140,10 @@ public static partial class XMath
         {
             if (a < LogGammaTinyA)
             {
-                return Math.Log(a) + Math.Log(ExpIntegralE(1, x));
+                return Log(a) + Log(ExpIntegralE(1, x));
             }
 
-            return Math.Log(UpperGammaSmallA(a, x));
+            return Log(UpperGammaSmallA(a, x));
         }
     }
 }

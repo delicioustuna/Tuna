@@ -102,7 +102,7 @@ public sealed partial class CategoricalDistribution : IDiscreteDistribution
         var weights = new double[logWeights.Length];
         for (int i = 0; i < weights.Length; i++)
         {
-            weights[i] = Math.Exp(logWeights[i] - max);
+            weights[i] = DistributionMath.Exp(logWeights[i] - max);
         }
 
         return new CategoricalDistribution(weights);
@@ -141,7 +141,7 @@ public sealed partial class CategoricalDistribution : IDiscreteDistribution
         double sum = 0;
         for (int k = 0; k < _probabilities.Length; k++)
         {
-            sum += Math.Pow(k - mean, order) * _probabilities[k];
+            sum += DistributionMath.Pow(k - mean, order) * _probabilities[k];
         }
 
         return sum;
@@ -244,7 +244,7 @@ public sealed partial class CategoricalDistribution : IDiscreteDistribution
     public double LogCdf(long k)
     {
         double p = Cdf(k);
-        return p <= 0.5 ? Math.Log(p) : DistributionMath.Log1p(-Sf(k));
+        return p <= 0.5 ? DistributionMath.Log(p) : DistributionMath.Log1p(-Sf(k));
     }
 
     /// <summary>
@@ -256,7 +256,7 @@ public sealed partial class CategoricalDistribution : IDiscreteDistribution
     public double LogSf(long k)
     {
         double q = Sf(k);
-        return q <= 0.5 ? Math.Log(q) : DistributionMath.Log1p(-Cdf(k));
+        return q <= 0.5 ? DistributionMath.Log(q) : DistributionMath.Log1p(-Cdf(k));
     }
 
     /// <inheritdoc/>
@@ -302,7 +302,7 @@ public sealed partial class CategoricalDistribution : IDiscreteDistribution
         {
             if (probabilities[k] <= 0.5)
             {
-                logProbabilities[k] = Math.Log(probabilities[k]);
+                logProbabilities[k] = DistributionMath.Log(probabilities[k]);
                 continue;
             }
 

@@ -14,10 +14,6 @@ public partial class PointwiseEvaluationTests
 {
     private const double Sentinel = 42;
 
-    // Linux 以外で基準値と比べるときの許容幅（ε × max(1, |基準値|) の倍数）。C ライブラリの exp・log・pow などの結果を 1 ulp ずらすと、
-    // 条件数の大きい点（F 分布 (10, 2.5) の x = 0.5、負の二項分布 (10, 0.9) の k = long.MaxValue）で差が ε の 14 倍程度になる。
-    private const double ReferenceTolerance = 64 * 2.220446049250313e-16;
-
     // 要素 1 個のバッファをストライド 0 で並べ、結果を割り当てると OutOfMemoryException になる長さのビューを作る。
     private static readonly nint[] HugeLength = [(nint)Array.MaxLength + 1];
     private static readonly nint[] Broadcast = [0];
@@ -890,7 +886,7 @@ public partial class PointwiseEvaluationTests
                 double[] expected = [.. grid.Select(x => Single(distribution, f, x))];
                 if (f == 0)
                 {
-                    SameAsReference(Reference(name, point), expected, $"{name}({string.Join(", ", p)}) single");
+                    Same(Reference(name, point), expected, $"{name}({string.Join(", ", p)}) single");
                 }
 
                 var destination = Filled(grid.Length);
@@ -920,7 +916,7 @@ public partial class PointwiseEvaluationTests
                 if (f == 0 && mask == (1 << c.Points[0].Length) - 1)
                 {
                     double[] references = [.. Enumerable.Range(0, c.X.Length).Select(i => Reference(name, i)[i])];
-                    SameAsReference(references, destination, $"{name} reference stride {stride}");
+                    Same(references, destination, $"{name} reference stride {stride}");
                 }
             }
         }
@@ -1061,30 +1057,6 @@ public partial class PointwiseEvaluationTests
                 ? double.IsNaN(value)
                 : BitConverter.DoubleToInt64Bits(expected[i]) == BitConverter.DoubleToInt64Bits(value);
             Assert.True(same, $"{context}, element {i}: expected {expected[i]:R}, actual {value:R}");
-        }
-    }
-
-    private static void SameAsReference(double[] expected, Vector<double> actual, string context) => SameAsReference(expected, actual.ToArray(), context);
-
-    // 基準値は Linux（glibc）で生成した。Math.Exp・Math.Log・Math.Pow などは OS の C ライブラリを呼ぶので、真値が丸めの境目に近い入力では
-    // C ライブラリごとに末尾のビットが変わる（逆ガンマ分布 (1.4, 1.2) の x = 0.9 で使う Math.Pow(4/3, 1.4) は境目から 0.0003 ulp）。
-    // Linux ではビット単位で比べ、それ以外では有限の値に ReferenceTolerance × max(1, |基準値|) までの差を許容する。
-    private static void SameAsReference(double[] expected, double[] actual, string context)
-    {
-        if (OperatingSystem.IsLinux())
-        {
-            Same(expected, actual, context);
-            return;
-        }
-
-        Assert.Equal(expected.Length, actual.Length);
-        for (int i = 0; i < expected.Length; i++)
-        {
-            double value = actual[i];
-            bool close = double.IsFinite(expected[i])
-                ? Math.Abs(value - expected[i]) <= ReferenceTolerance * Math.Max(1, Math.Abs(expected[i]))
-                : double.IsNaN(expected[i]) ? double.IsNaN(value) : value == expected[i];
-            Assert.True(close, $"{context}, element {i}: expected {expected[i]:R}, actual {value:R}");
         }
     }
 

@@ -1,6 +1,6 @@
 # `XMath.Special` の使い方
 
-`Tuna.XMath.Special` ではスカラーの特殊関数を利用することができます。（ガンマ関数・ベッセル関数・誤差関数など）
+`Tuna.XMath.Special` ではスカラーの特殊関数（ガンマ関数・ベッセル関数・誤差関数など）を利用できます。
 
 これらは例えば `XMath.Special.LogGamma(x)` のように呼び出せるほか、`using static Tuna.XMath.Special;` を宣言することで `LogGamma(x)` のように直接呼び出すこともできます。
 
@@ -10,7 +10,7 @@
 
 実数オーバーロードでは、IEEE 754 および `System.Math` の慣習に従い、定義域外の入力や極に対して例外をスローせず、関数に応じて `double.NaN`・`double.PositiveInfinity`・`double.NegativeInfinity` を返します。
 
-### 2. 対数スケール版・補関数版・スケーリング版の命名規則
+### 2. オーバーフローや桁落ちを避けるメソッドの命名規則
 
 極端な値の引数や確率分布の裾では、値が `double` の範囲を超えてオーバーフローまたは 0 にアンダーフローするため、これを防ぐために用途に応じた以下の派生メソッドを用意しています。
 
@@ -23,17 +23,17 @@
 | `*Zero` | 関数の零点 | `BesselJZero`, `BesselYZero`, `AiryAiZero` |
 
 ```csharp
-// 通常の Gamma(200) は PositiveInfinity にオーバーフローするが、対数版なら有限値が得られる
+// Gamma(200) は PositiveInfinity にオーバーフローするが、LogGamma(200) なら有限値が得られる
 double logG = LogGamma(200);        // ≈ 857.934
 
 // 1 - Erf(6) は桁落ちで 0 になるため、Erfc を使う
 double tail = Erfc(6);              // ≈ 2.152e-17
 
-// 標準正規分布の極端な裾: NormalSf(40) は 0 にアンダーフローするが、対数版と逆関数なら精度を保てる
+// 標準正規分布の極端な裾: NormalSf(40) は 0 にアンダーフローするが、NormalLogSf(40) とその逆関数なら精度を保てる
 double logP = NormalLogSf(40);      // ≈ -804.608
 double z = InverseNormalLogSf(logP); // ≈ 40.0
 
-// 変形ベッセル関数 I: 大きな引数ではスケーリング版または対数版を使う
+// 変形ベッセル関数 I: 大きな引数では BesselIScaled または LogBesselI を使う
 double scaled = BesselIScaled(1, 800); // e^(-x) * I_1(x)
 double logI = LogBesselI(1, 800);
 ```

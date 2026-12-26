@@ -105,7 +105,7 @@ public static partial class Wavelets
         var values = result.AsSpan();
         for (int j = 0; j < count; j++)
         {
-            values[j] = smallest * Math.Pow(2, j * octaveFraction);
+            values[j] = smallest * DenseElementwise.Pow(2, j * octaveFraction);
         }
 
         if (!double.IsFinite(values[count - 1]))
@@ -310,9 +310,9 @@ public static partial class Wavelets
         var weights = new double[count];
         for (int j = 0; j < count; j++)
         {
-            weights[j] = j == 0 ? Math.Log(scales[1] / scales[0])
-                : j == count - 1 ? Math.Log(scales[j] / scales[j - 1])
-                : 0.5 * Math.Log(scales[j + 1] / scales[j - 1]);
+            weights[j] = j == 0 ? DenseElementwise.Log(scales[1] / scales[0])
+                : j == count - 1 ? DenseElementwise.Log(scales[j] / scales[j - 1])
+                : 0.5 * DenseElementwise.Log(scales[j + 1] / scales[j - 1]);
         }
 
         double peak = 2 * Math.PI / wavelet.FourierFactor;
@@ -328,7 +328,7 @@ public static partial class Wavelets
         double response = 0, magnitude = 0;
         for (int t = 0; t < samples; t++)
         {
-            double omega = reference * Math.Exp(width * ((t + 0.5) / samples - 0.5));
+            double omega = reference * DenseElementwise.Exp(width * ((t + 0.5) / samples - 0.5));
             for (int j = 0; j < count; j++)
             {
                 var positive = wavelet.FourierTransform(scales[j] * omega);

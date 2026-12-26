@@ -267,7 +267,7 @@ public readonly partial struct BetaDistribution
             {
                 if (requiresAlpha)
                 {
-                    alphaSum.Add(new(x == 0 ? double.NegativeInfinity : Math.Log(x) - alphaNormalization));
+                    alphaSum.Add(new(x == 0 ? double.NegativeInfinity : DistributionMath.Log(x) - alphaNormalization));
                 }
 
                 if (requiresBeta)
@@ -320,7 +320,7 @@ public readonly partial struct BetaDistribution
             return default;
         }
 
-        double da = requiresAlpha ? Math.Log(x) - XMath.Special.LogBetaDerivative(_alpha, _beta) : 0;
+        double da = requiresAlpha ? DistributionMath.Log(x) - XMath.Special.LogBetaDerivative(_alpha, _beta) : 0;
         double db = requiresBeta ? DistributionMath.Log1p(-x) - XMath.Special.LogBetaDerivative(_beta, _alpha) : 0;
         if (x == 0)
         {
@@ -359,8 +359,8 @@ public readonly partial struct BetaDistribution
         0 => upper ? -EndpointDensity(_alpha, _beta) : double.PositiveInfinity,
         1 => upper ? double.NegativeInfinity : EndpointDensity(_beta, _alpha),
         _ when double.IsNaN(x) => double.NaN,
-        _ => (upper ? -1 : 1) * Math.Exp(XMath.Special.LogBetaTailPrefixRatio(_alpha, _beta, x, value, upper)
-            - Math.Log(x) - DistributionMath.Log1p(-x)),
+        _ => (upper ? -1 : 1) * DistributionMath.Exp(XMath.Special.LogBetaTailPrefixRatio(_alpha, _beta, x, value, upper)
+            - DistributionMath.Log(x) - DistributionMath.Log1p(-x)),
     };
 
     /// <summary>

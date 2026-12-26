@@ -243,7 +243,7 @@ public readonly partial struct StudentTDistribution
         }
 
         double logTail = LogTailAt(x, a);
-        return -Math.Exp(logTail - value) * SmallTailDegreesOfFreedomDerivative(x, a, logTail);
+        return -DistributionMath.Exp(logTail - value) * SmallTailDegreesOfFreedomDerivative(x, a, logTail);
     }
 
     // P = I_w(ν/2, 1/2)/2（w = 1/(1 + t²/ν)）は dw/dν = w(1 - w)/ν から ∂ln P/∂ν = (∂ln I/∂a)/2 + R/ν
@@ -260,8 +260,8 @@ public readonly partial struct StudentTDistribution
         if (!(ratio < 1e300))
         {
             // w < 10⁻³⁰⁰ では R = ν/2 の相対誤差が O(w)。
-            double logA = IsOverflowed(x, a) ? DistributionMath.LogAbsStandardized(x, _location, _scale) : Math.Log(a);
-            double logW = Math.Log(nu) - 2 * logA;
+            double logA = IsOverflowed(x, a) ? DistributionMath.LogAbsStandardized(x, _location, _scale) : DistributionMath.Log(a);
+            double logW = DistributionMath.Log(nu) - 2 * logA;
             return 0.5 * XMath.Special.LogRegularizedIncompleteBetaShapeDerivativesFromLog(0.5 * nu, 0.5, logW, upper: false).A + 0.5;
         }
 
@@ -448,7 +448,7 @@ public readonly partial struct StudentTDistribution
         var nuSum = new ScaledDerivativeSum();
         var locationSum = new ScaledDerivativeSum();
         var scaleSum = new ScaledDerivativeSum();
-        double value = 0, constant = LogPdfConstant(), logScale = Math.Log(_scale);
+        double value = 0, constant = LogPdfConstant(), logScale = DistributionMath.Log(_scale);
         for (int i = 0; i < observations.Length; i++)
         {
             double x = observations[i];

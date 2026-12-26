@@ -279,7 +279,7 @@ public static partial class XMath
             if (logQ >= LogMinNormal)
             {
                 // e^logQ の相対誤差は数 ε で、x の相対誤差には ε/(x²) 程度にしか伝わらない
-                return InverseNormalSf(Math.Exp(logQ));
+                return InverseNormalSf(Exp(logQ));
             }
 
             return InverseNormalLogSfTail(logQ);
@@ -312,7 +312,7 @@ public static partial class XMath
         {
             if (x < NormalCentralLimit)
             {
-                return Math.Log(NormalUpperTail(x));
+                return Log(NormalUpperTail(x));
             }
 
             // ln Q(x) = -x²/2 + ln(erfcx(x/√2)/2)。x²/2 は (x/2)·x として丸め誤差 lo とともに求める
@@ -324,7 +324,7 @@ public static partial class XMath
             }
 
             double lo = Math.FusedMultiplyAdd(half, x, -hi);
-            return (Math.Log(0.5 * NormalErfcx(x)) - lo) - hi;
+            return (Log(0.5 * NormalErfcx(x)) - lo) - hi;
         }
 
         // |x| < √2 での N(x²) = (Φ(x) - 1/2)/x
@@ -358,7 +358,7 @@ public static partial class XMath
             double residual = (product - d) + (Math.FusedMultiplyAdd(x, rest, productLo) - dLo);
 
             // f(x) = Φ(x) - 1/2 - d、f'(x) = φ(x)、f''/f' = -x
-            double step = residual / (OneOverSqrtTwoPi * Math.Exp(-0.5 * u));
+            double step = residual / (OneOverSqrtTwoPi * Exp(-0.5 * u));
             return x - step / (1 + 0.5 * x * step);
         }
 
@@ -373,10 +373,10 @@ public static partial class XMath
             if (q < MinNormal)
             {
                 // q/φ(x) の e^(x²/2) がオーバーフローする裾は対数で解く
-                return InverseNormalLogSfTail(Math.Log(q));
+                return InverseNormalLogSfTail(Log(q));
             }
 
-            double x = Sqrt2 * InverseErfcInitialGuess(Math.Sqrt(-Math.Log(2 * q)));
+            double x = Sqrt2 * InverseErfcInitialGuess(Math.Sqrt(-Log(2 * q)));
             if (x < InverseNormalCentralRefineLimit)
             {
                 // Q(x) - q = (1/2 - q) - (Φ(x) - 1/2)。1/2 - q を上位と下位に分けると、残差は中央の形で桁落ちなく求まる
@@ -413,7 +413,7 @@ public static partial class XMath
                 x = Sqrt2 * Math.Sqrt(l);
                 for (int i = 0; i < 3; i++)
                 {
-                    x = Sqrt2 * Math.Sqrt(l - (Math.Log(x) + LnSqrtTwoPi));
+                    x = Sqrt2 * Math.Sqrt(l - (Log(x) + LnSqrtTwoPi));
                 }
             }
 
@@ -439,7 +439,7 @@ public static partial class XMath
             double half = 0.5 * x;
             double hi = half * x;
             double lo = Math.FusedMultiplyAdd(half, x, -hi);
-            double e = Math.Exp(hi);
+            double e = Exp(hi);
             return e + e * lo;
         }
 
@@ -463,10 +463,10 @@ public static partial class XMath
         {
             if (hi < 1400)
             {
-                return factor * Math.Exp(-0.5 * hi);
+                return factor * Exp(-0.5 * hi);
             }
 
-            double quarter = Math.Exp(-0.25 * hi);
+            double quarter = Exp(-0.25 * hi);
             return factor * quarter * quarter;
         }
     }
