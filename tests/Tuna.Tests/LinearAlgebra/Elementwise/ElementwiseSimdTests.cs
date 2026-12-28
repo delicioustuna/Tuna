@@ -84,6 +84,9 @@ public class ElementwiseSimdTests
         yield return new("Sqrt", v => Sqrt(v), x => Sqrt(x), (x, d) => Sqrt(x, d), x => InPlace.Sqrt(x));
         yield return new("Abs", v => Abs(v), x => Abs(x), (x, d) => Abs(x, d), x => InPlace.Abs(x));
         yield return new("Square", v => Square(v), x => Square(x), (x, d) => Square(x, d), x => InPlace.Square(x));
+        yield return new("Sin", v => Sin(v), x => Sin(x), (x, d) => Sin(x, d), x => InPlace.Sin(x));
+        yield return new("Cos", v => Cos(v), x => Cos(x), (x, d) => Cos(x, d), x => InPlace.Cos(x));
+        yield return new("Tan", v => Tan(v), x => Tan(x), (x, d) => Tan(x, d), x => InPlace.Tan(x));
         yield return new("Tanh", v => Tanh(v), x => Tanh(x), (x, d) => Tanh(x, d), x => InPlace.Tanh(x));
         yield return new("Reciprocal", v => Reciprocal(v), x => Reciprocal(x), (x, d) => Reciprocal(x, d), x => InPlace.Reciprocal(x));
         yield return new("Relu", v => Relu(v), x => Relu(x), (x, d) => Relu(x, d), x => InPlace.Relu(x));

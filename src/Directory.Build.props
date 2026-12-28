@@ -11,7 +11,7 @@
       NuGet パッケージの共通メタデータ。VersionPrefix は次に公開する版で、バージョンを指定しないビルドとパックは X.Y.Z-dev になり、
       公開済みの版と取り違えない。リリースでは -p:Version=X.Y.Z で上書きし、公開した後で VersionPrefix を次の版へ上げる。
     -->
-    <VersionPrefix>0.9.0</VersionPrefix>
+    <VersionPrefix>0.10.0</VersionPrefix>
     <VersionSuffix>dev</VersionSuffix>
     <Authors>delicioustuna</Authors>
     <Copyright>Copyright (c) 2026 delicioustuna</Copyright>

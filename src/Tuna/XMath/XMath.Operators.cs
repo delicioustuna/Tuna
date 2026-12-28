@@ -20,6 +20,16 @@ public static partial class XMath
             internal T Y => y;
         }
 
+        public readonly partial struct Atan2Scalar<T>
+        {
+            internal T X => x;
+        }
+
+        public readonly partial struct ScalarAtan2<T>
+        {
+            internal T Y => y;
+        }
+
         public readonly partial struct MaxScalar<T>
         {
             internal T Y => y;

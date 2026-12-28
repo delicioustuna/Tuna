@@ -10,11 +10,8 @@ internal sealed partial class ArrayStore<T>
     {
         int classes = z.Rows, samples = z.Columns;
         Span<T> logSoftmax = keep >= 0 ? Values(keep) : Scratch(LeftValues, checked(classes * samples));
-        var matrix = new MatrixSpan<T>(logSoftmax, classes, samples);
-        XMath.ColumnLogSoftmax(MatrixView(z), matrix);
         Span<T> losses = Scratch(ReducedValues, samples);
-        LossKernels<T>.LabelLosses(logSoftmax, labels, classes, losses);
-        double value = double.CreateTruncating(XMath.Sum(new ReadOnlyVectorSpan<T>(losses)));
+        double value = double.CreateTruncating(LossKernels<T>.SoftmaxCrossEntropy(MatrixView(z), labels, logSoftmax, losses));
         if (keep >= 0)
         {
             LossWeights(MatrixView(z), logSoftmax, logSoftmax);
@@ -27,36 +24,32 @@ internal sealed partial class ArrayStore<T>
     // When keep >= 0, retains L = ColumnLogSoftmax(z) in slot keep for backward reuse.
     public double SoftmaxCrossEntropy(in ArrayView z, in ArrayView t, int keep)
     {
-        int classes = z.Rows, samples = z.Columns;
-        int length = checked(classes * samples);
+        int length = checked(z.Rows * z.Columns);
+        if (length == 0)
+        {
+            return 0;
+        }
+
         Span<T> logSoftmax = keep >= 0 ? Values(keep) : Scratch(LeftValues, length);
-        XMath.ColumnLogSoftmax(MatrixView(z), new MatrixSpan<T>(logSoftmax, classes, samples));
         ReadOnlySpan<T> targets = LogicalValues(t, RightValues);
         Span<T> terms = Scratch(Contribution, length);
-        LossKernels<T>.TargetTerms(targets, logSoftmax, terms);
-        Span<T> losses = Scratch(ReducedValues, samples);
-        XMath.ColumnSums(new ReadOnlyMatrixSpan<T>(terms, classes, samples), new VectorSpan<T>(losses));
-        return double.CreateTruncating(XMath.Sum(new ReadOnlyVectorSpan<T>(losses)));
+        Span<T> losses = Scratch(ReducedValues, z.Columns);
+        return double.CreateTruncating(LossKernels<T>.SoftmaxCrossEntropy(MatrixView(z), targets, logSoftmax, terms, losses));
     }
 
     public double LogisticCrossEntropy(in ArrayView eta, in ArrayView y, bool matrix)
     {
         int length = checked(eta.Rows * eta.Columns);
+        if (length == 0)
+        {
+            return 0;
+        }
+
         ReadOnlySpan<T> logits = LogicalValues(eta, LeftValues);
         ReadOnlySpan<T> targets = LogicalValues(y, RightValues);
         Span<T> losses = Scratch(Contribution, length);
-        LossKernels<T>.NegatedMagnitudes(logits, losses);
-        var vector = new VectorSpan<T>(losses);
-        XMath.Softplus(vector.AsReadOnly(), vector);
-        LossKernels<T>.LogisticLosses(logits, targets, losses);
-        if (!matrix)
-        {
-            return double.CreateTruncating(XMath.Sum(vector.AsReadOnly()));
-        }
-
-        Span<T> sums = Scratch(ReducedValues, eta.Columns);
-        XMath.ColumnSums(new ReadOnlyMatrixSpan<T>(losses, eta.Rows, eta.Columns), new VectorSpan<T>(sums));
-        return double.CreateTruncating(XMath.Sum(new ReadOnlyVectorSpan<T>(sums)));
+        Span<T> sums = matrix ? Scratch(ReducedValues, eta.Columns) : default;
+        return double.CreateTruncating(LossKernels<T>.LogisticCrossEntropy(logits, targets, eta.Rows, eta.Columns, matrix, losses, sums));
     }
 
     // Reuses P = exp(L) instead of recomputing softmax; repairs only columns with non-finite maxima (where L produces NaN) via LimitWeights.
@@ -82,7 +75,8 @@ internal sealed partial class ArrayStore<T>
     private void LossBackward(in ArrayRecord record, double adjoint)
     {
         T g = FromDouble(adjoint);
-        if (T.IsZero(g))
+        // 要素が 0 個なら勾配も空なので、列数分の作業領域を借りない
+        if (T.IsZero(g) || record.Left.Length == 0)
         {
             return;
         }

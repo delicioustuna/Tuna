@@ -82,6 +82,9 @@ internal static partial class StridedKernels
     // ブロックの数は 2³¹ 未満なので、部分和の段数は 31 以下
     private const int MaxSumDepth = 32;
 
+    // 行列全体の縮約で並べ直す要素数（SumBlockSize の 2 のべき乗倍）
+    private const int LogicalChunk = 16 * SumBlockSize;
+
     [SkipLocalsInit]
     internal static T PairwiseSum<T, TTerm>(int length, TTerm term)
         where T : unmanaged, INumberBase<T>
@@ -353,6 +356,118 @@ internal static partial class StridedKernels
             if (!T.IsFinite(destination[i]))
             {
                 destination[i] = Mean(a.Row(i));
+            }
+        }
+    }
+
+    // ---------- 行列全体の和・平方和・平均（論理的な列優先の並びに対するベクトルの縮約とビット一致） ----------
+
+    internal static T Sum<T>(ReadOnlyMatrixSpan<T> a) where T : unmanaged, INumberBase<T> =>
+        LogicalSumOf<T, FirstOperator<T>>(a, T.Zero);
+
+    internal static T SumOfSquares<T>(ReadOnlyMatrixSpan<T> a) where T : unmanaged, INumberBase<T> =>
+        LogicalSumOf<T, SquareOperator<T>>(a, T.Zero);
+
+    internal static T Mean<T>(ReadOnlyMatrixSpan<T> a) where T : unmanaged, INumberBase<T>
+    {
+        int length = LogicalLength(a);
+        T count = T.CreateChecked(length);
+        T mean = LogicalSumOf<T, FirstOperator<T>>(a, T.Zero) / count;
+        if (T.IsFinite(mean) || length == 0 || !(typeof(T) == typeof(double) || typeof(T) == typeof(float)))
+        {
+            return mean;
+        }
+
+        // ベクトルの Mean と同じく、途中の和だけがオーバーフローした場合は要素を 2^-k 倍してから和を再計算する
+        int k = 65 - BitOperations.LeadingZeroCount((ulong)length);
+        T down = T.CreateChecked(Math.ScaleB(1.0, -k));
+        T up = T.CreateChecked(Math.ScaleB(1.0, k));
+        return Rescale(LogicalSumOf<T, ScaledOperator<T>>(a, down), up, count);
+    }
+
+    private static int LogicalLength<T>(ReadOnlyMatrixSpan<T> a) where T : unmanaged, INumberBase<T> =>
+        checked((int)a.FlattenedLength);
+
+    // a を列優先に並べた長さ Rows·Columns のベクトルに SumOf を適用した値を返す。
+    // 1 列・1 行・列優先で連続な配置はベクトルとしてそのまま縮約する。それ以外は LogicalChunk 要素ずつ並べ直して縮約する。
+    // LogicalChunk は SumBlockSize の 2 のべき乗倍なので、各チャンクの和は PairwiseSum の加算木の完全な部分木になる。
+    // チャンクの和を PairwiseSum と同じ規則で結合し、最後の端数のチャンクの和を末尾に置いて右から畳み込めば、全体の加算木と一致する。
+    private static T LogicalSumOf<T, TOperator>(ReadOnlyMatrixSpan<T> a, T parameter)
+        where T : unmanaged, INumberBase<T>
+        where TOperator : IBinaryOperator<T>
+    {
+        int length = LogicalLength(a);
+        if (a.Columns <= 1 || a.Rows <= 1 || a.TryGetContiguousSpan(out _))
+        {
+            int stride = a.Columns <= 1 ? a.RowStride : a.Rows <= 1 ? a.ColumnStride : 1;
+            return SumOf<T, TOperator>(new ReadOnlyVectorSpan<T>(in a.Reference, length, stride), parameter);
+        }
+
+        T[] rented = Rent<T>(LogicalChunk, 1);
+        try
+        {
+            Span<T> chunk = rented.AsSpan(0, LogicalChunk);
+            Span<T> partial = stackalloc T[MaxSumDepth];
+            int depth = 0;
+            int row = 0, column = 0;
+            for (int start = 0, index = 0; start < length; index++)
+            {
+                int count = Math.Min(LogicalChunk, length - start);
+                CopyLogical(a, ref row, ref column, chunk[..count]);
+                T sum = SumOf<T, TOperator>(new ReadOnlyVectorSpan<T>(chunk[..count]), parameter);
+                if (count == LogicalChunk)
+                {
+                    for (int k = index; (k & 1) != 0; k >>= 1)
+                    {
+                        sum = unchecked(partial[--depth] + sum);
+                    }
+                }
+
+                partial[depth++] = sum;
+                start += count;
+            }
+
+            if (depth == 0)
+            {
+                return T.Zero;
+            }
+
+            T result = partial[--depth];
+            while (depth > 0)
+            {
+                result = unchecked(partial[--depth] + result);
+            }
+
+            return result;
+        }
+        finally
+        {
+            ArrayPool<T>.Shared.Return(rented);
+        }
+    }
+
+    // (row, column) から列優先に destination.Length 個の要素を並べ、続きの位置へ進める。
+    private static void CopyLogical<T>(ReadOnlyMatrixSpan<T> a, ref int row, ref int column, Span<T> destination)
+        where T : unmanaged, INumberBase<T>
+    {
+        int rows = a.Rows;
+        int rowStride = a.RowStride;
+        for (int written = 0; written < destination.Length;)
+        {
+            int count = Math.Min(rows - row, destination.Length - written);
+            ref T source = ref Unsafe.AsRef(in a.ElementAt(row, column));
+            Span<T> target = destination.Slice(written, count);
+            for (int i = 0; i < target.Length; i++)
+            {
+                target[i] = Unsafe.Add(ref source, (nint)i * rowStride);
+            }
+
+            written += count;
+            row += count;
+            if (row == rows)
+            {
+                row = 0;
+                column++;
             }
         }
     }

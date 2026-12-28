@@ -33,6 +33,32 @@ internal static partial class DenseElementwise
         {
             MapWidened(ref x, xStride, ref destination, destinationStride, length, count, default(LanesKernel<TanhFunction>));
         }
+        else if (typeof(TOperator) == typeof(StaticUnaryOperator<T, XMath.Operators.Sin<T>>))
+        {
+            MapBySinglePrecision<T, SinFunction, SinSingleFunction>(ref x, xStride, ref destination, destinationStride, length, count);
+        }
+        else if (typeof(TOperator) == typeof(StaticUnaryOperator<T, XMath.Operators.Cos<T>>))
+        {
+            MapBySinglePrecision<T, CosFunction, CosSingleFunction>(ref x, xStride, ref destination, destinationStride, length, count);
+        }
+        else if (typeof(TOperator) == typeof(StaticUnaryOperator<T, XMath.Operators.Tan<T>>))
+        {
+            MapBySinglePrecision<T, TanFunction, TanSingleFunction>(ref x, xStride, ref destination, destinationStride, length, count);
+        }
+        else if (typeof(TOperator) == typeof(StaticUnaryOperator<T, XMath.Operators.Atan<T>>))
+        {
+            MapWidened(ref x, xStride, ref destination, destinationStride, length, count, default(AtanKernel));
+        }
+        else if (typeof(TOperator) == typeof(XMath.Operators.Atan2Scalar<T>))
+        {
+            double scalar = double.CreateTruncating(Unsafe.As<TOperator, XMath.Operators.Atan2Scalar<T>>(ref op).X);
+            MapWidened(ref x, xStride, ref destination, destinationStride, length, count, new Atan2WithXKernel(scalar));
+        }
+        else if (typeof(TOperator) == typeof(XMath.Operators.ScalarAtan2<T>))
+        {
+            double scalar = double.CreateTruncating(Unsafe.As<TOperator, XMath.Operators.ScalarAtan2<T>>(ref op).Y);
+            MapWidened(ref x, xStride, ref destination, destinationStride, length, count, new Atan2WithYKernel(scalar));
+        }
         else if (typeof(TOperator) == typeof(StaticUnaryOperator<T, XMath.Operators.Logistic<T>>))
         {
             MapWidened(ref x, xStride, ref destination, destinationStride, length, count, default(LanesKernel<LogisticFunction>));
@@ -111,11 +137,44 @@ internal static partial class DenseElementwise
         }
     }
 
+    // 二項演算の MapWidened。
+    private static void ZipWidened<T, TKernel>(ref T x, int xStride, ref T y, int yStride, ref T destination, int destinationStride, int length, int count)
+        where T : unmanaged
+        where TKernel : struct, IExactBinaryKernel<double>
+    {
+        if (typeof(T) == typeof(double))
+        {
+            ZipLines<double, TKernel>(ref Unsafe.As<T, double>(ref x), xStride, ref Unsafe.As<T, double>(ref y), yStride,
+                ref Unsafe.As<T, double>(ref destination), destinationStride, length, count);
+        }
+        else
+        {
+            ZipLines<float, WidenedBinaryKernel<TKernel>>(ref Unsafe.As<T, float>(ref x), xStride, ref Unsafe.As<T, float>(ref y), yStride,
+                ref Unsafe.As<T, float>(ref destination), destinationStride, length, count);
+        }
+    }
+
+    // float にも double で計算する関数を使うが、float の精度に足りる低次の式 TSingle に切り替える。
+    private static void MapBySinglePrecision<T, TDouble, TSingle>(ref T x, int xStride, ref T destination, int destinationStride, int length, int count)
+        where T : unmanaged
+        where TDouble : ILanesFunction
+        where TSingle : ILanesFunction
+    {
+        if (typeof(T) == typeof(double))
+        {
+            MapWidened(ref x, xStride, ref destination, destinationStride, length, count, default(TrigonometricKernel<TDouble>));
+        }
+        else
+        {
+            MapWidened(ref x, xStride, ref destination, destinationStride, length, count, default(TrigonometricKernel<TSingle>));
+        }
+    }
+
     // float 入力を double に拡張してカーネルを適用し、結果を float へ丸めるラッパー（ループへインライン展開する）。
     private readonly struct WidenedKernel<TKernel>(TKernel kernel) : IExactUnaryKernel<float> where TKernel : IExactUnaryKernel<double>
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public float Invoke(float x) => (float)kernel.Invoke(x);
+        public float Invoke(float x) => (float)kernel.Invoke(Widen(x));
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vector128<float> Invoke(Vector128<float> x)
@@ -139,6 +198,37 @@ internal static partial class DenseElementwise
         }
     }
 
+    // WidenedKernel の二項演算版。
+    private readonly struct WidenedBinaryKernel<TKernel> : IExactBinaryKernel<float> where TKernel : struct, IExactBinaryKernel<double>
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float Invoke(float x, float y) => (float)default(TKernel).Invoke(Widen(x), Widen(y));
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector128<float> Invoke(Vector128<float> x, Vector128<float> y)
+        {
+            var (xLower, xUpper) = Vector128.Widen(x);
+            var (yLower, yUpper) = Vector128.Widen(y);
+            return Vector128.Narrow(default(TKernel).Invoke(xLower, yLower), default(TKernel).Invoke(xUpper, yUpper));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector256<float> Invoke(Vector256<float> x, Vector256<float> y)
+        {
+            var (xLower, xUpper) = Vector256.Widen(x);
+            var (yLower, yUpper) = Vector256.Widen(y);
+            return Vector256.Narrow(default(TKernel).Invoke(xLower, yLower), default(TKernel).Invoke(xUpper, yUpper));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector512<float> Invoke(Vector512<float> x, Vector512<float> y)
+        {
+            var (xLower, xUpper) = Vector512.Widen(x);
+            var (yLower, yUpper) = Vector512.Widen(y);
+            return Vector512.Narrow(default(TKernel).Invoke(xLower, yLower), default(TKernel).Invoke(xUpper, yUpper));
+        }
+    }
+
     // ---------- 複合演算向け共通抽象 ----------
     // AggressiveOptimization ループへ確実に展開するため全メンバーに AggressiveInlining を付ける。比較は全ビット 1/0 マスクを返す。
     private interface ILanes<TSelf> where TSelf : struct, ILanes<TSelf>
@@ -150,6 +240,10 @@ internal static partial class DenseElementwise
         static abstract TSelf operator /(TSelf x, TSelf y);
         static abstract TSelf operator -(TSelf x);
         static abstract TSelf operator &(TSelf x, TSelf y);
+        static abstract TSelf operator |(TSelf x, TSelf y);
+        static abstract TSelf operator ^(TSelf x, TSelf y);
+        static abstract TSelf FusedMultiplyAdd(TSelf x, TSelf y, TSelf z);
+        static abstract TSelf TestBit(TSelf bits, int index);
         static abstract TSelf Abs(TSelf x);
         static abstract TSelf CopySign(TSelf magnitude, TSelf sign);
         static abstract bool AllTrue(TSelf mask);
@@ -163,6 +257,9 @@ internal static partial class DenseElementwise
         static abstract TSelf GreaterThanOrEqual(TSelf x, TSelf y);
         static abstract TSelf LessThanOrEqual(TSelf x, TSelf y);
         static abstract TSelf Select(TSelf mask, TSelf ifTrue, TSelf ifFalse);
+        // index の各レーンのビット列を整数の添字として表を引く（範囲は呼び出し側で保証する）。
+        static abstract TSelf Lookup(ReadOnlySpan<ulong> table, TSelf index);
+        static abstract TSelf Fallback<TMath>(TSelf x, TSelf y, TSelf inside) where TMath : IMathFunction;
     }
 
     private readonly struct ScalarLanes(double value) : ILanes<ScalarLanes>
@@ -185,6 +282,17 @@ internal static partial class DenseElementwise
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ScalarLanes operator &(ScalarLanes x, ScalarLanes y) =>
             new(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(x.Value) & BitConverter.DoubleToUInt64Bits(y.Value)));
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ScalarLanes operator |(ScalarLanes x, ScalarLanes y) =>
+            new(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(x.Value) | BitConverter.DoubleToUInt64Bits(y.Value)));
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ScalarLanes operator ^(ScalarLanes x, ScalarLanes y) =>
+            new(BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(x.Value) ^ BitConverter.DoubleToUInt64Bits(y.Value)));
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ScalarLanes FusedMultiplyAdd(ScalarLanes x, ScalarLanes y, ScalarLanes z) => new(DenseElementwise.FusedMultiplyAdd(x.Value, y.Value, z.Value));
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ScalarLanes TestBit(ScalarLanes bits, int index) =>
+            new(BitConverter.Int64BitsToDouble(-((BitConverter.DoubleToInt64Bits(bits.Value) >> index) & 1)));
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ScalarLanes Abs(ScalarLanes x) => new(Math.Abs(x.Value));
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -212,6 +320,12 @@ internal static partial class DenseElementwise
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ScalarLanes Select(ScalarLanes mask, ScalarLanes ifTrue, ScalarLanes ifFalse) =>
             BitConverter.DoubleToUInt64Bits(mask.Value) != 0 ? ifTrue : ifFalse;
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ScalarLanes Lookup(ReadOnlySpan<ulong> table, ScalarLanes index) =>
+            new(BitConverter.UInt64BitsToDouble(table[(int)BitConverter.DoubleToUInt64Bits(index.Value)]));
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ScalarLanes Fallback<TMath>(ScalarLanes x, ScalarLanes y, ScalarLanes inside) where TMath : IMathFunction =>
+            new(TMath.Invoke(x.Value));
     }
 
     private readonly partial struct Lanes128(Vector128<double> value) : ILanes<Lanes128>
@@ -231,6 +345,18 @@ internal static partial class DenseElementwise
         public static Lanes128 operator -(Lanes128 x) => new(-x.Value);
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Lanes128 operator &(Lanes128 x, Lanes128 y) => new(x.Value & y.Value);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes128 operator |(Lanes128 x, Lanes128 y) => new(x.Value | y.Value);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes128 operator ^(Lanes128 x, Lanes128 y) => new(x.Value ^ y.Value);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes128 FusedMultiplyAdd(Lanes128 x, Lanes128 y, Lanes128 z) => new(Vector128.FusedMultiplyAdd(x.Value, y.Value, z.Value));
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes128 TestBit(Lanes128 bits, int index)
+        {
+            var bit = Vector128.Create(1UL << index);
+            return new(Vector128.Equals(bits.Value.AsUInt64() & bit, bit).AsDouble());
+        }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Lanes128 Abs(Lanes128 x) => new(Vector128.Abs(x.Value));
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -257,6 +383,11 @@ internal static partial class DenseElementwise
         public static Lanes128 LessThanOrEqual(Lanes128 x, Lanes128 y) => new(Vector128.LessThanOrEqual(x.Value, y.Value));
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Lanes128 Select(Lanes128 mask, Lanes128 ifTrue, Lanes128 ifFalse) => new(Vector128.ConditionalSelect(mask.Value, ifTrue.Value, ifFalse.Value));
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes128 Lookup(ReadOnlySpan<ulong> table, Lanes128 index) => new(LoadLanes(table, index.Value.AsUInt64()).AsDouble());
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes128 Fallback<TMath>(Lanes128 x, Lanes128 y, Lanes128 inside) where TMath : IMathFunction =>
+            new(FallbackLanes<TMath>(x.Value, y.Value, ~inside.Value));
     }
 
     private readonly partial struct Lanes256(Vector256<double> value) : ILanes<Lanes256>
@@ -276,6 +407,18 @@ internal static partial class DenseElementwise
         public static Lanes256 operator -(Lanes256 x) => new(-x.Value);
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Lanes256 operator &(Lanes256 x, Lanes256 y) => new(x.Value & y.Value);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes256 operator |(Lanes256 x, Lanes256 y) => new(x.Value | y.Value);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes256 operator ^(Lanes256 x, Lanes256 y) => new(x.Value ^ y.Value);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes256 FusedMultiplyAdd(Lanes256 x, Lanes256 y, Lanes256 z) => new(Vector256.FusedMultiplyAdd(x.Value, y.Value, z.Value));
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes256 TestBit(Lanes256 bits, int index)
+        {
+            var bit = Vector256.Create(1UL << index);
+            return new(Vector256.Equals(bits.Value.AsUInt64() & bit, bit).AsDouble());
+        }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Lanes256 Abs(Lanes256 x) => new(Vector256.Abs(x.Value));
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -302,6 +445,11 @@ internal static partial class DenseElementwise
         public static Lanes256 LessThanOrEqual(Lanes256 x, Lanes256 y) => new(Vector256.LessThanOrEqual(x.Value, y.Value));
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Lanes256 Select(Lanes256 mask, Lanes256 ifTrue, Lanes256 ifFalse) => new(Vector256.ConditionalSelect(mask.Value, ifTrue.Value, ifFalse.Value));
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes256 Lookup(ReadOnlySpan<ulong> table, Lanes256 index) => new(LoadLanes(table, index.Value.AsUInt64()).AsDouble());
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes256 Fallback<TMath>(Lanes256 x, Lanes256 y, Lanes256 inside) where TMath : IMathFunction =>
+            new(FallbackLanes<TMath>(x.Value, y.Value, ~inside.Value));
     }
 
     private readonly partial struct Lanes512(Vector512<double> value) : ILanes<Lanes512>
@@ -321,6 +469,18 @@ internal static partial class DenseElementwise
         public static Lanes512 operator -(Lanes512 x) => new(-x.Value);
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Lanes512 operator &(Lanes512 x, Lanes512 y) => new(x.Value & y.Value);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes512 operator |(Lanes512 x, Lanes512 y) => new(x.Value | y.Value);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes512 operator ^(Lanes512 x, Lanes512 y) => new(x.Value ^ y.Value);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes512 FusedMultiplyAdd(Lanes512 x, Lanes512 y, Lanes512 z) => new(Vector512.FusedMultiplyAdd(x.Value, y.Value, z.Value));
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes512 TestBit(Lanes512 bits, int index)
+        {
+            var bit = Vector512.Create(1UL << index);
+            return new(Vector512.Equals(bits.Value.AsUInt64() & bit, bit).AsDouble());
+        }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Lanes512 Abs(Lanes512 x) => new(Vector512.Abs(x.Value));
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -347,6 +507,11 @@ internal static partial class DenseElementwise
         public static Lanes512 LessThanOrEqual(Lanes512 x, Lanes512 y) => new(Vector512.LessThanOrEqual(x.Value, y.Value));
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Lanes512 Select(Lanes512 mask, Lanes512 ifTrue, Lanes512 ifFalse) => new(Vector512.ConditionalSelect(mask.Value, ifTrue.Value, ifFalse.Value));
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes512 Lookup(ReadOnlySpan<ulong> table, Lanes512 index) => new(LoadLanes(table, index.Value.AsUInt64()).AsDouble());
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Lanes512 Fallback<TMath>(Lanes512 x, Lanes512 y, Lanes512 inside) where TMath : IMathFunction =>
+            new(FallbackLanes<TMath>(x.Value, y.Value, ~inside.Value));
     }
 
     private interface ILanesFunction

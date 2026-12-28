@@ -46,8 +46,8 @@ public interface IStatefulUnaryOperator<T>
 /// </summary>
 /// <typeparam name="T">The element type. / 要素型。</typeparam>
 /// <remarks>
-/// <para>Pass implementations as a type argument to <c>XMath.Zip</c> (for example, <c>XMath.Zip&lt;Atan2&gt;(y, x)</c>). Implement <see cref="IStatefulBinaryOperator{T}"/> when the operator requires state.</para>
-/// <para><c>XMath.Zip</c> に型引数として渡します（例: <c>XMath.Zip&lt;Atan2&gt;(y, x)</c>）。状態が必要な場合は <see cref="IStatefulBinaryOperator{T}"/> を実装してください。</para>
+/// <para>Pass implementations as a type argument to <c>XMath.Zip</c> (for example, <c>XMath.Zip&lt;XMath.Operators.Atan2&lt;double&gt;&gt;(y, x)</c>). Implement <see cref="IStatefulBinaryOperator{T}"/> when the operator requires state.</para>
+/// <para><c>XMath.Zip</c> に型引数として渡します（例: <c>XMath.Zip&lt;XMath.Operators.Atan2&lt;double&gt;&gt;(y, x)</c>）。状態が必要な場合は <see cref="IStatefulBinaryOperator{T}"/> を実装してください。</para>
 /// </remarks>
 public interface IBinaryOperator<T>
 {

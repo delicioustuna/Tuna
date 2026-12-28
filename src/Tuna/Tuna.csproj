@@ -15,6 +15,8 @@
       公開済みのその版と比べて互換性を壊す変更がないことも確かめる（意図した変更は CompatibilitySuppressions.xml に記録する）。
     -->
     <EnablePackageValidation>true</EnablePackageValidation>
+    <!-- 基準版を指定しない pack（公開 CI / Release 等）で、基準版向けの抑制が未使用エラーにならないようにする。 -->
+    <ApiCompatPermitUnnecessarySuppressions Condition="'$(PackageValidationBaselineVersion)' == ''">true</ApiCompatPermitUnnecessarySuppressions>
   </PropertyGroup>
 
   <ItemGroup>

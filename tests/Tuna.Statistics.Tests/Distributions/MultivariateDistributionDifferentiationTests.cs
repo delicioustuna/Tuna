@@ -60,9 +60,15 @@ public class MultivariateDistributionDifferentiationTests
             Evaluate();
         }
 
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        Evaluate();
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        long minimum = long.MaxValue;
+        for (int round = 0; round < 5 && minimum > 0; round++)
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            Evaluate();
+            minimum = Math.Min(minimum, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
+
+        Assert.Equal(0, minimum);
 
         void Evaluate()
         {

@@ -1,6 +1,7 @@
 # 機能領域の概要
 
-確率分布・信号処理・数値最適化・数値積分・自動微分・線形代数は、領域ごとに名前空間が分かれています。必要な名前空間を `using` して利用してください。
+確率分布・信号処理・数値最適化・数値積分・自動微分・線形代数は、領域ごとに名前空間が分かれています。
+必要な名前空間を `using` して利用してください。
 なお各名前空間の詳細な API 一覧は [API リファレンス一覧](api/README.md) を参照してください。
 
 ## 1. 確率分布（`Tuna.Statistics.Distributions`）
@@ -20,7 +21,10 @@ double q95 = normal.InverseCdf(0.95);
 double sample = normal.Sample(new Pcg64DxsmRandom(seed: 1));
 ```
 
-1 変量分布・多変量分布の `LogPdf` / `LogPmf`（および対応する分布の `LogCdf`・`LogSf`）には、自動微分に対応する静的オーバーロードがあります。観測ベクトルの対数尤度は合計（`LogPdf` / `LogPmf`）および点ごとの値（`LogPdfPointwise` / `LogPmfPointwise`）を共通・点ごとのパラメータ混在で 1 回の演算としてテープに記録でき、連続分布では評価点自体も `VectorNode<double>` として微分対象にできます。打ち切りデータ向けに一括 `LogCdf` / `LogSf` と連続分布の区間対数確率 `LogIntervalProbability` を提供するほか、1 変量分布 22 種では勾配を記録しない一括評価（分布インスタンスおよび静的 `*Pointwise`）も利用できます。ロバスト回帰でスチューデントの t 分布を尤度に、コーシー分布を尺度の事前分布に用いる例などは [確率分布の自動微分](distribution-differentiation.md) を参照してください。
+1 変量分布・多変量分布の `LogPdf` / `LogPmf`（および対応する分布の `LogCdf`・`LogSf`）には、自動微分に対応する静的オーバーロードがあります。
+観測ベクトルの対数尤度は合計（`LogPdf` / `LogPmf`）および点毎の値（`LogPdfPointwise` / `LogPmfPointwise`）を共通・点ごとのパラメータ混在で 1 回の演算として自動微分のテープに記録することができ、連続分布では評価点自体も `VectorNode<double>` として微分対象になります。
+打ち切りデータ向けに一括 `LogCdf` / `LogSf` と連続分布の区間対数確率 `LogIntervalProbability` があり、1 変量分布については勾配を記録しない一括評価（分布インスタンスおよび静的 `*Pointwise`）も実行できます。
+ロバスト回帰でスチューデントの t 分布を尤度に、コーシー分布を尺度の事前分布に用いる例などは [確率分布の自動微分](distribution-differentiation.md) を参照してください。
 
 API 一覧: [Tuna.md](api/Tuna.md)（名前空間 `Tuna.Statistics.Distributions`）
 
@@ -52,7 +56,9 @@ API 一覧: [Tuna.md](api/Tuna.md)（名前空間 `Tuna.SignalProcessing`）
 - `Tuna.Optimization.Stochastic`: SGD（`StochasticGradientDescent`）、Adam（`AdamOptions { DecoupledWeightDecay = true }` で AdamW 方式）、NAdam、AdaGrad、AdaMax、RMSProp、学習率スケジュール（`CosineAnnealingSchedule` 等）
 - `Tuna.Optimization.Proximal`: FISTA、ADMM、GIST（非凸罰則向け）、近接写像（L1 / L2 / ElasticNet / GroupLasso / MCP / SCAD / Capped L1 / 非負 / 単体 / 範囲制約など）
 
-自動微分で学習する場合は、`ParameterSet<float>` または `ParameterSet<double>` を `Adam<T>` などのコンストラクタに渡します。逆伝播後の `Step()` はパラメータをインプレースで更新し、`GradientClipNorm` には全パラメータの勾配に対する L2 ノルムの上限を指定できます。`Lbfgs` などフラットなベクトルを受け取るソルバーへは、`CopyValuesFrom`・`CopyGradientsTo` などで全パラメータの値と勾配を一括で受け渡せます。
+自動微分を用いてトレーニングする場合は、`ParameterSet<float>` または `ParameterSet<double>` を `Adam<T>` などのコンストラクタに渡してください。
+逆伝播後の `Step()` はパラメータをインプレースで更新し、`GradientClipNorm` には全パラメータの勾配に対する L2 ノルムの上限を指定できます。
+`Lbfgs` など、ベクトルを受け取るソルバーは、`CopyValuesFrom`・`CopyGradientsTo` などを用いて全パラメータの値と勾配を一括で受け渡せます。
 
 API 一覧: [Tuna.md](api/Tuna.md)（名前空間 `Tuna.Optimization`・`Tuna.Optimization.Gradient`・`Tuna.Optimization.Proximal`・`Tuna.Optimization.Stochastic`）
 
@@ -66,7 +72,7 @@ API 一覧: [Tuna.md](api/Tuna.md)（名前空間 `Tuna.Integration`）
 
 ## 5. 自動微分（`Tuna.Differentiation`）
 
-逆モード自動微分（テープベース）を提供します。スカラー（`ScalarNode`）、ベクトル・行列・3 階テンソル・要素収集（`XMath.Gather`）・埋め込み・連立一次方程式・LU / Cholesky / QR / 対称固有値 / SVD 分解（`VectorNode<T>`, `MatrixNode<T>`, `TensorNode<T>`）、共通または点ごとの一括入力（`ScalarSetNode<T>`, `VectorSetNode<T>`）、および `[ElementwiseOperation]` / `IDifferentiableOperation<T>` によるユーザー定義演算に対応しています。演算は `XMath` / `XMath.Special` の拡張メンバーとして提供されるため、`using static Tuna.XMath;` ではなく `XMath.Sin(x)`・`XMath.Sum(v)` のように修飾して呼び出してください。
+逆モード自動微分（テープベース）を提供します。スカラー（`ScalarNode`）、ベクトル・行列・3 階テンソル・要素収集（`XMath.Gather`）・埋め込み・連立一次方程式・LU / Cholesky / QR / 対称固有値 / SVD 分解（`VectorNode<T>`, `MatrixNode<T>`, `TensorNode<T>`）、共通または点ごとの一括入力（`ScalarSetNode<T>`, `VectorSetNode<T>`）、および `[ElementwiseOperation]` / `IDifferentiableOperation<T>` によるユーザー定義演算に対応しています。行列ノードの分解は、通常の行列と同じく `a.Cholesky()` のような拡張メソッドでも計算できます。演算は `XMath` / `XMath.Special` の拡張メンバーとして提供されるため、`using static Tuna.XMath;` ではなく `XMath.Sin(x)`・`XMath.Sum(v)` のように修飾して呼び出してください。
 
 ```csharp
 using Tuna;
@@ -78,5 +84,12 @@ var y = XMath.Sin(x) + x * x;
 tape.Backward(y);
 double dydx = tape.GetGradient(x); // cos(2) + 4
 ```
+
+配列・テンソルのノードと学習パラメーター（`Parameter<T>`・`ParameterSet<T>`）の要素型は `float`・`double` です。
+`Parameter<Half>.Vector(n)` や `tape.Leaf(new Vector<Half>(n))` のような呼び出しは、ビルド時に `TNG005` として警告されます（要素型を型引数のまま受け取るジェネリックなコードは、実行時に `NotSupportedException` になります）。
+
+`XMath.Sin(1.0)`・`XMath.Exp(1.0f)` のように `double`・`float` を明示して値を渡した場合、`using Tuna.Differentiation;` の有無によらず通常のオーバーロードが選ばれ、戻り値も `double`・`float` になります。
+自動微分で定数ノードが必要な場合は `XMath.Sin((ScalarNode)1.0)` のように `ScalarNode` を明示してください。
+なお、`XMath.Sin(1)` のような整数の引数は、`Log(1)` や `Sqrt(1)` と同じく、`using Tuna.Differentiation;` の下では `ScalarNode` に変換されます。
 
 API 一覧: [Tuna.md](api/Tuna.md)（名前空間 `Tuna.Differentiation`）

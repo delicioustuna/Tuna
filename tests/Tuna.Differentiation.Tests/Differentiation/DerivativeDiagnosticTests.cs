@@ -30,6 +30,10 @@ public class DerivativeDiagnosticTests
 
                 [ElementwiseOperation(Derivative = "Unknown")]
                 public static double MissingDerivative(double x) => x;
+
+                [ElementwiseOperation(Derivative = nameof(IntegerDerivative))]
+                public static T NoDoubleArgument<T>(T x) where T : unmanaged, System.Numerics.IBinaryInteger<T> => x;
+                private static T IntegerDerivative<T>(T x, T value) where T : unmanaged, System.Numerics.IBinaryInteger<T> => T.One;
             }
             """;
         var references = AppDomain.CurrentDomain.GetAssemblies()
@@ -44,11 +48,23 @@ public class DerivativeDiagnosticTests
         CSharpGeneratorDriver.Create(new OperationsGenerator())
             .RunGeneratorsAndUpdateCompilation(compilation, out _, out var diagnostics);
         var errors = diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).ToArray();
-        Assert.Equal(5, errors.Length);
+        Assert.Equal(6, errors.Length);
         Assert.All(errors, d => Assert.Equal("TNG001", d.Id));
-        foreach (string name in new[] { "WrongSignature", "WrongProperty", "TooFewPartials", "UnsupportedElementType", "MissingDerivative" })
+        foreach (string name in new[] { "WrongSignature", "WrongProperty", "TooFewPartials", "UnsupportedElementType", "MissingDerivative", "NoDoubleArgument" })
         {
             Assert.Single(errors, d => d.GetMessage().Contains(name, StringComparison.Ordinal));
         }
+
+        // 英語の文の後に、日本語の文を「 / 」で区切って併記する
+        Assert.All(errors, d =>
+        {
+            string message = d.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
+            int separator = message.IndexOf(" / ", StringComparison.Ordinal);
+            Assert.True(separator > 0, message);
+            Assert.All(message[..separator], c => Assert.InRange(c, ' ', '~'));
+            Assert.EndsWith(".", message[..separator], StringComparison.Ordinal);
+            Assert.EndsWith("。", message, StringComparison.Ordinal);
+        });
+        Assert.Contains("ScalarNode", Assert.Single(errors, d => d.GetMessage().Contains("NoDoubleArgument", StringComparison.Ordinal)).GetMessage(), StringComparison.Ordinal);
     }
 }

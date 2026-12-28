@@ -37,9 +37,8 @@ var I = Matrix<double>.Identity(3);
 var D = Matrix<double>.FromDiagonal([2.0, 3.0]);
 ```
 
-> **メモリ配置とデータの並び**
-> - 行列の要素 `(i, j)` は列優先で格納されており、`A.AsSpan()[i + j * A.Rows]` に対応します。
-> - Tuna 全体を通して、データ点の集合を行列で表すときは **1 列 = 1 点**（次元数 × 点数）を基本としています。
+- 行列のデータは列優先で格納しています。これは、`A.AsSpan()[i + j * A.Rows]` のように値をセットすることに対応します。
+- その他のクラスにおいて、データ点の集合を行列で表すときは 1 列 = 1 点（次元数 × 点数）を基本としています。
 
 ### 3 階テンソル（行列のバッチ）
 
@@ -77,11 +76,13 @@ block[0, 0] = -1; // A[1, 1] = -1 と同じ
 Matrix<double> kept = A[0..2, ..].ToMatrix();
 ```
 
-ビューは `ref struct` のためフィールドや非同期メソッドをまたいで保持できませんが、そのまま `XMath` の引数や演算子に渡せます。
+ビューは `ref struct` のため、フィールドや非同期メソッドをまたいで保持することはできませんが、 `XMath` では引数や演算子として渡せる設計としています。
 
 ## 中身の表示（`ToString`）
 
-コンテナとビューの `ToString()` は、型と形状に続けて先頭の要素を有効数字 6 桁で右揃えに表示します。ベクトルは先頭 8 要素、行列は先頭 8 × 8、テンソルは先頭 3 個の行列をそれぞれ 8 × 8 まで表示し、残りは `...` で省略します。すべての要素が必要な場合は `ToArray()` や添字アクセス（ベクトルは `foreach` も可）で取り出してください。
+コンテナとビューの `ToString()` は、型と形状に続けて先頭の要素を有効数字 6 桁の右揃えで表示します。
+ベクトルは先頭 8 要素、行列は先頭 8 × 8、テンソルは先頭 3 個の行列をそれぞれ 8 × 8 まで表示し、残りは `...` で省略します。
+すべての要素の列挙が必要な場合は `ToArray()` や添字アクセス（ベクトルは `foreach` も可）で取り出してください。
 
 ```csharp
 var x = new Vector<double>([0.5, 1.25, Math.PI]);
@@ -97,11 +98,13 @@ Console.WriteLine(A.T.ToString()); // ビューは ToString() を明示的に呼
 //              3             6
 ```
 
-ビューは `ref struct` のため、`Console.WriteLine(view)` や補間文字列 `$"{view}"` には直接渡せません（コンパイルエラー `CS1503`・`CS9244`）。`view.ToString()` を明示的に呼び出してください。
+ビューは `ref struct` のため、`Console.WriteLine(view)` や補間文字列 `$"{view}"` には直接渡せません。（コンパイルエラー `CS1503`・`CS9244` になります）
+`view.ToString()` を明示的に呼び出してください。
 
 ## コレクション・外部メモリとの受け渡し
 
-`List<T>` や LINQ の結果からは静的ファクトリで作成します。行列とテンソルでは要素の並び順をメソッド名で明示します。
+`List<T>` や LINQ の結果からは以下に示すように静的ファクトリで作成することが出来ます。
+行列とテンソルでは要素の並び順をメソッド名で明示します。
 
 ```csharp
 var v = Vector<double>.FromEnumerable(samples);                       // List<double> などからコピー
@@ -109,7 +112,9 @@ var M = Matrix<double>.FromRowMajor(2, 3, values.Select(x => x * 2)); // 行優�
 var B = Tensor<double>.FromMatrices(matrixList);                      // 同じ形状の行列を第 3 軸に並べる
 ```
 
-ベクトルとベクトルビューは `foreach` でアロケーションなしに列挙できます。行列は走査順を明示するため要素を直接は列挙せず、`ColumnVectors` / `RowVectors` で列または行のビューを列挙します。コンテナは `IEnumerable<T>` を実装しないので、総和や最大値には LINQ ではなく `XMath.Sum` などを使います。
+ベクトルとベクトルビューは `foreach` でアロケーションなしに列挙できます。
+行列は走査順を明示するため要素を直接は列挙せず、`ColumnVectors` / `RowVectors` で列または行のビューを列挙できます。
+コンテナは `IEnumerable<T>` を実装しないため、総和や最大値には LINQ ではなく `XMath.Sum` などを使う必要があります。
 
 ```csharp
 foreach (ref double x in v)
@@ -123,7 +128,8 @@ foreach (VectorSpan<double> column in X.ColumnVectors)
 }
 ```
 
-ネイティブコードや GPU へ渡すときは、`TryGetContiguousSpan` でビューがコピーなしの連続領域（ベクトルはストライド 1、行列・テンソルは列優先で隙間なし、および空のビュー）として扱えるかを確認します。転置・部分スライス・ブロードキャストなどで `false` になる場合は、`ToMatrix()` 等で明示的に詰めてコピーしてください。
+ネイティブコードや GPU へ渡すときは、`TryGetContiguousSpan` でビューがコピーなしの連続領域（ベクトルはストライド 1、行列・テンソルは列優先で隙間なし、および空のビュー）として扱えるかを確認してください。
+転置・部分スライス・ブロードキャストなどで `false` になる場合は、`ToMatrix()` 等で明示的に詰めてコピーしてください。
 
 ```csharp
 if (!view.TryGetContiguousSpan(out ReadOnlySpan<double> span))
@@ -141,8 +147,9 @@ Matrix<double> C = A.T * B + 2.0 * A;
 Vector<double> y = A * x;
 ```
 
-- `*` は**行列積**（または行列とベクトルの積、スカラー倍）です。`Tensor<T>` 同士の `*` も各スライスの行列積です。
+- `*` は**行列積**（または行列とベクトルの積、スカラー倍）を表します。`Tensor<T>` 同士の `*` も各スライスの行列積です。
 - 要素ごとの積は `XMath.Hadamard(A, B)` を使います（`Vector * Vector` の `*` 演算子は定義していません）。
+- `Vector<T>`・`Matrix<T>` とスカラー `s` の `x + s`・`s + x`・`x - s`・`s - x` は、各要素にスカラーを加算・減算します（`s - x` は `s` から各要素を引いた値です）。
 - `x / s` は `Vector<T>`・`Matrix<T>`・`Tensor<T>` と各ビューの要素をスカラー `s` で割ります。要素ごとの除算には `XMath.Divide(x, y)` を使います。
 - コンテナの `+=`・`-=`・`*=`・`/=` は**インプレース**で元のインスタンスを更新します。ビューをインプレースでスカラー除算するには `XMath.InPlace.Divide(view, s)` を使います。
 

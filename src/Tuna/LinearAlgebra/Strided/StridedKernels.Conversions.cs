@@ -27,7 +27,7 @@ internal readonly struct MagnitudeOperator : IConvertingOperator<Complex, double
 
 internal readonly struct PhaseOperator : IConvertingOperator<Complex, double>
 {
-    public double Invoke(Complex x) => x.Phase;
+    public double Invoke(Complex x) => DenseElementwise.Atan2(x.Imaginary, x.Real);
 }
 
 internal static partial class StridedKernels
@@ -59,6 +59,12 @@ internal static partial class StridedKernels
                 return;
             }
 
+            if (typeof(TOperator) == typeof(PhaseOperator))
+            {
+                DenseElementwise.Phase(MemoryMarshal.Cast<TSource, Complex>(xs), MemoryMarshal.Cast<TResult, double>(ds));
+                return;
+            }
+
             for (int i = 0; i < ds.Length; i++)
             {
                 ds[i] = op.Invoke(xs[i]);
@@ -67,14 +73,21 @@ internal static partial class StridedKernels
             return;
         }
 
-        // Magnitude は列連続なら列単位で SIMD 実装を使う（Complex.Magnitude とビット単位で一致）
-        if (typeof(TOperator) == typeof(MagnitudeOperator) && x.Rows > 1 && x.RowStride == 1 && output.RowStride == 1)
+        // Magnitude・Phase は列連続なら列単位で SIMD 実装を使う（1 要素ずつの計算とビット単位で一致）
+        if ((typeof(TOperator) == typeof(MagnitudeOperator) || typeof(TOperator) == typeof(PhaseOperator)) && x.Rows > 1 && x.RowStride == 1 && output.RowStride == 1)
         {
             for (int j = 0; j < x.Columns; j++)
             {
-                DenseElementwise.Magnitude(
-                    MemoryMarshal.Cast<TSource, Complex>(MemoryMarshal.CreateReadOnlySpan(in x.ElementAt(0, j), x.Rows)),
-                    MemoryMarshal.Cast<TResult, double>(MemoryMarshal.CreateSpan(ref Unsafe.AsRef(in output.ElementAt(0, j)), x.Rows)));
+                var column = MemoryMarshal.Cast<TSource, Complex>(MemoryMarshal.CreateReadOnlySpan(in x.ElementAt(0, j), x.Rows));
+                var target = MemoryMarshal.Cast<TResult, double>(MemoryMarshal.CreateSpan(ref Unsafe.AsRef(in output.ElementAt(0, j)), x.Rows));
+                if (typeof(TOperator) == typeof(MagnitudeOperator))
+                {
+                    DenseElementwise.Magnitude(column, target);
+                }
+                else
+                {
+                    DenseElementwise.Phase(column, target);
+                }
             }
 
             return;

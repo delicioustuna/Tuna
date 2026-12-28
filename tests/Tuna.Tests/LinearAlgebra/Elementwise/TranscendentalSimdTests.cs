@@ -39,6 +39,10 @@ public class TranscendentalSimdTests
         yield return new("Log", v => Log(v), x => Log(x), (x, d) => Log(x, d), x => InPlace.Log(x), 1e-6, 1e6);
         yield return new("Log1p", v => Log1p(v), x => Log1p(x), (x, d) => Log1p(x, d), x => InPlace.Log1p(x), -0.99, 10);
         yield return new("Expm1", v => Expm1(v), x => Expm1(x), (x, d) => Expm1(x, d), x => InPlace.Expm1(x), -5, 5);
+        yield return new("Sin", v => Sin(v), x => Sin(x), (x, d) => Sin(x, d), x => InPlace.Sin(x), -100, 100);
+        yield return new("Cos", v => Cos(v), x => Cos(x), (x, d) => Cos(x, d), x => InPlace.Cos(x), -100, 100);
+        yield return new("Tan", v => Tan(v), x => Tan(x), (x, d) => Tan(x, d), x => InPlace.Tan(x), -100, 100);
+        yield return new("Atan", v => Atan(v), x => Atan(x), (x, d) => Atan(x, d), x => InPlace.Atan(x), -100, 100);
         yield return new("Tanh", v => Tanh(v), x => Tanh(x), (x, d) => Tanh(x, d), x => InPlace.Tanh(x), -10, 10);
         yield return new("Logistic", v => Logistic(v), x => Logistic(x), (x, d) => Logistic(x, d), x => InPlace.Logistic(x), -40, 40);
         yield return new("Logit", v => Logit(v), x => Logit(x), (x, d) => Logit(x, d), x => InPlace.Logit(x), 0, 1);
@@ -525,6 +529,10 @@ public class TranscendentalSimdTests
             ["Log double"] = 0xCD790C1FC0665FF7,
             ["Log1p double"] = 0xBBCD4220FD39E689,
             ["Expm1 double"] = 0x1340D7F2DE53C014,
+            ["Sin double"] = 0x92A177613248B96E,
+            ["Cos double"] = 0xA74CE9B891E2C7A6,
+            ["Tan double"] = 0xD268B04B9B68B01A,
+            ["Atan double"] = 0xD2A99EF16EA9D892,
             ["Tanh double"] = 0xBF7AA6177032982A,
             ["Logistic double"] = 0xD188B0FCC36385E4,
             ["Logit double"] = 0x0BF705E22FA3CB17,
@@ -538,6 +546,10 @@ public class TranscendentalSimdTests
             ["Log float"] = 0xAB9CFE386F00E23E,
             ["Log1p float"] = 0x4AC207DF6226D624,
             ["Expm1 float"] = 0xB862E73A92E36117,
+            ["Sin float"] = 0x3AEE52CD598CBA65,
+            ["Cos float"] = 0x0D13E12C994D0105,
+            ["Tan float"] = 0xCDFDC078EA89158C,
+            ["Atan float"] = 0x6D958561109EE39A,
             ["Tanh float"] = 0x7A119DE15EA80F97,
             ["Logistic float"] = 0x615C6FEA484B8035,
             ["Logit float"] = 0x3796438D13184230,

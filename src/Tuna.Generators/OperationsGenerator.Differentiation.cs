@@ -26,7 +26,9 @@ public sealed partial class OperationsGenerator
             : derivative is null ? partials : null;
         if (derivativeNames is null || derivativeNames.Length != spec.Inputs.Length)
         {
-            return $"[ElementwiseOperation] の {method.Name} では、入力が1つなら Derivative、2・3個なら Over の指定順で PartialDerivatives を指定してください";
+            return DiagnosticDescriptors.Bilingual(
+                $"[ElementwiseOperation] on {method.Name} must specify Derivative for one input, or PartialDerivatives in the order of Over for two or three inputs.",
+                $"[ElementwiseOperation] の {method.Name} では、入力が 1 つなら Derivative を、2 つまたは 3 つなら Over と同じ順序で PartialDerivatives を指定してください。");
         }
 
         var doubleType = compilation.GetSpecialType(SpecialType.System_Double);
@@ -36,12 +38,16 @@ public sealed partial class OperationsGenerator
             if (typeParameter.HasReferenceTypeConstraint ||
                 typeParameter.ConstraintTypes.Any(c => !doubleConstraints.Contains(DisplayWithTypeArgument(c, "double"))))
             {
-                return $"[ElementwiseOperation] の {method.Name} のスカラーのノード版では、要素型に double を指定できること";
+                return DiagnosticDescriptors.Bilingual(
+                    $"[ElementwiseOperation] on {method.Name} generates an overload that takes ScalarNode, so the constraints of its type parameter must allow double.",
+                    $"[ElementwiseOperation] の {method.Name} からは ScalarNode を受け取るオーバーロードを生成するので、型引数の制約は double を指定できるものにしてください。");
             }
         }
         else if (method.ReturnType.SpecialType is not (SpecialType.System_Single or SpecialType.System_Double))
         {
-            return $"[ElementwiseOperation] の {method.Name} の微分規則には、float・double またはメソッドの型引数を要素型にしてください";
+            return DiagnosticDescriptors.Bilingual(
+                $"[ElementwiseOperation] on {method.Name} with a derivative rule must use float, double, or the method's type parameter as the element type.",
+                $"微分規則を指定した [ElementwiseOperation] の {method.Name} では、要素型を float、double、またはメソッドの型引数にしてください。");
         }
 
         var over = NamedStrings(attribute, "Over") ?? new[] { spec.Inputs[0].Name };
@@ -51,7 +57,9 @@ public sealed partial class OperationsGenerator
             string name = derivativeNames[Array.IndexOf(over, spec.Inputs[i].Name)];
             if (!IsIdentifier(name) || !method.ContainingType.GetMembers(name).OfType<IMethodSymbol>().Any(candidate => MatchesDerivative(method, candidate)))
             {
-                return $"[ElementwiseOperation] の {method.Name} の微分規則 {name} は、元のメソッドと同じ型の static メソッドにし、元の引数に続けて結果を受け取って要素型を返してください";
+                return DiagnosticDescriptors.Bilingual(
+                    $"The derivative rule {name} of [ElementwiseOperation] on {method.Name} must be a static method in the same type that takes the original arguments followed by the result and returns the element type.",
+                    $"[ElementwiseOperation] の {method.Name} の微分規則 {name} は、元のメソッドと同じ型の static メソッドにし、元の引数に続けて結果を受け取り、要素型の値を返すようにしてください。");
             }
 
             names[i] = name;

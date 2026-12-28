@@ -104,7 +104,7 @@ public static partial class XMath
     private static double GeluNegativeTail(double v)
     {
         double hi = v * v;
-        double lo = Math.FusedMultiplyAdd(v, v, -hi);
+        double lo = LinearAlgebra.DenseElementwise.FusedMultiplyAdd(v, v, -hi);
         double gaussian = LinearAlgebra.DenseElementwise.Exp(TailExpShift - 0.5 * hi) * (1 - 0.5 * lo);
         return 0.5 * v * XMath.Special.Erfcx(-v * Constants.OneOverSqrt2) * gaussian * TailExpUnshift;
     }

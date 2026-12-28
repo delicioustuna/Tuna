@@ -24,6 +24,23 @@ public static partial class XMath
         StridedKernels.Sum(x);
 
     /// <summary>
+    /// Computes the sum of all elements in a matrix.
+    /// <para>行列の全要素の総和を計算します。</para>
+    /// </summary>
+    /// <typeparam name="T">The element type. / 要素型。</typeparam>
+    /// <param name="x">The input matrix. / 入力行列。</param>
+    /// <returns>The sum of the elements, or zero if <paramref name="x"/> is empty. / 全要素の総和。<paramref name="x"/> が空の場合は 0。</returns>
+    /// <remarks>
+    /// <para>Equals <see cref="Sum{T}(ReadOnlyVectorSpan{T})"/> applied to the elements in column-major order. The result depends only on the elements of the view, not on its memory layout: a transposed view, a submatrix, or a broadcast view gives the same bits as a copy made with <see cref="ReadOnlyMatrixSpan{TElement}.ToMatrix"/>. Propagates <c>NaN</c> values.</para>
+    /// <para>要素を列優先の順に並べたベクトルに <see cref="Sum{T}(ReadOnlyVectorSpan{T})"/> を適用した値と一致します。結果はビューの要素だけで決まり、メモリ上の配置にはよりません。転置ビュー・部分行列・ブロードキャストビューでも、<see cref="ReadOnlyMatrixSpan{TElement}.ToMatrix"/> でコピーした行列と同じビットになります。<c>NaN</c> は伝播します。</para>
+    /// </remarks>
+    /// <exception cref="OverflowException">The number of elements exceeds <see cref="int.MaxValue"/> (for example, when passing a large broadcast view). / 要素数が <see cref="int.MaxValue"/> を超える場合（要素数が <c>int</c> に収まらないブロードキャストビューを渡した場合など）。</exception>
+    [InferenceOverloads]
+    public static T Sum<T>(ReadOnlyMatrixSpan<T> x)
+        where T : unmanaged, INumberBase<T> =>
+        StridedKernels.Sum(x);
+
+    /// <summary>
     /// Computes the sum of the main diagonal of a matrix.
     /// <para>行列の主対角成分の和を計算します。</para>
     /// </summary>
@@ -130,6 +147,23 @@ public static partial class XMath
         StridedKernels.SumOfSquares(x);
 
     /// <summary>
+    /// Computes the sum of squares of all elements in a matrix.
+    /// <para>行列の全要素の平方和を計算します。</para>
+    /// </summary>
+    /// <typeparam name="T">The element type. / 要素型。</typeparam>
+    /// <param name="x">The input matrix. / 入力行列。</param>
+    /// <returns>The sum of squares of the elements, or zero if <paramref name="x"/> is empty. / 全要素の平方和。<paramref name="x"/> が空の場合は 0。</returns>
+    /// <remarks>
+    /// <para>Equals <see cref="SumOfSquares{T}(ReadOnlyVectorSpan{T})"/> applied to the elements in column-major order, with the same layout independence as <see cref="Sum{T}(ReadOnlyMatrixSpan{T})"/>. Does not conjugate complex elements.</para>
+    /// <para>要素を列優先の順に並べたベクトルに <see cref="SumOfSquares{T}(ReadOnlyVectorSpan{T})"/> を適用した値と一致し、<see cref="Sum{T}(ReadOnlyMatrixSpan{T})"/> と同じくメモリ上の配置にはよりません。複素数でも共役をとりません。</para>
+    /// </remarks>
+    /// <exception cref="OverflowException">The number of elements exceeds <see cref="int.MaxValue"/> (for example, when passing a large broadcast view). / 要素数が <see cref="int.MaxValue"/> を超える場合（要素数が <c>int</c> に収まらないブロードキャストビューを渡した場合など）。</exception>
+    [InferenceOverloads]
+    public static T SumOfSquares<T>(ReadOnlyMatrixSpan<T> x)
+        where T : unmanaged, INumberBase<T> =>
+        StridedKernels.SumOfSquares(x);
+
+    /// <summary>
     /// Computes the sum of squares of each column in a matrix.
     /// <para>行列の各列の平方和を計算します。</para>
     /// </summary>
@@ -216,6 +250,23 @@ public static partial class XMath
     /// </remarks>
     [InferenceOverloads]
     public static T Mean<T>(ReadOnlyVectorSpan<T> x)
+        where T : unmanaged, INumberBase<T> =>
+        StridedKernels.Mean(x);
+
+    /// <summary>
+    /// Computes the arithmetic mean of all elements in a matrix.
+    /// <para>行列の全要素の算術平均を計算します。</para>
+    /// </summary>
+    /// <typeparam name="T">The element type. / 要素型。</typeparam>
+    /// <param name="x">The input matrix. / 入力行列。</param>
+    /// <returns>The arithmetic mean, or <c>NaN</c> for an empty floating-point matrix. / 算術平均。浮動小数点型で空の場合は <c>NaN</c>。</returns>
+    /// <remarks>
+    /// <para>Equals <see cref="Mean{T}(ReadOnlyVectorSpan{T})"/> applied to the elements in column-major order, including the handling of an intermediate sum that overflows, with the same layout independence as <see cref="Sum{T}(ReadOnlyMatrixSpan{T})"/>.</para>
+    /// <para>途中の総和がオーバーフローした場合の扱いを含め、要素を列優先の順に並べたベクトルに <see cref="Mean{T}(ReadOnlyVectorSpan{T})"/> を適用した値と一致し、<see cref="Sum{T}(ReadOnlyMatrixSpan{T})"/> と同じくメモリ上の配置にはよりません。</para>
+    /// </remarks>
+    /// <exception cref="OverflowException">The number of elements exceeds <see cref="int.MaxValue"/> (for example, when passing a large broadcast view). / 要素数が <see cref="int.MaxValue"/> を超える場合（要素数が <c>int</c> に収まらないブロードキャストビューを渡した場合など）。</exception>
+    [InferenceOverloads]
+    public static T Mean<T>(ReadOnlyMatrixSpan<T> x)
         where T : unmanaged, INumberBase<T> =>
         StridedKernels.Mean(x);
 

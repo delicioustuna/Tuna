@@ -4,8 +4,55 @@ using System.Runtime.InteropServices;
 
 namespace Tuna.Differentiation;
 
+// The forward functions are shared by the XMath losses and the tape records so that both produce the same bits.
 internal static class LossKernels<T> where T : unmanaged, IFloatingPointIeee754<T>
 {
+    public static void ValidateLabels(ReadOnlySpan<int> labels, int classes, string parameterName)
+    {
+        foreach (int label in labels)
+        {
+            if ((uint)label >= (uint)classes)
+            {
+                throw new ArgumentOutOfRangeException(parameterName, label, "Each label must be at least 0 and less than the number of classes.");
+            }
+        }
+    }
+
+    // Returns Σₙ −L[labels[n], n] with L = ColumnLogSoftmax(z), leaving L in logSoftmax (Rows·Columns) and the per-column losses in losses (Columns).
+    public static T SoftmaxCrossEntropy(LinearAlgebra.ReadOnlyMatrixSpan<T> z, ReadOnlySpan<int> labels, Span<T> logSoftmax, Span<T> losses)
+    {
+        int classes = z.Rows, samples = z.Columns;
+        XMath.ColumnLogSoftmax(z, new LinearAlgebra.MatrixSpan<T>(logSoftmax, classes, samples));
+        LabelLosses(logSoftmax, labels, classes, losses);
+        return XMath.Sum(new LinearAlgebra.ReadOnlyVectorSpan<T>(losses));
+    }
+
+    // Returns Σₙ Σₖ −T[k, n]·L[k, n] (exact-zero targets contribute 0); targets holds the column-major target values and terms is Rows·Columns scratch.
+    public static T SoftmaxCrossEntropy(LinearAlgebra.ReadOnlyMatrixSpan<T> z, ReadOnlySpan<T> targets, Span<T> logSoftmax, Span<T> terms, Span<T> losses)
+    {
+        int classes = z.Rows, samples = z.Columns;
+        XMath.ColumnLogSoftmax(z, new LinearAlgebra.MatrixSpan<T>(logSoftmax, classes, samples));
+        TargetTerms(targets, logSoftmax, terms);
+        XMath.ColumnSums(new LinearAlgebra.ReadOnlyMatrixSpan<T>(terms, classes, samples), new LinearAlgebra.VectorSpan<T>(losses));
+        return XMath.Sum(new LinearAlgebra.ReadOnlyVectorSpan<T>(losses));
+    }
+
+    // logits and targets hold rows × columns column-major values; a matrix sums each column into sums (columns) before the total.
+    public static T LogisticCrossEntropy(ReadOnlySpan<T> logits, ReadOnlySpan<T> targets, int rows, int columns, bool matrix, Span<T> losses, Span<T> sums)
+    {
+        NegatedMagnitudes(logits, losses);
+        var vector = new LinearAlgebra.VectorSpan<T>(losses);
+        XMath.Softplus(vector.AsReadOnly(), vector);
+        LogisticLosses(logits, targets, losses);
+        if (!matrix)
+        {
+            return XMath.Sum(vector.AsReadOnly());
+        }
+
+        XMath.ColumnSums(new LinearAlgebra.ReadOnlyMatrixSpan<T>(losses, rows, columns), new LinearAlgebra.VectorSpan<T>(sums));
+        return XMath.Sum(new LinearAlgebra.ReadOnlyVectorSpan<T>(sums));
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static void NegatedMagnitudes(ReadOnlySpan<T> x, Span<T> d)
     {

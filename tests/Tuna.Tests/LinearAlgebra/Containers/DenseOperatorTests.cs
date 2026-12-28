@@ -78,6 +78,98 @@ public class DenseOperatorTests
         }
     }
 
+    [Fact]
+    public void ScalarAdditionAndSubtractionMatchElementwiseArithmetic()
+    {
+        ScalarOperators<double>();
+        ScalarOperators<float>();
+        ScalarOperators<int>();
+        ScalarOperators<byte>();
+        ScalarOperators<long>();
+        ScalarOperators<Half>();
+        ScalarOperators<decimal>();
+        ScalarOperators<Complex>();
+    }
+
+    private static void ScalarOperators<T>() where T : unmanaged, INumberBase<T>
+    {
+        foreach (var (rows, columns) in new[] { (0, 0), (1, 1), (3, 0), (1, 7), (5, 7), (33, 3), (2, 129) })
+        {
+            int count = rows * columns;
+            var a = Enumerable.Range(0, count).Select(i => T.CreateTruncating(i * 7 % 41 - 17)).ToArray();
+            T s = T.CreateTruncating(5);
+            var x = a.ToVector();
+            var m = Matrix<T>.FromColumnMajor(rows, columns, a);
+            // s - x と x - s は符号が逆になる（交換できない）
+            T[] plus = [.. a.Select(v => unchecked(v + s))];
+            T[] minus = [.. a.Select(v => unchecked(v - s))];
+            T[] reversed = [.. a.Select(v => unchecked(s - v))];
+            Assert.Equal(plus, (x + s).ToArray());
+            Assert.Equal(plus, (s + x).ToArray());
+            Assert.Equal(minus, (x - s).ToArray());
+            Assert.Equal(reversed, (s - x).ToArray());
+            Assert.Equal(plus, (m + s).AsSpan().ToArray());
+            Assert.Equal(plus, (s + m).AsSpan().ToArray());
+            Assert.Equal(minus, (m - s).AsSpan().ToArray());
+            Assert.Equal(reversed, (s - m).AsSpan().ToArray());
+            Assert.Equal((rows, columns), ((s - m).Rows, (s - m).Columns));
+            Assert.Equal(a, x.ToArray());
+            Assert.Equal(a, m.AsSpan().ToArray());
+
+            // 複合代入は同じインスタンスをインプレースで更新する
+            var vector = x;
+            vector += s;
+            Assert.Same(x, vector);
+            Assert.Equal(plus, x.ToArray());
+            vector -= s;
+            vector -= s;
+            Assert.Same(x, vector);
+            Assert.Equal(minus, x.ToArray());
+            var matrix = m;
+            matrix += s;
+            Assert.Same(m, matrix);
+            Assert.Equal(plus, m.AsSpan().ToArray());
+            matrix -= s;
+            matrix -= s;
+            Assert.Same(m, matrix);
+            Assert.Equal(minus, m.AsSpan().ToArray());
+        }
+
+        Tuna.LinearAlgebra.Vector<T> missingVector = null!;
+        Matrix<T> missingMatrix = null!;
+        T one = T.One;
+        Assert.Throws<ArgumentNullException>(() => missingVector + one);
+        Assert.Throws<ArgumentNullException>(() => one - missingVector);
+        Assert.Throws<ArgumentNullException>(() => missingMatrix - one);
+        Assert.Throws<ArgumentNullException>(() => one + missingMatrix);
+    }
+
+    [Fact]
+    public void ScalarSubtractionFromAScalarPreservesSpecialValuesAndSignedZero()
+    {
+        double[] values = [0.0, -0.0, double.PositiveInfinity, double.NegativeInfinity,
+            double.NaN, double.Epsilon, -double.Epsilon, double.MaxValue, -double.MaxValue, 1.5];
+        var x = values.ToVector();
+        var m = Matrix<double>.FromColumnMajor(2, 5, values);
+        foreach (double s in values)
+        {
+            AssertBits([.. values.Select(v => v + s)], (x + s).ToArray());
+            AssertBits([.. values.Select(v => s + v)], (s + x).ToArray());
+            AssertBits([.. values.Select(v => v - s)], (x - s).ToArray());
+            AssertBits([.. values.Select(v => s - v)], (s - x).ToArray());
+            AssertBits([.. values.Select(v => s - v)], (s - m).AsSpan().ToArray());
+            AssertBits([.. values.Select(v => v - s)], (m - s).AsSpan().ToArray());
+        }
+
+        float[] singles = [0f, -0f, float.PositiveInfinity, float.NegativeInfinity, 2.5f];
+        var y = singles.ToVector();
+        foreach (float s in singles)
+        {
+            Assert.Equal(singles.Select(v => BitConverter.SingleToInt32Bits(s - v)), (s - y).ToArray().Select(BitConverter.SingleToInt32Bits));
+            Assert.Equal(singles.Select(v => BitConverter.SingleToInt32Bits(v + s)), (y + s).ToArray().Select(BitConverter.SingleToInt32Bits));
+        }
+    }
+
     private static void AssertBits(double[] expected, double[] actual)
     {
         Assert.Equal(expected.Length, actual.Length);

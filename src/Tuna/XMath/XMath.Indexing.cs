@@ -51,4 +51,45 @@ public static partial class XMath
         StridedKernels.Gather(x, indices, destination);
         return destination;
     }
+
+    /// <summary>
+    /// Returns a new matrix whose columns are the columns of an embedding table at the specified indices.
+    /// <para>埋め込みテーブルから指定したインデックスの列を集めた新しい行列を返します。</para>
+    /// </summary>
+    /// <typeparam name="T">The element type. / 要素型。</typeparam>
+    /// <param name="table">The matrix whose columns store the embeddings. / 各列に埋め込みベクトルを格納した行列。</param>
+    /// <param name="indices">The zero-based column indices into <paramref name="table"/> in output order. / 出力順に並べた <paramref name="table"/> の 0 始まりの列インデックス。</param>
+    /// <returns>A new <c>table.Rows × indices.Length</c> matrix whose column <c>i</c> is column <c>indices[i]</c> of <paramref name="table"/>. / 列 <c>i</c> が <paramref name="table"/> の列 <c>indices[i]</c> である <c>table.Rows × indices.Length</c> の新しい行列。</returns>
+    /// <remarks>
+    /// <para>Indices may repeat and appear in any order. An empty index span returns a matrix with no columns. The values match the embedding of a matrix node in automatic differentiation.</para>
+    /// <para>インデックスは重複してもよく、順序も任意です。インデックスが空の場合は列数 0 の行列を返します。値は自動微分の行列ノードに対する埋め込みと一致します。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">An index is negative or not less than the column count of <paramref name="table"/>. / インデックスが負、または <paramref name="table"/> の列数以上の場合。</exception>
+    [InferenceOverloads]
+    public static Matrix<T> Embedding<T>(ReadOnlyMatrixSpan<T> table, ReadOnlySpan<int> indices)
+        where T : unmanaged, INumberBase<T> =>
+        StridedKernels.Embedding(table, indices);
+
+    /// <summary>
+    /// Copies the columns of an embedding table at the specified indices to <paramref name="destination"/>.
+    /// <para>埋め込みテーブルから指定したインデックスの列を集め、<paramref name="destination"/> に書き込みます。</para>
+    /// </summary>
+    /// <typeparam name="T">The element type. / 要素型。</typeparam>
+    /// <param name="table">The matrix whose columns store the embeddings. / 各列に埋め込みベクトルを格納した行列。</param>
+    /// <param name="indices">The zero-based column indices into <paramref name="table"/> in output order. / 出力順に並べた <paramref name="table"/> の 0 始まりの列インデックス。</param>
+    /// <param name="destination">The <c>table.Rows × indices.Length</c> destination whose column <c>i</c> receives column <c>indices[i]</c> of <paramref name="table"/>. / 列 <c>i</c> に <paramref name="table"/> の列 <c>indices[i]</c> を書き込む <c>table.Rows × indices.Length</c> の出力先。</param>
+    /// <returns><paramref name="destination"/>. / <paramref name="destination"/>。</returns>
+    /// <remarks>
+    /// <para>Indices may repeat and appear in any order. All arguments are validated before any element is written, so <paramref name="destination"/> is unchanged when an exception is thrown. <paramref name="destination"/> must not overlap <paramref name="table"/> or <paramref name="indices"/>.</para>
+    /// <para>インデックスは重複してもよく、順序も任意です。書き込みの前にすべての引数を検証するため、例外時に <paramref name="destination"/> は変更されません。<paramref name="destination"/> は <paramref name="table"/> とも <paramref name="indices"/> とも重なってはいけません。</para>
+    /// </remarks>
+    /// <exception cref="ArgumentException">The shape of <paramref name="destination"/> is not <c>table.Rows × indices.Length</c>, or <paramref name="destination"/> overlaps <paramref name="table"/> or <paramref name="indices"/>. / <paramref name="destination"/> の形状が <c>table.Rows × indices.Length</c> でない場合、または <paramref name="destination"/> が <paramref name="table"/> か <paramref name="indices"/> と重なる場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An index is negative or not less than the column count of <paramref name="table"/>. / インデックスが負、または <paramref name="table"/> の列数以上の場合。</exception>
+    [InferenceOverloads]
+    public static MatrixSpan<T> Embedding<T>(ReadOnlyMatrixSpan<T> table, ReadOnlySpan<int> indices, MatrixSpan<T> destination)
+        where T : unmanaged, INumberBase<T>
+    {
+        StridedKernels.Embedding(table, indices, destination);
+        return destination;
+    }
 }

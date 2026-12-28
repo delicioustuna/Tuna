@@ -208,6 +208,10 @@ internal static partial class DenseElementwise
             ZipLines<float, PowSingleKernel>(ref Unsafe.As<T, float>(ref x), xStride, ref Unsafe.As<T, float>(ref y), yStride,
                 ref Unsafe.As<T, float>(ref destination), destinationStride, length, count);
         }
+        else if (typeof(TOperator) == typeof(StaticBinaryOperator<T, XMath.Operators.Atan2<T>>))
+        {
+            ZipWidened<T, Atan2Kernel>(ref x, xStride, ref y, yStride, ref destination, destinationStride, length, count);
+        }
         else
         {
             return false;

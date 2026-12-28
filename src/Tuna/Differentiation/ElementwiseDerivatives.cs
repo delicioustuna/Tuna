@@ -73,6 +73,75 @@ internal readonly struct HypotSecondDerivative<T> : ITernaryKernel<T> where T : 
     public static Vector<T> Invoke(Vector<T> x, Vector<T> y, Vector<T> norm) => HypotDerivative<T>.Invoke(y, x, norm);
 }
 
+// ∂atan2(y, x)/∂y = x/(x² + y²)。2 乗の和がオーバーフロー・アンダーフローしないよう、大きい方の絶対値 s で割った値で計算する。
+// 原点と、無限大を含み NaN を含まない組では 0（無限遠では偏微分が 0 に近づく）、NaN を含む組では NaN とする。
+internal readonly struct Atan2FirstDerivative<T> : IBinaryKernel<T> where T : unmanaged, IFloatingPointIeee754<T>
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T Invoke(T y, T x) => Atan2Partials<T>.Invoke(y, x, first: true);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector<T> Invoke(Vector<T> y, Vector<T> x) => Atan2Partials<T>.Invoke(y, x, first: true);
+}
+
+// ∂atan2(y, x)/∂x = -y/(x² + y²)。扱いは Atan2FirstDerivative と同じ。
+internal readonly struct Atan2SecondDerivative<T> : IBinaryKernel<T> where T : unmanaged, IFloatingPointIeee754<T>
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T Invoke(T y, T x) => Atan2Partials<T>.Invoke(y, x, first: false);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector<T> Invoke(Vector<T> y, Vector<T> x) => Atan2Partials<T>.Invoke(y, x, first: false);
+}
+
+// スカラーとベクトルで演算の順序をそろえ、ビット単位で一致させる。
+internal static class Atan2Partials<T> where T : unmanaged, IFloatingPointIeee754<T>
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T Invoke(T y, T x, bool first)
+    {
+        if (T.IsNaN(y) || T.IsNaN(x))
+        {
+            return T.NaN;
+        }
+
+        T ay = T.Abs(y), ax = T.Abs(x);
+        T scale = ay > ax ? ay : ax;
+        if (T.IsZero(scale) || T.IsInfinity(scale))
+        {
+            return T.Zero;
+        }
+
+        T a = x / scale, b = y / scale;
+        return (first ? a : -b) / (a * a + b * b) / scale;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector<T> Invoke(Vector<T> y, Vector<T> x, bool first)
+    {
+        var ay = Vector.Abs(y);
+        var ax = Vector.Abs(x);
+        var scale = Vector.ConditionalSelect(Vector.GreaterThan(ay, ax), ay, ax);
+        var a = x / scale;
+        var b = y / scale;
+        var derivative = (first ? a : -b) / (a * a + b * b) / scale;
+        derivative = Vector.ConditionalSelect(Vector.Equals(scale, Vector<T>.Zero) | Vector.IsInfinity(scale), Vector<T>.Zero, derivative);
+        return Vector.ConditionalSelect(Vector.IsNaN(y) | Vector.IsNaN(x), new Vector<T>(T.NaN), derivative);
+    }
+}
+
+// 引数の順序を入れ替えて TKernel を呼び出す（スカラーが第 1 引数の演算で、ベクトルを第 1 引数として受け取るため）。
+internal readonly struct SwappedArguments<T, TKernel> : IBinaryKernel<T>
+    where T : unmanaged, IFloatingPointIeee754<T>
+    where TKernel : IBinaryKernel<T>
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T Invoke(T x, T y) => TKernel.Invoke(y, x);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector<T> Invoke(Vector<T> x, Vector<T> y) => TKernel.Invoke(y, x);
+}
+
 internal readonly struct LogDerivative<T> : IUnaryKernel<T> where T : unmanaged, IFloatingPointIeee754<T>
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -132,6 +201,41 @@ internal readonly struct Log1pDerivative<T> : IUnaryKernel<T> where T : unmanage
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector<T> Invoke(Vector<T> x)
         => Vector.ConditionalSelect(Vector.LessThan(x, new Vector<T>(T.NegativeOne)), new Vector<T>(T.NaN), Vector<T>.One / (Vector<T>.One + x));
+}
+
+// Evaluates 1 + tan²(x) from the output y = tan(x).
+internal readonly struct TanDerivative<T> : IUnaryKernel<T> where T : unmanaged, IFloatingPointIeee754<T>
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T Invoke(T y) => T.One + y * y;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector<T> Invoke(Vector<T> y) => Vector<T>.One + y * y;
+}
+
+// Evaluates 1/(1 + x²), switching to r²/(1 + r²) with r = 1/x for |x| > 1 so that x² cannot overflow.
+internal readonly struct AtanDerivative<T> : IUnaryKernel<T> where T : unmanaged, IFloatingPointIeee754<T>
+{
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T Invoke(T x)
+    {
+        if (T.Abs(x) <= T.One)
+        {
+            return T.One / (T.One + x * x);
+        }
+
+        T reciprocal = T.One / x;
+        T square = reciprocal * reciprocal;
+        return square / (T.One + square);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector<T> Invoke(Vector<T> x)
+    {
+        var reciprocal = Vector<T>.One / x;
+        var square = reciprocal * reciprocal;
+        return Vector.ConditionalSelect(Vector.LessThanOrEqual(Vector.Abs(x), Vector<T>.One), Vector<T>.One / (Vector<T>.One + x * x), square / (Vector<T>.One + square));
+    }
 }
 
 internal readonly struct NegativeAbsKernel<T> : IUnaryKernel<T> where T : unmanaged, IFloatingPointIeee754<T>

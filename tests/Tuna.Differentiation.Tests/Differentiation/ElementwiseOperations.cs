@@ -12,14 +12,15 @@ internal static class ElementwiseOperations
     internal static readonly string[] Unary =
     [
         "Negate", "Exp", "ExpApproximate", "Log", "Sqrt", "Square", "Abs", "Expm1", "Log1p", "Logistic", "LogisticApproximate",
-        "LogLogistic", "Logit", "Softplus", "SoftplusApproximate", "Log1mExp", "Reciprocal", "Tanh", "TanhApproximate",
+        "LogLogistic", "Logit", "Softplus", "SoftplusApproximate", "Log1mExp", "Reciprocal", "Sin", "Cos", "Tan", "Atan", "Tanh", "TanhApproximate",
     ];
 
-    internal static readonly string[] Binary = ["Add", "Subtract", "Hadamard", "Divide", "Min", "Max", "Pow", "Hypot", "LogAddExp", "LogSubExp"];
+    // Atan2 は atan2(x, y)（第 1 引数が y 座標）。
+    internal static readonly string[] Binary = ["Add", "Subtract", "Hadamard", "Divide", "Min", "Max", "Pow", "Hypot", "Atan2", "LogAddExp", "LogSubExp"];
 
-    // ScalarSubtract は演算子 s − x。
+    // ScalarSubtract は演算子 s − x、ScalarAtan2 は atan2(s, x)。
     internal static readonly string[] WithScalar =
-        ["Add", "Subtract", "Multiply", "Divide", "Min", "Max", "Pow", "Hypot", "LogAddExp", "LogSubExp", "ScalarSubtract"];
+        ["Add", "Subtract", "Multiply", "Divide", "Min", "Max", "Pow", "Hypot", "Atan2", "LogAddExp", "LogSubExp", "ScalarSubtract", "ScalarAtan2"];
 
     internal static TheoryData<string> UnaryNames() => new(Unary);
 
@@ -38,6 +39,10 @@ internal static class ElementwiseOperations
         "Abs" => XMath.Abs(x),
         "Expm1" => XMath.Expm1(x),
         "Log1p" => XMath.Log1p(x),
+        "Sin" => XMath.Sin(x),
+        "Cos" => XMath.Cos(x),
+        "Tan" => XMath.Tan(x),
+        "Atan" => XMath.Atan(x),
         "Tanh" => XMath.Tanh(x),
         "TanhApproximate" => XMath.Tanh(x, approximate: true),
         "Logistic" => XMath.Logistic(x),
@@ -62,6 +67,10 @@ internal static class ElementwiseOperations
         "Abs" => XMath.Abs(x),
         "Expm1" => XMath.Expm1(x),
         "Log1p" => XMath.Log1p(x),
+        "Sin" => XMath.Sin(x),
+        "Cos" => XMath.Cos(x),
+        "Tan" => XMath.Tan(x),
+        "Atan" => XMath.Atan(x),
         "Tanh" => XMath.Tanh(x),
         "TanhApproximate" => XMath.Tanh(x, approximate: true),
         "Logistic" => XMath.Logistic(x),
@@ -90,6 +99,10 @@ internal static class ElementwiseOperations
             case "Abs": XMath.Abs(x, d); break;
             case "Expm1": XMath.Expm1(x, d); break;
             case "Log1p": XMath.Log1p(x, d); break;
+            case "Sin": XMath.Sin(x, d); break;
+            case "Cos": XMath.Cos(x, d); break;
+            case "Tan": XMath.Tan(x, d); break;
+            case "Atan": XMath.Atan(x, d); break;
             case "Tanh": XMath.Tanh(x, d); break;
             case "TanhApproximate": XMath.Tanh(x, true, d); break;
             case "Logistic": XMath.Logistic(x, d); break;
@@ -121,6 +134,10 @@ internal static class ElementwiseOperations
             case "Abs": XMath.Abs(x, d); break;
             case "Expm1": XMath.Expm1(x, d); break;
             case "Log1p": XMath.Log1p(x, d); break;
+            case "Sin": XMath.Sin(x, d); break;
+            case "Cos": XMath.Cos(x, d); break;
+            case "Tan": XMath.Tan(x, d); break;
+            case "Atan": XMath.Atan(x, d); break;
             case "Tanh": XMath.Tanh(x, d); break;
             case "TanhApproximate": XMath.Tanh(x, true, d); break;
             case "Logistic": XMath.Logistic(x, d); break;
@@ -148,6 +165,10 @@ internal static class ElementwiseOperations
         "Abs" => XMath.Abs(x),
         "Expm1" => XMath.Expm1(x),
         "Log1p" => XMath.Log1p(x),
+        "Sin" => XMath.Sin(x),
+        "Cos" => XMath.Cos(x),
+        "Tan" => XMath.Tan(x),
+        "Atan" => XMath.Atan(x),
         "Tanh" or "TanhApproximate" => XMath.Tanh(x),
         "Logistic" or "LogisticApproximate" => XMath.Logistic(x),
         "LogLogistic" => XMath.LogLogistic(x),
@@ -168,6 +189,7 @@ internal static class ElementwiseOperations
         "Max" => XMath.Max(x, y),
         "Pow" => XMath.Pow(x, y),
         "Hypot" => XMath.Hypot(x, y),
+        "Atan2" => XMath.Atan2(x, y),
         "LogAddExp" => XMath.LogAddExp(x, y),
         "LogSubExp" => XMath.LogSubExp(x, y),
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
@@ -183,6 +205,7 @@ internal static class ElementwiseOperations
         "Max" => XMath.Max(x, y),
         "Pow" => XMath.Pow(x, y),
         "Hypot" => XMath.Hypot(x, y),
+        "Atan2" => XMath.Atan2(x, y),
         "LogAddExp" => XMath.LogAddExp(x, y),
         "LogSubExp" => XMath.LogSubExp(x, y),
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
@@ -203,6 +226,7 @@ internal static class ElementwiseOperations
             case "Max": XMath.Max(x, y, d); break;
             case "Pow": XMath.Pow(x, y, d); break;
             case "Hypot": XMath.Hypot(x, y, d); break;
+            case "Atan2": XMath.Atan2(x, y, d); break;
             case "LogAddExp": XMath.LogAddExp(x, y, d); break;
             case "LogSubExp": XMath.LogSubExp(x, y, d); break;
             default: throw new ArgumentOutOfRangeException(nameof(name));
@@ -225,6 +249,7 @@ internal static class ElementwiseOperations
             case "Max": XMath.Max(x, y, d); break;
             case "Pow": XMath.Pow(x, y, d); break;
             case "Hypot": XMath.Hypot(x, y, d); break;
+            case "Atan2": XMath.Atan2(x, y, d); break;
             case "LogAddExp": XMath.LogAddExp(x, y, d); break;
             case "LogSubExp": XMath.LogSubExp(x, y, d); break;
             default: throw new ArgumentOutOfRangeException(nameof(name));
@@ -243,9 +268,11 @@ internal static class ElementwiseOperations
         "Max" => XMath.Max(x, y),
         "Pow" => XMath.Pow(x, y),
         "Hypot" => XMath.Hypot(x, y),
+        "Atan2" => XMath.Atan2(x, y),
         "LogAddExp" => XMath.LogAddExp(x, y),
         "LogSubExp" => XMath.LogSubExp(x, y),
         "ScalarSubtract" => y - x,
+        "ScalarAtan2" => XMath.Atan2(y, x),
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
 
@@ -259,9 +286,11 @@ internal static class ElementwiseOperations
         "Max" => XMath.Max(x, s),
         "Pow" => XMath.Pow(x, s),
         "Hypot" => XMath.Hypot(x, s),
+        "Atan2" => XMath.Atan2(x, s),
         "LogAddExp" => XMath.LogAddExp(x, s),
         "LogSubExp" => XMath.LogSubExp(x, s),
         "ScalarSubtract" => s - x,
+        "ScalarAtan2" => XMath.Atan2(s, x),
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
 
@@ -275,9 +304,11 @@ internal static class ElementwiseOperations
         "Max" => XMath.Max(x, s),
         "Pow" => XMath.Pow(x, s),
         "Hypot" => XMath.Hypot(x, s),
+        "Atan2" => XMath.Atan2(x, s),
         "LogAddExp" => XMath.LogAddExp(x, s),
         "LogSubExp" => XMath.LogSubExp(x, s),
         "ScalarSubtract" => s - x,
+        "ScalarAtan2" => XMath.Atan2(s, x),
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
 
@@ -295,6 +326,8 @@ internal static class ElementwiseOperations
             case "Max": XMath.Max(x, s, d); break;
             case "Pow": XMath.Pow(x, s, d); break;
             case "Hypot": XMath.Hypot(x, s, d); break;
+            case "Atan2": XMath.Atan2(x, s, d); break;
+            case "ScalarAtan2": XMath.Atan2(s, x, d); break;
             case "LogAddExp": XMath.LogAddExp(x, s, d); break;
             case "LogSubExp": XMath.LogSubExp(x, s, d); break;
             case "ScalarSubtract":
@@ -322,6 +355,8 @@ internal static class ElementwiseOperations
             case "Max": XMath.Max(x, s, d); break;
             case "Pow": XMath.Pow(x, s, d); break;
             case "Hypot": XMath.Hypot(x, s, d); break;
+            case "Atan2": XMath.Atan2(x, s, d); break;
+            case "ScalarAtan2": XMath.Atan2(s, x, d); break;
             case "LogAddExp": XMath.LogAddExp(x, s, d); break;
             case "LogSubExp": XMath.LogSubExp(x, s, d); break;
             case "ScalarSubtract":

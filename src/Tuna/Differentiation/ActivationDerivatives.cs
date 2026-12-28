@@ -37,7 +37,7 @@ internal static class ActivationDerivatives
         }
 
         double hi = x * x;
-        double lo = Math.FusedMultiplyAdd(x, x, -hi);
+        double lo = LinearAlgebra.DenseElementwise.FusedMultiplyAdd(x, x, -hi);
         if (x >= 0)
         {
             double gaussian = LinearAlgebra.DenseElementwise.Exp(-0.5 * hi) * (1 - 0.5 * lo);
@@ -69,15 +69,15 @@ internal static class ActivationDerivatives
             return -0.0;
         }
 
-        double square = x * x, squareLow = Math.FusedMultiplyAdd(x, x, -square);
-        double cube = x * square, cubeLow = Math.FusedMultiplyAdd(x, square, -cube) + x * squareLow;
+        double square = x * x, squareLow = LinearAlgebra.DenseElementwise.FusedMultiplyAdd(x, x, -square);
+        double cube = x * square, cubeLow = LinearAlgebra.DenseElementwise.FusedMultiplyAdd(x, square, -cube) + x * squareLow;
         double cubic = GeluTanhCubicHigh * cube;
-        double cubicLow = Math.FusedMultiplyAdd(GeluTanhCubicHigh, cube, -cubic) + (GeluTanhCubicHigh * cubeLow + GeluTanhCubicLow * cube);
+        double cubicLow = LinearAlgebra.DenseElementwise.FusedMultiplyAdd(GeluTanhCubicHigh, cube, -cubic) + (GeluTanhCubicHigh * cubeLow + GeluTanhCubicLow * cube);
         double sum = x + cubic;
         double carry = sum - x;
         double sumLow = (x - (sum - carry)) + (cubic - carry) + cubicLow;
         double z = GeluTanhScaleHigh * sum;
-        double zLow = Math.FusedMultiplyAdd(GeluTanhScaleHigh, sum, -z) + (GeluTanhScaleHigh * sumLow + GeluTanhScaleLow * sum);
+        double zLow = LinearAlgebra.DenseElementwise.FusedMultiplyAdd(GeluTanhScaleHigh, sum, -z) + (GeluTanhScaleHigh * sumLow + GeluTanhScaleLow * sum);
         double w = x * GeluTanhScaleHigh * (1 + 3 * GeluTanhCubicHigh * square);
         if (z >= 0)
         {

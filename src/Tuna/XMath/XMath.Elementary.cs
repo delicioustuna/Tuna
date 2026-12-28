@@ -19,6 +19,21 @@ public static partial class XMath
         DenseElementwise.Log(x);
 
     /// <summary>
+    /// Computes the exponential <c>eˣ</c>.
+    /// <para>指数関数 <c>eˣ</c> を計算します。</para>
+    /// </summary>
+    /// <typeparam name="T">The numeric type. / 数値型。</typeparam>
+    /// <param name="x">The input value. / 入力値。</param>
+    /// <returns><c>eˣ</c>. / <c>eˣ</c>。</returns>
+    /// <remarks>
+    /// <para>For <see langword="float"/> and <see langword="double"/>, passing a vector or matrix gives the same result for each element as passing that element alone.</para>
+    /// <para><see langword="float"/> と <see langword="double"/> では、ベクトルや行列を渡した場合も、各要素の結果は、その値を 1 つだけ渡した場合と一致します。</para>
+    /// </remarks>
+    public static T Exp<T>(T x)
+        where T : unmanaged, IExponentialFunctions<T> =>
+        DenseElementwise.Exp(x);
+
+    /// <summary>
     /// Computes the square root <c>√x</c>.
     /// <para>平方根 <c>√x</c> を計算します。</para>
     /// </summary>
@@ -194,6 +209,89 @@ public static partial class XMath
     public static T Expm1<T>(T x)
         where T : unmanaged, IFloatingPointIeee754<T> =>
         T.CreateTruncating(XMath.Special.Expm1(double.CreateTruncating(x)));
+
+    /// <summary>
+    /// Computes the sine <c>sin(x)</c>.
+    /// <para>正弦 <c>sin(x)</c> を計算します。</para>
+    /// </summary>
+    /// <typeparam name="T">The numeric type. / 数値型。</typeparam>
+    /// <param name="x">The angle in radians. / ラジアン単位の角度。</param>
+    /// <returns>The sine of <paramref name="x"/>. / <paramref name="x"/> の正弦。</returns>
+    /// <remarks>
+    /// <para>For <see langword="float"/> and <see langword="double"/>, arguments of any finite magnitude are reduced without loss of accuracy, zeros retain their sign, and infinities and NaN yield NaN. Passing a vector or matrix gives the same result for each element as passing that element alone.</para>
+    /// <para><see langword="float"/> と <see langword="double"/> では、大きな有限値でも精度を落とさずに引数を還元し、ゼロの符号を保持し、無限大と NaN には NaN を返します。ベクトルや行列を渡した場合も、各要素の結果は、その値を 1 つだけ渡した場合と一致します。</para>
+    /// </remarks>
+    [ElementwiseOperation(OperatorName = "Sin", OperatorContainer = "Operators")]
+    public static T Sin<T>(T x)
+        where T : unmanaged, ITrigonometricFunctions<T> =>
+        DenseElementwise.Sin(x);
+
+    /// <summary>
+    /// Computes the cosine <c>cos(x)</c>.
+    /// <para>余弦 <c>cos(x)</c> を計算します。</para>
+    /// </summary>
+    /// <typeparam name="T">The numeric type. / 数値型。</typeparam>
+    /// <param name="x">The angle in radians. / ラジアン単位の角度。</param>
+    /// <returns>The cosine of <paramref name="x"/>. / <paramref name="x"/> の余弦。</returns>
+    /// <remarks>
+    /// <para>For <see langword="float"/> and <see langword="double"/>, arguments of any finite magnitude are reduced without loss of accuracy, and infinities and NaN yield NaN. Passing a vector or matrix gives the same result for each element as passing that element alone.</para>
+    /// <para><see langword="float"/> と <see langword="double"/> では、大きな有限値でも精度を落とさずに引数を還元し、無限大と NaN には NaN を返します。ベクトルや行列を渡した場合も、各要素の結果は、その値を 1 つだけ渡した場合と一致します。</para>
+    /// </remarks>
+    [ElementwiseOperation(OperatorName = "Cos", OperatorContainer = "Operators")]
+    public static T Cos<T>(T x)
+        where T : unmanaged, ITrigonometricFunctions<T> =>
+        DenseElementwise.Cos(x);
+
+    /// <summary>
+    /// Computes the tangent <c>tan(x)</c>.
+    /// <para>正接 <c>tan(x)</c> を計算します。</para>
+    /// </summary>
+    /// <typeparam name="T">The numeric type. / 数値型。</typeparam>
+    /// <param name="x">The angle in radians. / ラジアン単位の角度。</param>
+    /// <returns>The tangent of <paramref name="x"/>. / <paramref name="x"/> の正接。</returns>
+    /// <remarks>
+    /// <para>For <see langword="float"/> and <see langword="double"/>, arguments of any finite magnitude are reduced without loss of accuracy, zeros retain their sign, and infinities and NaN yield NaN. Passing a vector or matrix gives the same result for each element as passing that element alone.</para>
+    /// <para><see langword="float"/> と <see langword="double"/> では、大きな有限値でも精度を落とさずに引数を還元し、ゼロの符号を保持し、無限大と NaN には NaN を返します。ベクトルや行列を渡した場合も、各要素の結果は、その値を 1 つだけ渡した場合と一致します。</para>
+    /// </remarks>
+    [ElementwiseOperation(OperatorName = "Tan", OperatorContainer = "Operators")]
+    public static T Tan<T>(T x)
+        where T : unmanaged, ITrigonometricFunctions<T> =>
+        DenseElementwise.Tan(x);
+
+    /// <summary>
+    /// Computes the inverse tangent <c>atan(x)</c>.
+    /// <para>逆正接 <c>atan(x)</c> を計算します。</para>
+    /// </summary>
+    /// <typeparam name="T">The numeric type. / 数値型。</typeparam>
+    /// <param name="x">The input value. / 入力値。</param>
+    /// <returns>The inverse tangent of <paramref name="x"/>, in radians in <c>[-π/2, π/2]</c>. / <paramref name="x"/> の逆正接（ラジアン単位、範囲 <c>[-π/2, π/2]</c>）。</returns>
+    /// <remarks>
+    /// <para>For <see langword="float"/> and <see langword="double"/>, zeros retain their sign, <c>±∞</c> yields <c>±π/2</c>, and NaN yields NaN. Passing a vector or matrix gives the same result for each element as passing that element alone.</para>
+    /// <para><see langword="float"/> と <see langword="double"/> では、ゼロの符号を保持し、<c>±∞</c> には <c>±π/2</c>、NaN には NaN を返します。ベクトルや行列を渡した場合も、各要素の結果は、その値を 1 つだけ渡した場合と一致します。</para>
+    /// </remarks>
+    [ElementwiseOperation(OperatorName = "Atan", OperatorContainer = "Operators")]
+    public static T Atan<T>(T x)
+        where T : unmanaged, ITrigonometricFunctions<T> =>
+        DenseElementwise.Atan(x);
+
+    /// <summary>
+    /// Computes the angle <c>atan2(y, x)</c> of the point <c>(x, y)</c> from the positive x-axis.
+    /// <para>点 <c>(x, y)</c> の x 軸の正の向きからの角度 <c>atan2(y, x)</c> を計算します。</para>
+    /// </summary>
+    /// <typeparam name="T">The floating-point type. / 浮動小数点型。</typeparam>
+    /// <param name="y">The y-coordinate. / y 座標。</param>
+    /// <param name="x">The x-coordinate. / x 座標。</param>
+    /// <returns>The angle in radians in <c>[-π, π]</c>, with the sign of <paramref name="y"/>. / ラジアン単位の角度（範囲 <c>[-π, π]</c>、符号は <paramref name="y"/> と同じ）。</returns>
+    /// <remarks>
+    /// <para>Signed zeros, infinities, and NaN follow the IEEE 754 definition, as in <see cref="Math.Atan2(double, double)"/>: for example, <c>atan2(±0, -0)</c> is <c>±π</c> and <c>atan2(±∞, -∞)</c> is <c>±3π/4</c>. For <see langword="float"/> and <see langword="double"/>, the result does not depend on the C runtime, and passing vectors or matrices gives the same result for each element as passing that pair alone. Vector and matrix overloads accept either argument as a scalar shared by all elements.</para>
+    /// <para>符号付きゼロ・無限大・NaN は <see cref="Math.Atan2(double, double)"/> と同じく IEEE 754 の定義に従います（例: <c>atan2(±0, -0)</c> は <c>±π</c>、<c>atan2(±∞, -∞)</c> は <c>±3π/4</c>）。<see langword="float"/> と <see langword="double"/> では結果が C ランタイムに依存せず、ベクトルや行列を渡した場合も、各要素の結果は、その組を 1 つだけ渡した場合と一致します。ベクトル・行列のオーバーロードでは、どちらの引数にも全要素に共通のスカラーを指定できます。</para>
+    /// </remarks>
+    [ElementwiseOperation(OperatorName = "Atan2Scalar", OperatorContainer = "Operators")]
+    [ElementwiseOperation(Over = [nameof(x)], OperatorName = "ScalarAtan2", OperatorContainer = "Operators")]
+    [ElementwiseOperation(Over = [nameof(y), nameof(x)], OperatorName = "Atan2", OperatorContainer = "Operators")]
+    public static T Atan2<T>(T y, T x)
+        where T : unmanaged, IFloatingPointIeee754<T> =>
+        DenseElementwise.Atan2(y, x);
 
     /// <summary>
     /// Computes the hyperbolic tangent <c>tanh(x)</c>.

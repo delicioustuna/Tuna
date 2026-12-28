@@ -369,8 +369,11 @@ public class ArrayNodeTests
         Assert.Throws<ArgumentException>(() => new ParameterSet<float>(vector, matrix, vector));
         Assert.Throws<ArgumentNullException>(() => new ParameterSet<float>(vector, null!));
         Assert.Throws<ArgumentOutOfRangeException>(() => Parameter<float>.Vector(-1));
+        // 実行時の検査を確かめるので、同じ誤りを報告するコンパイル時の警告を抑止する
+#pragma warning disable TNG005
         Assert.Throws<NotSupportedException>(() => Parameter<Half>.Vector(1));
         Assert.Throws<NotSupportedException>(() => tape.Constant(new Vector<Half>(1)));
+#pragma warning restore TNG005
         Assert.Equal([vector, matrix], new ParameterSet<float>(vector, matrix));
     }
 

@@ -5,7 +5,7 @@
 ## 名前空間と公開型
 
 - [`Tuna`](#tuna) (18 型): [`ElementwiseOperationAttribute`](#class-elementwiseoperationattribute), [`IBinaryOperator<T>`](#interface-ibinaryoperatort), [`IIndexOperator<T>`](#interface-iindexoperatort), [`IPairwiseOperator<T>`](#interface-ipairwiseoperatort), [`IStatefulBinaryOperator<T>`](#interface-istatefulbinaryoperatort), [`IStatefulIndexOperator<T>`](#interface-istatefulindexoperatort), [`IStatefulPairwiseOperator<T>`](#interface-istatefulpairwiseoperatort), [`IStatefulTensorIndexOperator<T>`](#interface-istatefultensorindexoperatort), [`IStatefulTernaryOperator<T>`](#interface-istatefulternaryoperatort), [`IStatefulUnaryOperator<T>`](#interface-istatefulunaryoperatort), [`IStatefulVectorIndexOperator<T>`](#interface-istatefulvectorindexoperatort), [`ITensorIndexOperator<T>`](#interface-itensorindexoperatort), [`ITernaryOperator<T>`](#interface-iternaryoperatort), [`IUnaryOperator<T>`](#interface-iunaryoperatort), [`IVectorIndexOperator<T>`](#interface-ivectorindexoperatort), [`PairwiseOperationAttribute`](#class-pairwiseoperationattribute), [`TunaSettings`](#static-class-tunasettings), [`XMath`](#static-class-xmath)
-- [`Tuna.Differentiation`](#tunadifferentiation) (18 型): [`CholeskyDecompositionNode`](#readonly-struct-choleskydecompositionnode), [`DifferentiableOperationContext<T>`](#readonly-ref-struct-differentiableoperationcontextt), [`IDifferentiableOperation<T>`](#interface-idifferentiableoperationt), [`LuDecompositionNode`](#readonly-struct-ludecompositionnode), [`MatrixNode<TElement>`](#readonly-struct-matrixnodetelement), [`Parameter<T>`](#class-parametert), [`ParameterSet<T>`](#class-parametersett), [`QrDecompositionNode`](#readonly-struct-qrdecompositionnode), [`ScalarNode`](#readonly-struct-scalarnode), [`ScalarSetNode<T>`](#readonly-struct-scalarsetnodet), [`SingularValueDecompositionNode`](#readonly-struct-singularvaluedecompositionnode), [`SymmetricEigenDecompositionNode`](#readonly-struct-symmetriceigendecompositionnode), [`Tape`](#class-tape), [`TensorNode<TElement>`](#readonly-struct-tensornodetelement), [`VectorNode<T>`](#readonly-struct-vectornodet), [`VectorSetNode<T>`](#readonly-struct-vectorsetnodet), [`XMathExtensions`](#static-class-xmathextensions), [`XMathSpecialExtensions`](#static-class-xmathspecialextensions)
+- [`Tuna.Differentiation`](#tunadifferentiation) (19 型): [`CholeskyDecompositionNode`](#readonly-struct-choleskydecompositionnode), [`DifferentiableOperationContext<T>`](#readonly-ref-struct-differentiableoperationcontextt), [`IDifferentiableOperation<T>`](#interface-idifferentiableoperationt), [`LuDecompositionNode`](#readonly-struct-ludecompositionnode), [`MatrixNode<TElement>`](#readonly-struct-matrixnodetelement), [`MatrixNodeExtensions`](#static-class-matrixnodeextensions), [`Parameter<T>`](#class-parametert), [`ParameterSet<T>`](#class-parametersett), [`QrDecompositionNode`](#readonly-struct-qrdecompositionnode), [`ScalarNode`](#readonly-struct-scalarnode), [`ScalarSetNode<T>`](#readonly-struct-scalarsetnodet), [`SingularValueDecompositionNode`](#readonly-struct-singularvaluedecompositionnode), [`SymmetricEigenDecompositionNode`](#readonly-struct-symmetriceigendecompositionnode), [`Tape`](#class-tape), [`TensorNode<TElement>`](#readonly-struct-tensornodetelement), [`VectorNode<T>`](#readonly-struct-vectornodet), [`VectorSetNode<T>`](#readonly-struct-vectorsetnodet), [`XMathExtensions`](#static-class-xmathextensions), [`XMathSpecialExtensions`](#static-class-xmathspecialextensions)
 - [`Tuna.Integration`](#tunaintegration) (10 型): [`Cubature`](#static-class-cubature), [`IIntegrand`](#interface-iintegrand), [`IMultivariateIntegrand`](#interface-imultivariateintegrand), [`IntegrationOptions`](#class-integrationoptions), [`IntegrationResult`](#readonly-struct-integrationresult), [`IntegrationTermination`](#enum-integrationtermination), [`Quadrature`](#static-class-quadrature), [`QuasiMonteCarlo`](#static-class-quasimontecarlo), [`QuasiMonteCarloOptions`](#class-quasimontecarlooptions), [`QuasiMonteCarloResult`](#readonly-struct-quasimontecarloresult)
 - [`Tuna.LinearAlgebra`](#tunalinearalgebra) (25 型): [`BatchCholeskyDecomposition`](#class-batchcholeskydecomposition), [`Blas`](#static-class-blas), [`BlasDiagonal`](#enum-blasdiagonal), [`BlasTranspose`](#enum-blastranspose), [`BlasTriangle`](#enum-blastriangle), [`CholeskyDecomposition`](#class-choleskydecomposition), [`DenseExtensions`](#static-class-denseextensions), [`EigenDecomposition`](#class-eigendecomposition), [`LuDecomposition`](#class-ludecomposition), [`Matrix<TElement>`](#class-matrixtelement), [`MatrixSpan<TElement>`](#readonly-ref-struct-matrixspantelement), [`MatrixVectors<TElement>`](#readonly-ref-struct-matrixvectorstelement), [`QrDecomposition`](#class-qrdecomposition), [`ReadOnlyMatrixSpan<TElement>`](#readonly-ref-struct-readonlymatrixspantelement), [`ReadOnlyMatrixVectors<TElement>`](#readonly-ref-struct-readonlymatrixvectorstelement), [`ReadOnlyTensorMatrices<TElement>`](#readonly-ref-struct-readonlytensormatricestelement), [`ReadOnlyTensorSpan<TElement>`](#readonly-ref-struct-readonlytensorspantelement), [`ReadOnlyVectorSpan<T>`](#readonly-ref-struct-readonlyvectorspant), [`SingularValueDecomposition`](#class-singularvaluedecomposition), [`SymmetricEigenDecomposition`](#class-symmetriceigendecomposition), [`Tensor<TElement>`](#class-tensortelement), [`TensorMatrices<TElement>`](#readonly-ref-struct-tensormatricestelement), [`TensorSpan<TElement>`](#readonly-ref-struct-tensorspantelement), [`Vector<T>`](#class-vectort), [`VectorSpan<T>`](#readonly-ref-struct-vectorspant)
 - [`Tuna.Optimization`](#tunaoptimization) (6 型): [`FiniteDifferenceGradient`](#class-finitedifferencegradient), [`GradientCheck`](#static-class-gradientcheck), [`IDifferentiableObjectiveFunction`](#interface-idifferentiableobjectivefunction), [`IObjectiveFunction`](#interface-iobjectivefunction), [`MinimizationResult`](#class-minimizationresult), [`MinimizationTermination`](#enum-minimizationtermination)
@@ -235,6 +235,24 @@ Provides scalar elementary functions and numerical operations for vectors, matri
 | `static MatrixSpan<T> Add<T>(ReadOnlyMatrixSpan<T> x, T scalar, MatrixSpan<T> destination)` | Adds a scalar to every element of a matrix and writes the result to `destination`. / 行列の全要素にスカラーを加算し、`destination` に書き込みます。 |
 | `static int[] ArgSort<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Returns the zero-based indices that would sort `x` in ascending order. / `x` を昇順に並べ替えるための 0 始まりのインデックス配列を返します。 |
 | `static Span<int> ArgSort<T>(ReadOnlyVectorSpan<T> x, Span<int> destination)  (+2 overloads)` | Computes the zero-based indices that would sort `x` in ascending order and writes them to `destination`. / `x` を昇順に並べ替える 0 始まりのインデックスを計算し、`destination` に書き込みます。 |
+| `static T Atan<T>(T x)` | Computes the inverse tangent `atan(x)`. / 逆正接 `atan(x)` を計算します。 |
+| `static Vector<T> Atan<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Applies `Atan` elementwise to the input vector and returns a new vector. / `Atan` をベクトルの要素ごとに適用し、新しいベクトルを返します。 |
+| `static Matrix<T> Atan<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Applies `Atan` elementwise to the input matrix and returns a new matrix. / `Atan` を行列の要素ごとに適用し、新しい行列を返します。 |
+| `static VectorSpan<T> Atan<T>(ReadOnlyVectorSpan<T> x, VectorSpan<T> destination)  (+2 overloads)` | Applies `Atan` elementwise to the input vector, writes the result to `destination`, and returns it. / `Atan` をベクトルの要素ごとに適用し、結果を `destination` に書き込んで返します。 |
+| `static MatrixSpan<T> Atan<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Applies `Atan` elementwise to the input matrix, writes the result to `destination`, and returns it. / `Atan` を行列の要素ごとに適用し、結果を `destination` に書き込んで返します。 |
+| `static T Atan2<T>(T y, T x)` | Computes the angle `atan2(y, x)` of the point `(x, y)` from the positive x-axis. / 点 `(x, y)` の x 軸の正の向きからの角度 `atan2(y, x)` を計算します。 |
+| `static Vector<T> Atan2<T>(T y, ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Applies `Atan2` elementwise to the input vector and returns a new vector. / `Atan2` をベクトルの要素ごとに適用し、新しいベクトルを返します。 |
+| `static Matrix<T> Atan2<T>(T y, ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Applies `Atan2` elementwise to the input matrix and returns a new matrix. / `Atan2` を行列の要素ごとに適用し、新しい行列を返します。 |
+| `static Vector<T> Atan2<T>(ReadOnlyVectorSpan<T> y, T x)  (+2 overloads)` | Applies `Atan2` elementwise to the input vector and returns a new vector. / `Atan2` をベクトルの要素ごとに適用し、新しいベクトルを返します。 |
+| `static Matrix<T> Atan2<T>(ReadOnlyMatrixSpan<T> y, T x)  (+2 overloads)` | Applies `Atan2` elementwise to the input matrix and returns a new matrix. / `Atan2` を行列の要素ごとに適用し、新しい行列を返します。 |
+| `static Vector<T> Atan2<T>(ReadOnlyVectorSpan<T> y, ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Applies `Atan2` elementwise to the input vector and returns a new vector. / `Atan2` をベクトルの要素ごとに適用し、新しいベクトルを返します。 |
+| `static Matrix<T> Atan2<T>(ReadOnlyMatrixSpan<T> y, ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Applies `Atan2` elementwise to the input matrix and returns a new matrix. / `Atan2` を行列の要素ごとに適用し、新しい行列を返します。 |
+| `static VectorSpan<T> Atan2<T>(T y, ReadOnlyVectorSpan<T> x, VectorSpan<T> destination)  (+2 overloads)` | Applies `Atan2` elementwise to the input vector, writes the result to `destination`, and returns it. / `Atan2` をベクトルの要素ごとに適用し、結果を `destination` に書き込んで返します。 |
+| `static MatrixSpan<T> Atan2<T>(T y, ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Applies `Atan2` elementwise to the input matrix, writes the result to `destination`, and returns it. / `Atan2` を行列の要素ごとに適用し、結果を `destination` に書き込んで返します。 |
+| `static VectorSpan<T> Atan2<T>(ReadOnlyVectorSpan<T> y, T x, VectorSpan<T> destination)  (+2 overloads)` | Applies `Atan2` elementwise to the input vector, writes the result to `destination`, and returns it. / `Atan2` をベクトルの要素ごとに適用し、結果を `destination` に書き込んで返します。 |
+| `static MatrixSpan<T> Atan2<T>(ReadOnlyMatrixSpan<T> y, T x, MatrixSpan<T> destination)  (+2 overloads)` | Applies `Atan2` elementwise to the input matrix, writes the result to `destination`, and returns it. / `Atan2` を行列の要素ごとに適用し、結果を `destination` に書き込んで返します。 |
+| `static VectorSpan<T> Atan2<T>(ReadOnlyVectorSpan<T> y, ReadOnlyVectorSpan<T> x, VectorSpan<T> destination)  (+2 overloads)` | Applies `Atan2` elementwise to the input vector, writes the result to `destination`, and returns it. / `Atan2` をベクトルの要素ごとに適用し、結果を `destination` に書き込んで返します。 |
+| `static MatrixSpan<T> Atan2<T>(ReadOnlyMatrixSpan<T> y, ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Applies `Atan2` elementwise to the input matrix, writes the result to `destination`, and returns it. / `Atan2` を行列の要素ごとに適用し、結果を `destination` に書き込んで返します。 |
 | `static double CholeskyLogDeterminant(ReadOnlyMatrixSpan<double> a)` | Computes the natural logarithm of the determinant of a symmetric positive definite matrix. / 対称正定値行列の行列式の自然対数を計算します。 |
 | `static T Clamp<T>(T x, T min, T max)` | Clamps `x` to the inclusive range `[min, max]`. / `x` を閉区間 `[min, max]` に収めます。 |
 | `static Vector<T> Clamp<T>(ReadOnlyVectorSpan<T> x, T min, T max)  (+2 overloads)` | Applies `Clamp` elementwise to the input vector and returns a new vector. / `Clamp` をベクトルの要素ごとに適用し、新しいベクトルを返します。 |
@@ -283,6 +301,11 @@ Provides scalar elementary functions and numerical operations for vectors, matri
 | `static VectorSpan<T> ColumnSumsOfSquares<T>(ReadOnlyMatrixSpan<T> x, VectorSpan<T> destination)  (+2 overloads)` | Computes the sum of squares of each column in a matrix and writes the result to `destination`. / 行列の各列の平方和を計算し、`destination` に書き込みます。 |
 | `static Vector<T> ColumnVariances<T>(ReadOnlyMatrixSpan<T> x, int correction)  (+2 overloads)` | Computes the variance of each column in a matrix. / 行列の各列の分散を計算します。 |
 | `static VectorSpan<T> ColumnVariances<T>(ReadOnlyMatrixSpan<T> x, int correction, VectorSpan<T> destination)  (+2 overloads)` | Computes the variance of each column in a matrix and writes the result to `destination`. / 行列の各列の分散を計算し、`destination` に書き込みます。 |
+| `static T Cos<T>(T x)` | Computes the cosine `cos(x)`. / 余弦 `cos(x)` を計算します。 |
+| `static Vector<T> Cos<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Applies `Cos` elementwise to the input vector and returns a new vector. / `Cos` をベクトルの要素ごとに適用し、新しいベクトルを返します。 |
+| `static Matrix<T> Cos<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Applies `Cos` elementwise to the input matrix and returns a new matrix. / `Cos` を行列の要素ごとに適用し、新しい行列を返します。 |
+| `static VectorSpan<T> Cos<T>(ReadOnlyVectorSpan<T> x, VectorSpan<T> destination)  (+2 overloads)` | Applies `Cos` elementwise to the input vector, writes the result to `destination`, and returns it. / `Cos` をベクトルの要素ごとに適用し、結果を `destination` に書き込んで返します。 |
+| `static MatrixSpan<T> Cos<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Applies `Cos` elementwise to the input matrix, writes the result to `destination`, and returns it. / `Cos` を行列の要素ごとに適用し、結果を `destination` に書き込んで返します。 |
 | `static Vector<T> Cross<T>(ReadOnlyVectorSpan<T> u, ReadOnlyVectorSpan<T> v)  (+2 overloads)` | Computes the cross product `u × v` of two three-dimensional vectors. / 2 つの 3 次元ベクトルの外積 `u × v` を計算します。 |
 | `static VectorSpan<T> Cross<T>(ReadOnlyVectorSpan<T> u, ReadOnlyVectorSpan<T> v, VectorSpan<T> destination)  (+2 overloads)` | Writes the cross product `u × v` to `destination`. / 外積 `u × v` を `destination` に書き込みます。 |
 | `static T Distance<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y)  (+2 overloads)` | Computes the Euclidean distance `√Σᵢ (xᵢ − yᵢ)²` between two vectors without undue intermediate overflow or underflow. / 途中のオーバーフローやアンダーフローを回避して、2点間のユークリッド距離 `√Σᵢ (xᵢ − yᵢ)²` を計算します。 |
@@ -307,6 +330,9 @@ Provides scalar elementary functions and numerical operations for vectors, matri
 | `static Matrix<T> Elu<T>(ReadOnlyMatrixSpan<T> x, T alpha)  (+2 overloads)` | Applies `Elu` elementwise to the input matrix and returns a new matrix. / `Elu` を行列の要素ごとに適用し、新しい行列を返します。 |
 | `static VectorSpan<T> Elu<T>(ReadOnlyVectorSpan<T> x, T alpha, VectorSpan<T> destination)  (+2 overloads)` | Applies `Elu` elementwise to the input vector, writes the result to `destination`, and returns it. / `Elu` をベクトルの要素ごとに適用し、結果を `destination` に書き込んで返します。 |
 | `static MatrixSpan<T> Elu<T>(ReadOnlyMatrixSpan<T> x, T alpha, MatrixSpan<T> destination)  (+2 overloads)` | Applies `Elu` elementwise to the input matrix, writes the result to `destination`, and returns it. / `Elu` を行列の要素ごとに適用し、結果を `destination` に書き込んで返します。 |
+| `static Matrix<T> Embedding<T>(ReadOnlyMatrixSpan<T> table, ReadOnlySpan<int> indices)  (+2 overloads)` | Returns a new matrix whose columns are the columns of an embedding table at the specified indices. / 埋め込みテーブルから指定したインデックスの列を集めた新しい行列を返します。 |
+| `static MatrixSpan<T> Embedding<T>(ReadOnlyMatrixSpan<T> table, ReadOnlySpan<int> indices, MatrixSpan<T> destination)  (+2 overloads)` | Copies the columns of an embedding table at the specified indices to `destination`. / 埋め込みテーブルから指定したインデックスの列を集め、`destination` に書き込みます。 |
+| `static T Exp<T>(T x)` | Computes the exponential `eˣ`. / 指数関数 `eˣ` を計算します。 |
 | `static Vector<T> Exp<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Computes the elementwise exponential `exp(x)` of a vector. / ベクトルの要素ごとの指数関数 `exp(x)` を計算します。 |
 | `static Matrix<T> Exp<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Computes the elementwise exponential `exp(x)` of a matrix. / 行列の要素ごとの指数関数 `exp(x)` を計算します。 |
 | `static Vector<T> Exp<T>(ReadOnlyVectorSpan<T> x, bool approximate)  (+2 overloads)` | Computes the elementwise exponential `exp(x)` of a vector, optionally using a fast approximation for `Single`. / ベクトルの要素ごとの指数関数 `exp(x)` を計算します（`Single` では高速な近似式を選択可能）。 |
@@ -448,6 +474,8 @@ Provides scalar elementary functions and numerical operations for vectors, matri
 | `static MatrixSpan<T> Logistic<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Applies `Logistic` elementwise to the input matrix, writes the result to `destination`, and returns it. / `Logistic` を行列の要素ごとに適用し、結果を `destination` に書き込んで返します。 |
 | `static VectorSpan<T> Logistic<T>(ReadOnlyVectorSpan<T> x, bool approximate, VectorSpan<T> destination)  (+2 overloads)` | Applies the logistic sigmoid function elementwise to a vector and writes the result to `destination`. / ベクトルの各要素にロジスティック関数を適用し、`destination` に書き込みます。 |
 | `static MatrixSpan<T> Logistic<T>(ReadOnlyMatrixSpan<T> x, bool approximate, MatrixSpan<T> destination)  (+2 overloads)` | Applies the logistic sigmoid function elementwise to a matrix and writes the result to `destination`. / 行列の各要素にロジスティック関数を適用し、`destination` に書き込みます。 |
+| `static T LogisticCrossEntropy<T>(ReadOnlyVectorSpan<T> logits, ReadOnlyVectorSpan<T> targets)  (+2 overloads)` | Computes the summed logistic (binary) cross-entropy loss `Σᵢ [yᵢ·softplus(-ηᵢ) + (1 - yᵢ)·softplus(ηᵢ)]`. / ロジスティック交差エントロピーの総和 `Σᵢ [yᵢ·softplus(-ηᵢ) + (1 - yᵢ)·softplus(ηᵢ)]` を計算します。 |
+| `static T LogisticCrossEntropy<T>(ReadOnlyMatrixSpan<T> logits, ReadOnlyMatrixSpan<T> targets)  (+2 overloads)` | Computes the summed logistic (binary) cross-entropy loss `Σᵢⱼ [Yᵢⱼ·softplus(-Hᵢⱼ) + (1 - Yᵢⱼ)·softplus(Hᵢⱼ)]` over a matrix of independent binary logits. / 独立な 2 値ロジットの行列に対するロジスティック交差エントロピーの総和 `Σᵢⱼ [Yᵢⱼ·softplus(-Hᵢⱼ) + (1 - Yᵢⱼ)·softplus(Hᵢⱼ)]` を計算します。 |
 | `static T Logit<T>(T p)` | Computes the logit function `ln(p / (1 - p))`, the inverse of `Logistic`. / ロジスティック関数の逆関数であるロジット関数 `ln(p / (1 - p))` を計算します。 |
 | `static Vector<T> Logit<T>(ReadOnlyVectorSpan<T> p)  (+2 overloads)` | Applies `Logit` elementwise to the input vector and returns a new vector. / `Logit` をベクトルの要素ごとに適用し、新しいベクトルを返します。 |
 | `static Matrix<T> Logit<T>(ReadOnlyMatrixSpan<T> p)  (+2 overloads)` | Applies `Logit` elementwise to the input matrix and returns a new matrix. / `Logit` を行列の要素ごとに適用し、新しい行列を返します。 |
@@ -493,6 +521,7 @@ Provides scalar elementary functions and numerical operations for vectors, matri
 | `static VectorSpan<T> Max<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, VectorSpan<T> destination)  (+2 overloads)` | Applies `Max` elementwise to the input vector, writes the result to `destination`, and returns it. / `Max` をベクトルの要素ごとに適用し、結果を `destination` に書き込んで返します。 |
 | `static MatrixSpan<T> Max<T>(ReadOnlyMatrixSpan<T> x, ReadOnlyMatrixSpan<T> y, MatrixSpan<T> destination)  (+2 overloads)` | Applies `Max` elementwise to the input matrix, writes the result to `destination`, and returns it. / `Max` を行列の要素ごとに適用し、結果を `destination` に書き込んで返します。 |
 | `static T Mean<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Computes the arithmetic mean `Σ x[i] / n` of the elements in a vector. / ベクトル要素の算術平均 `Σ x[i] / n` を計算します。 |
+| `static T Mean<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Computes the arithmetic mean of all elements in a matrix. / 行列の全要素の算術平均を計算します。 |
 | `static T Mean<T>(ReadOnlyVectorSpan<T> x, bool ignoreNaN)  (+2 overloads)` | Computes the arithmetic mean of the elements in a vector, optionally excluding `NaN` values. / 必要に応じて `NaN` を除外して、ベクトル要素の算術平均を計算します。 |
 | `static T Median<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Computes the median of the elements in a vector. / ベクトル要素の中央値を計算します。 |
 | `static T Median<T>(ReadOnlyVectorSpan<T> x, bool ignoreNaN)  (+2 overloads)` | Computes the median of the elements in a vector, optionally excluding `NaN` values. / 必要に応じて `NaN` を除外して、ベクトル要素の中央値を計算します。 |
@@ -636,12 +665,21 @@ Provides scalar elementary functions and numerical operations for vectors, matri
 | `static MatrixSpan<T> Silu<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Applies `Silu` elementwise to the input matrix, writes the result to `destination`, and returns it. / `Silu` を行列の要素ごとに適用し、結果を `destination` に書き込んで返します。 |
 | `static VectorSpan<T> Silu<T>(ReadOnlyVectorSpan<T> x, bool approximate, VectorSpan<T> destination)  (+2 overloads)` | Applies the SiLU function elementwise to a vector and writes the result to `destination`. / ベクトルの各要素に SiLU 関数を適用し、`destination` に書き込みます。 |
 | `static MatrixSpan<T> Silu<T>(ReadOnlyMatrixSpan<T> x, bool approximate, MatrixSpan<T> destination)  (+2 overloads)` | Applies the SiLU function elementwise to a matrix and writes the result to `destination`. / 行列の各要素に SiLU 関数を適用し、`destination` に書き込みます。 |
+| `static T Sin<T>(T x)` | Computes the sine `sin(x)`. / 正弦 `sin(x)` を計算します。 |
+| `static Vector<T> Sin<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Applies `Sin` elementwise to the input vector and returns a new vector. / `Sin` をベクトルの要素ごとに適用し、新しいベクトルを返します。 |
+| `static Matrix<T> Sin<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Applies `Sin` elementwise to the input matrix and returns a new matrix. / `Sin` を行列の要素ごとに適用し、新しい行列を返します。 |
+| `static VectorSpan<T> Sin<T>(ReadOnlyVectorSpan<T> x, VectorSpan<T> destination)  (+2 overloads)` | Applies `Sin` elementwise to the input vector, writes the result to `destination`, and returns it. / `Sin` をベクトルの要素ごとに適用し、結果を `destination` に書き込んで返します。 |
+| `static MatrixSpan<T> Sin<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Applies `Sin` elementwise to the input matrix, writes the result to `destination`, and returns it. / `Sin` を行列の要素ごとに適用し、結果を `destination` に書き込んで返します。 |
 | `static Vector<T> SoftThreshold<T>(ReadOnlyVectorSpan<T> x, T threshold)` | Applies elementwise soft thresholding `sign(x) · max(\|x\| - threshold, 0)` to a vector. / ベクトルに対して要素ごとの軟判定しきい値 `sign(x) · max(\|x\| - threshold, 0)` を適用します。 |
 | `static Matrix<T> SoftThreshold<T>(ReadOnlyMatrixSpan<T> x, T threshold)` | Applies elementwise soft thresholding `sign(x) · max(\|x\| - threshold, 0)` to a matrix. / 行列に対して要素ごとの軟判定しきい値 `sign(x) · max(\|x\| - threshold, 0)` を適用します。 |
 | `static VectorSpan<T> SoftThreshold<T>(ReadOnlyVectorSpan<T> x, T threshold, VectorSpan<T> destination)` | Applies elementwise soft thresholding to a vector and writes the result to `destination`. / ベクトルに対して要素ごとの軟判定しきい値を適用し、`destination` に書き込みます。 |
 | `static MatrixSpan<T> SoftThreshold<T>(ReadOnlyMatrixSpan<T> x, T threshold, MatrixSpan<T> destination)` | Applies elementwise soft thresholding to a matrix and writes the result to `destination`. / 行列に対して要素ごとの軟判定しきい値を適用し、`destination` に書き込みます。 |
 | `static Vector<T> Softmax<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Computes the softmax distribution over a vector. / ベクトル全体に対するソフトマックス分布を計算します。 |
 | `static VectorSpan<T> Softmax<T>(ReadOnlyVectorSpan<T> x, VectorSpan<T> destination)  (+2 overloads)` | Computes the softmax distribution over a vector and writes the result to `destination`. / ベクトル全体に対するソフトマックス分布を計算し、`destination` に書き込みます。 |
+| `static T SoftmaxCrossEntropy<T>(ReadOnlyMatrixSpan<T> logits, ReadOnlySpan<int> labels)  (+2 overloads)` | Computes the summed softmax cross-entropy loss `-Σₙ ln softmax(Z[:, n])[t[n]]` for integer class labels. / 整数クラスラベルに対するソフトマックス交差エントロピーの総和 `-Σₙ ln softmax(Z[:, n])[t[n]]` を計算します。 |
+| `static T SoftmaxCrossEntropy<T>(ReadOnlyVectorSpan<T> logits, int label)  (+2 overloads)` | Computes the softmax cross-entropy loss `-ln softmax(z)[t]` for a single sample. / 単一標本のソフトマックス交差エントロピー `-ln softmax(z)[t]` を計算します。 |
+| `static T SoftmaxCrossEntropy<T>(ReadOnlyMatrixSpan<T> logits, ReadOnlyMatrixSpan<T> targets)  (+2 overloads)` | Computes the summed softmax cross-entropy loss `-Σₙ Σₖ T[k, n]·ln softmax(Z[:, n])[k]` against target distributions. / 目標分布に対するソフトマックス交差エントロピーの総和 `-Σₙ Σₖ T[k, n]·ln softmax(Z[:, n])[k]` を計算します。 |
+| `static T SoftmaxCrossEntropy<T>(ReadOnlyVectorSpan<T> logits, ReadOnlyVectorSpan<T> targets)  (+2 overloads)` | Computes the softmax cross-entropy loss `-Σₖ t[k]·ln softmax(z)[k]` for a single sample against a target distribution. / 単一標本における目標分布とのソフトマックス交差エントロピー `-Σₖ t[k]·ln softmax(z)[k]` を計算します。 |
 | `static T Softplus<T>(T x)` | Computes the softplus function `ln(1 + eˣ)` without intermediate overflow. / 途中計算でのオーバーフローを回避して Softplus 関数 `ln(1 + eˣ)` を計算します。 |
 | `static Vector<T> Softplus<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Applies `Softplus` elementwise to the input vector and returns a new vector. / `Softplus` をベクトルの要素ごとに適用し、新しいベクトルを返します。 |
 | `static Matrix<T> Softplus<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Applies `Softplus` elementwise to the input matrix and returns a new matrix. / `Softplus` を行列の要素ごとに適用し、新しい行列を返します。 |
@@ -697,10 +735,17 @@ Provides scalar elementary functions and numerical operations for vectors, matri
 | `static VectorSpan<T> Subtract<T>(ReadOnlyVectorSpan<T> x, T scalar, VectorSpan<T> destination)` | Subtracts a scalar from every element of a vector and writes the result to `destination`. / ベクトルの全要素からスカラーを減算し、`destination` に書き込みます。 |
 | `static MatrixSpan<T> Subtract<T>(ReadOnlyMatrixSpan<T> x, T scalar, MatrixSpan<T> destination)` | Subtracts a scalar from every element of a matrix and writes the result to `destination`. / 行列の全要素からスカラーを減算し、`destination` に書き込みます。 |
 | `static T Sum<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Computes the sum `Σ x[i]` of the elements in a vector. / ベクトル要素の総和 `Σ x[i]` を計算します。 |
+| `static T Sum<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Computes the sum of all elements in a matrix. / 行列の全要素の総和を計算します。 |
 | `static T Sum<T>(ReadOnlyVectorSpan<T> x, bool ignoreNaN)  (+2 overloads)` | Computes the sum of the elements in a vector, optionally excluding `NaN` values. / 必要に応じて `NaN` を除外して、ベクトル要素の総和を計算します。 |
 | `static Matrix<T> SumMatrices<T>(ReadOnlyTensorSpan<T> x)  (+2 overloads)` | Sums a tensor over its matrix index axis. / テンソルの行列番号の軸に沿って総和を計算します。 |
 | `static MatrixSpan<T> SumMatrices<T>(ReadOnlyTensorSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Sums a tensor over its matrix index axis and writes the result to the destination. / テンソルの行列番号の軸に沿う総和を出力先に書き込みます。 |
 | `static T SumOfSquares<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Computes the sum of squares `Σ x[i]²` of the elements in a vector. / ベクトル要素の平方和 `Σ x[i]²` を計算します。 |
+| `static T SumOfSquares<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Computes the sum of squares of all elements in a matrix. / 行列の全要素の平方和を計算します。 |
+| `static T Tan<T>(T x)` | Computes the tangent `tan(x)`. / 正接 `tan(x)` を計算します。 |
+| `static Vector<T> Tan<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Applies `Tan` elementwise to the input vector and returns a new vector. / `Tan` をベクトルの要素ごとに適用し、新しいベクトルを返します。 |
+| `static Matrix<T> Tan<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Applies `Tan` elementwise to the input matrix and returns a new matrix. / `Tan` を行列の要素ごとに適用し、新しい行列を返します。 |
+| `static VectorSpan<T> Tan<T>(ReadOnlyVectorSpan<T> x, VectorSpan<T> destination)  (+2 overloads)` | Applies `Tan` elementwise to the input vector, writes the result to `destination`, and returns it. / `Tan` をベクトルの要素ごとに適用し、結果を `destination` に書き込んで返します。 |
+| `static MatrixSpan<T> Tan<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)  (+2 overloads)` | Applies `Tan` elementwise to the input matrix, writes the result to `destination`, and returns it. / `Tan` を行列の要素ごとに適用し、結果を `destination` に書き込んで返します。 |
 | `static T Tanh<T>(T x)` | Computes the hyperbolic tangent `tanh(x)`. / 双曲線正接 `tanh(x)` を計算します。 |
 | `static Vector<T> Tanh<T>(ReadOnlyVectorSpan<T> x)  (+2 overloads)` | Applies `Tanh` elementwise to the input vector and returns a new vector. / `Tanh` をベクトルの要素ごとに適用し、新しいベクトルを返します。 |
 | `static Matrix<T> Tanh<T>(ReadOnlyMatrixSpan<T> x)  (+2 overloads)` | Applies `Tanh` elementwise to the input matrix and returns a new matrix. / `Tanh` を行列の要素ごとに適用し、新しい行列を返します。 |
@@ -862,12 +907,20 @@ Provides in-place operations that overwrite their input buffer. / 入力バッ�
 | `static void Abs<T>(MatrixSpan<T> x)  (+1 overloads)` | Applies `Abs` elementwise in place, overwriting `x`. / `Abs` を要素ごとにインプレースで適用し、`x` を上書きします。 |
 | `static void Add<T>(VectorSpan<T> x, T scalar)` | Adds a scalar to every element of a vector in place (`x ← x + scalar`). / ベクトルの全要素にスカラーをインプレースで加算します（`x ← x + scalar`）。 |
 | `static void Add<T>(MatrixSpan<T> x, T scalar)` | Adds a scalar to every element of a matrix in place (`x ← x + scalar`). / 行列の全要素にスカラーをインプレースで加算します（`x ← x + scalar`）。 |
+| `static void Atan<T>(VectorSpan<T> x)  (+1 overloads)` | Applies `Atan` elementwise in place, overwriting `x`. / `Atan` を要素ごとにインプレースで適用し、`x` を上書きします。 |
+| `static void Atan<T>(MatrixSpan<T> x)  (+1 overloads)` | Applies `Atan` elementwise in place, overwriting `x`. / `Atan` を要素ごとにインプレースで適用し、`x` を上書きします。 |
+| `static void Atan2<T>(T y, VectorSpan<T> x)  (+1 overloads)` | Applies `Atan2` elementwise in place, overwriting `x`. / `Atan2` を要素ごとにインプレースで適用し、`x` を上書きします。 |
+| `static void Atan2<T>(T y, MatrixSpan<T> x)  (+1 overloads)` | Applies `Atan2` elementwise in place, overwriting `x`. / `Atan2` を要素ごとにインプレースで適用し、`x` を上書きします。 |
+| `static void Atan2<T>(VectorSpan<T> y, T x)  (+1 overloads)` | Applies `Atan2` elementwise in place, overwriting `y`. / `Atan2` を要素ごとにインプレースで適用し、`y` を上書きします。 |
+| `static void Atan2<T>(MatrixSpan<T> y, T x)  (+1 overloads)` | Applies `Atan2` elementwise in place, overwriting `y`. / `Atan2` を要素ごとにインプレースで適用し、`y` を上書きします。 |
 | `static void Clamp<T>(VectorSpan<T> x, T min, T max)  (+1 overloads)` | Applies `Clamp` elementwise in place, overwriting `x`. / `Clamp` を要素ごとにインプレースで適用し、`x` を上書きします。 |
 | `static void Clamp<T>(MatrixSpan<T> x, T min, T max)  (+1 overloads)` | Applies `Clamp` elementwise in place, overwriting `x`. / `Clamp` を要素ごとにインプレースで適用し、`x` を上書きします。 |
 | `static void ColumnLogSoftmax<T>(MatrixSpan<T> x)` | Computes the column-wise log-softmax of a matrix in place. / 行列の各列ごとの対数ソフトマックスをインプレースで計算します。 |
 | `static void ColumnLogSoftmax<T>(Matrix<T> x)` | Computes the column-wise log-softmax of a matrix in place. / 行列の各列ごとの対数ソフトマックスをインプレースで計算します。 |
 | `static void ColumnSoftmax<T>(MatrixSpan<T> x)` | Computes the column-wise softmax distribution of a matrix in place. / 行列の各列ごとのソフトマックス分布をインプレースで計算します。 |
 | `static void ColumnSoftmax<T>(Matrix<T> x)` | Computes the column-wise softmax distribution of a matrix in place. / 行列の各列ごとのソフトマックス分布をインプレースで計算します。 |
+| `static void Cos<T>(VectorSpan<T> x)  (+1 overloads)` | Applies `Cos` elementwise in place, overwriting `x`. / `Cos` を要素ごとにインプレースで適用し、`x` を上書きします。 |
+| `static void Cos<T>(MatrixSpan<T> x)  (+1 overloads)` | Applies `Cos` elementwise in place, overwriting `x`. / `Cos` を要素ごとにインプレースで適用し、`x` を上書きします。 |
 | `static void Divide<T>(TensorSpan<T> x, T scalar)  (+1 overloads)` | Divides each element of a tensor by a scalar in place. / テンソルの各要素をインプレースでスカラー除算します。 |
 | `static void Divide<T>(VectorSpan<T> x, T y)  (+1 overloads)` | Applies `Divide` elementwise in place, overwriting `x`. / `Divide` を要素ごとにインプレースで適用し、`x` を上書きします。 |
 | `static void Divide<T>(MatrixSpan<T> x, T y)  (+1 overloads)` | Applies `Divide` elementwise in place, overwriting `x`. / `Divide` を要素ごとにインプレースで適用し、`x` を上書きします。 |
@@ -944,6 +997,8 @@ Provides in-place operations that overwrite their input buffer. / 入力バッ�
 | `static void Silu<T>(MatrixSpan<T> x)  (+1 overloads)` | Applies `Silu` elementwise in place, overwriting `x`. / `Silu` を要素ごとにインプレースで適用し、`x` を上書きします。 |
 | `static void Silu<T>(VectorSpan<T> x, bool approximate)  (+1 overloads)` | Applies the SiLU function `x ← x · σ(x)` elementwise to a vector in place, optionally using a fast approximation for `Single`. / ベクトルの各要素に SiLU 関数 `x ← x · σ(x)` をインプレースで適用します（`Single` では高速な近似式を選択可能）。 |
 | `static void Silu<T>(MatrixSpan<T> x, bool approximate)  (+1 overloads)` | Applies the SiLU function `x ← x · σ(x)` elementwise to a matrix in place, optionally using a fast approximation for `Single`. / 行列の各要素に SiLU 関数 `x ← x · σ(x)` をインプレースで適用します（`Single` では高速な近似式を選択可能）。 |
+| `static void Sin<T>(VectorSpan<T> x)  (+1 overloads)` | Applies `Sin` elementwise in place, overwriting `x`. / `Sin` を要素ごとにインプレースで適用し、`x` を上書きします。 |
+| `static void Sin<T>(MatrixSpan<T> x)  (+1 overloads)` | Applies `Sin` elementwise in place, overwriting `x`. / `Sin` を要素ごとにインプレースで適用し、`x` を上書きします。 |
 | `static void SoftThreshold<T>(VectorSpan<T> x, T threshold)` | Applies elementwise soft thresholding to a vector in place (`x ← sign(x) · max(\|x\| - threshold, 0)`). / ベクトルに対して要素ごとの軟判定しきい値をインプレースで適用します（`x ← sign(x) · max(\|x\| - threshold, 0)`）。 |
 | `static void SoftThreshold<T>(MatrixSpan<T> x, T threshold)` | Applies elementwise soft thresholding to a matrix in place (`x ← sign(x) · max(\|x\| - threshold, 0)`). / 行列に対して要素ごとの軟判定しきい値をインプレースで適用します（`x ← sign(x) · max(\|x\| - threshold, 0)`）。 |
 | `static void Softmax<T>(VectorSpan<T> x)` | Computes the softmax distribution over a vector in place (`x ← softmax(x)`). / ベクトル全体に対するソフトマックス分布をインプレースで計算します（`x ← softmax(x)`）。 |
@@ -960,6 +1015,8 @@ Provides in-place operations that overwrite their input buffer. / 入力バッ�
 | `static void Square<T>(MatrixSpan<T> x)  (+1 overloads)` | Applies `Square` elementwise in place, overwriting `x`. / `Square` を要素ごとにインプレースで適用し、`x` を上書きします。 |
 | `static void Subtract<T>(VectorSpan<T> x, T scalar)` | Subtracts a scalar from every element of a vector in place (`x ← x - scalar`). / ベクトルの全要素からスカラーをインプレースで減算します（`x ← x - scalar`）。 |
 | `static void Subtract<T>(MatrixSpan<T> x, T scalar)` | Subtracts a scalar from every element of a matrix in place (`x ← x - scalar`). / 行列の全要素からスカラーをインプレースで減算します（`x ← x - scalar`）。 |
+| `static void Tan<T>(VectorSpan<T> x)  (+1 overloads)` | Applies `Tan` elementwise in place, overwriting `x`. / `Tan` を要素ごとにインプレースで適用し、`x` を上書きします。 |
+| `static void Tan<T>(MatrixSpan<T> x)  (+1 overloads)` | Applies `Tan` elementwise in place, overwriting `x`. / `Tan` を要素ごとにインプレースで適用し、`x` を上書きします。 |
 | `static void Tanh<T>(VectorSpan<T> x)  (+1 overloads)` | Applies `Tanh` elementwise in place, overwriting `x`. / `Tanh` を要素ごとにインプレースで適用し、`x` を上書きします。 |
 | `static void Tanh<T>(MatrixSpan<T> x)  (+1 overloads)` | Applies `Tanh` elementwise in place, overwriting `x`. / `Tanh` を要素ごとにインプレースで適用し、`x` を上書きします。 |
 | `static void Tanh<T>(VectorSpan<T> x, bool approximate)  (+1 overloads)` | Applies the hyperbolic tangent `x ← tanh(x)` elementwise to a vector in place, optionally using a fast approximation for `Single`. / ベクトルの各要素に双曲線正接 `x ← tanh(x)` をインプレースで適用します（`Single` では高速な近似式を選択可能）。 |
@@ -967,9 +1024,9 @@ Provides in-place operations that overwrite their input buffer. / 入力バッ�
 
 #### `static class XMath.Operators`
 
-`XMath.Map` / `XMath.Zip` / `XMath.Pairwise` に渡せる生成済み演算子構造体（38 型）:
+`XMath.Map` / `XMath.Zip` / `XMath.Pairwise` に渡せる生成済み演算子構造体（45 型）:
 
-`XMath.Operators.Abs<T>`, `XMath.Operators.Clamp<T>`, `XMath.Operators.Distance<T>`, `XMath.Operators.Divide<T>`, `XMath.Operators.DivideScalar<T>`, `XMath.Operators.Elu<T>`, `XMath.Operators.Expm1<T>`, `XMath.Operators.Gelu<T>`, `XMath.Operators.Hypot<T>`, `XMath.Operators.HypotScalar<T>`, `XMath.Operators.LeakyRelu<T>`, `XMath.Operators.Log1mExp<T>`, `XMath.Operators.Log1p<T>`, `XMath.Operators.Log1pmx<T>`, `XMath.Operators.Log<T>`, `XMath.Operators.LogAddExp<T>`, `XMath.Operators.LogAddExpScalar<T>`, `XMath.Operators.LogLogistic<T>`, `XMath.Operators.LogSubExp<T>`, `XMath.Operators.LogSubExpScalar<T>`, `XMath.Operators.Logistic<T>`, `XMath.Operators.Logit<T>`, `XMath.Operators.Max<T>`, `XMath.Operators.MaxScalar<T>`, `XMath.Operators.Min<T>`, `XMath.Operators.MinScalar<T>`, `XMath.Operators.Pow<T>`, `XMath.Operators.PowScalar<T>`, `XMath.Operators.Reciprocal<T>`, `XMath.Operators.Relu<T>`, `XMath.Operators.ScaledSquaredDistance<T>`, `XMath.Operators.Selu<T>`, `XMath.Operators.Silu<T>`, `XMath.Operators.Softplus<T>`, `XMath.Operators.Sqrt<T>`, `XMath.Operators.Square<T>`, `XMath.Operators.SquaredDistance<T>`, `XMath.Operators.Tanh<T>`
+`XMath.Operators.Abs<T>`, `XMath.Operators.Atan2<T>`, `XMath.Operators.Atan2Scalar<T>`, `XMath.Operators.Atan<T>`, `XMath.Operators.Clamp<T>`, `XMath.Operators.Cos<T>`, `XMath.Operators.Distance<T>`, `XMath.Operators.Divide<T>`, `XMath.Operators.DivideScalar<T>`, `XMath.Operators.Elu<T>`, `XMath.Operators.Expm1<T>`, `XMath.Operators.Gelu<T>`, `XMath.Operators.Hypot<T>`, `XMath.Operators.HypotScalar<T>`, `XMath.Operators.LeakyRelu<T>`, `XMath.Operators.Log1mExp<T>`, `XMath.Operators.Log1p<T>`, `XMath.Operators.Log1pmx<T>`, `XMath.Operators.Log<T>`, `XMath.Operators.LogAddExp<T>`, `XMath.Operators.LogAddExpScalar<T>`, `XMath.Operators.LogLogistic<T>`, `XMath.Operators.LogSubExp<T>`, `XMath.Operators.LogSubExpScalar<T>`, `XMath.Operators.Logistic<T>`, `XMath.Operators.Logit<T>`, `XMath.Operators.Max<T>`, `XMath.Operators.MaxScalar<T>`, `XMath.Operators.Min<T>`, `XMath.Operators.MinScalar<T>`, `XMath.Operators.Pow<T>`, `XMath.Operators.PowScalar<T>`, `XMath.Operators.Reciprocal<T>`, `XMath.Operators.Relu<T>`, `XMath.Operators.ScalarAtan2<T>`, `XMath.Operators.ScaledSquaredDistance<T>`, `XMath.Operators.Selu<T>`, `XMath.Operators.Silu<T>`, `XMath.Operators.Sin<T>`, `XMath.Operators.Softplus<T>`, `XMath.Operators.Sqrt<T>`, `XMath.Operators.Square<T>`, `XMath.Operators.SquaredDistance<T>`, `XMath.Operators.Tan<T>`, `XMath.Operators.Tanh<T>`
 
 #### `static class XMath.Special`
 
@@ -1319,6 +1376,20 @@ Represents a matrix node for reverse-mode automatic differentiation. / 逆モー
 
 `MatrixNode<TElement> operator +(MatrixNode<TElement> x, MatrixNode<TElement> y)` / `MatrixNode<TElement> operator +(MatrixNode<TElement> x, ScalarNode s)` / `MatrixNode<TElement> operator +(ScalarNode s, MatrixNode<TElement> x)` / `MatrixNode<TElement> operator /(MatrixNode<TElement> x, ScalarNode s)` / `MatrixNode<TElement> operator *(MatrixNode<TElement> a, MatrixNode<TElement> b)` / `MatrixNode<TElement> operator *(MatrixNode<TElement> x, ScalarNode s)` / `MatrixNode<TElement> operator *(ScalarNode s, MatrixNode<TElement> x)` / `MatrixNode<TElement> operator -(MatrixNode<TElement> x, MatrixNode<TElement> y)` / `MatrixNode<TElement> operator -(MatrixNode<TElement> x, ScalarNode s)` / `MatrixNode<TElement> operator -(ScalarNode s, MatrixNode<TElement> x)` / `MatrixNode<TElement> operator -(MatrixNode<TElement> x)`
 
+### `static class MatrixNodeExtensions`
+
+Provides extension methods that compute differentiable matrix decompositions of `MatrixNode` values. / `MatrixNode` の微分可能な行列分解を計算する拡張メソッドを提供します。
+
+**メソッド**
+
+| メソッド | 説明 |
+| --- | --- |
+| `static CholeskyDecompositionNode Cholesky(MatrixNode<double> matrix)` | Computes the Cholesky decomposition `A = LLᵀ` of a symmetric positive-definite matrix node. / 対称正定値行列ノードのコレスキー分解 `A = LLᵀ` を計算します。 |
+| `static LuDecompositionNode Lu(MatrixNode<double> matrix)` | Computes the LU decomposition with partial pivoting `PA = LU` of a square matrix node. / 正方行列ノードの部分ピボット付き LU 分解 `PA = LU` を計算します。 |
+| `static QrDecompositionNode Qr(MatrixNode<double> matrix)` | Computes the thin QR decomposition `A = QR` of a matrix node. / 行列ノードの薄い QR 分解 `A = QR` を計算します。 |
+| `static SingularValueDecompositionNode Svd(MatrixNode<double> matrix)` | Computes the thin singular value decomposition `A = UΣVᵀ` of a matrix node. / 行列ノードの薄い特異値分解 `A = UΣVᵀ` を計算します。 |
+| `static SymmetricEigenDecompositionNode SymmetricEigen(MatrixNode<double> matrix)` | Computes the eigendecomposition `A = VΛVᵀ` of a real symmetric matrix node. / 実対称行列ノードの固有値分解 `A = VΛVᵀ` を計算します。 |
+
 ### `class Parameter<T>`
 
 Represents persistent learnable parameter storage (value and gradient buffers) that outlives a `Tape`. / `Tape` の寿命を超えて保持される学習パラメーター（値および勾配バッファ）を表します。
@@ -1590,7 +1661,16 @@ Provides `XMath` extension methods for building differentiable scalar, vector, m
 | `static VectorNode<T> Add<T>(VectorNode<T> x, ScalarNode scalar)` | Adds a scalar to each element of a vector, `x + s`. / ベクトルの各要素にスカラーを加算した `x + s` を計算します。 |
 | `static MatrixNode<T> Add<T>(MatrixNode<T> x, ScalarNode scalar)` | Adds a scalar to each element of a matrix, `x + s`. / 行列の各要素にスカラーを加算した `x + s` を計算します。 |
 | `static TensorNode<T> Add<T>(TensorNode<T> x, TensorNode<T> y)` | Records the elementwise sum `x + y`. / 要素ごとの和 `x + y` を記録します。 |
+| `static VectorNode<T> Atan<T>(VectorNode<T> x)` | Computes the inverse tangent `atan(x)` elementwise. / 各要素の逆正接 `atan(x)` を計算します。 |
+| `static MatrixNode<T> Atan<T>(MatrixNode<T> x)` | Computes the inverse tangent `atan(x)` elementwise. / 各要素の逆正接 `atan(x)` を計算します。 |
 | `static ScalarNode Atan(ScalarNode x)` | Computes the inverse tangent `atan(x)`. / 逆正接 `atan(x)` を計算します。 |
+| `static ScalarNode Atan2(ScalarNode y, ScalarNode x)` | Computes the angle `atan2(y, x)` and records its partial derivatives. / 角度 `atan2(y, x)` を計算し、偏微分を記録します。 |
+| `static VectorNode<T> Atan2<T>(VectorNode<T> y, VectorNode<T> x)` | Computes `atan2(y[i], x[i])` elementwise for two vectors. / 2 つのベクトルの要素ごとに `atan2(y[i], x[i])` を計算します。 |
+| `static MatrixNode<T> Atan2<T>(MatrixNode<T> y, MatrixNode<T> x)` | Computes `atan2(y[i,j], x[i,j])` elementwise for two matrices. / 2 つの行列の要素ごとに `atan2(y[i,j], x[i,j])` を計算します。 |
+| `static VectorNode<T> Atan2<T>(VectorNode<T> y, ScalarNode x)` | Computes `atan2(y[i], x)` for each element of a vector, with a shared x-coordinate. / ベクトルの要素ごとに、共通の x 座標で `atan2(y[i], x)` を計算します。 |
+| `static MatrixNode<T> Atan2<T>(MatrixNode<T> y, ScalarNode x)` | Computes `atan2(y[i,j], x)` for each element of a matrix, with a shared x-coordinate. / 行列の要素ごとに、共通の x 座標で `atan2(y[i,j], x)` を計算します。 |
+| `static VectorNode<T> Atan2<T>(ScalarNode y, VectorNode<T> x)` | Computes `atan2(y, x[i])` for each element of a vector, with a shared y-coordinate. / ベクトルの要素ごとに、共通の y 座標で `atan2(y, x[i])` を計算します。 |
+| `static MatrixNode<T> Atan2<T>(ScalarNode y, MatrixNode<T> x)` | Computes `atan2(y, x[i,j])` for each element of a matrix, with a shared y-coordinate. / 行列の要素ごとに、共通の y 座標で `atan2(y, x[i,j])` を計算します。 |
 | `static ScalarNode CholeskyLogDeterminant(MatrixNode<double> a)` | Computes the natural logarithm of the determinant of a symmetric positive definite matrix node. / 対称正定値行列ノードの行列式の自然対数を計算します。 |
 | `static MatrixNode<T> ColumnLogSoftmax<T>(MatrixNode<T> x)` | Computes the log-softmax transformation along each column. / 各列に対して対数ソフトマックス変換を計算します。 |
 | `static VectorNode<T> ColumnLogSumExp<T>(MatrixNode<T> x)` | Computes `ln Σ exp` for each column. / 各列の `ln Σ exp` を計算します。 |
@@ -1601,6 +1681,8 @@ Provides `XMath` extension methods for building differentiable scalar, vector, m
 | `static VectorNode<T> ColumnSums<T>(MatrixNode<T> x)` | Computes the sum of each column. / 各列の総和を計算します。 |
 | `static VectorNode<T> ColumnSumsOfSquares<T>(MatrixNode<T> x)` | Computes the sum of squares of each column. / 各列の 2 乗和を計算します。 |
 | `static VectorNode<T> ColumnVariances<T>(MatrixNode<T> x, int correction)` | Computes the variance of each column. / 各列の分散を計算します。 |
+| `static VectorNode<T> Cos<T>(VectorNode<T> x)` | Computes the cosine `cos(x)` elementwise. / 各要素の余弦 `cos(x)` を計算します。 |
+| `static MatrixNode<T> Cos<T>(MatrixNode<T> x)` | Computes the cosine `cos(x)` elementwise. / 各要素の余弦 `cos(x)` を計算します。 |
 | `static ScalarNode Cos(ScalarNode x)` | Computes the cosine `cos(x)`. / 余弦 `cos(x)` を計算します。 |
 | `static VectorNode<T> Cross<T>(VectorNode<T> u, VectorNode<T> v)` | Computes the cross product `u × v` of two three-dimensional vector nodes. / 2 つの 3 次元ベクトルノードの外積 `u × v` を計算します。 |
 | `static VectorNode<T> Divide<T>(VectorNode<T> x, VectorNode<T> y)` | Divides two vector nodes elementwise, `x / y`. / 2 つのベクトルノードの要素ごとの商 `x / y` を計算します。 |
@@ -1721,6 +1803,8 @@ Provides `XMath` extension methods for building differentiable scalar, vector, m
 | `static MatrixNode<T> Silu<T>(MatrixNode<T> x)` | Applies the SiLU (Swish) activation function `x·σ(x)` elementwise. / 各要素に SiLU（Swish）活性化関数 `x·σ(x)` を適用します。 |
 | `static VectorNode<T> Silu<T>(VectorNode<T> x, bool approximate)` | Applies the SiLU (Swish) activation function `x·σ(x)` elementwise, optionally using an approximate `float` kernel. / 各要素に SiLU（Swish）活性化関数 `x·σ(x)` を適用します（`float` では近似カーネルを選択できます）。 |
 | `static MatrixNode<T> Silu<T>(MatrixNode<T> x, bool approximate)` | Applies the SiLU (Swish) activation function `x·σ(x)` elementwise, optionally using an approximate `float` kernel. / 各要素に SiLU（Swish）活性化関数 `x·σ(x)` を適用します（`float` では近似カーネルを選択できます）。 |
+| `static VectorNode<T> Sin<T>(VectorNode<T> x)` | Computes the sine `sin(x)` elementwise. / 各要素の正弦 `sin(x)` を計算します。 |
+| `static MatrixNode<T> Sin<T>(MatrixNode<T> x)` | Computes the sine `sin(x)` elementwise. / 各要素の正弦 `sin(x)` を計算します。 |
 | `static ScalarNode Sin(ScalarNode x)` | Computes the sine `sin(x)`. / 正弦 `sin(x)` を計算します。 |
 | `static VectorNode<T> Softmax<T>(VectorNode<T> x)` | Computes the softmax transformation `exp(x[i]) / Σ exp(x[k])` over the vector. / ベクトル全体のソフトマックス変換 `exp(x[i]) / Σ exp(x[k])` を計算します。 |
 | `static ScalarNode SoftmaxCrossEntropy<T>(MatrixNode<T> logits, ReadOnlySpan<int> labels)` | Computes the summed softmax cross-entropy loss `-Σₙ ln softmax(Z[:, n])[t[n]]` for integer class labels. / 整数クラスラベルに対するソフトマックス交差エントロピーの総和 `-Σₙ ln softmax(Z[:, n])[t[n]]` を計算します。 |
@@ -1755,6 +1839,8 @@ Provides `XMath` extension methods for building differentiable scalar, vector, m
 | `static MatrixNode<T> SumMatrices<T>(TensorNode<T> x)` | Records the sum over the matrix index axis of a tensor. / テンソルの行列インデックス軸に沿う総和を記録します。 |
 | `static ScalarNode SumOfSquares<T>(VectorNode<T> x)` | Computes the sum of squares `Σ x[i]²`. / 2 乗和 `Σ x[i]²` を計算します。 |
 | `static ScalarNode SumOfSquares<T>(MatrixNode<T> x)` | Computes the sum of squares of all elements of a matrix node. / 行列ノードの全要素の 2 乗和を計算します。 |
+| `static VectorNode<T> Tan<T>(VectorNode<T> x)` | Computes the tangent `tan(x)` elementwise. / 各要素の正接 `tan(x)` を計算します。 |
+| `static MatrixNode<T> Tan<T>(MatrixNode<T> x)` | Computes the tangent `tan(x)` elementwise. / 各要素の正接 `tan(x)` を計算します。 |
 | `static ScalarNode Tan(ScalarNode x)` | Computes the tangent `tan(x)`. / 正接 `tan(x)` を計算します。 |
 | `static VectorNode<T> Tanh<T>(VectorNode<T> x)` | Computes the hyperbolic tangent `tanh(x)` elementwise. / 各要素の双曲線正接 `tanh(x)` を計算します。 |
 | `static MatrixNode<T> Tanh<T>(MatrixNode<T> x)` | Computes the hyperbolic tangent `tanh(x)` elementwise. / 各要素の双曲線正接 `tanh(x)` を計算します。 |
@@ -2271,7 +2357,7 @@ Represents a dense column-major two-dimensional numerical matrix. / 列優先レ
 
 **演算子**
 
-`Matrix<TElement> operator +(Matrix<TElement> a, Matrix<TElement> b)` / `Matrix<TElement> operator /(Matrix<TElement> a, TElement scalar)` / `explicit operator TElement[,](Matrix<TElement> matrix)` / `explicit operator Matrix<TElement>(TElement[,] values)` / `implicit operator MatrixSpan<TElement>(Matrix<TElement> matrix)` / `implicit operator ReadOnlyMatrixSpan<TElement>(Matrix<TElement> matrix)` / `Matrix<TElement> operator *(Matrix<TElement> a, Matrix<TElement> b)` / `Matrix<TElement> operator *(Matrix<TElement> a, TElement scalar)` / `Matrix<TElement> operator *(TElement scalar, Matrix<TElement> a)` / `Matrix<TElement> operator -(Matrix<TElement> a, Matrix<TElement> b)` / `Matrix<TElement> operator -(Matrix<TElement> a)`
+`Matrix<TElement> operator +(Matrix<TElement> a, Matrix<TElement> b)` / `Matrix<TElement> operator +(Matrix<TElement> a, TElement scalar)` / `Matrix<TElement> operator +(TElement scalar, Matrix<TElement> a)` / `Matrix<TElement> operator /(Matrix<TElement> a, TElement scalar)` / `explicit operator TElement[,](Matrix<TElement> matrix)` / `explicit operator Matrix<TElement>(TElement[,] values)` / `implicit operator MatrixSpan<TElement>(Matrix<TElement> matrix)` / `implicit operator ReadOnlyMatrixSpan<TElement>(Matrix<TElement> matrix)` / `Matrix<TElement> operator *(Matrix<TElement> a, Matrix<TElement> b)` / `Matrix<TElement> operator *(Matrix<TElement> a, TElement scalar)` / `Matrix<TElement> operator *(TElement scalar, Matrix<TElement> a)` / `Matrix<TElement> operator -(Matrix<TElement> a, Matrix<TElement> b)` / `Matrix<TElement> operator -(Matrix<TElement> a, TElement scalar)` / `Matrix<TElement> operator -(TElement scalar, Matrix<TElement> a)` / `Matrix<TElement> operator -(Matrix<TElement> a)`
 
 ### `readonly ref struct MatrixSpan<TElement>`
 
@@ -2835,7 +2921,7 @@ Represents a dense one-dimensional numerical vector. / 1 次元の密ベクト�
 
 **演算子**
 
-`Vector<T> operator +(Vector<T> x, Vector<T> y)` / `Vector<T> operator /(Vector<T> x, T scalar)` / `explicit operator Vector<T>(T[] values)` / `explicit operator T[](Vector<T> vector)` / `implicit operator VectorSpan<T>(Vector<T> vector)` / `implicit operator ReadOnlyVectorSpan<T>(Vector<T> vector)` / `Vector<T> operator *(ReadOnlyMatrixSpan<T> a, Vector<T> x)` / `Vector<T> operator *(T scalar, Vector<T> x)` / `Vector<T> operator *(Vector<T> x, T scalar)` / `Vector<T> operator -(Vector<T> x, Vector<T> y)` / `Vector<T> operator -(Vector<T> x)`
+`Vector<T> operator +(T scalar, Vector<T> x)` / `Vector<T> operator +(Vector<T> x, T scalar)` / `Vector<T> operator +(Vector<T> x, Vector<T> y)` / `Vector<T> operator /(Vector<T> x, T scalar)` / `explicit operator Vector<T>(T[] values)` / `explicit operator T[](Vector<T> vector)` / `implicit operator VectorSpan<T>(Vector<T> vector)` / `implicit operator ReadOnlyVectorSpan<T>(Vector<T> vector)` / `Vector<T> operator *(ReadOnlyMatrixSpan<T> a, Vector<T> x)` / `Vector<T> operator *(T scalar, Vector<T> x)` / `Vector<T> operator *(Vector<T> x, T scalar)` / `Vector<T> operator -(T scalar, Vector<T> x)` / `Vector<T> operator -(Vector<T> x, T scalar)` / `Vector<T> operator -(Vector<T> x, Vector<T> y)` / `Vector<T> operator -(Vector<T> x)`
 
 ### `readonly ref struct VectorSpan<T>`
 

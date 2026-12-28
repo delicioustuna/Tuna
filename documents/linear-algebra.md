@@ -1,7 +1,7 @@
 # 線形代数と行列分解
 
 線形代数は、`XMath` で実行可能なワンショット関数、各種行列分解クラス、および低レベル BLAS ルーチン（`Blas`）が利用可能です。
-行列分解は `double` のみが対象です。
+行列分解は `double` のみサポートしています。
 
 ```csharp
 using Tuna;
@@ -9,9 +9,9 @@ using Tuna.LinearAlgebra;
 using static Tuna.XMath;
 ```
 
-## 1 回だけ解く: `XMath.Solve` と三角求解
+## `XMath.Solve` と三角求解
 
-同じ係数行列を再利用しない場合は `XMath.Solve` を呼び出します。内部で部分ピボット付き LU 分解を実行します。
+同じ係数行列を再利用しない場合は `XMath.Solve` を呼び出します。内部で部分ピボット付き LU 分解が実行されます。
 
 ```csharp
 var A = Matrix<double>.FromRowMajor(3, 3, [2, 1, 1, 1, 3, 2, 1, 0, 0]);
@@ -95,4 +95,4 @@ Matrix<double> solutions = batchChol.Solve(rhsMatrix); // 第 k 列が第 k 行�
 
 ## 並列度の設定（`TunaSettings`）
 
-`TunaSettings.MaxDegreeOfParallelism` で、線形代数（BLAS・分解・並列縮約）や信号処理を含む Tuna の各演算が使用する最大スレッド数を制御できます（既定は物理コア数ベース）。
+`TunaSettings.MaxDegreeOfParallelism` で、線形代数（BLAS・分解・縮約）や信号処理を含む Tuna の各演算が使用する最大スレッド数を制御できます（既定は物理コア数）。

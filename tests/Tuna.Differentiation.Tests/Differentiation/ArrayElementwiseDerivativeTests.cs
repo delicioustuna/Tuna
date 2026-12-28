@@ -17,8 +17,8 @@ public class ArrayElementwiseDerivativeTests(ITestOutputHelper output)
 
     // double でスカラー自動微分と同一の式・関数を使う演算（0 の符号を除き局所微分が一致する）。
     private static readonly HashSet<string> SameFormula =
-        ["Negate", "Log", "Sqrt", "Square", "Abs", "Log1p", "Logit", "Add", "Subtract", "Hadamard", "Multiply", "Min", "Max",
-         "Pow", "Hypot", "LogAddExp", "LogSubExp", "ScalarSubtract"];
+        ["Negate", "Log", "Sqrt", "Square", "Abs", "Log1p", "Sin", "Cos", "Tan", "Logit", "Add", "Subtract", "Hadamard", "Multiply", "Min", "Max",
+         "Pow", "Hypot", "Atan2", "LogAddExp", "LogSubExp", "ScalarSubtract", "ScalarAtan2"];
 
     public static TheoryData<string> UnaryCases() => UnaryNames();
 
@@ -150,6 +150,9 @@ public class ArrayElementwiseDerivativeTests(ITestOutputHelper output)
     [InlineData("Abs")]
     [InlineData("Expm1")]
     [InlineData("Log1p")]
+    [InlineData("Sin")]
+    [InlineData("Cos")]
+    [InlineData("Tan")]
     [InlineData("Tanh")]
     [InlineData("Logistic")]
     [InlineData("LogLogistic")]

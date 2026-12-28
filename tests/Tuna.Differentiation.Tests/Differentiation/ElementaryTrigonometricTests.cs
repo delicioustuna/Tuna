@@ -196,11 +196,11 @@ public class ElementaryTrigonometricTests
 
     private static double Evaluate(string function, double value) => function switch
     {
-        "Sin" => Math.Sin(value),
-        "Cos" => Math.Cos(value),
-        "Tan" => Math.Tan(value),
+        "Sin" => XMath.Sin(value),
+        "Cos" => XMath.Cos(value),
+        "Tan" => XMath.Tan(value),
         "Tanh" => XMath.Tanh(value),
-        "Atan" => Math.Atan(value),
+        "Atan" => XMath.Atan(value),
         _ => throw new ArgumentOutOfRangeException(nameof(function)),
     };
 }

@@ -188,6 +188,66 @@ public unsafe class LargeMemoryTests
         }
     }
 
+    /// <summary>
+    /// 2³⁰ 個以上の連続した Complex の Phase・Magnitude は、末尾と 2³⁰ の境界の前後まで 1 要素ずつの結果と同じ値になる
+    /// （double の要素数が int を超えてスパンの変換で OverflowException になっていた。2³⁰ + 11 は SIMD の本体と端数の両方で境界を越える）。
+    /// 入力は約 16 GiB、出力は約 8 GiB の仮想領域を使う
+    /// </summary>
+    [LargeMemoryTheory]
+    [InlineData(1 << 30)]
+    [InlineData((1 << 30) + 11)]
+    public void PhaseAndMagnitudeOfLongComplexVectorReachTheEnd(int length)
+    {
+        Complex* p = (Complex*)LargeMemory.AllocateRepeated((nuint)length * (nuint)sizeof(Complex), out nuint mappedInput, separateEnd: true);
+        double* q = (double*)LargeMemory.AllocateRepeated((nuint)length * sizeof(double), out nuint mappedOutput, separateEnd: true);
+        try
+        {
+            var x = new Span<Complex>(p, length);
+            var y = new Span<double>(q, length);
+            int[] indices = [.. new[] { (1 << 30) - 2, (1 << 30) - 1, 1 << 30, (1 << 30) + 1, length - 2, length - 1 }.Where(i => i < length).Distinct()];
+            Complex[] values = [new(1, 1), new(-1, -0.0), new(3, 4), new(-2, 1e-300), new(1e305, -1e-300), new(-0.0, 5)];
+            for (int k = 0; k < indices.Length; k++)
+            {
+                x[indices[k]] = values[k];
+            }
+
+            foreach (bool phase in new[] { true, false })
+            {
+                foreach (int i in indices)
+                {
+                    y[i] = double.NaN;
+                }
+
+                var input = new ReadOnlyVectorSpan<Complex>(x);
+                var output = new VectorSpan<double>(y);
+                if (phase)
+                {
+                    XMath.Phase(input, output);
+                    Assert.Equal(Math.PI / 4, y[indices[0]]);
+                    Assert.Equal(-Math.PI, y[indices[1]]);
+                }
+                else
+                {
+                    XMath.Magnitude(input, output);
+                    Assert.Equal(Math.Sqrt(2), y[indices[0]]);
+                }
+
+                foreach (int i in indices)
+                {
+                    var single = new ReadOnlyVectorSpan<Complex>([x[i]]);
+                    double expected = phase ? XMath.Phase(single)[0] : XMath.Magnitude(single)[0];
+                    Assert.True(BitConverter.DoubleToInt64Bits(expected) == BitConverter.DoubleToInt64Bits(y[i]),
+                        $"{(phase ? "Phase" : "Magnitude")}({x[i]}) at {i}: expected {expected:R}, actual {y[i]:R}");
+                }
+            }
+        }
+        finally
+        {
+            LargeMemory.Release(p, mappedInput);
+            LargeMemory.Release(q, mappedOutput);
+        }
+    }
+
     // 長さが int の上限に近い 0 ベクトルの LogSumExp が ln n になることを検証する（末尾の 1024 要素区切りで走査位置が int 上限を超えないこと）。
     // float は約 8 GiB、double は約 16 GiB の仮想領域を使用する。
     [LargeMemoryTheory]

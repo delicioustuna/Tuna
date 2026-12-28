@@ -36,7 +36,7 @@ public static partial class XMathExtensions
                 throw new ArgumentException("The number of labels must equal the number of columns of the logits.", nameof(labels));
             }
 
-            ValidateLabels(labels, logits.Rows, nameof(labels));
+            LossKernels<T>.ValidateLabels(labels, logits.Rows, nameof(labels));
             return SoftmaxCrossEntropyCore<T>(tape, logits.View, labels);
         }
 
@@ -58,7 +58,7 @@ public static partial class XMathExtensions
         {
             Tape tape = logits.Owner();
             ReadOnlySpan<int> labels = new(in label);
-            ValidateLabels(labels, logits.Length, nameof(label));
+            LossKernels<T>.ValidateLabels(labels, logits.Length, nameof(label));
             return SoftmaxCrossEntropyCore<T>(tape, logits.View, labels);
         }
 
@@ -160,17 +160,6 @@ public static partial class XMathExtensions
             }
 
             return LogisticCrossEntropyCore<T>(tape, logits.View, targets.View, matrix: true);
-        }
-    }
-
-    private static void ValidateLabels(ReadOnlySpan<int> labels, int classes, string parameterName)
-    {
-        foreach (int label in labels)
-        {
-            if ((uint)label >= (uint)classes)
-            {
-                throw new ArgumentOutOfRangeException(parameterName, label, "Each label must be at least 0 and less than the number of classes.");
-            }
         }
     }
 

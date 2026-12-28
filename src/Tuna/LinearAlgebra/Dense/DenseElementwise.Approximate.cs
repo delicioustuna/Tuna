@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.Arm;
+using System.Runtime.Intrinsics.X86;
 
 namespace Tuna.LinearAlgebra;
 
@@ -42,10 +44,10 @@ internal static partial class DenseElementwise
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
     internal static float ApproximateGelu(float x) => InvokeSingle<ApproximateGeluFunction>(x);
 
-    // SIMD 対応環境では Vector128 の先頭レーンで計算し、汎用レジスタと SIMD レジスタ間の往復を避ける。
+    // FMA 命令がある環境では Vector128 の先頭レーンで計算し、汎用レジスタと SIMD レジスタ間の往復を避ける。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static float InvokeSingle<TFunction>(float x) where TFunction : ISingleLanesFunction =>
-        Vector128.IsHardwareAccelerated
+        Fma.IsSupported || AdvSimd.Arm64.IsSupported
             ? TFunction.Invoke(new SingleLanes128(Vector128.CreateScalar(x))).Value.ToScalar()
             : TFunction.Invoke(new SingleScalarLanes(x)).Value;
 
@@ -107,7 +109,7 @@ internal static partial class DenseElementwise
         public static SingleScalarLanes CopySign(SingleScalarLanes magnitude, SingleScalarLanes sign) =>
             new(MathF.CopySign(magnitude.Value, sign.Value));
         public static SingleScalarLanes FusedMultiplyAdd(SingleScalarLanes x, SingleScalarLanes y, SingleScalarLanes z) =>
-            new(MathF.FusedMultiplyAdd(x.Value, y.Value, z.Value));
+            new(DenseElementwise.FusedMultiplyAdd(x.Value, y.Value, z.Value));
         public static SingleScalarLanes ClampNumber(SingleScalarLanes x, SingleScalarLanes low, SingleScalarLanes high) =>
             new(Math.Min(Math.Max(x.Value, low.Value), high.Value));
 
@@ -248,7 +250,9 @@ internal static partial class DenseElementwise
     {
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         public float Invoke(float x) => InvokeSingle<TFunction>(x);
-        public Vector128<float> Invoke(Vector128<float> x) => TFunction.Invoke(new SingleLanes128(x)).Value;
+        public Vector128<float> Invoke(Vector128<float> x) => Fma.IsSupported || AdvSimd.Arm64.IsSupported
+            ? TFunction.Invoke(new SingleLanes128(x)).Value
+            : Vector128.Create(Invoke(x.GetElement(0)), Invoke(x.GetElement(1)), Invoke(x.GetElement(2)), Invoke(x.GetElement(3)));
         public Vector256<float> Invoke(Vector256<float> x) => TFunction.Invoke(new SingleLanes256(x)).Value;
         public Vector512<float> Invoke(Vector512<float> x) => TFunction.Invoke(new SingleLanes512(x)).Value;
     }

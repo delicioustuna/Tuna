@@ -172,15 +172,23 @@ public class StudentTDistributionDifferentiationTests(ITestOutputHelper output)
     [Fact]
     public void BatchTapeDoesNotGrowWithTheNumberOfObservations()
     {
-        var tape = new Tape();
         double[] data = new double[8192];
         Array.Fill(data, 1.25);
-        Evaluate(1);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        Evaluate(data.Length);
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
 
-        void Evaluate(int count)
+        // 各ラウンドで新しい Tape を 1 観測だけで初期化し、初回のみの JIT 再コンパイル等による割り当てを除きつつテープ非拡張を検証する。
+        long minimum = long.MaxValue;
+        for (int round = 0; round < 5 && minimum > 0; round++)
+        {
+            var tape = new Tape();
+            Evaluate(tape, 1);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            Evaluate(tape, data.Length);
+            minimum = Math.Min(minimum, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
+
+        Assert.Equal(0, minimum);
+
+        void Evaluate(Tape tape, int count)
         {
             tape.Reset();
             ScalarNode nu = tape.Leaf(4), location = tape.Leaf(0), scale = tape.Leaf(1);

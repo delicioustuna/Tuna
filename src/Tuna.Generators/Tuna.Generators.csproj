@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Tuna のビルド時だけに使う Source Generator。Tuna の実行時依存にはならない。 -->
+  <!--
+    Tuna のビルド時に使う Source Generator と、パッケージの利用者のビルドで動くアナライザー。どちらも Tuna の実行時依存にはならない。
+  -->
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <LangVersion>latest</LangVersion>
@@ -8,7 +10,7 @@
     <IsRoslynComponent>true</IsRoslynComponent>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <IsPackable>false</IsPackable>
-    <!-- 診断は TNG001・TNG002 の2つだけなので、リリース追跡ファイルは置かない -->
+    <!-- 診断 ID は DiagnosticDescriptors.cs の採番コメントで管理するので、リリース追跡ファイルは置かない -->
     <NoWarn>$(NoWarn);RS2008</NoWarn>
   </PropertyGroup>
 

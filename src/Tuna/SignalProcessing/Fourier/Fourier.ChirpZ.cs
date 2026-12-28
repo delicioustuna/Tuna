@@ -79,12 +79,12 @@ public static partial class Fourier
     }
 
     private static Complex ComplexLog(Complex z) =>
-        new(DenseElementwise.Log(double.Hypot(z.Real, z.Imaginary)), UnitRoots.Atan2(z.Imaginary, z.Real));
+        new(DenseElementwise.Log(double.Hypot(z.Real, z.Imaginary)), DenseElementwise.Atan2(z.Imaginary, z.Real));
 
     private static Complex ComplexExp(double real, double imaginary)
     {
         double magnitude = DenseElementwise.Exp(real);
-        (double sin, double cos) = UnitRoots.SinCos(imaginary);
+        (double sin, double cos) = DenseElementwise.SinCos(imaginary);
         return new(magnitude * cos, magnitude * sin);
     }
 

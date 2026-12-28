@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using Tuna.LinearAlgebra;
 
 namespace Tuna.SignalProcessing;
 
@@ -170,7 +171,7 @@ public abstract class ContinuousWavelet
                 return Complex.Zero;
             }
 
-            (double sin, double cos) = UnitRoots.SinCos(centralFrequency * time);
+            (double sin, double cos) = DenseElementwise.SinCos(centralFrequency * time);
             return new Complex(envelope * cos, envelope * sin);
         }
 
@@ -218,7 +219,7 @@ public abstract class ContinuousWavelet
         public override Complex Evaluate(double time)
         {
             double magnitude = temporalNormalization / LinearAlgebra.DenseElementwise.Pow(double.Hypot(1, time), order + 1);
-            (double sin, double cos) = UnitRoots.SinCos((order + 1) * UnitRoots.Atan2(time, 1));
+            (double sin, double cos) = DenseElementwise.SinCos((order + 1) * DenseElementwise.Atan(time));
             return new Complex(magnitude * cos, magnitude * sin);
         }
 

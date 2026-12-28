@@ -688,6 +688,48 @@ public sealed class Matrix<TElement> where TElement : unmanaged, INumberBase<TEl
     public static Matrix<TElement> operator -(Matrix<TElement> a) => XMath.Negate(a);
 
     /// <summary>
+    /// Adds a scalar to every element of a matrix.
+    /// <para>行列の全要素にスカラーを加算します。</para>
+    /// </summary>
+    /// <param name="a">The input matrix. / 入力行列。</param>
+    /// <param name="scalar">The scalar value to add. / 加算するスカラー値。</param>
+    /// <returns>A new matrix containing <c>a + scalar</c>. / <c>a + scalar</c> を格納した新しい行列。</returns>
+    public static Matrix<TElement> operator +(Matrix<TElement> a, TElement scalar) => XMath.Add(a, scalar);
+
+    /// <summary>
+    /// Adds a scalar to every element of a matrix.
+    /// <para>行列の全要素にスカラーを加算します。</para>
+    /// </summary>
+    /// <param name="scalar">The scalar value to add. / 加算するスカラー値。</param>
+    /// <param name="a">The input matrix. / 入力行列。</param>
+    /// <returns>A new matrix containing <c>scalar + a</c>. / <c>scalar + a</c> を格納した新しい行列。</returns>
+    public static Matrix<TElement> operator +(TElement scalar, Matrix<TElement> a) => XMath.Add(a, scalar);
+
+    /// <summary>
+    /// Subtracts a scalar from every element of a matrix.
+    /// <para>行列の全要素からスカラーを減算します。</para>
+    /// </summary>
+    /// <param name="a">The input matrix. / 入力行列。</param>
+    /// <param name="scalar">The scalar value to subtract. / 減算するスカラー値。</param>
+    /// <returns>A new matrix containing <c>a - scalar</c>. / <c>a - scalar</c> を格納した新しい行列。</returns>
+    public static Matrix<TElement> operator -(Matrix<TElement> a, TElement scalar) => XMath.Subtract(a, scalar);
+
+    /// <summary>
+    /// Subtracts every element of a matrix from a scalar.
+    /// <para>スカラーから行列の各要素を減算します。</para>
+    /// </summary>
+    /// <param name="scalar">The scalar value to subtract from. / 引かれるスカラー値。</param>
+    /// <param name="a">The input matrix. / 入力行列。</param>
+    /// <returns>A new matrix containing <c>scalar - a</c>. / <c>scalar - a</c> を格納した新しい行列。</returns>
+    public static Matrix<TElement> operator -(TElement scalar, Matrix<TElement> a)
+    {
+        // s - a と s + (-a) は NaN のペイロードを除いて同じビットになる
+        var result = XMath.Negate(a);
+        XMath.InPlace.Add(result, scalar);
+        return result;
+    }
+
+    /// <summary>
     /// Multiplies a matrix by a scalar.
     /// <para>行列をスカラー倍します。</para>
     /// </summary>
@@ -740,6 +782,20 @@ public sealed class Matrix<TElement> where TElement : unmanaged, INumberBase<TEl
     /// </summary>
     /// <param name="other">The matrix to subtract. / 減算する行列。</param>
     public void operator -=(ReadOnlyMatrixSpan<TElement> other) => XMath.Subtract(this, other, this);
+
+    /// <summary>
+    /// Adds a scalar to every element of this matrix in place.
+    /// <para>この行列の全要素にスカラーをインプレースで加算します。</para>
+    /// </summary>
+    /// <param name="scalar">The scalar value to add. / 加算するスカラー値。</param>
+    public void operator +=(TElement scalar) => XMath.InPlace.Add(this, scalar);
+
+    /// <summary>
+    /// Subtracts a scalar from every element of this matrix in place.
+    /// <para>この行列の全要素からスカラーをインプレースで減算します。</para>
+    /// </summary>
+    /// <param name="scalar">The scalar value to subtract. / 減算するスカラー値。</param>
+    public void operator -=(TElement scalar) => XMath.InPlace.Subtract(this, scalar);
 
     /// <summary>
     /// Scales this matrix by <paramref name="scalar"/> in place.

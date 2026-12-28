@@ -271,6 +271,48 @@ public sealed class Vector<T> where T : unmanaged, INumberBase<T>
     public static Vector<T> operator -(Vector<T> x) => XMath.Negate(x);
 
     /// <summary>
+    /// Adds a scalar to every element of a vector.
+    /// <para>ベクトルの全要素にスカラーを加算します。</para>
+    /// </summary>
+    /// <param name="x">The input vector. / 入力ベクトル。</param>
+    /// <param name="scalar">The scalar value to add. / 加算するスカラー値。</param>
+    /// <returns>A new vector containing <c>x + scalar</c>. / <c>x + scalar</c> を格納した新しいベクトル。</returns>
+    public static Vector<T> operator +(Vector<T> x, T scalar) => XMath.Add(x, scalar);
+
+    /// <summary>
+    /// Adds a scalar to every element of a vector.
+    /// <para>ベクトルの全要素にスカラーを加算します。</para>
+    /// </summary>
+    /// <param name="scalar">The scalar value to add. / 加算するスカラー値。</param>
+    /// <param name="x">The input vector. / 入力ベクトル。</param>
+    /// <returns>A new vector containing <c>scalar + x</c>. / <c>scalar + x</c> を格納した新しいベクトル。</returns>
+    public static Vector<T> operator +(T scalar, Vector<T> x) => XMath.Add(x, scalar);
+
+    /// <summary>
+    /// Subtracts a scalar from every element of a vector.
+    /// <para>ベクトルの全要素からスカラーを減算します。</para>
+    /// </summary>
+    /// <param name="x">The input vector. / 入力ベクトル。</param>
+    /// <param name="scalar">The scalar value to subtract. / 減算するスカラー値。</param>
+    /// <returns>A new vector containing <c>x - scalar</c>. / <c>x - scalar</c> を格納した新しいベクトル。</returns>
+    public static Vector<T> operator -(Vector<T> x, T scalar) => XMath.Subtract(x, scalar);
+
+    /// <summary>
+    /// Subtracts every element of a vector from a scalar.
+    /// <para>スカラーからベクトルの各要素を減算します。</para>
+    /// </summary>
+    /// <param name="scalar">The scalar value to subtract from. / 引かれるスカラー値。</param>
+    /// <param name="x">The input vector. / 入力ベクトル。</param>
+    /// <returns>A new vector containing <c>scalar - x</c>. / <c>scalar - x</c> を格納した新しいベクトル。</returns>
+    public static Vector<T> operator -(T scalar, Vector<T> x)
+    {
+        // s - x と s + (-x) は NaN のペイロードを除いて同じビットになる
+        var result = XMath.Negate(x);
+        XMath.InPlace.Add(result, scalar);
+        return result;
+    }
+
+    /// <summary>
     /// Multiplies a vector by a scalar.
     /// <para>ベクトルをスカラー倍します。</para>
     /// </summary>
@@ -319,6 +361,20 @@ public sealed class Vector<T> where T : unmanaged, INumberBase<T>
     /// </summary>
     /// <param name="other">The vector to subtract. / 減算するベクトル。</param>
     public void operator -=(ReadOnlyVectorSpan<T> other) => XMath.Subtract(this, other, this);
+
+    /// <summary>
+    /// Adds a scalar to every element of this vector in place.
+    /// <para>このベクトルの全要素にスカラーをインプレースで加算します。</para>
+    /// </summary>
+    /// <param name="scalar">The scalar value to add. / 加算するスカラー値。</param>
+    public void operator +=(T scalar) => XMath.InPlace.Add(this, scalar);
+
+    /// <summary>
+    /// Subtracts a scalar from every element of this vector in place.
+    /// <para>このベクトルの全要素からスカラーをインプレースで減算します。</para>
+    /// </summary>
+    /// <param name="scalar">The scalar value to subtract. / 減算するスカラー値。</param>
+    public void operator -=(T scalar) => XMath.InPlace.Subtract(this, scalar);
 
     /// <summary>
     /// Scales this vector by <paramref name="scalar"/> in place.

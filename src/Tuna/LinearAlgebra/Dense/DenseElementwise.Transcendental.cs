@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.Arm;
 using System.Runtime.Intrinsics.X86;
 
 namespace Tuna.LinearAlgebra;
@@ -92,21 +93,21 @@ internal static partial class DenseElementwise
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static double ExpDoubleDoubleScaled(double hi, double lo)
     {
-        double z = Math.FusedMultiplyAdd(hi, ExpInvLn2N, ExpShift);
+        double z = FusedMultiplyAdd(hi, ExpInvLn2N, ExpShift);
         double kd = z - ExpShift;
         long k = BitConverter.DoubleToInt64Bits(z) - DoubleShiftBits;
-        double r = Math.FusedMultiplyAdd(kd, -ExpLn2HiN, hi);
-        r = Math.FusedMultiplyAdd(kd, -ExpLn2LoN, r) + lo;
+        double r = FusedMultiplyAdd(kd, -ExpLn2HiN, hi);
+        r = FusedMultiplyAdd(kd, -ExpLn2LoN, r) + lo;
         int j = (int)(k & ExpTableMask);
         int m = (int)(k >> 7);
         ref ulong table = ref MemoryMarshal.GetReference(ExpTableBits);
         double scale0 = BitConverter.UInt64BitsToDouble(Unsafe.Add(ref table, 2 * j) + ((ulong)j << 45));
         double tail = BitConverter.UInt64BitsToDouble(Unsafe.Add(ref table, 2 * j + 1));
         double r2 = r * r;
-        double q = Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(ExpC6, r, ExpC5), r, ExpC4), r, ExpC3), r, ExpC2);
-        double p = Math.FusedMultiplyAdd(r2, q, r);
+        double q = FusedMultiplyAdd(FusedMultiplyAdd(FusedMultiplyAdd(FusedMultiplyAdd(ExpC6, r, ExpC5), r, ExpC4), r, ExpC3), r, ExpC2);
+        double p = FusedMultiplyAdd(r2, q, r);
         double t = tail + p;
-        double sHi = Math.FusedMultiplyAdd(scale0, t, scale0);
+        double sHi = FusedMultiplyAdd(scale0, t, scale0);
         if (m > -1022 || (m == -1022 && sHi >= 1.0))
         {
             return Math.ScaleB(sHi, m);
@@ -118,7 +119,7 @@ internal static partial class DenseElementwise
         }
 
         // 非正規化領域では mantissa の丸めと ScaleB の二重丸めを避け、2^-1074 単位で 1 回だけ最近接偶数へ丸める。
-        double sLo = Math.FusedMultiplyAdd(scale0, t, scale0 - sHi);
+        double sLo = FusedMultiplyAdd(scale0, t, scale0 - sHi);
         double uHi = Math.ScaleB(sHi, m + 1074);
         double uLo = Math.ScaleB(sLo, m + 1074);
         double n = Math.Floor(uHi);
@@ -138,24 +139,29 @@ internal static partial class DenseElementwise
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static double ExpNormal(double x)
     {
-        double z = Math.FusedMultiplyAdd(x, ExpInvLn2N, ExpShift);
+        double z = FusedMultiplyAdd(x, ExpInvLn2N, ExpShift);
         double kd = z - ExpShift;
         ulong ki = BitConverter.DoubleToUInt64Bits(z);
-        double r = Math.FusedMultiplyAdd(kd, -ExpLn2HiN, x);
-        r = Math.FusedMultiplyAdd(kd, -ExpLn2LoN, r);
+        double r = FusedMultiplyAdd(kd, -ExpLn2HiN, x);
+        r = FusedMultiplyAdd(kd, -ExpLn2LoN, r);
         int j = (int)ki & ExpTableMask;
         ref ulong table = ref MemoryMarshal.GetReference(ExpTableBits);
         double scale = BitConverter.UInt64BitsToDouble(Unsafe.Add(ref table, 2 * j) + (ki << 45));
         double tail = BitConverter.UInt64BitsToDouble(Unsafe.Add(ref table, 2 * j + 1));
         double r2 = r * r;
-        double q = Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(ExpC6, r, ExpC5), r, ExpC4), r, ExpC3), r, ExpC2);
-        double p = Math.FusedMultiplyAdd(r2, q, r);
-        return Math.FusedMultiplyAdd(scale, tail + p, scale);
+        double q = FusedMultiplyAdd(FusedMultiplyAdd(FusedMultiplyAdd(FusedMultiplyAdd(ExpC6, r, ExpC5), r, ExpC4), r, ExpC3), r, ExpC2);
+        double p = FusedMultiplyAdd(r2, q, r);
+        return FusedMultiplyAdd(scale, tail + p, scale);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
     private static Vector128<double> Exp(Vector128<double> x)
     {
+        if (!(Fma.IsSupported || AdvSimd.Arm64.IsSupported))
+        {
+            return Vector128.Create(Exp(x.GetElement(0)), Exp(x.GetElement(1)));
+        }
+
         var y = ExpNormal(x);
         var outside = ~Vector128.LessThanOrEqual(Vector128.Abs(x), Vector128.Create(ExpExactLimit));
         if (Vector128.EqualsAll(outside.AsUInt64(), Vector128<ulong>.Zero))
@@ -175,6 +181,11 @@ internal static partial class DenseElementwise
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static Vector128<double> ExpNormal(Vector128<double> x)
     {
+        if (!(Fma.IsSupported || AdvSimd.Arm64.IsSupported))
+        {
+            return Vector128.Create(ExpNormal(x.GetElement(0)), ExpNormal(x.GetElement(1)));
+        }
+
         var z = Vector128.FusedMultiplyAdd(x, Vector128.Create(ExpInvLn2N), Vector128.Create(ExpShift));
         var kd = z - Vector128.Create(ExpShift);
         var ki = z.AsUInt64();
@@ -333,23 +344,28 @@ internal static partial class DenseElementwise
 
         // z/c - 1 = (p - 1) + pLo を丸めなしで持つ（p - 1 は Sterbenz の補題で厳密、pLo は積の丸め誤差）
         double p = z * invc;
-        double pLo = Math.FusedMultiplyAdd(z, invc, -p);
+        double pLo = FusedMultiplyAdd(z, invc, -p);
         double r = p - 1;
         // w = k·Ln2Hi + ln c の上位は丸めなし。hi + lo = w + r は丸めなしの分解（|w| ≥ |r| か w = 0）
-        double w = Math.FusedMultiplyAdd(kd, Ln2Hi, chi);
+        double w = FusedMultiplyAdd(kd, Ln2Hi, chi);
         double hi = w + r;
         double lo = w - hi + r;
         double r2 = r * r;
-        double q = Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(
-            Math.FusedMultiplyAdd(LogA9, r, LogA8), r, LogA7), r, LogA6), r, LogA5), r, LogA4), r, LogA3), r, LogA2);
+        double q = FusedMultiplyAdd(FusedMultiplyAdd(FusedMultiplyAdd(FusedMultiplyAdd(FusedMultiplyAdd(FusedMultiplyAdd(
+            FusedMultiplyAdd(LogA9, r, LogA8), r, LogA7), r, LogA6), r, LogA5), r, LogA4), r, LogA3), r, LogA2);
         // ln(1 + r + pLo) ≈ ln(1 + r) + pLo·(1 - r)。|pLo| ≤ 2^-53 なので、pLo·r を落とすと最大 0.25 ulp の誤差になる
-        double low = lo + (Math.FusedMultiplyAdd(-pLo, r, pLo) + Math.FusedMultiplyAdd(kd, Ln2Lo, clo));
-        return hi + Math.FusedMultiplyAdd(r2, q, low);
+        double low = lo + (FusedMultiplyAdd(-pLo, r, pLo) + FusedMultiplyAdd(kd, Ln2Lo, clo));
+        return hi + FusedMultiplyAdd(r2, q, low);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
     private static Vector128<double> Log(Vector128<double> x)
     {
+        if (!(Fma.IsSupported || AdvSimd.Arm64.IsSupported))
+        {
+            return Vector128.Create(Log(x.GetElement(0)), Log(x.GetElement(1)));
+        }
+
         var ix = x.AsUInt64();
         var tmp = ix - Vector128.Create(LogOffset);
         var i = Vector128.ShiftRightLogical(tmp, 45) & Vector128.Create(LogTableMask);
@@ -608,7 +624,7 @@ internal static partial class DenseElementwise
             return 0.0;
         }
 
-        double pLo = Math.FusedMultiplyAdd(y, logHi, -pHi) + y * logLo;
+        double pLo = FusedMultiplyAdd(y, logHi, -pHi) + y * logLo;
         return ExpDoubleDoubleScaled(pHi, pLo);
     }
 
@@ -632,23 +648,23 @@ internal static partial class DenseElementwise
         double kd = BitConverter.Int64BitsToDouble(k + DoubleShiftBits) - ExpShift;
 
         double p = z * invc;
-        double pLo = Math.FusedMultiplyAdd(z, invc, -p);
+        double pLo = FusedMultiplyAdd(z, invc, -p);
         double r = p - 1;
-        double w = Math.FusedMultiplyAdd(kd, Ln2Hi, chi);
+        double w = FusedMultiplyAdd(kd, Ln2Hi, chi);
 
         double sHi = w + r;
         double sv = sHi - w;
         double sLo = (w - (sHi - sv)) + (r - sv);
 
         double r2 = r * r;
-        double r2Lo = Math.FusedMultiplyAdd(r, r, -r2);
+        double r2Lo = FusedMultiplyAdd(r, r, -r2);
         double halfR2 = -0.5 * r2;
         double halfR2Lo = -0.5 * r2Lo;
 
-        double qTail = Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(
-            Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(LogA9, r, LogA8), r, LogA7), r, LogA6), r, LogA5), r, LogA4), r, LogA3);
-        double pLoCorrection = Math.FusedMultiplyAdd(pLo, Math.FusedMultiplyAdd(r, r, -r), pLo);
-        double tail = Math.FusedMultiplyAdd(r2 * r, qTail, halfR2Lo + pLoCorrection + Math.FusedMultiplyAdd(kd, Ln2Lo, clo));
+        double qTail = FusedMultiplyAdd(FusedMultiplyAdd(FusedMultiplyAdd(FusedMultiplyAdd(
+            FusedMultiplyAdd(FusedMultiplyAdd(LogA9, r, LogA8), r, LogA7), r, LogA6), r, LogA5), r, LogA4), r, LogA3);
+        double pLoCorrection = FusedMultiplyAdd(pLo, FusedMultiplyAdd(r, r, -r), pLo);
+        double tail = FusedMultiplyAdd(r2 * r, qTail, halfR2Lo + pLoCorrection + FusedMultiplyAdd(kd, Ln2Lo, clo));
 
         double tHi = sHi + halfR2;
         double tv = tHi - sHi;
@@ -658,6 +674,19 @@ internal static partial class DenseElementwise
         double lo = (tHi - hi) + tLo;
         return (hi, lo);
     }
+
+    // ---------- FMA ----------
+
+    // FMA 命令がない場合は、C ランタイムの実装より速いソフトウェアの計算に切り替える。そのとき Vector128 の関数は 1 要素ずつスカラーで計算する。
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static double FusedMultiplyAdd(double x, double y, double z) => Fma.IsSupported || AdvSimd.Arm64.IsSupported
+        ? Math.FusedMultiplyAdd(x, y, z)
+        : SoftwareFusedMultiplyAdd.Invoke(x, y, z);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static float FusedMultiplyAdd(float x, float y, float z) => Fma.IsSupported || AdvSimd.Arm64.IsSupported
+        ? MathF.FusedMultiplyAdd(x, y, z)
+        : SoftwareFusedMultiplyAdd.Invoke(x, y, z);
 
     // ---------- 特殊入力 ----------
 
@@ -679,7 +708,7 @@ internal static partial class DenseElementwise
     }
 
     // テーブルの直接評価が使えない有限入力（非正規化領域・オーバーフロー境界付近）のレーンのみ自前の境界関数へフォールバックする。
-    [MethodImpl(MethodImplOptions.NoInlining)]
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
     private static Vector128<double> FallbackLanes<TMath>(Vector128<double> x, Vector128<double> y, Vector128<double> special) where TMath : IMathFunction
     {
         Span<double> result = stackalloc double[Vector128<double>.Count];
@@ -693,7 +722,7 @@ internal static partial class DenseElementwise
         return Vector128.Create<double>(result);
     }
 
-    [MethodImpl(MethodImplOptions.NoInlining)]
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
     private static Vector256<double> FallbackLanes<TMath>(Vector256<double> x, Vector256<double> y, Vector256<double> special) where TMath : IMathFunction
     {
         Span<double> result = stackalloc double[Vector256<double>.Count];
@@ -707,7 +736,7 @@ internal static partial class DenseElementwise
         return Vector256.Create<double>(result);
     }
 
-    [MethodImpl(MethodImplOptions.NoInlining)]
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
     private static Vector512<double> FallbackLanes<TMath>(Vector512<double> x, Vector512<double> y, Vector512<double> special) where TMath : IMathFunction
     {
         Span<double> result = stackalloc double[Vector512<double>.Count];

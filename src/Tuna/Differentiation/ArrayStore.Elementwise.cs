@@ -91,6 +91,14 @@ internal sealed partial class ArrayStore<T>
             return;
         }
 
+        if (record.Operation == ArrayOperation.Tan)
+        {
+            Span<T> tangent = Scratch(LeftDerivative, n);
+            ElementwiseKernels<T>.Map<TanDerivative<T>>(y, tangent);
+            AddMaskedProduct(x, dy, tangent);
+            return;
+        }
+
         ReadOnlySpan<T> values = LogicalValues(x, LeftValues);
         Span<T> d = Scratch(LeftDerivative, n);
         var vector = new ReadOnlyVectorSpan<T>(values);
@@ -114,6 +122,16 @@ internal sealed partial class ArrayStore<T>
                 break;
             case ArrayOperation.Log1p:
                 ElementwiseKernels<T>.Map<Log1pDerivative<T>>(values, d);
+                break;
+            case ArrayOperation.Sin:
+                XMath.Cos(vector, derivative);
+                break;
+            case ArrayOperation.Cos:
+                XMath.Sin(vector, derivative);
+                XMath.Negate(derivative.AsReadOnly(), derivative);
+                break;
+            case ArrayOperation.Atan:
+                ElementwiseKernels<T>.Map<AtanDerivative<T>>(values, d);
                 break;
             case ArrayOperation.Tanh:
                 ElementwiseKernels<T>.Map<NegativeAbsKernel<T>>(values, d);
@@ -216,6 +234,19 @@ internal sealed partial class ArrayStore<T>
                 if (right)
                 {
                     ElementwiseKernels<T>.Map<HypotDerivative<T>>(yValues, xValues, norm, dy);
+                }
+
+                break;
+            case ArrayOperation.Atan2:
+                // 左が atan2 の y、右が x。
+                if (left)
+                {
+                    ElementwiseKernels<T>.Map<Atan2FirstDerivative<T>>(xValues, yValues, dx);
+                }
+
+                if (right)
+                {
+                    ElementwiseKernels<T>.Map<Atan2SecondDerivative<T>>(xValues, yValues, dy);
                 }
 
                 break;
@@ -355,6 +386,32 @@ internal sealed partial class ArrayStore<T>
                 if (right)
                 {
                     ElementwiseKernels<T>.Map<HypotSecondDerivative<T>>(xValues, s, z, d);
+                }
+
+                break;
+            case ArrayOperation.Atan2Scalar:
+                // 配列が atan2 の y、スカラーが x。
+                if (left)
+                {
+                    ElementwiseKernels<T>.Map<Atan2FirstDerivative<T>>(xValues, s, dx);
+                }
+
+                if (right)
+                {
+                    ElementwiseKernels<T>.Map<Atan2SecondDerivative<T>>(xValues, s, d);
+                }
+
+                break;
+            case ArrayOperation.ScalarAtan2:
+                // スカラーが atan2 の y、配列が x。
+                if (left)
+                {
+                    ElementwiseKernels<T>.Map<SwappedArguments<T, Atan2SecondDerivative<T>>>(xValues, s, dx);
+                }
+
+                if (right)
+                {
+                    ElementwiseKernels<T>.Map<SwappedArguments<T, Atan2FirstDerivative<T>>>(xValues, s, d);
                 }
 
                 break;

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Tuna.Differentiation;
@@ -602,6 +603,74 @@ public class GeneratedOperationsTests
         Assert.Equal(["Dot", "LerpOperator"], operators.GetTypeMembers().Select(t => t.Name).Order());
         Assert.Contains(overloads.GetMembers("Lerp").OfType<IMethodSymbol>(),
             m => m.Parameters.Select(p => p.Type.Name).SequenceEqual(["ReadOnlyVectorSpan", "Double", "ReadOnlyVectorSpan"]));
+    }
+
+    [Fact]
+    public void DiagnosticTitlesAndMessagesPutEnglishBeforeJapanese()
+    {
+        // 生成の条件を満たさない形をすべて並べ、どのメッセージも英語の文の後に日本語の文を併記していることを確かめる
+        const string source = """
+            using Tuna;
+            using Tuna.LinearAlgebra;
+            public static partial class InExtension
+            {
+                extension(XMath)
+                {
+                    [ElementwiseOperation] public static double X01(double x) => x;
+                }
+            }
+            public static class NotPartial
+            {
+                [ElementwiseOperation] public static double X02(double x) => x;
+            }
+            public static partial class Shapes
+            {
+                [ElementwiseOperation] public static double X03(ref double x) => x;
+                [ElementwiseOperation] public static double X04(double x, double destination) => x;
+                [ElementwiseOperation(OperatorName = "1x")] public static double X05(double x) => x;
+                [ElementwiseOperation(OperatorName = "X06")] public static double X06(double x) => x;
+                [ElementwiseOperation(OperatorContainer = "InPlace")] public static double X07(double x) => x;
+                [PairwiseOperation] public static double X08(double x, double y) => x;
+                [ElementwiseOperation] public static double X09(float x) => x;
+                [ElementwiseOperation(Over = [])] public static double X10(double x) => x;
+                [ElementwiseOperation(Over = ["y"])] public static double X11(double x) => x;
+                [ElementwiseOperation(Over = [nameof(n)])] public static double X12(int n, double x) => x;
+                [ElementwiseOperation] public static double Duplicate(double x) => x;
+                [ElementwiseOperation] public static float Duplicate(float x) => x;
+            }
+            """;
+        var (diagnostics, _) = RunGenerator(source);
+        var invalid = diagnostics.Where(d => d.Id == "TNG001").ToArray();
+        Assert.Equal(Enumerable.Range(1, 12).Select(i => $"X{i:D2}"),
+            invalid.Select(d => d.Location.SourceTree!.GetText().ToString(d.Location.SourceSpan)).Order());
+        var duplicates = diagnostics.Where(d => d.Id == "TNG002").ToArray();
+        Assert.Equal(2, duplicates.Length);
+        foreach (var diagnostic in invalid.Concat(duplicates))
+        {
+            AssertEnglishThenJapanese(diagnostic.Descriptor.Title.ToString(CultureInfo.InvariantCulture), sentence: false);
+            AssertEnglishThenJapanese(diagnostic.GetMessage(CultureInfo.InvariantCulture), sentence: true);
+        }
+    }
+
+    private static void AssertEnglishThenJapanese(string text, bool sentence)
+    {
+        int separator = text.IndexOf(" / ", StringComparison.Ordinal);
+        Assert.True(separator > 0, text);
+        string english = text[..separator];
+        string japanese = text[(separator + 3)..];
+        Assert.All(english, c => Assert.InRange(c, ' ', '~'));
+        Assert.Contains(japanese, c => c >= '\u3040');
+        Assert.DoesNotContain(" / ", japanese, StringComparison.Ordinal);
+        if (sentence)
+        {
+            Assert.EndsWith(".", english, StringComparison.Ordinal);
+            Assert.EndsWith("。", japanese, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.DoesNotContain('.', english);
+            Assert.DoesNotContain('。', japanese);
+        }
     }
 
     [Fact]

@@ -82,13 +82,16 @@ Matrix<double> scaled = Hadamard(X, scale.BroadcastRows(X.Rows));
 
 ## 主なメソッド
 
-- **初等関数・数値安定関数**: `Exp`, `Log`, `Sqrt`, `Pow`, `Log1p`, `Expm1`, `Log1mExp`, `LogAddExp`, `Hypot` など
+- **初等関数・数値安定関数**: `Exp`, `Log`, `Sqrt`, `Pow`, `Sin`, `Cos`, `Tan`, `Atan`, `Atan2`, `Log1p`, `Expm1`, `Log1mExp`, `LogAddExp`, `Hypot` など
 - **活性化関数・Softmax**: `Relu`, `LeakyRelu`, `Elu`, `Selu`, `Silu`, `Gelu`, `Logistic`, `Tanh`, `Softplus`, `Softmax`, `LogSoftmax`, `ColumnSoftmax`, `ColumnLogSoftmax`
 - **縮約・統計量**: `Sum`, `Mean`, `Variance`, `StandardDeviation`, `Min`, `Max`, `Norm`, `Norm1`, `NormInfinity`, `LogSumExp`, `Trace`, `ColumnSums`, `RowMeans` など（`ignoreNaN: true` オプション付きオーバーロードあり）
 - **ソート・順序統計量・要素収集**: `Sort`, `ArgSort`, `Gather`, `Median`, `Quantile`, `IndexOfMax`, `IndexOfMin`
 - **積・距離**: `Dot`, `Cross`, `Wedge`, `Multiply`, `Hadamard`, `Outer`, `Transpose`, `Distance`, `SquaredDistance`
 - **複素数**: `Real`, `Imaginary`, `Magnitude`, `Phase`
 - **連立一次方程式・対数行列式**: `Solve`, `Inverse`, `SolveLowerTriangular`, `SolveUpperTriangular`, `CholeskyLogDeterminant`
+- **埋め込み・損失関数**: `Embedding`, `SoftmaxCrossEntropy`, `LogisticCrossEntropy`
+
+`Sum`・`Mean`・`SumOfSquares` は行列全体にも使え、列優先に並べたベクトルの縮約と同じ値を返します。`Embedding` と損失関数は、自動微分の同じ名前の演算と同じ値を返します。
 
 すべてのメソッドの一覧は [Tuna API リファレンス](api/Tuna.md#static-class-xmath) を参照してください。
 

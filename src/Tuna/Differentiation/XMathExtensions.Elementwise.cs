@@ -280,6 +280,126 @@ public static partial class XMathExtensions
             => UnaryCore(x, ArrayOperation.Log1p, approximate: false);
 
         /// <summary>
+        /// Computes the sine <c>sin(x)</c> elementwise.
+        /// <para>各要素の正弦 <c>sin(x)</c> を計算します。</para>
+        /// </summary>
+        /// <typeparam name="T">The floating-point element type (<see langword="float"/> or <see langword="double"/>). / 要素の浮動小数点数型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
+        /// <param name="x">The input vector node, in radians. / ラジアン単位の角度を要素とする入力ベクトルノード。</param>
+        /// <returns>A vector node holding <c>sin(x)</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
+        /// <remarks>
+        /// <para>The local derivative is <c>cos(x)</c>. For <c>±∞</c> and <c>NaN</c>, both the value and local derivative are <c>NaN</c>.</para>
+        /// <para>局所微分は <c>cos(x)</c> とします。<c>±∞</c> および <c>NaN</c> では値と局所微分の両方を <c>NaN</c> とします。</para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">Thrown if the node is uninitialized, belongs to a stale generation, or the tape's backward pass has completed. / ノードが未初期化、世代が古い、または逆伝播を完了したテープへ記録しようとした場合。</exception>
+        public static VectorNode<T> Sin<T>(VectorNode<T> x) where T : unmanaged, IFloatingPointIeee754<T>
+            => UnaryCore(x, ArrayOperation.Sin, approximate: false);
+
+        /// <summary>
+        /// Computes the sine <c>sin(x)</c> elementwise.
+        /// <para>各要素の正弦 <c>sin(x)</c> を計算します。</para>
+        /// </summary>
+        /// <typeparam name="T">The floating-point element type (<see langword="float"/> or <see langword="double"/>). / 要素の浮動小数点数型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
+        /// <param name="x">The input matrix node, in radians. / ラジアン単位の角度を要素とする入力行列ノード。</param>
+        /// <returns>A matrix node holding <c>sin(x)</c>. / 各要素の演算結果を格納した行列ノード。</returns>
+        /// <remarks>
+        /// <para>The local derivative is <c>cos(x)</c>. For <c>±∞</c> and <c>NaN</c>, both the value and local derivative are <c>NaN</c>.</para>
+        /// <para>局所微分は <c>cos(x)</c> とします。<c>±∞</c> および <c>NaN</c> では値と局所微分の両方を <c>NaN</c> とします。</para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">Thrown if the node is uninitialized, belongs to a stale generation, or the tape's backward pass has completed. / ノードが未初期化、世代が古い、または逆伝播を完了したテープへ記録しようとした場合。</exception>
+        public static MatrixNode<T> Sin<T>(MatrixNode<T> x) where T : unmanaged, IFloatingPointIeee754<T>
+            => UnaryCore(x, ArrayOperation.Sin, approximate: false);
+
+        /// <summary>
+        /// Computes the cosine <c>cos(x)</c> elementwise.
+        /// <para>各要素の余弦 <c>cos(x)</c> を計算します。</para>
+        /// </summary>
+        /// <typeparam name="T">The floating-point element type (<see langword="float"/> or <see langword="double"/>). / 要素の浮動小数点数型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
+        /// <param name="x">The input vector node, in radians. / ラジアン単位の角度を要素とする入力ベクトルノード。</param>
+        /// <returns>A vector node holding <c>cos(x)</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
+        /// <remarks>
+        /// <para>The local derivative is <c>-sin(x)</c>. For <c>±∞</c> and <c>NaN</c>, both the value and local derivative are <c>NaN</c>.</para>
+        /// <para>局所微分は <c>-sin(x)</c> とします。<c>±∞</c> および <c>NaN</c> では値と局所微分の両方を <c>NaN</c> とします。</para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">Thrown if the node is uninitialized, belongs to a stale generation, or the tape's backward pass has completed. / ノードが未初期化、世代が古い、または逆伝播を完了したテープへ記録しようとした場合。</exception>
+        public static VectorNode<T> Cos<T>(VectorNode<T> x) where T : unmanaged, IFloatingPointIeee754<T>
+            => UnaryCore(x, ArrayOperation.Cos, approximate: false);
+
+        /// <summary>
+        /// Computes the cosine <c>cos(x)</c> elementwise.
+        /// <para>各要素の余弦 <c>cos(x)</c> を計算します。</para>
+        /// </summary>
+        /// <typeparam name="T">The floating-point element type (<see langword="float"/> or <see langword="double"/>). / 要素の浮動小数点数型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
+        /// <param name="x">The input matrix node, in radians. / ラジアン単位の角度を要素とする入力行列ノード。</param>
+        /// <returns>A matrix node holding <c>cos(x)</c>. / 各要素の演算結果を格納した行列ノード。</returns>
+        /// <remarks>
+        /// <para>The local derivative is <c>-sin(x)</c>. For <c>±∞</c> and <c>NaN</c>, both the value and local derivative are <c>NaN</c>.</para>
+        /// <para>局所微分は <c>-sin(x)</c> とします。<c>±∞</c> および <c>NaN</c> では値と局所微分の両方を <c>NaN</c> とします。</para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">Thrown if the node is uninitialized, belongs to a stale generation, or the tape's backward pass has completed. / ノードが未初期化、世代が古い、または逆伝播を完了したテープへ記録しようとした場合。</exception>
+        public static MatrixNode<T> Cos<T>(MatrixNode<T> x) where T : unmanaged, IFloatingPointIeee754<T>
+            => UnaryCore(x, ArrayOperation.Cos, approximate: false);
+
+        /// <summary>
+        /// Computes the tangent <c>tan(x)</c> elementwise.
+        /// <para>各要素の正接 <c>tan(x)</c> を計算します。</para>
+        /// </summary>
+        /// <typeparam name="T">The floating-point element type (<see langword="float"/> or <see langword="double"/>). / 要素の浮動小数点数型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
+        /// <param name="x">The input vector node, in radians. / ラジアン単位の角度を要素とする入力ベクトルノード。</param>
+        /// <returns>A vector node holding <c>tan(x)</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
+        /// <remarks>
+        /// <para>The local derivative is <c>1 + tan²(x)</c>. For <c>±∞</c> and <c>NaN</c>, both the value and local derivative are <c>NaN</c>.</para>
+        /// <para>局所微分は <c>1 + tan²(x)</c> とします。<c>±∞</c> および <c>NaN</c> では値と局所微分の両方を <c>NaN</c> とします。</para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">Thrown if the node is uninitialized, belongs to a stale generation, or the tape's backward pass has completed. / ノードが未初期化、世代が古い、または逆伝播を完了したテープへ記録しようとした場合。</exception>
+        public static VectorNode<T> Tan<T>(VectorNode<T> x) where T : unmanaged, IFloatingPointIeee754<T>
+            => UnaryCore(x, ArrayOperation.Tan, approximate: false);
+
+        /// <summary>
+        /// Computes the tangent <c>tan(x)</c> elementwise.
+        /// <para>各要素の正接 <c>tan(x)</c> を計算します。</para>
+        /// </summary>
+        /// <typeparam name="T">The floating-point element type (<see langword="float"/> or <see langword="double"/>). / 要素の浮動小数点数型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
+        /// <param name="x">The input matrix node, in radians. / ラジアン単位の角度を要素とする入力行列ノード。</param>
+        /// <returns>A matrix node holding <c>tan(x)</c>. / 各要素の演算結果を格納した行列ノード。</returns>
+        /// <remarks>
+        /// <para>The local derivative is <c>1 + tan²(x)</c>. For <c>±∞</c> and <c>NaN</c>, both the value and local derivative are <c>NaN</c>.</para>
+        /// <para>局所微分は <c>1 + tan²(x)</c> とします。<c>±∞</c> および <c>NaN</c> では値と局所微分の両方を <c>NaN</c> とします。</para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">Thrown if the node is uninitialized, belongs to a stale generation, or the tape's backward pass has completed. / ノードが未初期化、世代が古い、または逆伝播を完了したテープへ記録しようとした場合。</exception>
+        public static MatrixNode<T> Tan<T>(MatrixNode<T> x) where T : unmanaged, IFloatingPointIeee754<T>
+            => UnaryCore(x, ArrayOperation.Tan, approximate: false);
+
+        /// <summary>
+        /// Computes the inverse tangent <c>atan(x)</c> elementwise.
+        /// <para>各要素の逆正接 <c>atan(x)</c> を計算します。</para>
+        /// </summary>
+        /// <typeparam name="T">The floating-point element type (<see langword="float"/> or <see langword="double"/>). / 要素の浮動小数点数型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
+        /// <param name="x">The input vector node. / 入力ベクトルノード。</param>
+        /// <returns>A vector node holding <c>atan(x)</c> in radians. / 各要素の演算結果（ラジアン単位）を格納したベクトルノード。</returns>
+        /// <remarks>
+        /// <para>The local derivative is <c>1/(1 + x²)</c>, with 0 at <c>±∞</c> and <c>NaN</c> for <c>NaN</c>. Overflow of <c>x²</c> is avoided for large finite inputs.</para>
+        /// <para>局所微分は <c>1/(1 + x²)</c> とし、<c>±∞</c> では 0、<c>NaN</c> では <c>NaN</c> とします。大きな有限値でも <c>x²</c> のオーバーフローを回避します。</para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">Thrown if the node is uninitialized, belongs to a stale generation, or the tape's backward pass has completed. / ノードが未初期化、世代が古い、または逆伝播を完了したテープへ記録しようとした場合。</exception>
+        public static VectorNode<T> Atan<T>(VectorNode<T> x) where T : unmanaged, IFloatingPointIeee754<T>
+            => UnaryCore(x, ArrayOperation.Atan, approximate: false);
+
+        /// <summary>
+        /// Computes the inverse tangent <c>atan(x)</c> elementwise.
+        /// <para>各要素の逆正接 <c>atan(x)</c> を計算します。</para>
+        /// </summary>
+        /// <typeparam name="T">The floating-point element type (<see langword="float"/> or <see langword="double"/>). / 要素の浮動小数点数型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
+        /// <param name="x">The input matrix node. / 入力行列ノード。</param>
+        /// <returns>A matrix node holding <c>atan(x)</c> in radians. / 各要素の演算結果（ラジアン単位）を格納した行列ノード。</returns>
+        /// <remarks>
+        /// <para>The local derivative is <c>1/(1 + x²)</c>, with 0 at <c>±∞</c> and <c>NaN</c> for <c>NaN</c>. Overflow of <c>x²</c> is avoided for large finite inputs.</para>
+        /// <para>局所微分は <c>1/(1 + x²)</c> とし、<c>±∞</c> では 0、<c>NaN</c> では <c>NaN</c> とします。大きな有限値でも <c>x²</c> のオーバーフローを回避します。</para>
+        /// </remarks>
+        /// <exception cref="InvalidOperationException">Thrown if the node is uninitialized, belongs to a stale generation, or the tape's backward pass has completed. / ノードが未初期化、世代が古い、または逆伝播を完了したテープへ記録しようとした場合。</exception>
+        public static MatrixNode<T> Atan<T>(MatrixNode<T> x) where T : unmanaged, IFloatingPointIeee754<T>
+            => UnaryCore(x, ArrayOperation.Atan, approximate: false);
+
+        /// <summary>
         /// Computes the hyperbolic tangent <c>tanh(x)</c> elementwise.
         /// <para>各要素の双曲線正接 <c>tanh(x)</c> を計算します。</para>
         /// </summary>
@@ -1348,6 +1468,18 @@ public static partial class XMathExtensions
             case ArrayOperation.Log1p:
                 XMath.Log1p(x, destination);
                 break;
+            case ArrayOperation.Sin:
+                XMath.Sin(x, destination);
+                break;
+            case ArrayOperation.Cos:
+                XMath.Cos(x, destination);
+                break;
+            case ArrayOperation.Tan:
+                XMath.Tan(x, destination);
+                break;
+            case ArrayOperation.Atan:
+                XMath.Atan(x, destination);
+                break;
             case ArrayOperation.Tanh:
                 _ = approximate ? XMath.Tanh(x, true, destination) : XMath.Tanh(x, destination);
                 break;
@@ -1400,6 +1532,18 @@ public static partial class XMathExtensions
                 break;
             case ArrayOperation.Log1p:
                 XMath.Log1p(x, destination);
+                break;
+            case ArrayOperation.Sin:
+                XMath.Sin(x, destination);
+                break;
+            case ArrayOperation.Cos:
+                XMath.Cos(x, destination);
+                break;
+            case ArrayOperation.Tan:
+                XMath.Tan(x, destination);
+                break;
+            case ArrayOperation.Atan:
+                XMath.Atan(x, destination);
                 break;
             case ArrayOperation.Tanh:
                 _ = approximate ? XMath.Tanh(x, true, destination) : XMath.Tanh(x, destination);
@@ -1454,6 +1598,9 @@ public static partial class XMathExtensions
             case ArrayOperation.Hypot:
                 XMath.Hypot(x, y, destination);
                 break;
+            case ArrayOperation.Atan2:
+                XMath.Atan2(x, y, destination);
+                break;
             case ArrayOperation.LogAddExp:
                 XMath.LogAddExp(x, y, destination);
                 break;
@@ -1491,6 +1638,9 @@ public static partial class XMathExtensions
                 break;
             case ArrayOperation.Hypot:
                 XMath.Hypot(x, y, destination);
+                break;
+            case ArrayOperation.Atan2:
+                XMath.Atan2(x, y, destination);
                 break;
             case ArrayOperation.LogAddExp:
                 XMath.LogAddExp(x, y, destination);
@@ -1535,6 +1685,12 @@ public static partial class XMathExtensions
             case ArrayOperation.HypotScalar:
                 XMath.Hypot(x, s, destination);
                 break;
+            case ArrayOperation.Atan2Scalar:
+                XMath.Atan2(x, s, destination);
+                break;
+            case ArrayOperation.ScalarAtan2:
+                XMath.Atan2(s, x, destination);
+                break;
             case ArrayOperation.LogAddExpScalar:
                 XMath.LogAddExp(x, s, destination);
                 break;
@@ -1576,6 +1732,12 @@ public static partial class XMathExtensions
                 break;
             case ArrayOperation.HypotScalar:
                 XMath.Hypot(x, s, destination);
+                break;
+            case ArrayOperation.Atan2Scalar:
+                XMath.Atan2(x, s, destination);
+                break;
+            case ArrayOperation.ScalarAtan2:
+                XMath.Atan2(s, x, destination);
                 break;
             case ArrayOperation.LogAddExpScalar:
                 XMath.LogAddExp(x, s, destination);

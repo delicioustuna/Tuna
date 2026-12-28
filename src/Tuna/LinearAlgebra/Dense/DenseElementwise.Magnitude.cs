@@ -87,7 +87,8 @@ internal static partial class DenseElementwise
     internal static void Magnitude(ReadOnlySpan<Complex> x, Span<double> destination)
     {
         DenseStorage.RequireLength(x.Length, destination.Length);
-        ref double a = ref MemoryMarshal.GetReference(MemoryMarshal.Cast<Complex, double>(x));
+        // 2³⁰ 要素以上では double の要素数が int に収まらないので、スパンを変換せずに参照だけを取り、位置は nuint で求める。
+        ref double a = ref Unsafe.As<Complex, double>(ref MemoryMarshal.GetReference(x));
         ref double c = ref MemoryMarshal.GetReference(destination);
         int n = x.Length;
         int i = 0;
@@ -97,8 +98,8 @@ internal static partial class DenseElementwise
             for (int width = Vector512<double>.Count; i <= n - width; i += width)
             {
                 // 実部と虚部が交互に並ぶので、それぞれを1本のベクトルに集める
-                var first = Vector512.Shuffle(Vector512.LoadUnsafe(ref a, (nuint)(2 * i)), order);
-                var second = Vector512.Shuffle(Vector512.LoadUnsafe(ref a, (nuint)(2 * i + width)), order);
+                var first = Vector512.Shuffle(Vector512.LoadUnsafe(ref a, 2 * (nuint)i), order);
+                var second = Vector512.Shuffle(Vector512.LoadUnsafe(ref a, 2 * (nuint)i + (nuint)width), order);
                 Hypot(Vector512.Create(first.GetLower(), second.GetLower()), Vector512.Create(first.GetUpper(), second.GetUpper())).StoreUnsafe(ref c, (nuint)i);
             }
         }
@@ -107,8 +108,8 @@ internal static partial class DenseElementwise
             var order = Vector256.Create(0L, 2, 1, 3);
             for (int width = Vector256<double>.Count; i <= n - width; i += width)
             {
-                var first = Vector256.Shuffle(Vector256.LoadUnsafe(ref a, (nuint)(2 * i)), order);
-                var second = Vector256.Shuffle(Vector256.LoadUnsafe(ref a, (nuint)(2 * i + width)), order);
+                var first = Vector256.Shuffle(Vector256.LoadUnsafe(ref a, 2 * (nuint)i), order);
+                var second = Vector256.Shuffle(Vector256.LoadUnsafe(ref a, 2 * (nuint)i + (nuint)width), order);
                 Hypot(Vector256.Create(first.GetLower(), second.GetLower()), Vector256.Create(first.GetUpper(), second.GetUpper())).StoreUnsafe(ref c, (nuint)i);
             }
         }
@@ -116,8 +117,8 @@ internal static partial class DenseElementwise
         {
             for (int width = Vector128<double>.Count; i <= n - width; i += width)
             {
-                var first = Vector128.LoadUnsafe(ref a, (nuint)(2 * i));
-                var second = Vector128.LoadUnsafe(ref a, (nuint)(2 * i + width));
+                var first = Vector128.LoadUnsafe(ref a, 2 * (nuint)i);
+                var second = Vector128.LoadUnsafe(ref a, 2 * (nuint)i + (nuint)width);
                 Hypot(Vector128.Create(first.ToScalar(), second.ToScalar()), Vector128.Create(first.GetElement(1), second.GetElement(1))).StoreUnsafe(ref c, (nuint)i);
             }
         }

@@ -1,8 +1,8 @@
 # `XMath.Special` の使い方
 
-`Tuna.XMath.Special` ではスカラーの特殊関数（ガンマ関数・ベッセル関数・誤差関数など）を利用できます。
+`Tuna.XMath.Special` は、スカラーの特殊関数（ガンマ関数・ベッセル関数・誤差関数など）です。
 
-これらは例えば `XMath.Special.LogGamma(x)` のように呼び出せるほか、`using static Tuna.XMath.Special;` を宣言することで `LogGamma(x)` のように直接呼び出すこともできます。
+例えば `XMath.Special.LogGamma(x)` のように呼び出したり、あるいは `using static Tuna.XMath.Special;` を宣言することで `LogGamma(x)` のように直接呼び出すこともできます。
 
 ## 仕様
 

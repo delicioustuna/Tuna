@@ -27,24 +27,11 @@ public static partial class XMathExtensions
             var store = tape.Store<T>();
             bool requiresGradient = store.RequiresGradient(table.View.Slot);
             tape.EnsureCanApply(requiresGradient);
-            foreach (int index in indices)
-            {
-                if ((uint)index >= (uint)table.Columns)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(indices), "An embedding index is outside the table.");
-                }
-            }
-
+            LinearAlgebra.StridedKernels.RequireEmbeddingIndices(indices, table.Columns);
             int slot = store.AddPooled(table.Rows, indices.Length, requiresGradient);
             if (table.Rows != 0 && indices.Length != 0)
             {
-                var source = table.Value;
-                var destination = store.WritableMatrix(slot);
-                for (int i = 0; i < indices.Length; i++)
-                {
-                    source.Column(indices[i]).CopyTo(destination.Column(i));
-                }
-
+                LinearAlgebra.StridedKernels.EmbeddingColumns(table.Value, indices, store.WritableMatrix(slot));
                 if (requiresGradient)
                 {
                     int saved = store.SaveIndices(indices);

@@ -187,8 +187,8 @@ public static partial class XMath
     /// <param name="x">The input vector. / 入力ベクトル。</param>
     /// <returns>A new vector containing the phase angles in radians. / 各要素の偏角（ラジアン）を格納した新しいベクトル。</returns>
     /// <remarks>
-    /// <para>Matches <see cref="Complex.Phase"/> and distinguishes signed zero (<c>-1 + 0i</c> yields <c>π</c>, while <c>-1 - 0i</c> yields <c>-π</c>).</para>
-    /// <para><see cref="Complex.Phase"/> と同じ値を返します。符号付きゼロを区別し、<c>-1 + 0i</c> は <c>π</c>、<c>-1 - 0i</c> は <c>-π</c> となります。</para>
+    /// <para>Signed zeros, infinities, and NaN are handled as by <see cref="Complex.Phase"/>, and signed zero is distinguished (<c>-1 + 0i</c> yields <c>π</c>, while <c>-1 - 0i</c> yields <c>-π</c>). The result is computed without the C runtime, so it does not depend on the SIMD instruction set or the operating system, and it can differ from <see cref="Complex.Phase"/> by about one unit in the last place.</para>
+    /// <para>符号付きゼロ・無限大・NaN は <see cref="Complex.Phase"/> と同じく扱い、符号付きゼロを区別します（<c>-1 + 0i</c> は <c>π</c>、<c>-1 - 0i</c> は <c>-π</c>）。C ランタイムを使わずに計算するので、結果は SIMD 命令セットや OS によらず一致し、<see cref="Complex.Phase"/> とは最後の桁（1 ulp 程度）が違う場合があります。</para>
     /// </remarks>
     public static Vector<double> Phase(ReadOnlyVectorSpan<Complex> x)
     {

@@ -21,13 +21,13 @@ public static partial class XMathExtensions
         public static ScalarNode Sin(ScalarNode x)
         {
             double raw = x.Value;
-            double value = Math.Sin(raw);
             if (x.Tape is null)
             {
-                return new(value);
+                return new(XMath.Sin<double>(raw));
             }
 
-            return ScalarNode.Unary(value, x, Math.Cos(raw));
+            (double sin, double cos) = LinearAlgebra.DenseElementwise.SinCos(raw);
+            return ScalarNode.Unary(sin, x, cos);
         }
 
         /// <summary>
@@ -45,13 +45,13 @@ public static partial class XMathExtensions
         public static ScalarNode Cos(ScalarNode x)
         {
             double raw = x.Value;
-            double value = Math.Cos(raw);
             if (x.Tape is null)
             {
-                return new(value);
+                return new(XMath.Cos<double>(raw));
             }
 
-            return ScalarNode.Unary(value, x, -Math.Sin(raw));
+            (double sin, double cos) = LinearAlgebra.DenseElementwise.SinCos(raw);
+            return ScalarNode.Unary(cos, x, -sin);
         }
 
         /// <summary>
@@ -69,7 +69,7 @@ public static partial class XMathExtensions
         public static ScalarNode Tan(ScalarNode x)
         {
             double raw = x.Value;
-            double value = Math.Tan(raw);
+            double value = XMath.Tan<double>(raw);
             if (x.Tape is null)
             {
                 return new(value);
@@ -118,7 +118,7 @@ public static partial class XMathExtensions
         public static ScalarNode Atan(ScalarNode x)
         {
             double raw = x.Value;
-            double value = Math.Atan(raw);
+            double value = XMath.Atan<double>(raw);
             if (x.Tape is null)
             {
                 return new(value);

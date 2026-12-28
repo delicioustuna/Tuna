@@ -24,14 +24,6 @@ public sealed partial class OperationsGenerator : IIncrementalGenerator
     private const string Root = "Tuna";
     private const string ViewNamespace = "Tuna.LinearAlgebra";
 
-    private static readonly DiagnosticDescriptor InvalidTarget = new(
-        "TNG001", "生成対象のメソッドの形が合わない", "{0}",
-        "Tuna.Generators", DiagnosticSeverity.Error, isEnabledByDefault: true);
-
-    private static readonly DiagnosticDescriptor DuplicateOperator = new(
-        "TNG002", "生成する演算子の名前が重複している", "{0}",
-        "Tuna.Generators", DiagnosticSeverity.Error, isEnabledByDefault: true);
-
     private static readonly SymbolDisplayFormat CrefFormat = new(
         globalNamespaceStyle: SymbolDisplayGlobalNamespaceStyle.Omitted,
         typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
@@ -68,18 +60,19 @@ public sealed partial class OperationsGenerator : IIncrementalGenerator
     {
         foreach (var error in items.Where(g => g.Error is not null))
         {
-            spc.ReportDiagnostic(Diagnostic.Create(InvalidTarget, error.Location, error.Error));
+            spc.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.InvalidTarget, error.Location, error.Error));
         }
 
         var duplicates = new HashSet<Generated>();
         foreach (var group in items.Where(g => g.Error is null && g.OperatorKey is not null).GroupBy(g => g.OperatorKey).Where(g => g.Count() > 1))
         {
-            string sources = string.Join("、", group.Select(g => g.Source));
+            var sources = group.Select(g => g.Source).ToArray();
             foreach (var g in group)
             {
                 duplicates.Add(g);
-                spc.ReportDiagnostic(Diagnostic.Create(DuplicateOperator, g.Location,
-                    $"演算子 {g.OperatorKey} を生成するメソッドが複数あります（{sources}）。属性の OperatorName で別の名前を付けてください"));
+                spc.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.DuplicateOperator, g.Location, DiagnosticDescriptors.Bilingual(
+                    $"Multiple methods generate the operator {g.OperatorKey} ({string.Join(", ", sources)}); give them different names with OperatorName in the attribute.",
+                    $"演算子 {g.OperatorKey} を生成するメソッドが複数あります（{string.Join("、", sources)}）。属性の OperatorName で別の名前を付けてください。")));
             }
         }
 
@@ -278,40 +271,54 @@ public sealed partial class OperationsGenerator : IIncrementalGenerator
             if (type.IsExtension)
             {
                 // 演算子の構造体を入れ子にできないため
-                return $"[{attribute}] を付けたメソッド {method.Name} は拡張ブロックの中に置けません。partial class に直接置いてください";
+                return DiagnosticDescriptors.Bilingual(
+                    $"The method {method.Name} with [{attribute}] cannot be declared in an extension block; declare it directly in a partial class.",
+                    $"[{attribute}] を付けたメソッド {method.Name} は拡張ブロックの中に置けません。partial class に直接置いてください。");
             }
 
             bool isPartial = type.DeclaringSyntaxReferences.Any(r =>
                 r.GetSyntax() is TypeDeclarationSyntax t && t.Modifiers.Any(SyntaxKind.PartialKeyword));
             if (!isPartial || type.TypeParameters.Length > 0 || type.TypeKind != TypeKind.Class)
             {
-                return $"[{attribute}] を付けたメソッド {method.Name} を含む型 {type.Name} は、型引数のない partial class にしてください";
+                return DiagnosticDescriptors.Bilingual(
+                    $"The type {type.Name} containing the method {method.Name} with [{attribute}] must be a non-generic partial class.",
+                    $"[{attribute}] を付けたメソッド {method.Name} を含む型 {type.Name} は、型引数のない partial class にしてください。");
             }
         }
 
         if (!method.IsStatic || method.TypeParameters.Length > 1 || p.Length < (pairwise ? 2 : 1) || p.Any(x => x.RefKind != RefKind.None))
         {
-            return $"[{attribute}] を付けたメソッド {method.Name} は、型引数が高々1つの static メソッドで、ref/out/in の引数を持たないこと";
+            return DiagnosticDescriptors.Bilingual(
+                $"The method {method.Name} with [{attribute}] must be static, have at most one type parameter, and have no ref, out, or in parameters.",
+                $"[{attribute}] を付けたメソッド {method.Name} は、型引数が 1 つ以下の static メソッドにし、ref・out・in の引数を持たないようにしてください。");
         }
 
         if (p.Any(x => x.Name == "destination"))
         {
-            return $"[{attribute}] を付けたメソッド {method.Name} の引数名 destination は出力先版で使うので、別の名前にしてください";
+            return DiagnosticDescriptors.Bilingual(
+                $"The method {method.Name} with [{attribute}] cannot have a parameter named destination, which the generated overloads use for the output; rename the parameter.",
+                $"[{attribute}] を付けたメソッド {method.Name} の引数名 destination は、生成する destination を受け取るオーバーロードで使うので、別の名前にしてください。");
         }
 
         if (!IsIdentifier(spec.OperatorName))
         {
-            return $"[{attribute}] の OperatorName に指定した \"{spec.OperatorName}\" は型の名前に使えません";
+            return DiagnosticDescriptors.Bilingual(
+                $"The OperatorName \"{spec.OperatorName}\" specified in [{attribute}] is not a valid type name.",
+                $"[{attribute}] の OperatorName に指定した \"{spec.OperatorName}\" は型の名前に使えません。");
         }
 
         if (container is null && spec.OperatorName == method.Name)
         {
-            return $"[{attribute}] の OperatorName を {method.Name} にする場合は、メソッドと名前が衝突しないよう OperatorContainer も指定してください";
+            return DiagnosticDescriptors.Bilingual(
+                $"When the OperatorName in [{attribute}] is {method.Name}, also specify OperatorContainer so that the operator does not conflict with the method.",
+                $"[{attribute}] の OperatorName を {method.Name} にする場合は、メソッドと名前が衝突しないよう OperatorContainer も指定してください。");
         }
 
         if (container is not null && (!IsIdentifier(container) || container == "InPlace"))
         {
-            return $"[{attribute}] の OperatorContainer に指定した \"{container}\" はクラスの名前に使えません（InPlace はその場更新の版の置き場所）";
+            return DiagnosticDescriptors.Bilingual(
+                $"The OperatorContainer \"{container}\" specified in [{attribute}] is not a valid class name (InPlace is reserved for the generated in-place operations).",
+                $"[{attribute}] の OperatorContainer に指定した \"{container}\" はクラスの名前に使えません（InPlace は生成するインプレース操作のクラス名です）。");
         }
 
         string e = Display(method.ReturnType);
@@ -320,7 +327,9 @@ public sealed partial class OperationsGenerator : IIncrementalGenerator
             if (AsView(p[0].Type) is not { Rank: 1, Kind: ViewKind.ReadOnly } v0
                 || AsView(p[1].Type) is not { Rank: 1, Kind: ViewKind.ReadOnly } v1 || v0.Element != e || v1.Element != e)
             {
-                return $"[PairwiseOperation] を付けたメソッド {method.Name} は static E {method.Name}(ReadOnlyVectorSpan<E> x, ReadOnlyVectorSpan<E> y, ...) の形にしてください";
+                return DiagnosticDescriptors.Bilingual(
+                    $"The method {method.Name} with [PairwiseOperation] must have the form static E {method.Name}(ReadOnlyVectorSpan<E> x, ReadOnlyVectorSpan<E> y, ...).",
+                    $"[PairwiseOperation] を付けたメソッド {method.Name} は static E {method.Name}(ReadOnlyVectorSpan<E> x, ReadOnlyVectorSpan<E> y, ...) の形にしてください。");
             }
 
             spec = spec with { Inputs = new[] { p[0], p[1] } };
@@ -331,7 +340,9 @@ public sealed partial class OperationsGenerator : IIncrementalGenerator
         {
             if (Display(p[0].Type) != e)
             {
-                return $"[ElementwiseOperation] を付けたメソッド {method.Name} は、最初の引数と戻り値が同じ要素型であること（static E {method.Name}(E x, ...)）";
+                return DiagnosticDescriptors.Bilingual(
+                    $"The method {method.Name} with [ElementwiseOperation] must take the element type as its first parameter and return the same type (static E {method.Name}(E x, ...)).",
+                    $"[ElementwiseOperation] を付けたメソッド {method.Name} は、最初の引数と戻り値を同じ要素型にしてください（static E {method.Name}(E x, ...)）。");
             }
 
             spec = spec with { Inputs = new[] { p[0] } };
@@ -340,7 +351,9 @@ public sealed partial class OperationsGenerator : IIncrementalGenerator
 
         if (over.Length is < 1 or > 3 || over.Distinct().Count() != over.Length)
         {
-            return $"[ElementwiseOperation] の Over には、{method.Name} の異なる引数の名前を1〜3個指定してください";
+            return DiagnosticDescriptors.Bilingual(
+                $"Over in [ElementwiseOperation] must list one to three distinct parameter names of {method.Name}.",
+                $"[ElementwiseOperation] の Over には、{method.Name} の異なる引数の名前を 1～3 個指定してください。");
         }
 
         foreach (string name in over)
@@ -348,12 +361,16 @@ public sealed partial class OperationsGenerator : IIncrementalGenerator
             var parameter = p.FirstOrDefault(x => x.Name == name);
             if (parameter is null)
             {
-                return $"[ElementwiseOperation] の Over に指定した \"{name}\" は {method.Name} の引数にありません";
+                return DiagnosticDescriptors.Bilingual(
+                    $"\"{name}\" specified in Over of [ElementwiseOperation] is not a parameter of {method.Name}.",
+                    $"[ElementwiseOperation] の Over に指定した \"{name}\" は {method.Name} の引数にありません。");
             }
 
             if (Display(parameter.Type) != e)
             {
-                return $"[ElementwiseOperation] の Over に指定した引数 {name} は、{method.Name} の戻り値と同じ要素型 {e} であること";
+                return DiagnosticDescriptors.Bilingual(
+                    $"The parameter {name} specified in Over of [ElementwiseOperation] must have the same element type {e} as the return type of {method.Name}.",
+                    $"[ElementwiseOperation] の Over に指定した引数 {name} は、{method.Name} の戻り値と同じ要素型 {e} にしてください。");
             }
         }
 
