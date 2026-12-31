@@ -6,8 +6,8 @@ using Tuna.Statistics.Distributions;
 
 namespace Tuna.Tests.Statistics;
 
-// 打ち切りデータ向けの一括 LogCdf・LogSf と区間確率の対数のテスト。区間確率の参照値は
-// tools/DistributionReferences/generate_interval_references.py が IntervalReferences.Generated.cs に書き出す。
+// 打ち切りデータ向けの一括 LogCdf・LogSf と区間確率の対数のテスト。
+// 区間確率の参照値は IntervalReferences.Generated.cs を参照のこと。
 public class CensoredLikelihoodTests
 {
     private static readonly double[] RealLimits = [double.NegativeInfinity, -double.MaxValue, double.NaN, double.MaxValue, double.PositiveInfinity];

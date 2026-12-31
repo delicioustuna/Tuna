@@ -3,17 +3,13 @@ namespace Tuna.LinearAlgebra;
 // 実シューア形 T（列優先、n × n）と直交行列 Q を同時に更新する。
 // Q の更新は行 [qRow, qRow + qRows) だけに行う。
 // LAPACK dlanv2 / dlasy2 / dlaexc 相当
-/// <summary>
-/// 実シューア形の対角ブロック（1×1 と 2×2）の操作
-/// </summary>
+// 実シューア形の対角ブロック（1×1 と 2×2）の操作
 internal static class SchurBlocks
 {
     // LAPACK dlanv2
     // 固有値が実数なら上三角（c = 0）、複素数なら対角成分が等しく bc < 0 の形にする。
     // [a b; c d] ← [cs -sn; sn cs]ᵀ [a b; c d] [cs -sn; sn cs]。
-    /// <summary>
-    /// 2×2 の実行列 <c>[a b; c d]</c> を標準形に変換する回転 <c>(cs, sn)</c> を求める
-    /// </summary>
+    // 2×2 の実行列 [a b; c d] を標準形に変換する回転 (cs, sn) を求める
     internal static void Standardize(
         ref double a, ref double b, ref double c, ref double d,
         out double rt1r, out double rt1i, out double rt2r, out double rt2i, out double cs, out double sn)
@@ -157,9 +153,7 @@ internal static class SchurBlocks
     }
 
     // 行の更新は列 [j+2, colEnd)、列の更新は行 [rowStart, j) に行う。
-    /// <summary>
-    /// <c>T</c> の行・列 <c>j, j+1</c> の 2×2 ブロックを標準形にし、<c>T</c> の残りと <c>Q</c> に同じ回転を掛ける
-    /// </summary>
+    // T の行・列 j, j+1 の 2×2 ブロックを標準形にし、T の残りと Q に同じ回転を掛ける
     internal static void StandardizeBlock(
         int j, Span<double> t, int ldt, int rowStart, int colEnd, Span<double> q, int ldq, int qRow, int qRows,
         out double rt1r, out double rt1i, out double rt2r, out double rt2i)
@@ -191,12 +185,8 @@ internal static class SchurBlocks
 
     // LAPACK dlaexc
     // T は全体（n × n）を更新する。
-    /// <summary>
-    /// 隣接する対角ブロック <c>T₁₁</c>（<c>n1 × n1</c>、先頭 <paramref name="j1"/>）と <c>T₂₂</c>（<c>n2 × n2</c>）を 直交相似変換で入れ替える
-    /// </summary>
-    /// <returns>
-    /// 入れ替えたら真。条件が悪く入れ替えると誤差が大きくなる場合は何もせず偽。
-    /// </returns>
+    // 隣接する対角ブロック T₁₁（n1 × n1、先頭 j1）と T₂₂（n2 × n2）を直交相似変換で入れ替える。
+    // 入れ替えに成功した場合は true、条件が悪く誤差が大きくなるため中止した場合は false を返す。
     internal static bool Swap(int n, Span<double> t, int ldt, Span<double> q, int ldq, int qRow, int qRows, int j1, int n1, int n2)
     {
         if (n1 == 0 || n2 == 0 || j1 + n1 >= n)
@@ -376,12 +366,8 @@ internal static class SchurBlocks
     }
 
     // LAPACK dtrexc の上向き
-    /// <summary>
-    /// ブロック（先頭 <paramref name="from"/>）を、上にあるブロックと順に入れ替えて先頭 <paramref name="to"/> まで移す
-    /// </summary>
-    /// <returns>
-    /// 移動できたら真。入れ替えに失敗した場合や、移動中のブロックが 1×1 に分かれた場合は偽（それまでの入れ替えは残る）。
-    /// </returns>
+    // ブロック（先頭 from）を、上にあるブロックと順に入れ替えて先頭 to まで移す。
+    // 移動できた場合は true、入れ替えに失敗した場合や移動中のブロックが 1×1 に分かれた場合は false を返す（それまでの入れ替えは残る）。
     internal static bool MoveUp(int n, Span<double> t, int ldt, Span<double> q, int ldq, int qRow, int qRows, int from, int to)
     {
         int size = from + 1 < n && t[from + 1 + from * ldt] != 0 ? 2 : 1;
@@ -412,9 +398,7 @@ internal static class SchurBlocks
     // LAPACK dlasy2
     // クロネッカー積の形の連立一次方程式を完全ピボット選択のガウス消去で解き、小さすぎるピボットは摂動する。
     // TL は n1 × n1、TR は n2 × n2、n1, n2 ≤ 2。
-    /// <summary>
-    /// 小さいシルベスター方程式 <c>TL·X - X·TR = scale·B</c>を解く
-    /// </summary>
+    // 小さいシルベスター方程式 TL·X - X·TR = scale·B を解く
     internal static void SolveSylvester(
         int n1, int n2, ReadOnlySpan<double> tl, int ldtl, ReadOnlySpan<double> tr, int ldtr, ReadOnlySpan<double> b, int ldb,
         out double scale, Span<double> x, int ldx)
@@ -530,7 +514,7 @@ internal static class SchurBlocks
             }
         }
 
-        // オーバーフローを避ける縮尺
+        // オーバーフローを避けるスケーリング
         double bmax = 0;
         for (int i = 0; i < size; i++)
         {
@@ -565,9 +549,7 @@ internal static class SchurBlocks
         }
     }
 
-    /// <summary>
-    /// 長さ3の反射 <c>H = I - τuuᵀ</c> を <c>C</c>（3 × n、先頭3行）に左から掛ける
-    /// </summary>
+    // 長さ3の反射 H = I - τuuᵀ を C（3 × n、先頭3行）に左から掛ける
     private static void ApplyLeft3(ReadOnlySpan<double> u, double tau, int n, Span<double> c, int ldc)
     {
         if (tau == 0)
@@ -587,9 +569,7 @@ internal static class SchurBlocks
         }
     }
 
-    /// <summary>
-    /// 長さ3の反射 <c>H = I - τuuᵀ</c> を <c>C</c>（m × 3、先頭3列）に右から掛ける
-    /// </summary>
+    // 長さ3の反射 H = I - τuuᵀ を C（m × 3、先頭3列）に右から掛ける
     private static void ApplyRight3(ReadOnlySpan<double> u, double tau, int m, Span<double> c, int ldc)
     {
         if (tau == 0)

@@ -65,7 +65,7 @@ internal static unsafe class GemmSingle
         private readonly float* c;
         private readonly int ldc;
 
-        // 現在のブロック（jc, pc）と作業の分け方
+        // 現在のブロック（jc, pc）とタスクの分け方
         private float* packB;
         private int jc;
         private int nc;
@@ -110,7 +110,7 @@ internal static unsafe class GemmSingle
 
             int ncMax = Math.Min(NC, RoundUp(n, nr));
             int kcMax = Math.Min(KC, k);
-            // 作業と最後の短い内積ブロックによらず同じ区分から借り、動的な分担が変わっても確保しない。
+            // タスクと最後の短い内積ブロックによらず同じバケットから借り、動的な分担が変わっても確保しない。
             aBufferLength = checked((rowPanels + rowTasks - 1) / rowTasks * mr * kcMax);
             float[] bBuffer = WorkArrayPool<float>.Rent(checked(ncMax * kcMax));
             try

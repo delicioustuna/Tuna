@@ -267,7 +267,7 @@ public class OrthogonalDecompositionTests
     [InlineData(4, 7)]
     public void GradientsOfIllConditionedMatricesMatchCentralDifferences(int m, int n)
     {
-        // Hilbert 行列とその長方形版（5 次の条件数は約 5e5）。QR 分解の逆伝播は R⁻ᵀ を、固有ベクトル・特異ベクトルの逆伝播は値の差の逆数を含む。
+        // Hilbert 行列と、同じ式で作る長方形の行列（5 次の条件数は約 5e5）。QR 分解の逆伝播は R⁻ᵀ を、固有ベクトル・特異ベクトルの逆伝播は値の差の逆数を含む。
         // 刻みは最小の特異値・固有値の間隔より十分小さくし、刻みの中で値の並びが入れ替わらないようにする。
         var a = Hilbert(m, n);
         var random = new Random(m * 10 + n + 1650);
@@ -325,8 +325,8 @@ public class OrthogonalDecompositionTests
     }
 
     // A = diag(2s, s)、損失 c·(UVᵀ)[1, 0] の勾配は A[1, 0] が c/(3s)、A[0, 1] が −c/(3s)、対角が 0。
-    // 逆伝播の (σⱼ − σᵢ)(σⱼ + σᵢ) は s = 1e-160 で非正規化数、1e-200 で 0、1e160・1e200 でオーバーフローする（#136 のレビュー）。
-    // 随伴が極端なとき（c = 1.7e308、1e-180 など）は分子の積がオーバーフロー・アンダーフローする（2回目のレビュー）。
+    // 逆伝播の (σⱼ − σᵢ)(σⱼ + σᵢ) は s = 1e-160 で非正規化数、1e-200 で 0、1e160・1e200 でオーバーフローする。
+    // 随伴が極端なとき（c = 1.7e308、1e-180 など）は分子の積がオーバーフロー・アンダーフローする。
     [Theory]
     [InlineData(1e-200, 1.0)]
     [InlineData(1e-160, 1.0)]
@@ -359,7 +359,7 @@ public class OrthogonalDecompositionTests
 
     // A = diag(a, b)（a > b > 0）、損失 c₁·U[0, 0]·U[1, 0] + c₂·V[0, 0]·V[1, 0] の勾配は、A[0, 1] が (c₁b + c₂a)/(a² − b²)、
     // A[1, 0] が (c₁a + c₂b)/(a² − b²)、対角は 0（期待値は mpmath で求めた）。随伴 d = Pᵢⱼ − Pⱼᵢ と e = Wᵢⱼ − Wⱼᵢ を
-    // 大きい方の指数の 2 のべきでまとめて割ると、大きさの違う小さい方が 0 に丸まった（#136 のレビュー。2つ目と4つ目の組）。
+    // 大きい方の指数の 2 のべきでまとめて割ると、大きさの違う小さい方が 0 に丸まる（2つ目と4つ目の組）。
     [Theory]
     [InlineData(2.0, 1.0, 1.0, 1.0, 1.0, 1.0)]
     [InlineData(1e155, 1e-200, 1e185, 1e-145, 9.999999999999999e-301, 1e30)]
@@ -388,7 +388,7 @@ public class OrthogonalDecompositionTests
     }
 
     // A = diag(2s, s)、Q = UVᵀ、損失 c·(Q[1, 0] − Q[0, 1]) の勾配は、A[1, 0] が 2c/(3s)、A[0, 1] がその符号違い、対角は 0。
-    // c = 1e308 では、有限な2つの随伴の差 Pᵢⱼ − Pⱼᵢ（と Wᵢⱼ − Wⱼᵢ）がオーバーフローして NaN になった（#136 のレビュー）。
+    // c = 1e308 では、有限な2つの随伴の差 Pᵢⱼ − Pⱼᵢ（と Wᵢⱼ − Wⱼᵢ）がオーバーフローする。
     [Theory]
     [InlineData(1.0, 1.0)]
     [InlineData(1e-200, 1e-200)]
@@ -415,7 +415,7 @@ public class OrthogonalDecompositionTests
     }
 
     // A = diag(−s, s)（下三角部分を読む）、損失 V[0, 0]·V[1, 0] の勾配は A[1, 0] が 1/(λ₀ − λ₁) = −1/(2s)、ほかは 0。
-    // s = 1e308 では有限な2つの固有値の差がオーバーフローする（#136 のレビュー。勾配は非正規化数の約 −5e-309）。
+    // s = 1e308 では有限な2つの固有値の差がオーバーフローする（勾配は非正規化数の約 −5e-309）。
     [Theory]
     [InlineData(1.0)]
     [InlineData(1e300)]

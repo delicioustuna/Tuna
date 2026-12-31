@@ -10,7 +10,7 @@ namespace Tuna.Tests.LinearAlgebra;
 public class QrLargeDecompositionTests
 {
     /// <summary>
-    /// ブロック幅 64（端数のパネルは再帰版の奇数幅）・縦長・横長で、1スレッドと全コアの結果が一致し、
+    /// ブロック幅 64（端数のパネルは再帰実装の奇数幅）・縦長・横長で、1スレッドと全コアの結果が一致し、
     /// <c>A = QR</c>、<c>QᵀQ = I</c>
     /// </summary>
     [Theory]
@@ -126,8 +126,8 @@ public class QrLargeDecompositionTests
 
     private static double Length(double[] x) => Math.Sqrt(x.Sum(v => v * v));
 
-    // ‖[scale,scale]‖₂=√2 scale は有限。反射の beta-alpha だけが先に溢れる。
-    // 因子の符号には依存せず、単位ノルムと縮尺した再構成を固定入力で確認する。
+    // ‖[scale,scale]‖₂=√2 scale は有限。反射の beta-alpha だけが先にオーバーフローする。
+    // 因子の符号には依存せず、単位ノルムとスケーリングした再構成を固定入力で確認する。
     [Trait("Category", "CoreAudit20261102")]
     [Theory]
     [InlineData(1e300)]
@@ -144,7 +144,7 @@ public class QrLargeDecompositionTests
         Assert.Equal(1.0, qr.Q[1, 0] * (qr.R[0, 0] / scale), 2e-14);
     }
 
-    // 溢れを避ける縮尺は大きい列だけに掛ける。独立な小さい列・要素は0へ丸めず、そのまま R と解に残る
+    // オーバーフローを避けるスケーリングは大きい列だけに掛ける。独立な小さい列・要素は0へ丸めず、そのまま R と解に残る
     [Theory]
     [InlineData(1e300, 1e-300)]
     [InlineData(1e-300, 1e300)]
@@ -158,7 +158,7 @@ public class QrLargeDecompositionTests
         Assert.Equal([1.0, 1.0], qr.Solve([d0, d1]));
     }
 
-    // 溢れない入力は縮めないので、溢れる大きさに近い列の中の小さい要素も R にそのまま残る（上三角なので R = A）
+    // オーバーフローしない入力は縮めないので、オーバーフローする大きさに近い列の中の小さい要素も R にそのまま残る（上三角なので R = A）
     [Theory]
     [InlineData(2, 1e-320)]
     [InlineData(2, 1e-307)]
@@ -176,7 +176,7 @@ public class QrLargeDecompositionTests
         Assert.Equal(small, qr.R[1, 1]);
     }
 
-    // 縮めずに分解すると反射の更新が溢れる入力（2列目の w = τ(c₀ + v·c₁) ≈ 2.4e308）。溢れた列だけ縮めてやり直す
+    // 縮めずに分解すると反射の更新がオーバーフローする入力（2列目の w = τ(c₀ + v·c₁) ≈ 2.4e308）。オーバーフローした列だけ縮めてやり直す
     [Theory]
     [InlineData(1e308, 1.4142135623730951e308, 0.0)]
     [InlineData(5e307, 1.0606601717798211e308, 3.5355339059327378e307)]
@@ -196,7 +196,7 @@ public class QrLargeDecompositionTests
     [Fact]
     public void ColumnScalingFallbackKeepsSmallEntryInOtherColumn()
     {
-        // 1・2列目だけが溢れて縮められ、3列目の非正規数はそのまま残る
+        // 1・2列目だけがオーバーフローして縮められ、3列目の非正規化数はそのまま残る
         var a = new Matrix<double>(new double[,] { { 1e308, 1e308, 0 }, { 1e308, 1e308, 0 }, { 0, 0, 1e-320 } });
         var qr = a.Qr();
         Assert.Equal(1.4142135623730951e308, Math.Abs(qr.R[0, 0]), 1e294);

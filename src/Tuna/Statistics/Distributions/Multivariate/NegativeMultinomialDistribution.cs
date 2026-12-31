@@ -13,7 +13,7 @@ namespace Tuna.Statistics.Distributions;
 /// The support consists of non-negative integer vectors. For components whose conditional mean exceeds <c>10¹⁸</c>, samples use a rounded normal approximation saturated at <see cref="long.MaxValue"/>.
 /// </para>
 /// <para>
-/// 成功回数パラメーター <c>r</c> は <see cref="MaxSuccesses"/> 以下の任意の正の実数を指定できます（ガンマ・ポアソン混合 <c>G ~ Gamma(r, 1)</c>、<c>Xᵢ ~ Poisson(G pᵢ / p₀)</c> として相関のある過分散計数データをモデル化できます）。
+/// 成功回数パラメータ <c>r</c> は <see cref="MaxSuccesses"/> 以下の任意の正の実数を指定できます（ガンマ・ポアソン混合 <c>G ~ Gamma(r, 1)</c>、<c>Xᵢ ~ Poisson(G pᵢ / p₀)</c> として相関のある過分散計数データをモデル化できます）。
 /// 台は非負整数ベクトルです。条件付き平均が <c>10¹⁸</c> を超える成分の標本は正規近似の丸め値（<see cref="long.MaxValue"/> で飽和）となります。
 /// </para>
 /// </remarks>
@@ -38,15 +38,19 @@ public sealed class NegativeMultinomialDistribution : IMultivariateDiscreteDistr
     /// <param name="successes">The number of successes <c>r</c> (<c>0 &lt; r ≤ 2⁵²</c>; need not be an integer). / 成功回数 <c>r</c>（<c>0 &lt; r ≤ 2⁵²</c>、非整数も可）。</param>
     /// <param name="successProbability">The per-trial success probability <c>p₀</c> in <c>(0, 1]</c>. / 各試行の成功確率 <c>p₀</c>（<c>0 &lt; p₀ ≤ 1</c>）。</param>
     /// <param name="failureProbabilities">The non-negative finite failure probabilities <c>pᵢ</c> (at least 1 element; <c>p₀ + Σpᵢ</c> within <c>16(K + 1)ε</c> of 1, renormalized internally). / 各種類の失敗確率 <c>pᵢ</c>（1 個以上の非負有限値。<c>p₀ + Σpᵢ</c> が 1 から <c>16(K + 1)ε</c> 以内であり、内部で正規化されます）。</param>
-    /// <exception cref="ArgumentException"><paramref name="failureProbabilities"/> is empty, or the total probability deviates from 1 beyond tolerance. / <paramref name="failureProbabilities"/> が空、または確率の総和が 1 から許容誤差を超えて外れている場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="successes"/> or <paramref name="successProbability"/> is out of range, or any failure probability is negative or non-finite. / <paramref name="successes"/>・<paramref name="successProbability"/> が範囲外、または失敗確率に負・非有限の要素が含まれる場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="failureProbabilities"/> is empty. / <paramref name="failureProbabilities"/> が空の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="successes"/> or <paramref name="successProbability"/> is out of range, any failure probability is negative or non-finite, or the total probability deviates from 1 beyond tolerance. / <paramref name="successes"/>・<paramref name="successProbability"/> が範囲外、失敗確率に負または非有限の要素が含まれる、あるいは確率の総和が 1 から許容誤差を超えて外れている場合。</exception>
     public NegativeMultinomialDistribution(double successes, double successProbability, params ReadOnlySpan<double> failureProbabilities)
     {
         DistributionArgument.PositiveFinite(successes, nameof(successes));
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(successes, MaxSuccesses);
+        if (successes > MaxSuccesses)
+        {
+            throw new DistributionParameterOutOfRangeException(nameof(successes), successes, "The success count must not exceed MaxSuccesses.");
+        }
+
         if (!(successProbability > 0 && successProbability <= 1))
         {
-            throw new ArgumentOutOfRangeException(nameof(successProbability), successProbability, "The probability must be in (0, 1].");
+            throw new DistributionParameterOutOfRangeException(nameof(successProbability), successProbability, "The probability must be in (0, 1].");
         }
 
         if (failureProbabilities.IsEmpty)
@@ -82,7 +86,7 @@ public sealed class NegativeMultinomialDistribution : IMultivariateDiscreteDistr
 
     /// <summary>
     /// Gets the success count (shape) parameter <c>r</c>.
-    /// <para>成功回数（形状）パラメーター <c>r</c> を取得します。</para>
+    /// <para>成功回数（形状）パラメータ <c>r</c> を取得します。</para>
     /// </summary>
     public double Successes => _r;
 

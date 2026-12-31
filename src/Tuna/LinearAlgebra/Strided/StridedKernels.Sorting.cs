@@ -159,7 +159,7 @@ internal static partial class StridedKernels
         where T : unmanaged, INumber<T>
         where TKey : unmanaged, IBinaryInteger<TKey>, ISignedNumber<TKey>, IMinMaxValue<TKey>
     {
-        // 出力先が連続なら、作業領域を使わずに出力先の上で鍵に写して並べる（出力先は入力そのものか、入力と重ならない）
+        // 出力先が連続なら、作業領域を使わずに出力先の上でキーに変換して並べる（出力先は入力そのものか、入力と重ならない）
         if (destination.AsReadOnly().Stride == 1)
         {
             SortContiguousByBits<T, TKey>(x, destination, copy: !Overlaps(x.AsMatrix(), destination.AsMatrix(), out _));
@@ -185,7 +185,7 @@ internal static partial class StridedKernels
                 }
             }
 
-            // 鍵の整数の大小が全順序と一致するので、整数の既定の比較で並べ替える
+            // キーの整数の大小が全順序と一致するので、整数の既定の比較で並べ替える
             keys.AsSpan(0, n).Sort();
             for (int i = 0; i < n; i++)
             {
@@ -560,7 +560,7 @@ internal static partial class StridedKernels
                 return;
             }
 
-            // 確率が複数なら、選択を繰り返すより一度並べ替えるほうが速い。整数の鍵は大小が全順序と一致するので、整数の既定の比較で並べ替える
+            // 確率が複数なら、選択を繰り返すより一度並べ替えるほうが速い。整数のキーは大小が全順序と一致するので、整数の既定の比較で並べ替える
             var keys = rented.AsSpan(0, n);
             if (typeof(TKey) == typeof(T))
             {

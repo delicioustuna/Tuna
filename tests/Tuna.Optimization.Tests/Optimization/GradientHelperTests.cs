@@ -149,7 +149,7 @@ public class GradientHelperTests
         Assert.Equal(1.0, gradient[2], 1e-7);
         Assert.Equal(1.0, gradient[3], 1e-9);
 
-        // 例外を送出した呼び出しも数え、次の評価は元の点から始める
+        // 例外をスローした呼び出しも数え、次の評価は元の点から始める
         int calls = 0;
         var throwing = new FiniteDifferenceGradient(
             p =>

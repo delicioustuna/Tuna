@@ -6,7 +6,7 @@ using static Tuna.Tests.LinearAlgebra.LinearAlgebraTestUtilities;
 
 namespace Tuna.Tests.LinearAlgebra;
 
-/// <summary>分解の全出力は、並列数や作業スレッドを確保できるかどうかによらず同じビットになる</summary>
+/// <summary>分解の全出力は、並列数やワーカースレッドを確保できるかどうかによらず同じビットになる</summary>
 [Trait("LinearAlgebra", "Parallelism")]
 [Collection(nameof(ParallelismCollection))]
 public class DecompositionDeterminismTests

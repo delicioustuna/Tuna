@@ -149,7 +149,7 @@ public class SolveTests
         Assert.Equal(XMath.SolveLowerTriangular(lower, sub.ToMatrix()).ToArray(), x.ToArray());
     }
 
-    /// <summary>出力先が右辺と同じならその場で解き、別の領域に解いた結果とビット単位で同じ</summary>
+    /// <summary>出力先が右辺と同じならインプレースで解き、別の領域に解いた結果とビット単位で同じ</summary>
     [Fact]
     public void TriangularSolveInPlaceMatchesOutOfPlace()
     {
@@ -298,7 +298,7 @@ public class SolveTests
         Assert.Equal(-1, lu.DeterminantSign);
         Assert.Equal(Math.Log(3), lu.LogAbsDeterminant, 1e-14);
 
-        // 大きな行列で行列式が溢れても、対数は有限
+        // 大きな行列で行列式がオーバーフローしても、対数は有限
         int n = 300;
         var big = Matrix<double>.Identity(n);
         for (int i = 0; i < n; i++)
@@ -375,7 +375,7 @@ public class SolveTests
             Assert.Equal(x[i, 0], first[i, 0]);
         }
 
-        // ベクトルのビュー版は配列版と同じ計算
+        // ベクトルのビューを受け取るオーバーロードは配列を受け取るオーバーロードと同じ計算
         var v = chol.Solve(b.Column(nrhs - 1));
         Assert.Equal(chol.Solve(b.Column(nrhs - 1).ToArray()), v.ToArray());
     }

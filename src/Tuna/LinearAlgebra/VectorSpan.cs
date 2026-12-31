@@ -160,7 +160,7 @@ public readonly ref struct ReadOnlyVectorSpan<T> where T : unmanaged, INumberBas
     /// <para>Throws an exception if <paramref name="destination"/> partially overlaps this view.</para>
     /// <para><paramref name="destination"/> がこのビューと部分的に重なっている場合は例外をスローします。</para>
     /// </remarks>
-    public void CopyTo(VectorSpan<T> destination) => StridedKernels.Copy(AsMatrix(), destination.AsMatrix());
+    public void CopyTo(VectorSpan<T> destination) => StridedKernels.Copy(this, destination);
 
     /// <summary>
     /// Copies the elements of this view into a new <see cref="Vector{T}"/>.

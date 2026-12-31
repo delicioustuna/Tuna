@@ -6,7 +6,7 @@ using Tuna.LinearAlgebra;
 namespace Tuna.Tests.LinearAlgebra;
 
 /// <summary>
-/// 実数版の <c>Blas.IndexOfMaxAbs</c> は、NaN を含めば最初の NaN の添字を、含まなければ絶対値が最大の最初の添字を返す。
+/// 実数を受け取る <c>Blas.IndexOfMaxAbs</c> は、NaN を含めば最初の NaN の添字を、含まなければ絶対値が最大の最初の添字を返す。
 /// 長さは Vector128・Vector256・Vector512 の幅ちょうどと前後、幅の 2・3 倍をまたぐものを含め、
 /// SIMD でまとめて読む部分とスカラーの端数のどちらに NaN や最大の要素があっても結果が変わらないことを確かめる。
 /// </summary>

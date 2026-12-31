@@ -416,7 +416,7 @@ public static partial class XMathExtensions
 
         /// <summary>
         /// Computes the hyperbolic tangent <c>tanh(x)</c> elementwise, optionally using an approximate <see langword="float"/> kernel.
-        /// <para>各要素の双曲線正接 <c>tanh(x)</c> を計算します（<see langword="float"/> では近似カーネルを選択可能）。</para>
+        /// <para>各要素の双曲線正接 <c>tanh(x)</c> を計算します（<see langword="float"/> では近似カーネルを選択できます）。</para>
         /// </summary>
         /// <typeparam name="T">The floating-point element type (<see langword="float"/> or <see langword="double"/>). / 要素の浮動小数点数型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
         /// <param name="x">The input vector node. / 入力ベクトルノード。</param>
@@ -447,7 +447,7 @@ public static partial class XMathExtensions
 
         /// <summary>
         /// Computes the hyperbolic tangent <c>tanh(x)</c> elementwise, optionally using an approximate <see langword="float"/> kernel.
-        /// <para>各要素の双曲線正接 <c>tanh(x)</c> を計算します（<see langword="float"/> では近似カーネルを選択可能）。</para>
+        /// <para>各要素の双曲線正接 <c>tanh(x)</c> を計算します（<see langword="float"/> では近似カーネルを選択できます）。</para>
         /// </summary>
         /// <typeparam name="T">The floating-point element type (<see langword="float"/> or <see langword="double"/>). / 要素の浮動小数点数型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
         /// <param name="x">The input matrix node. / 入力行列ノード。</param>
@@ -1021,7 +1021,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node holding <c>x + s</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="scalar"/> is rounded to <see langword="float"/>. Both local derivatives are 1, and the gradient of <paramref name="scalar"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="scalar"/> を <see langword="float"/> に丸めて適用します。局所微分はいずれも 1 であり、<paramref name="scalar"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="scalar"/> を <see langword="float"/> に丸めて適用します。局所微分はいずれも 1 であり、<paramref name="scalar"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static VectorNode<T> Add<T>(VectorNode<T> x, ScalarNode scalar) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1037,7 +1037,7 @@ public static partial class XMathExtensions
         /// <returns>A matrix node holding <c>x + s</c>. / 各要素の演算結果を格納した行列ノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="scalar"/> is rounded to <see langword="float"/>. Both local derivatives are 1, and the gradient of <paramref name="scalar"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="scalar"/> を <see langword="float"/> に丸めて適用します。局所微分はいずれも 1 であり、<paramref name="scalar"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="scalar"/> を <see langword="float"/> に丸めて適用します。局所微分はいずれも 1 であり、<paramref name="scalar"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static MatrixNode<T> Add<T>(MatrixNode<T> x, ScalarNode scalar) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1053,7 +1053,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node holding <c>x - s</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="scalar"/> is rounded to <see langword="float"/>. The local derivatives are <c>1</c> and <c>-1</c>, and the gradient of <paramref name="scalar"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="scalar"/> を <see langword="float"/> に丸めて適用します。局所微分は順に <c>1</c>、<c>-1</c> であり、<paramref name="scalar"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="scalar"/> を <see langword="float"/> に丸めて適用します。局所微分は順に <c>1</c>、<c>-1</c> であり、<paramref name="scalar"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static VectorNode<T> Subtract<T>(VectorNode<T> x, ScalarNode scalar) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1069,7 +1069,7 @@ public static partial class XMathExtensions
         /// <returns>A matrix node holding <c>x - s</c>. / 各要素の演算結果を格納した行列ノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="scalar"/> is rounded to <see langword="float"/>. The local derivatives are <c>1</c> and <c>-1</c>, and the gradient of <paramref name="scalar"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="scalar"/> を <see langword="float"/> に丸めて適用します。局所微分は順に <c>1</c>、<c>-1</c> であり、<paramref name="scalar"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="scalar"/> を <see langword="float"/> に丸めて適用します。局所微分は順に <c>1</c>、<c>-1</c> であり、<paramref name="scalar"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static MatrixNode<T> Subtract<T>(MatrixNode<T> x, ScalarNode scalar) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1085,7 +1085,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node holding <c>s·x</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="scalar"/> is rounded to <see langword="float"/>. The local derivatives are <c>s</c> and <c>x</c>, and the gradient of <paramref name="scalar"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="scalar"/> を <see langword="float"/> に丸めて適用します。局所微分は順に <c>s</c>、<c>x</c> であり、<paramref name="scalar"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="scalar"/> を <see langword="float"/> に丸めて適用します。局所微分は順に <c>s</c>、<c>x</c> であり、<paramref name="scalar"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static VectorNode<T> Multiply<T>(VectorNode<T> x, ScalarNode scalar) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1101,7 +1101,7 @@ public static partial class XMathExtensions
         /// <returns>A matrix node holding <c>s·x</c>. / 各要素の演算結果を格納した行列ノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="scalar"/> is rounded to <see langword="float"/>. The local derivatives are <c>s</c> and <c>x</c>, and the gradient of <paramref name="scalar"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="scalar"/> を <see langword="float"/> に丸めて適用します。局所微分は順に <c>s</c>、<c>x</c> であり、<paramref name="scalar"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="scalar"/> を <see langword="float"/> に丸めて適用します。局所微分は順に <c>s</c>、<c>x</c> であり、<paramref name="scalar"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static MatrixNode<T> Multiply<T>(MatrixNode<T> x, ScalarNode scalar) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1117,7 +1117,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node holding <c>x / s</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="y"/> is rounded to <see langword="float"/>. The local derivatives are <c>1/s</c> and <c>-x/s²</c> (evaluated as in elementwise division), and the gradient of <paramref name="y"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は <c>1/s</c> と <c>-x/s²</c>（要素ごとの商と同じ算出法）であり、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は <c>1/s</c> と <c>-x/s²</c>（要素ごとの商と同じ算出法）であり、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static VectorNode<T> Divide<T>(VectorNode<T> x, ScalarNode y) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1133,7 +1133,7 @@ public static partial class XMathExtensions
         /// <returns>A matrix node holding <c>x / s</c>. / 各要素の演算結果を格納した行列ノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="y"/> is rounded to <see langword="float"/>. The local derivatives are <c>1/s</c> and <c>-x/s²</c> (evaluated as in elementwise division), and the gradient of <paramref name="y"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は <c>1/s</c> と <c>-x/s²</c>（要素ごとの商と同じ算出法）であり、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は <c>1/s</c> と <c>-x/s²</c>（要素ごとの商と同じ算出法）であり、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static MatrixNode<T> Divide<T>(MatrixNode<T> x, ScalarNode y) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1149,7 +1149,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node holding <c>min(x, s)</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="y"/> is rounded to <see langword="float"/>. Local derivatives follow the elementwise <c>Min</c> rules, and the gradient of <paramref name="y"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>Min</c> と同じ規則に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>Min</c> と同じ規則に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static VectorNode<T> Min<T>(VectorNode<T> x, ScalarNode y) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1165,7 +1165,7 @@ public static partial class XMathExtensions
         /// <returns>A matrix node holding <c>min(x, s)</c>. / 各要素の演算結果を格納した行列ノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="y"/> is rounded to <see langword="float"/>. Local derivatives follow the elementwise <c>Min</c> rules, and the gradient of <paramref name="y"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>Min</c> と同じ規則に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>Min</c> と同じ規則に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static MatrixNode<T> Min<T>(MatrixNode<T> x, ScalarNode y) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1181,7 +1181,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node holding <c>max(x, s)</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="y"/> is rounded to <see langword="float"/>. Local derivatives follow the elementwise <c>Max</c> rules, and the gradient of <paramref name="y"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>Max</c> と同じ規則に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>Max</c> と同じ規則に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static VectorNode<T> Max<T>(VectorNode<T> x, ScalarNode y) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1197,7 +1197,7 @@ public static partial class XMathExtensions
         /// <returns>A matrix node holding <c>max(x, s)</c>. / 各要素の演算結果を格納した行列ノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="y"/> is rounded to <see langword="float"/>. Local derivatives follow the elementwise <c>Max</c> rules, and the gradient of <paramref name="y"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>Max</c> と同じ規則に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>Max</c> と同じ規則に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static MatrixNode<T> Max<T>(MatrixNode<T> x, ScalarNode y) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1213,7 +1213,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node holding <c>x^s</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="y"/> is rounded to <see langword="float"/>. Local derivatives follow elementwise <c>Pow</c>, and the gradient of <paramref name="y"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>Pow</c> と同じ算出法に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>Pow</c> と同じ算出法に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static VectorNode<T> Pow<T>(VectorNode<T> x, ScalarNode y) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1229,7 +1229,7 @@ public static partial class XMathExtensions
         /// <returns>A matrix node holding <c>x^s</c>. / 各要素の演算結果を格納した行列ノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="y"/> is rounded to <see langword="float"/>. Local derivatives follow elementwise <c>Pow</c>, and the gradient of <paramref name="y"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>Pow</c> と同じ算出法に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>Pow</c> と同じ算出法に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static MatrixNode<T> Pow<T>(MatrixNode<T> x, ScalarNode y) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1245,7 +1245,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node holding <c>ln(eˣ + eˢ)</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="y"/> is rounded to <see langword="float"/>. Local derivatives follow elementwise <c>LogAddExp</c>, and the gradient of <paramref name="y"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>LogAddExp</c> と同じ算出法に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>LogAddExp</c> と同じ算出法に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static VectorNode<T> LogAddExp<T>(VectorNode<T> x, ScalarNode y) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1261,7 +1261,7 @@ public static partial class XMathExtensions
         /// <returns>A matrix node holding <c>ln(eˣ + eˢ)</c>. / 各要素の演算結果を格納した行列ノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="y"/> is rounded to <see langword="float"/>. Local derivatives follow elementwise <c>LogAddExp</c>, and the gradient of <paramref name="y"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>LogAddExp</c> と同じ算出法に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>LogAddExp</c> と同じ算出法に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static MatrixNode<T> LogAddExp<T>(MatrixNode<T> x, ScalarNode y) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1277,7 +1277,7 @@ public static partial class XMathExtensions
         /// <returns>A vector node holding <c>ln(eˣ - eˢ)</c>. / 各要素の演算結果を格納したベクトルノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="y"/> is rounded to <see langword="float"/>. Local derivatives follow elementwise <c>LogSubExp</c>, and the gradient of <paramref name="y"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>LogSubExp</c> と同じ算出法に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>LogSubExp</c> と同じ算出法に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static VectorNode<T> LogSubExp<T>(VectorNode<T> x, ScalarNode y) where T : unmanaged, IFloatingPointIeee754<T>
@@ -1293,7 +1293,7 @@ public static partial class XMathExtensions
         /// <returns>A matrix node holding <c>ln(eˣ - eˢ)</c>. / 各要素の演算結果を格納した行列ノード。</returns>
         /// <remarks>
         /// <para>For <see langword="float"/> arrays, <paramref name="y"/> is rounded to <see langword="float"/>. Local derivatives follow elementwise <c>LogSubExp</c>, and the gradient of <paramref name="y"/> sums the elementwise contributions (computed in <typeparamref name="T"/> and widened to <see langword="double"/>).</para>
-        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>LogSubExp</c> と同じ算出法に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡幅）となります。</para>
+        /// <para><see langword="float"/> 配列では <paramref name="y"/> を <see langword="float"/> に丸めて適用します。局所微分は要素ごとの <c>LogSubExp</c> と同じ算出法に従い、<paramref name="y"/> の勾配は要素ごとの寄与の和（<typeparamref name="T"/> で計算して <see langword="double"/> へ拡大変換）となります。</para>
         /// </remarks>
         /// <exception cref="InvalidOperationException">Thrown if either node is uninitialized or stale, the nodes belong to different tapes, or the tape's backward pass has completed. / ノードが未初期化または世代が古い、異なるテープに属している、あるいは逆伝播を完了したテープへ記録しようとした場合。</exception>
         public static MatrixNode<T> LogSubExp<T>(MatrixNode<T> x, ScalarNode y) where T : unmanaged, IFloatingPointIeee754<T>

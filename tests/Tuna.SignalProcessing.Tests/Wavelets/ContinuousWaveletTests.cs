@@ -185,7 +185,7 @@ public class ContinuousWaveletTests
         var w = FromName(name);
         if (name == "Paul(1)" || name == "Paul(2)")
         {
-            return; // 核の周期化の和が遅く収束するので、直接の和を正確に作れない
+            return; // 核の周期化の和が遅く収束するので、直接の和を正確に計算できない
         }
 
         // ψ̂₀ がナイキスト周波数で無視できる大きさになるスケール（s/δt ≥ 20）だけを使う
@@ -495,7 +495,7 @@ public class ContinuousWaveletTests
     [Fact]
     public void HighOrdersStayFinite()
     {
-        // 階乗やガンマ関数があふれないこと
+        // 階乗やガンマ関数がオーバーフローしないこと
         foreach (var w in new[] { ContinuousWavelet.Paul(100), ContinuousWavelet.DerivativeOfGaussian(100) })
         {
             foreach (double v in new[] { -800.0, -30, -1, 0, 0.5, 10, 100, 700, 1e6 })

@@ -5,7 +5,6 @@ namespace Tuna.Tests;
 
 // mpmath 1.4.1による独立参照値。binary64入力を正確に変換し、
 // 90/160桁（正規分布は490/560桁）でbinary64への丸め一致を確認。
-// 生成式と選定理由: tools/SpecialFunctionReferences/generate_remaining_accuracy_references.py
 // 通常テストはC#の固定値と対象APIの直接呼び出しだけで完結する。
 [Trait("SpecialFunction", "Synchrotron")]
 public class SynchrotronTests
@@ -46,7 +45,7 @@ public class SynchrotronTests
         Assert.True(double.IsNaN(actual));
     }
 
-    // 級数切替の隣接値・非正規数の裾。
+    // 級数切替の隣接値・非正規化数の裾。
     [Trait("Category", "Accuracy")]
     [Theory]
     [InlineData(1e-20, 2.315509105382557e-07, 0.0)]

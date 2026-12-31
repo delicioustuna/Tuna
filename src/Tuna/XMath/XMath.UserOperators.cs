@@ -39,7 +39,7 @@ public static partial class XMath
         where T : unmanaged, INumberBase<T>
         where TOperator : IUnaryOperator<T>
     {
-        StridedKernels.Map(x.AsMatrix(), destination.AsMatrix(), default(StaticUnaryOperator<T, TOperator>));
+        StridedKernels.Map(x, destination, default(StaticUnaryOperator<T, TOperator>));
         return destination;
     }
 
@@ -114,7 +114,7 @@ public static partial class XMath
         where T : unmanaged, INumberBase<T>
         where TOperator : IStatefulUnaryOperator<T>
     {
-        StridedKernels.Map(x.AsMatrix(), destination.AsMatrix(), op);
+        StridedKernels.Map(x, destination, op);
         return destination;
     }
 
@@ -195,7 +195,7 @@ public static partial class XMath
         where T : unmanaged, INumberBase<T>
         where TOperator : IBinaryOperator<T>
     {
-        StridedKernels.Zip(x.AsMatrix(), y.AsMatrix(), destination.AsMatrix(), default(StaticBinaryOperator<T, TOperator>));
+        StridedKernels.Zip(x, y, destination, default(StaticBinaryOperator<T, TOperator>));
         return destination;
     }
 
@@ -282,7 +282,7 @@ public static partial class XMath
         where T : unmanaged, INumberBase<T>
         where TOperator : IStatefulBinaryOperator<T>
     {
-        StridedKernels.Zip(x.AsMatrix(), y.AsMatrix(), destination.AsMatrix(), op);
+        StridedKernels.Zip(x, y, destination, op);
         return destination;
     }
 
@@ -371,7 +371,7 @@ public static partial class XMath
         where T : unmanaged, INumberBase<T>
         where TOperator : ITernaryOperator<T>
     {
-        StridedKernels.Zip(x.AsMatrix(), y.AsMatrix(), z.AsMatrix(), destination.AsMatrix(), default(StaticTernaryOperator<T, TOperator>));
+        StridedKernels.Zip(x, y, z, destination, default(StaticTernaryOperator<T, TOperator>));
         return destination;
     }
 
@@ -462,7 +462,7 @@ public static partial class XMath
         where T : unmanaged, INumberBase<T>
         where TOperator : IStatefulTernaryOperator<T>
     {
-        StridedKernels.Zip(x.AsMatrix(), y.AsMatrix(), z.AsMatrix(), destination.AsMatrix(), op);
+        StridedKernels.Zip(x, y, z, destination, op);
         return destination;
     }
 

@@ -1,7 +1,7 @@
 # Tuna ドキュメント
 
 **Tuna** は、C# で作成された数値計算のためのライブラリです。
-線形代数・特殊関数・疑似乱数（準乱数）・確率分布・FFT・連続最適化・数値積分・自動微分が利用できます。
+線形代数・特殊関数・疑似乱数 / 準乱数・確率分布・信号処理・連続最適化・数値積分・自動微分が利用できます。
 
 このドキュメントでは、Tuna の構成と使い方をなるべく簡単に把握できるように要点を絞って解説します。
 一般的な数学の定義は省略しているため、個々の関数の定義や用途については別途文献を参照してください。
@@ -15,17 +15,17 @@
 | `Tuna`, `Tuna.LinearAlgebra` | ベクトル・行列・テンソル、`XMath`、行列分解・BLAS、特殊関数（`XMath.Special`） |
 | `Tuna.RandomSource`, `Tuna.QuasiRandom` | 疑似乱数・準乱数 |
 | `Tuna.Statistics.Distributions` | 連続・離散・多変量の確率分布（PDF / CDF / 分位点 / サンプリング）と対数密度の自動微分 |
-| `Tuna.SignalProcessing` | FFT・DCT・畳み込み・相関・離散 / 連続ウェーブレット変換 |
+| `Tuna.SignalProcessing` | FFT・DCT / DST・畳み込み・相関・離散 / 連続ウェーブレット変換 |
 | `Tuna.Integration` | 1 次元数値積分・多次元適応積分・準モンテカルロ積分 |
 | `Tuna.Optimization` | 勾配法（L-BFGS 等）・確率的勾配法・近接勾配法 |
-| `Tuna.Differentiation` | 逆モード自動微分（スカラー・ベクトル・行列・分解） |
+| `Tuna.Differentiation` | 逆モード自動微分（スカラー・ベクトル・行列・テンソル・行列分解） |
 
 ## 注意点
 
 - `Matrix<T>` は列優先（column-major）で、データ点の集合は「次元数 × 点数（1 列 = 1 点）」を基本とします。
-- ベクトルを行列へ適用するときは `v.Broadcast(cols)` / `v.BroadcastRows(rows)` で明示的なゼロコピービューを作る必要があります。
+- ベクトルを行列へ適用するときは `v.Broadcast(cols)` / `v.BroadcastRows(rows)` で明示的なゼロコピービューを作成する必要があります。
 - 一部の `XMath` 関数（`XMath.Convolve` や `VectorNode<T>` の `XMath.Sum` 等）は、`using static Tuna.XMath;` による省略記法では使用できません。`XMath.*` を付けてください。
-- `using System.Numerics;` を記載すると `Vector<T>` について名前の衝突が発生します。型エイリアスを追記して回避してください。
+- `using System.Numerics;` と `using Tuna.LinearAlgebra;` を併用すると `Vector<T>` の名前が衝突します。`using System.Numerics;` を外し、`using Complex = System.Numerics.Complex;` のような型エイリアスを使って回避してください。
 - 要素別演算のインプレース処理は部分重複を許容しません。また、行列積・転置・縮約・要素収集についても入力・出力の重複を許容しません。
 
 ## 取扱説明書

@@ -186,6 +186,7 @@ public static partial class Fourier
     [InferenceOverloads]
     public static MatrixSpan<T> ShiftColumns<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination) where T : unmanaged, INumberBase<T>
     {
+        RequireSameShape(x, destination);
         RotateColumns(x.T, destination.T, (x.Rows + 1) / 2);
         return destination;
     }
@@ -248,16 +249,22 @@ public static partial class Fourier
     [InferenceOverloads]
     public static MatrixSpan<T> InverseShiftColumns<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination) where T : unmanaged, INumberBase<T>
     {
+        RequireSameShape(x, destination);
         RotateColumns(x.T, destination.T, x.Rows / 2);
         return destination;
     }
 
-    private static void RotateColumns<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination, int split) where T : unmanaged, INumberBase<T>
+    private static void RequireSameShape<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination) where T : unmanaged, INumberBase<T>
     {
         if (x.Rows != destination.Rows || x.Columns != destination.Columns)
         {
-            throw new ArgumentException("Matrix dimensions must agree.", nameof(destination));
+            throw new ArgumentException($"Matrix dimensions must agree ({x.Rows}x{x.Columns} vs {destination.Rows}x{destination.Columns}).", nameof(destination));
         }
+    }
+
+    private static void RotateColumns<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination, int split) where T : unmanaged, INumberBase<T>
+    {
+        RequireSameShape(x, destination);
 
         var output = destination.AsReadOnly();
         if (StridedLayout.Overlaps(

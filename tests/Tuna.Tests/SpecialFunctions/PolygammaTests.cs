@@ -26,7 +26,7 @@ public class PolygammaTests
         SpecialFunctionAssert.Close(expected, XMath.Special.Polygamma(n, x), relativeTolerance: 5e-15);
     }
 
-    // 「NaNでない」だけでなく、真のoverflowと符号を確認する。
+    // 「NaNでない」だけでなく、真のオーバーフローと符号を確認する。
     // 半整数の偶数階は正側の反射値、-2.3の巨大階数は最近接極の項が正に発散。
     [Trait("Category", "AuditRegression")]
     [Theory]
@@ -150,7 +150,7 @@ public class PolygammaTests
     [InlineData(20, 1.0, -2.4329031685078615e+18)]
     // 階乗テーブル末尾でも有限。
     [InlineData(170, 200.0, -4.23554280011251e-87)]
-    // 階乗が溢れるが結果は有限なスケーリング評価。
+    // 階乗がオーバーフローするが結果は有限なスケーリング評価。
     [InlineData(171, 200.0, 3.607958931214698e-87)]
     public void Polygamma_MatchesReference(int n, double x, double expected)
     {
@@ -236,7 +236,7 @@ public class PolygammaTests
         }
     }
 
-    // 170!の表境界、逆数累乗の512項ブロック境界、2の冪の両隣、非零subnormal。
+    // 170!の表境界、逆数累乗の512項ブロック境界、2の冪の両隣、非零の非正規化数。
     // 参照値はpolygammaを160桁・220桁で計算。https://dlmf.nist.gov/5.15
     [Theory]
     [InlineData(169, 200.0, 5.001703057472369e-87)]
@@ -291,7 +291,7 @@ public class PolygammaTests
     [InlineData(1384.7460604131504, 7.232910931435963)]
     [InlineData(1.8966877923176462e-8, -52723490.6555725)]
     [InlineData(-21.253941432442673, 6.14462256178266)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(-8.709630328754312, -0.21029061516846945)]
     [InlineData(-29.17497567525023, 8.51784419181285)]
     public void Digamma_ExploredRelativeValues(double x, double expected)

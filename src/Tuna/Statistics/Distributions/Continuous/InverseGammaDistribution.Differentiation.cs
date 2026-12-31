@@ -8,7 +8,7 @@ public readonly partial struct InverseGammaDistribution
 {
     /// <summary>
     /// Records the sum of inverse gamma log densities with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、逆ガンマ分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、逆ガンマ分布の対数密度の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="shape">Shape. / 形状パラメータ。</param>
     /// <param name="scale">Scale. / 尺度パラメータ。</param>
@@ -177,15 +177,15 @@ public readonly partial struct InverseGammaDistribution
             shape, scale, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? shape, double? scale, double? unusedThird) =>
-        _ = new InverseGammaDistribution(shape ?? 1, scale ?? 1, forDifferentiation: true);
+        _ = new InverseGammaDistribution(shape ?? 1, scale ?? 1);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(double observation, double shape, double scale, double _, LikelihoodGradients gradients) =>
-        GammaLogProbability.Density(new InverseGammaDistribution(shape, scale, forDifferentiation: true), shape, scale,
+        GammaLogProbability.Density(new InverseGammaDistribution(shape, scale), shape, scale,
             observation, gradients, inverse: true);
 
     private static LikelihoodEvaluation EvaluateTailPoint(double observation, double shape, double scale, double _, LikelihoodGradients gradients,
         LogProbability kind) =>
-        GammaLogProbability.Tail(new InverseGammaDistribution(shape, scale, forDifferentiation: true), shape, scale,
+        GammaLogProbability.Tail(new InverseGammaDistribution(shape, scale), shape, scale,
             observation, gradients, kind, inverse: true);
 
     /// <summary>
@@ -199,7 +199,7 @@ public readonly partial struct InverseGammaDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">The shape or scale is outside its domain. / 形状または尺度が範囲外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode shape, ScalarNode scale, ScalarNode x) =>
-        GammaLogProbability.Record(new InverseGammaDistribution(shape.Value, scale.Value, forDifferentiation: true), shape, scale, x, LogProbability.Density, inverse: true);
+        GammaLogProbability.Record(new InverseGammaDistribution(shape.Value, scale.Value), shape, scale, x, LogProbability.Density, inverse: true);
 
     /// <summary>
     /// Records the inverse gamma log cumulative probability and its derivatives.
@@ -212,7 +212,7 @@ public readonly partial struct InverseGammaDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">The shape or scale is outside its domain. / 形状または尺度が範囲外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogCdf(ScalarNode shape, ScalarNode scale, ScalarNode x) =>
-        GammaLogProbability.Record(new InverseGammaDistribution(shape.Value, scale.Value, forDifferentiation: true), shape, scale, x, LogProbability.LowerTail, inverse: true);
+        GammaLogProbability.Record(new InverseGammaDistribution(shape.Value, scale.Value), shape, scale, x, LogProbability.LowerTail, inverse: true);
 
     /// <summary>
     /// Records the inverse gamma log survival probability and its derivatives.
@@ -225,7 +225,7 @@ public readonly partial struct InverseGammaDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">The shape or scale is outside its domain. / 形状または尺度が範囲外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogSf(ScalarNode shape, ScalarNode scale, ScalarNode x) =>
-        GammaLogProbability.Record(new InverseGammaDistribution(shape.Value, scale.Value, forDifferentiation: true), shape, scale, x, LogProbability.UpperTail, inverse: true);
+        GammaLogProbability.Record(new InverseGammaDistribution(shape.Value, scale.Value), shape, scale, x, LogProbability.UpperTail, inverse: true);
 
     /// <summary>
     /// Records the inverse gamma log likelihood of independent observations as a single operation.
@@ -238,7 +238,7 @@ public readonly partial struct InverseGammaDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">The shape or scale is outside its domain. / 形状または尺度が範囲外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode shape, ScalarNode scale, ReadOnlyVectorSpan<double> observations) =>
-        GammaLogProbability.RecordSum(new InverseGammaDistribution(shape.Value, scale.Value, forDifferentiation: true), shape, scale, observations, inverse: true);
+        GammaLogProbability.RecordSum(new InverseGammaDistribution(shape.Value, scale.Value), shape, scale, observations, inverse: true);
 
     /// <summary>
     /// Records the inverse gamma log interval probability <c>ln(F(u) - F(l))</c> and its derivatives.

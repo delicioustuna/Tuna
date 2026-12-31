@@ -63,9 +63,7 @@ internal sealed unsafe class BidiagonalPanel
     }
 
     // 入れ子で使うと内側は新しく作る。
-    /// <summary>
-    /// <see cref="BidiagonalPanel(ColumnTeam, int, int, int)"/> と同じものを、このスレッドで前に返したものを使い回して用意する
-    /// </summary>
+    // BidiagonalPanel(ColumnTeam, int, int, int) と同じものを、このスレッドで前に返したものを使い回して用意する
     internal static BidiagonalPanel Rent(ColumnTeam team, int maxM, int maxN, int nb)
     {
         var panel = cached;
@@ -81,9 +79,7 @@ internal sealed unsafe class BidiagonalPanel
             : new BidiagonalPanel(team, maxM, maxN, nb);
     }
 
-    /// <summary>
-    /// <see cref="Rent"/> で用意したものを返す（以後使わないこと）
-    /// </summary>
+    // Rent で用意したものを返す（以後使わないこと）
     internal static void Return(BidiagonalPanel panel)
     {
         // 返したパネルが ColumnTeam を参照し続けると、ColumnTeam の使い回しを大きく作り直した後も古いチームの固定配列が残るので、参照を外す（次の Rent で設定する）。
@@ -93,9 +89,7 @@ internal sealed unsafe class BidiagonalPanel
 
     // team の分担は呼び出し元で ColumnTeam.Partition 済みであること。
     // dlabrd と同じ結果。
-    /// <summary>
-    /// <c>m × n</c> の先頭 <paramref name="nb"/> 行・列を縮約し、<c>X</c>（<c>m × nb</c>）と <c>Y</c>（<c>n × nb</c>）を求める
-    /// </summary>
+    // m × n の先頭 nb 行・列を縮約し、X（m × nb）と Y（n × nb）を求める
     internal void Reduce(
         int m, int n, int nb, double* a, int lda, Span<double> d, Span<double> e, Span<double> tauq, Span<double> taup,
         double* x, int ldx, double* y, int ldy)
@@ -178,9 +172,7 @@ internal sealed unsafe class BidiagonalPanel
         }
     }
 
-    /// <summary>
-    /// 担当の列 c について <c>Y[c, i]</c> と、更新した行 i の値 <c>rb[c - i - 1]</c> を求める
-    /// </summary>
+    // 担当の列 c について Y[c, i] と、更新した行 i の値 rb[c - i - 1] を求める
     private void Region1(int t)
     {
         var (lo, hi) = team.Range(t, i + 1);
@@ -225,9 +217,7 @@ internal sealed unsafe class BidiagonalPanel
         }
     }
 
-    /// <summary>
-    /// 担当の列について行 i を書き戻し、部分和 <c>Σ A[0:m, c] v_c</c> と <c>Σ Y[c, 0:i+1] v_c</c> を作る
-    /// </summary>
+    // 担当の列について行 i を書き戻し、部分和 Σ A[0:m, c] v_c と Σ Y[c, 0:i+1] v_c を作る
     private void Region2(int t)
     {
         var (lo, hi) = team.Range(t, i + 1);

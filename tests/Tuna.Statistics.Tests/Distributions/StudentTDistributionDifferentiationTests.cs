@@ -175,7 +175,7 @@ public class StudentTDistributionDifferentiationTests(ITestOutputHelper output)
         double[] data = new double[8192];
         Array.Fill(data, 1.25);
 
-        // 各ラウンドで新しい Tape を 1 観測だけで初期化し、初回のみの JIT 再コンパイル等による割り当てを除きつつテープ非拡張を検証する。
+        // 各ラウンドで新しい Tape を 1 観測だけで初期化し、初回のみの JIT 再コンパイル等による割り当てを除きつつテープが伸びないことを検証する。
         long minimum = long.MaxValue;
         for (int round = 0; round < 5 && minimum > 0; round++)
         {

@@ -5,7 +5,7 @@ using static Tuna.Tests.LinearAlgebra.LinearAlgebraTestUtilities;
 
 namespace Tuna.Tests.LinearAlgebra;
 
-/// <summary>並列カーネルの状態と作業デリゲートを、呼び出しのたびに確保しないこと</summary>
+/// <summary>並列カーネルの状態とタスクのデリゲートを、呼び出しのたびに確保しないこと</summary>
 [Collection(nameof(ParallelismCollection))]
 public class ParallelAllocationTests
 {
@@ -223,7 +223,7 @@ public class ParallelAllocationTests
     {
         WithThreads(threads, () =>
         {
-            // 128 次以上の分解は右視的ブロック版で、パネルの三角方程式と後続の更新を並列にする。
+            // 128 次以上の分解は right-looking ブロック実装で、パネルの三角方程式と後続の更新を並列にする。
             // 逆行列は 64 列のブロックの三角方程式と、行のブロックごとの行列積を並列にする（300 次で 5 ブロック）。
             // 右辺が 128 列以上の三角方程式は、列の範囲ごとに並列に解く（257 列は 4 本に分けると端数が残る）。
             const int n = 300, nrhs = 257;
@@ -269,7 +269,7 @@ public class ParallelAllocationTests
     {
         WithThreads(threads, () =>
         {
-            // 300 次の LU は再帰の右側で行の交換・三角方程式・行列積を並列にし、Cholesky は右視的ブロック版を通る。
+            // 300 次の LU は再帰の右側で行の交換・三角方程式・行列積を並列にし、Cholesky は right-looking ブロック実装を通る。
             const int n = 300, nrhs = 257;
             var spd = RandomPositiveDefinite(n, 970);
             var general = Random(n, n, 971);
@@ -319,7 +319,7 @@ public class ParallelAllocationTests
     {
         WithThreads(threads, () =>
         {
-            // 300 次の QR はパネルの分解と更新を重ねる並列版と、Q を作るブロックの並列版を通る。
+            // 300 次の QR はパネルの分解と更新を重ねる並列実装と、Q を作るブロックの並列実装を通る。
             // 対称固有値分解・特異値分解は列の分担を固定した縮約と並列の分割統治法を通る。
             // 特異値分解の縦長は先に QR 分解し、横長は転置して解く。
             const int n = 300;
@@ -357,10 +357,10 @@ public class ParallelAllocationTests
         });
     }
 
-    // 並列の作業の中（入れ子で逐次に実行する行列積も含む）で借りる配列は、作業を実行するスロットごとの置き場から出すので、
-    // どのスレッドがどの作業を受け持っても、同じ分解し直しを2回した後は置き場が足りなくならず、確保しない。共有の ArrayPool から借りていたときは、
-    // 並列数 4 の 300 × 200 の特異値分解・300 次の対称固有値分解を 300 回くり返すと、1 プロセスでおよそ1回、16 KB などの配列を確保していた。
-    // gen2 の GC の後に置き場を片付けても（メモリが逼迫していなければ、使っている配列は手放さない）足りなくならない。
+    // 並列のタスクの中（入れ子で逐次に実行する行列積も含む）で借りる配列は、タスクを実行するスロットごとのプールから出すので、
+    // どのスレッドがどのタスクを受け持っても、同じ再計算を2回した後はプールが不足せず、確保しない。共有の ArrayPool から借りると、
+    // 並列数 4 の 300 × 200 の特異値分解・300 次の対称固有値分解を 300 回くり返したときに、1 プロセスでおよそ1回、16 KB などの配列を確保することがある。
+    // gen2 の GC の後にプールをトリムしても（メモリが逼迫していなければ、使っている配列は解放しない）不足しない。
     [Fact]
     public void RepeatedParallelRecomputeNeverRunsShortOfWorkArrays()
     {
@@ -380,9 +380,9 @@ public class ParallelAllocationTests
         });
     }
 
-    // 区間の後にほかのスロットのために先に確保するのは、すべての型・スロットを合わせて 16 MiB まで（小さい区分から足す）。
-    // 上限がないと、作業が1つの要素で 16 MiB の配列を借りただけで、区間の後にほかのスロットにも 16 MiB ずつ確保し、
-    // GC ヒープに上限があると、計算が終わった後のそこで OutOfMemoryException になった（#136 のレビュー）。
+    // 区間の後にほかのスロットのために先に確保するのは、すべての型・スロットを合わせて 16 MiB まで（小さいバケットから補充する）。
+    // 上限がないと、タスクが 1 つの要素で 16 MiB の配列を借りただけで、区間の後にほかのスロットにも 16 MiB ずつ確保し、
+    // GC ヒープに上限があると、計算の終了後に OutOfMemoryException になる。
     [Fact]
     public void LargeWorkArraysAreNotPreallocatedForOtherSlots()
     {
@@ -393,8 +393,8 @@ public class ParallelAllocationTests
         });
     }
 
-    // 上限は1スロットごとではなく、すべてのスロットを合わせたもの（1スロットに型ごとに 4 MiB の上限では、並列数 32 で 2 MiB の配列を 62 MiB 先に確保した。#136 のレビュー）。
-    // 8 MiB の配列は、上限がなければほかの3スロットに 24 MiB 先に確保し、上限の中では2スロットまで。
+    // 上限は1スロットごとではなく、すべてのスロットを合わせたもの（1 スロットごとに型別上限を設けると、高並列時に事前確保量が過大になるため）。
+    // 8 MiB の配列は、上限がなければほかの3スロットに 24 MiB 事前確保し、上限の中では2スロットまで。
     [Fact]
     public void PreallocatedWorkArraysForAllSlotsStayWithinOneLimit()
     {
@@ -407,7 +407,7 @@ public class ParallelAllocationTests
 
     private const long ResultBytes = 512 * 512 * sizeof(double), FillLimitBytes = 16L << 20;
 
-    // Generate の作業の (0, 0) だけが、作業の中で長さ length の配列を1つ借りて返す（共有のプールになければ確保する）。区間の後に足すのは、ほかの区分を合わせても上限まで。
+    // Generate のタスク (0, 0) だけが、タスク内で長さ length の配列を 1 つ借りて返す（共有プールになければ確保する）。区間の終了後に補充するのは、ほかのバケットを合わせても上限まで。
     // その呼び出しで確保したバイト数（プロセス全体）を返す。
     private static long AllocatedByRentingOnceInWork(int length)
     {
@@ -540,7 +540,7 @@ public class ParallelAllocationTests
             try
             {
                 Assert.True(callerBodyFinished.Wait(TimeSpan.FromSeconds(10)));
-                // 呼び出し元が作業を終え、合流の SpinWait で待機するまで待つ。
+                // 呼び出し元がタスクを終え、合流の SpinWait で待機するまで待つ。
                 Assert.True(SpinWait.SpinUntil(
                     () => (caller.ThreadState & ThreadState.WaitSleepJoin) != 0, TimeSpan.FromSeconds(10)));
                 caller.Interrupt();
@@ -574,15 +574,15 @@ public class ParallelAllocationTests
             call();
         }
 
-        // 呼び出しごとの確保なら、どの窓にも現れる。作業の中で共有の ArrayPool から借りていたときは、並列の作業の割り当てが変わると
-        // 窓の中で一度だけ確保が入ることがあった（4 スレッドで数回に1回、2,048〜8,192 要素の配列1つ）。作業の中の配列は
-        // スロットごとの置き場から出すようにしてこれは起きなくなった（RepeatedParallelRecomputeNeverRunsShortOfWorkArrays）が、
-        // 段階的コンパイルが最適化し直すときの一度きりの確保もあるので、窓は3回まで測り、どれかが 0 なら確保しないとみなす。
+        // 呼び出しごとの確保なら、どの計測ウィンドウにも現れる。タスク内で共有の ArrayPool から借りると、並列のタスクの割り当てが変わったときに
+        // ウィンドウ内で一度だけ確保が入ることがある（4 スレッドで数回に1回、2,048〜8,192 要素の配列1つ）。タスク内の配列は
+        // スロットごとのプールから出すのでこれは起きない（RepeatedParallelRecomputeNeverRunsShortOfWorkArrays）が、
+        // 段階的コンパイルが最適化し直すときの一度きりの確保があるので、ウィンドウは 3 回まで計測し、どれかが 0 なら確保しないとみなす。
         long allocated = 0;
         for (int attempt = 0; attempt < 3; attempt++)
         {
             // 測るスレッドの使いかけの割り当て領域を空にしてから数える。空にしないと、
-            // 窓の中で確保しなくても、その残り（8 KB 未満）が増分に入ることがある。
+            // ウィンドウ内で確保しなくても、その残り（8 KB 未満）が増分に入ることがある。
             GC.Collect(0, GCCollectionMode.Forced, blocking: true);
             long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 32; i++)
@@ -600,20 +600,20 @@ public class ParallelAllocationTests
         Assert.Equal(0L, allocated);
     }
 
-    // 2回呼んで準備し、gen2 の GC で置き場の片付けを起こしてから、1回ずつ、並列の作業の中で置き場が足りなかった回と、
-    // 呼んだスレッドが確保した回（数える直前に gen0 の GC を入れる）を数える。置き場が足りなかった回は 0 でなければならない。
-    // 確保は、段階的コンパイルが最適化し直すときの一度きりの確保（12 KB ほど。置き場とは関係ない）がまれに入るので、2回以上で失敗とする。
-    // システムのメモリが逼迫していると、gen2 の GC の後に置き場をすべて手放す（ArrayPool<T>.Shared と同じ。このテストの GC でも起こる）。
-    // 呼び出しの途中で手放すと次の呼び出しまで足りなくなるので、1つ前の呼び出しの開始からその呼び出しの終了までにすべて手放していたら数えない。
-    // 足りない分は ArrayPool<T>.Shared から借りて置き場に移すので、呼んだスレッドが作業の外で借りる配列はさらに次の呼び出しで確保することがある。
-    // また ArrayPool<T>.Shared は gen2 の GC の後すぐに手放す（置き場の片付けは区間の後に回すことがある）ので、確保は、
-    // 2つ前の呼び出しの開始からその呼び出しの終了までに gen2 の GC があったか、すべて手放していたら数えない。
+    // 2回呼んで準備し、gen2 の GC でプールのトリムを起こしてから、1 回ずつ、並列区間のタスク内でプールが不足した回と、
+    // 呼んだスレッドが確保した回（数える直前に gen0 の GC を入れる）を数える。プールが不足した回は 0 でなければならない。
+    // 確保は、段階的コンパイルが最適化し直すときの一度きりの確保（12 KB ほど。プールとは関係ない）がまれに入るので、2回以上で失敗とする。
+    // システムのメモリが逼迫していると、gen2 の GC の後にプールをすべて解放する（ArrayPool<T>.Shared と同じ。このテストの GC でも起こる）。
+    // 呼び出しの途中で解放すると次の呼び出しまで不足するので、1 つ前の呼び出しの開始からその呼び出しの終了までにすべて解放していたら数えない。
+    // 不足分は ArrayPool<T>.Shared から借りてプールに移すので、呼んだスレッドがタスク外で借りる配列はさらに次の呼び出しで確保することがある。
+    // また ArrayPool<T>.Shared は gen2 の GC の後すぐに解放する（プールのトリムは区間の終了後へ遅延することがある）ので、確保は、
+    // 2つ前の呼び出しの開始からその呼び出しの終了までに gen2 の GC があったか、すべて解放していたら数えない。
     private static void AssertNoShortageInAnyCall(Action call, int calls)
     {
         var pools = typeof(Matrix<double>).Assembly.GetType("Tuna.LinearAlgebra.WorkArrayPools")!;
         var shortages = pools.GetProperty("Shortages", BindingFlags.Static | BindingFlags.NonPublic)!.GetMethod!.CreateDelegate<Func<long>>();
         var trimsAll = pools.GetProperty("TrimsAll", BindingFlags.Static | BindingFlags.NonPublic)!.GetMethod!.CreateDelegate<Func<long>>();
-        // 2つ前・1つ前の呼び出しを始めたときの、gen2 の GC の回数とすべて手放した回数
+        // 2つ前・1つ前の呼び出しを始めたときの、gen2 の GC の回数とすべて解放した回数
         (int collections2, long trims2) = (GC.CollectionCount(2), trimsAll());
         call();
         (int collections1, long trims1) = (GC.CollectionCount(2), trimsAll());

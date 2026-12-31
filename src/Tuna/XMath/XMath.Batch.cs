@@ -170,7 +170,7 @@ public static partial class XMath
     /// <param name="y">The divisor tensor. / 除数を格納したテンソル。</param>
     /// <returns>A new tensor containing the quotients. / 各要素の商を格納した新しいテンソル。</returns>
     /// <exception cref="ArgumentException">The input shapes differ. / 入力の形状が一致しない場合。</exception>
-    /// <exception cref="DivideByZeroException">An element is divided by zero and the element type throws for this operation. / ゼロ除算で例外を送出する要素型の値を 0 で割った場合。</exception>
+    /// <exception cref="DivideByZeroException">An element is divided by zero and the element type throws for this operation. / ゼロ除算で例外をスローする要素型の値を 0 で割った場合。</exception>
     /// <exception cref="OverflowException">The result contains more than <see cref="int.MaxValue"/> elements, or the element type throws for a quotient that overflows. / 結果の要素数が <see cref="int.MaxValue"/> を超える場合、または要素の除算がオーバーフローして例外が発生した場合。</exception>
     [InferenceOverloads]
     public static Tensor<T> Divide<T>(ReadOnlyTensorSpan<T> x, ReadOnlyTensorSpan<T> y)
@@ -195,7 +195,7 @@ public static partial class XMath
     /// <para>出力先と入力が同じ添字で同じ要素を参照する場合は、同じ領域を指定できます。除算の結果は要素型の <c>/</c> に従います。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">The shapes differ, or the destination overlaps an input with a different index mapping. / 形状が一致しないか、出力先と入力が重なり、添字と要素の対応が異なる場合。</exception>
-    /// <exception cref="DivideByZeroException">An element is divided by zero and the element type throws for this operation. / ゼロ除算で例外を送出する要素型の値を 0 で割った場合。</exception>
+    /// <exception cref="DivideByZeroException">An element is divided by zero and the element type throws for this operation. / ゼロ除算で例外をスローする要素型の値を 0 で割った場合。</exception>
     /// <exception cref="OverflowException">An element quotient overflows and the element type throws on overflow. / 要素の除算がオーバーフローして例外が発生した場合。</exception>
     [InferenceOverloads]
     public static TensorSpan<T> Divide<T>(ReadOnlyTensorSpan<T> x, ReadOnlyTensorSpan<T> y, TensorSpan<T> destination)
@@ -279,7 +279,7 @@ public static partial class XMath
     /// <param name="x">The input tensor. / 入力テンソル。</param>
     /// <param name="scalar">The scalar divisor. / 除数。</param>
     /// <returns>A new tensor containing the quotients. / 各要素の商を格納した新しいテンソル。</returns>
-    /// <exception cref="DivideByZeroException">An element is divided by zero and the element type throws for this operation. / ゼロ除算で例外を送出する要素型の値を 0 で割った場合。</exception>
+    /// <exception cref="DivideByZeroException">An element is divided by zero and the element type throws for this operation. / ゼロ除算で例外をスローする要素型の値を 0 で割った場合。</exception>
     /// <exception cref="OverflowException">The result contains more than <see cref="int.MaxValue"/> elements, or the element type throws for a quotient that overflows. / 結果の要素数が <see cref="int.MaxValue"/> を超える場合、または要素の除算がオーバーフローして例外が発生した場合。</exception>
     [InferenceOverloads]
     public static Tensor<T> Divide<T>(ReadOnlyTensorSpan<T> x, T scalar)
@@ -304,7 +304,7 @@ public static partial class XMath
     /// <para>出力先と入力が同じ添字で同じ要素を参照する場合は、同じ領域を指定できます。除算の結果は要素型の <c>/</c> に従います。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">The shapes differ, or the destination overlaps the input with a different index mapping. / 形状が一致しないか、出力先と入力が重なり、添字と要素の対応が異なる場合。</exception>
-    /// <exception cref="DivideByZeroException">An element is divided by zero and the element type throws for this operation. / ゼロ除算で例外を送出する要素型の値を 0 で割った場合。</exception>
+    /// <exception cref="DivideByZeroException">An element is divided by zero and the element type throws for this operation. / ゼロ除算で例外をスローする要素型の値を 0 で割った場合。</exception>
     /// <exception cref="OverflowException">An element quotient overflows and the element type throws on overflow. / 要素の除算がオーバーフローして例外が発生した場合。</exception>
     [InferenceOverloads]
     public static TensorSpan<T> Divide<T>(ReadOnlyTensorSpan<T> x, T scalar, TensorSpan<T> destination)
@@ -566,7 +566,7 @@ public static partial class XMath
     {
         if (destination.Rows != x.Columns || destination.Columns != x.Rows || destination.MatrixCount != x.MatrixCount)
         {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
+            throw new ArgumentException($"Destination shape must agree (expected {x.Columns}x{x.Rows}x{x.MatrixCount}, got {destination.Rows}x{destination.Columns}x{destination.MatrixCount}).", nameof(destination));
         }
 
         var source = x.T;
@@ -728,7 +728,7 @@ public static partial class XMath
         /// <typeparam name="T">The element type. / 要素型。</typeparam>
         /// <param name="x">The tensor to update. / 更新するテンソル。</param>
         /// <param name="scalar">The scalar divisor. / 除数。</param>
-        /// <exception cref="DivideByZeroException">An element is divided by zero and the element type throws for this operation. / ゼロ除算で例外を送出する要素型の値を 0 で割った場合。</exception>
+        /// <exception cref="DivideByZeroException">An element is divided by zero and the element type throws for this operation. / ゼロ除算で例外をスローする要素型の値を 0 で割った場合。</exception>
         /// <exception cref="OverflowException">An element quotient overflows and the element type throws on overflow. / 要素の除算がオーバーフローして例外が発生した場合。</exception>
         [InferenceOverloads]
         public static void Divide<T>(TensorSpan<T> x, T scalar)

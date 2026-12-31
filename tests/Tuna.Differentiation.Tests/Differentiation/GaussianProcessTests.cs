@@ -16,14 +16,14 @@ public class GaussianProcessTests
         double manual = process.Manual(expected);
         var tape = new Tape();
         double[] actual = new double[3];
-        // 値は手で書いた計算（XMath と CholeskyDecomposition）と同じビット。
+        // 値は手で記述した計算（XMath と CholeskyDecomposition）と同じビット。
         DifferentiationAssert.EqualBits(manual, process.Automatic(tape, actual, lu: false));
         for (int k = 0; k < 3; k++)
         {
             DifferentiationAssert.Close(expected[k], actual[k], 1e-10, 1e-10 * observations, $"θ[{k}] (Cholesky)");
         }
 
-        // 同じモデルを LU 分解（XMath.Solve と ln |det C|）で書いても同じ勾配になる。
+        // 同じモデルを LU 分解（XMath.Solve と ln |det C|）で記述しても同じ勾配になる。
         double viaLu = process.Automatic(tape, actual, lu: true);
         DifferentiationAssert.Close(manual, viaLu, 1e-12, 1e-12 * observations, "value (LU)");
         for (int k = 0; k < 3; k++)
@@ -95,7 +95,7 @@ internal sealed class GaussianProcessExample
 
     public int Leaves => parameters.Length;
 
-    // 自動微分。値を返し、勾配を gradient に書く。lu なら C⁻¹y を XMath.Solve で、ln det C を LU 分解で求める。
+    // 自動微分。値を返し、勾配を gradient に書き込む。lu なら C⁻¹y を XMath.Solve で、ln det C を LU 分解で求める。
     public double Automatic(Tape tape, double[] gradient, bool lu)
     {
         tape.Reset();

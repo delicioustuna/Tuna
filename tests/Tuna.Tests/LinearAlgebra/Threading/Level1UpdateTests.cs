@@ -4,7 +4,7 @@ using Tuna.LinearAlgebra;
 
 namespace Tuna.Tests.LinearAlgebra;
 
-/// <summary>値型の並列作業でも、区間の端・入力と同じ出力先・同時呼び出しの結果を保つ</summary>
+/// <summary>値型の並列タスクでも、区間の端・入力と同じ出力先・同時呼び出しの結果を保つ</summary>
 [Trait("LinearAlgebra", "Parallelism")]
 [Collection(nameof(ParallelismCollection))]
 public class Level1UpdateTests

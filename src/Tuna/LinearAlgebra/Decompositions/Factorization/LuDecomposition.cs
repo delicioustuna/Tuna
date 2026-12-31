@@ -12,7 +12,7 @@ namespace Tuna.LinearAlgebra;
 /// </para>
 /// <para>
 /// <c>L</c> は対角成分が 1 の下三角行列、<c>U</c> は上三角行列、<c>P</c> は行の置換です。
-/// 行列が特異（ピボットが厳密に 0）であっても例外を投げずに最後まで分解を実行し、<see cref="IsSingular"/> を <see langword="true"/> に設定して行列式を 0 とします。特異な分解に対して <see cref="Solve(ReadOnlyVectorSpan{double})"/> などの求解・逆行列メソッドを呼び出すと <see cref="InvalidOperationException"/> がスローされます。
+/// 行列が特異（ピボットが厳密に 0）であっても例外をスローせずに最後まで分解を実行し、<see cref="IsSingular"/> を <see langword="true"/> に設定して行列式を 0 とします。特異な分解に対して <see cref="Solve(ReadOnlyVectorSpan{double})"/> などの求解・逆行列メソッドを呼び出すと <see cref="InvalidOperationException"/> がスローされます。
 /// 0 に近いピボット（悪条件）は特異としては検出しません。条件の良し悪しは <see cref="EstimateReciprocalConditionNumber"/> で確認し、必要に応じて <see cref="Refine(ReadOnlyMatrixSpan{double}, ReadOnlyVectorSpan{double}, VectorSpan{double}, int)"/> で解の精度を改良してください。
 /// </para>
 /// </remarks>
@@ -315,6 +315,7 @@ public sealed class LuDecomposition
     /// <exception cref="InvalidOperationException"><see cref="IsSingular"/> is <see langword="true"/>. / <see cref="IsSingular"/> が <see langword="true"/> の場合。</exception>
     public VectorSpan<double> Solve(ReadOnlyVectorSpan<double> b, VectorSpan<double> destination)
     {
+        RequireVectorSolveLengths(b, destination);
         Solve(b.AsMatrix(), destination.AsMatrix(), vector: true);
         return destination;
     }
@@ -375,8 +376,20 @@ public sealed class LuDecomposition
     /// <exception cref="InvalidOperationException"><see cref="IsSingular"/> is <see langword="true"/>. / <see cref="IsSingular"/> が <see langword="true"/> の場合。</exception>
     public VectorSpan<double> SolveTransposed(ReadOnlyVectorSpan<double> b, VectorSpan<double> destination)
     {
+        RequireVectorSolveLengths(b, destination);
         Solve(b.AsMatrix(), destination.AsMatrix(), vector: true, transpose: true);
         return destination;
+    }
+
+    private void RequireVectorSolveLengths(ReadOnlyVectorSpan<double> b, VectorSpan<double> destination)
+    {
+        int n = Order;
+        if (b.Length != n)
+        {
+            throw new ArgumentException("The right-hand side must have as many rows as the order of the matrix.", nameof(b));
+        }
+
+        StridedKernels.RequireDestinationLength(destination, n);
     }
 
     /// <summary>
@@ -484,10 +497,7 @@ public sealed class LuDecomposition
     public MatrixSpan<double> Inverse(MatrixSpan<double> destination)
     {
         int n = Order;
-        if (destination.Rows != n || destination.Columns != n)
-        {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
-        }
+        StridedKernels.RequireDestinationShape(destination, n, n);
 
         StridedKernels.RequireDisjoint(new ReadOnlyMatrixSpan<double>(factors, n, n), destination);
 
@@ -510,12 +520,9 @@ public sealed class LuDecomposition
             throw new ArgumentException("The right-hand side must have as many rows as the order of the matrix.", nameof(b));
         }
 
-        if (x.Rows != n || x.Columns != b.Columns)
-        {
-            throw new ArgumentException("Destination shape must agree.", "destination");
-        }
+        StridedKernels.RequireDestinationShape(x, n, b.Columns);
 
-        // overwriteInput で分解した場合、因子の領域は利用者の行列なので、出力先に渡されうる。右辺を写す前に拒む
+        // overwriteInput で分解した場合、因子の領域は利用者の行列なので、出力先に渡されうる。右辺をコピーする前に拒む
         StridedKernels.RequireDisjoint(new ReadOnlyMatrixSpan<double>(factors, n, n), x);
         if (IsSingular)
         {

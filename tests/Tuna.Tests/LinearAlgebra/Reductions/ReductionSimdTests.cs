@@ -6,12 +6,12 @@ using static Tuna.XMath;
 namespace Tuna.Tests.LinearAlgebra;
 
 /// <summary>
-/// 縮約の SIMD 版が、スカラーの定義（決定点 D4 の和の木と、要素ごとの演算を順に畳み込む最大・最小）とビット単位で一致すること。
-/// 定義はこのファイルに書き直したもの（<see cref="ReferenceSum{T}"/> など）で、ライブラリの実装には頼らない。
+/// 縮約の SIMD 実装が、スカラーの定義（固定構造のペアワイズ加算の木と、要素ごとの演算を順に畳み込む最大・最小）とビット単位で一致すること。
+/// 定義はこのファイルで再実装したもの（<see cref="ReferenceSum{T}"/> など）で、ライブラリの実装には頼らない。
 /// float・double の連続なベクトルと、列が連続した行列（全体・部分行列）が SIMD を通り、ストライド付きのベクトルと転置ビューの行はスカラーの経路を通る。
 /// 入力の NaN は1つまでにする（2つ以上のとき、どの NaN が残るかは保証しない）。
-/// シグナリング NaN が最大・最小を通ると、JIT の段（Tier0 か最適化済みか）と経路しだいで静かな NaN になることがある（スカラーの T.Max だけでも起きる）。
-/// そのため NaN どうしは静かな NaN のビットを立てたうえで比べ、符号と残りのペイロードは一致を求める。
+/// signaling NaN が最大・最小を通ると、JIT の段（Tier0 か最適化済みか）と経路しだいで quiet NaN になることがある（スカラーの T.Max だけでも起きる）。
+/// そのため NaN どうしは quiet NaN のビットを立てたうえで比べ、符号と残りのペイロードは一致を求める。
 /// </summary>
 [Trait("LinearAlgebra", "XMath")]
 public class ReductionSimdTests
@@ -51,7 +51,7 @@ public class ReductionSimdTests
         return values;
     }
 
-    /// <summary>1つの位置に特別な値（NaN・シグナリング NaN・±∞・-0・非正規化数・最大値）を入れた値</summary>
+    /// <summary>1つの位置に特別な値（NaN・signaling NaN・±∞・-0・非正規化数・最大値）を入れた値</summary>
     private static IEnumerable<(string Name, T[] Values)> SpecialCases<T>(int length, int seed) where T : unmanaged, IFloatingPointIeee754<T>, IMinMaxValue<T>
     {
         bool isDouble = Unsafe.SizeOf<T>() == sizeof(double);
@@ -77,7 +77,7 @@ public class ReductionSimdTests
 
     // ---------- 定義（このテストで書き直したもの） ----------
 
-    /// <summary>決定点 D4 の和: 64 個のブロックの中は 0 から順に足し、ブロックの和は繰り上がりの順に結合する</summary>
+    /// <summary>固定構造のペアワイズ加算: 64 個のブロックの中は 0 から順に足し、ブロックの和は繰り上がりの順に結合する</summary>
     private static T ReferenceSum<T>(int length, Func<int, T> term) where T : IFloatingPointIeee754<T>
     {
         var partial = new T[32];
@@ -128,14 +128,14 @@ public class ReductionSimdTests
         return ReferenceRescale(ReferenceSum(x.Length, i => x[i] * down), k, count);
     }
 
-    // 2^-k 倍した和から平均を求める。縮尺を戻した和が有限なら割る前に戻す
+    // 2^-k 倍した和から平均を求める。スケーリングを戻した和が有限なら割る前に戻す
     private static T ReferenceRescale<T>(T sum, int k, T count) where T : IFloatingPointIeee754<T>
     {
         T restored = T.ScaleB(sum, k);
         return T.IsFinite(restored) ? restored / count : sum / count * T.ScaleB(T.One, k);
     }
 
-    // 補正つき2パス法（入力は偏差の平方和が溢れない範囲に限る）
+    // 補正つき2パス法（入力は偏差の平方和がオーバーフローしない範囲に限る）
     private static T ReferenceVariance<T>(T[] x, int correction) where T : IFloatingPointIeee754<T>
     {
         if (x.Length <= correction)
@@ -191,7 +191,7 @@ public class ReductionSimdTests
     }
 
     /// <summary>
-    /// 指数の項 <c>exp(x[i] - shift)</c>。縮約の項は要素ごとの Exp（float・double は SIMD 版の指数関数で、Math.Exp と末尾の桁が違いうる）と同じ値なので、
+    /// 指数の項 <c>exp(x[i] - shift)</c>。縮約の項は要素ごとの Exp（float・double は SIMD 実装の指数関数で、Math.Exp と末尾の桁が違いうる）と同じ値なので、
     /// 引き算だけをここで行い、指数は要素ごとの <see cref="Exp{T}(ReadOnlyVectorSpan{T})"/> で求める（その精度と配置によらないことは ElementwiseSimdTests が確かめる）
     /// </summary>
     private static T[] ShiftedExp<T>(T[] x, T shift) where T : unmanaged, IFloatingPointIeee754<T> =>
@@ -299,7 +299,7 @@ public class ReductionSimdTests
     [Fact]
     public void VectorReductionsMatchTheDefinitionBitwiseForSingle() => CheckVectorReductions<float>();
 
-    /// <summary>平均の和が溢れる場合（縮尺して足し直す）、ノルムの縮尺の 2 の冪が正規化数でない場合（ScaleB のまま）</summary>
+    /// <summary>平均の和がオーバーフローする場合（スケーリングして足し直す）、ノルムのスケーリングの 2 の冪が正規化数でない場合（ScaleB のまま）</summary>
     [Fact]
     public void ScaledPathsMatchTheDefinitionBitwise()
     {
@@ -437,7 +437,7 @@ public class ReductionSimdTests
     [Fact]
     public void MatrixReductionsMatchTheDefinitionBitwiseForSingle() => CheckMatrixReductions<float>();
 
-    /// <summary>その場更新のソフトマックス（入力と出力が同じ領域）も同じビットになる</summary>
+    /// <summary>インプレース更新のソフトマックス（入力と出力が同じ領域）も同じビットになる</summary>
     [Fact]
     public void InPlaceSoftmaxMatchesTheDefinitionBitwise()
     {
@@ -567,11 +567,11 @@ public class ReductionSimdTests
 
     // ---------- 平方和・標準偏差・最大と最小の位置 ----------
 
-    // 値が大きいほうを真とする順序（+0 は -0 より大きい。NaN は呼び出し側で扱う）
+    // 値が大きいほうを true とする順序（+0 は -0 より大きい。NaN は呼び出し側で扱う）
     private static bool Greater<T>(T x, T y) where T : INumber<T> =>
         x > y || (x == y && T.IsZero(x) && !T.IsNegative(x) && T.IsNegative(y));
 
-    /// <summary>最大（最小）の最初の位置。NaN があれば最初の NaN の位置（1回の走査で書いた定義）</summary>
+    /// <summary>最大（最小）の最初の位置。NaN があれば最初の NaN の位置（1回の走査で記述した定義）</summary>
     private static int ReferenceIndexOf<T>(T[] x, bool maximum) where T : INumber<T>
     {
         int best = 0;
@@ -704,7 +704,7 @@ public class ReductionSimdTests
     [Fact]
     public void MatrixSummaryStatisticsMatchTheDefinitionForSingle() => CheckMatrixSummaryStatistics<float>();
 
-    /// <summary>整数（スカラーの経路）、コンテナーを渡す版、空の入力</summary>
+    /// <summary>整数（スカラーの経路）、コンテナを受け取るオーバーロード、空の入力</summary>
     [Fact]
     public void IndexOfExtremaHandleIntegersContainersAndEmptyInputs()
     {
@@ -800,7 +800,7 @@ public class ReductionSimdTests
             }
         }
 
-        // 0 でない同じ値や整数は従来どおり最初の位置
+        // 0 でない同じ値や整数は最初の位置
         Assert.Equal(0, IndexOfMax(new Tuna.LinearAlgebra.Vector<decimal>([2.5m, 2.50m, 1m])));
         Assert.Equal(1, IndexOfMin(new Tuna.LinearAlgebra.Vector<int>([3, 0, 0])));
     }
@@ -905,7 +905,7 @@ public class ReductionSimdTests
             }
         }
 
-        // 途中の和だけが溢れる平均
+        // 途中の和だけがオーバーフローする平均
         foreach (int n in new[] { 3, 70, 600, 1500 })
         {
             var huge = WithNaNs<T>(n, n).Select(e => e * T.MaxValue).ToArray();
@@ -982,7 +982,7 @@ public class ReductionSimdTests
     [Fact]
     public void MatrixIgnoringNaNMatchesTheDefinitionForSingle() => CheckMatrixIgnoringNaN<float>();
 
-    /// <summary>引数を省いた版は NaN を伝播し、コンテナーを渡す版でも ignoreNaN を指定できる</summary>
+    /// <summary>引数を省略したオーバーロードは NaN を伝播し、コンテナを受け取るオーバーロードでも ignoreNaN を指定できる</summary>
     [Fact]
     public void IgnoreNaNDefaultsToPropagatingAndAcceptsContainers()
     {

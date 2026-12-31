@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using Tuna.LinearAlgebra;
 
@@ -137,7 +138,7 @@ public readonly struct TensorNode<TElement> where TElement : unmanaged, IFloatin
 
     /// <summary>
     /// Records a user operation with a tensor result.
-    /// <para>テンソルを返す利用者定義演算を記録します。</para>
+    /// <para>テンソルを返すユーザー定義演算を記録します。</para>
     /// </summary>
     /// <typeparam name="TOperation">The differentiable operation type. / 微分可能な演算の型。</typeparam>
     /// <param name="operation">The operation whose output is presented as side-by-side matrices. / 横並びの行列として出力を受け取る演算。</param>
@@ -244,4 +245,24 @@ public readonly struct TensorNode<TElement> where TElement : unmanaged, IFloatin
     /// <exception cref="OverflowException">The flattened column count <c>Columns * MatrixCount</c> or the element count exceeds <see cref="int.MaxValue"/>. / フラットな列数 <c>Columns * MatrixCount</c> または要素数が <see cref="int.MaxValue"/> を超える場合。</exception>
     /// <exception cref="InvalidOperationException">A node is uninitialized or stale, the nodes belong to different tapes, or recording requires a reset. / ノードが未初期化または古い世代の場合、異なるテープに属する場合、または記録にリセットが必要な場合。</exception>
     public static TensorNode<TElement> operator /(TensorNode<TElement> x, ScalarNode s) => XMath.Divide(x, s);
+
+    /// <summary>
+    /// Returns a string representation containing the tensor shape and up to the leading 8 × 8 elements of each of the first 3 matrices, or indicates when the node is uninitialized or stale.
+    /// <para>テンソルの形状と、先頭 3 個の行列それぞれの先頭 8 × 8 までの要素を含む文字列表現を返します。未初期化または古い世代のノードではその状態を示します。</para>
+    /// </summary>
+    /// <returns>A formatted summary string of the tensor node. / テンソルノードの形状と要素（または状態）を表す文字列。</returns>
+    public override string ToString()
+    {
+        if (Storage.Tape is null)
+        {
+            return $"TensorNode<{typeof(TElement).Name}> (uninitialized)";
+        }
+
+        if (Storage.Generation != Storage.Tape.Generation)
+        {
+            return string.Create(CultureInfo.InvariantCulture, $"TensorNode<{typeof(TElement).Name}> [{Rows}, {Columns}, {MatrixCount}] (stale)");
+        }
+
+        return DenseFormatting.Format<TElement>("TensorNode", View.Read(Storage.Tape.Store<TElement>().MatrixView(Storage.View)));
+    }
 }

@@ -5,7 +5,7 @@ namespace Tuna.Tests.SignalProcessing;
 
 /// <summary>
 /// 名前空間 Tuna.SignalProcessing の畳み込み・相関を、コアの入口 <see cref="XMath"/> の静的拡張メンバー（C# 14）として呼べることを確かめる。
-/// このファイルは <c>using static</c> を使わず、利用者が <c>XMath.Convolve(...)</c> と型名で書く場合と同じ名前解決を通す。
+/// このファイルは <c>using static</c> を使わず、利用者が <c>XMath.Convolve(...)</c> と型名を付けて記述する場合と同じ名前解決を通す。
 /// </summary>
 [Trait("SignalProcessing", "Extension")]
 public class XMathExtensionTests
@@ -35,7 +35,7 @@ public class XMathExtensionTests
     [Fact]
     public void GeneratedOverloadsInferTheElementType()
     {
-        // 生成したオーバーロード（コンテナー・書き込み可能なビュー・読み取り専用ビューの混在）も拡張ブロックに入っている
+        // 生成したオーバーロード（コンテナ・書き込み可能なビュー・読み取り専用ビューの混在）も拡張ブロックに入っている
         var x = new Vector<double>(Signal);
         var m = Matrix<double>.FromColumnMajor(2, 4, Signal);
         VectorSpan<double> row = m.Row(1);
@@ -67,7 +67,7 @@ public class XMathExtensionTests
     public void ConvolutionIsAnExtensionMemberInTheSignalProcessingNamespace()
     {
         // 信号処理は Tuna 本体に含まれるが、畳み込み・相関は XMath 自体のメソッドではなく、名前空間 Tuna.SignalProcessing の静的拡張メンバーにする
-        // （using Tuna.SignalProcessing; を書いたときだけ XMath.Convolve が見える）
+        // （using Tuna.SignalProcessing; を記述したときだけ XMath.Convolve が見える）
         Assert.DoesNotContain(typeof(XMath).GetMethods(), m => m.Name is "Convolve" or "Correlate" or "AutoCorrelate" or "ColumnAutoCorrelations");
         Assert.Equal("Tuna.SignalProcessing", typeof(XMathExtensions).Namespace);
         Assert.All([typeof(Fourier), typeof(Wavelets), typeof(XMathExtensions)], t => Assert.Same(typeof(XMath).Assembly, t.Assembly));

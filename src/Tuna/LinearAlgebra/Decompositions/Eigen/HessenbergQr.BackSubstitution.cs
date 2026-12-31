@@ -3,10 +3,8 @@ namespace Tuna.LinearAlgebra;
 internal static partial class HessenbergQr
 {
     // 各固有ベクトル（複素共役の組は2列）の後退代入は自分の列だけを書き換えるので、固有値ごとに別のスレッドで解ける。
-    // 他の列の解で上書きされる対角・優対角は転置した写し、副対角は別の配列から読む
-    /// <summary>
-    /// 実シューア形の後退代入で固有ベクトルを求め、<c>Z</c> に逆変換を掛ける
-    /// </summary>
+    // 他の列の解で上書きされる対角・優対角は転置したコピー、副対角は別の配列から読む
+    // 実シューア形の後退代入で固有ベクトルを求め、Z に逆変換を掛ける
     private static unsafe void BackSubstitute(int nn, int low, int high, Span<double> h, Span<double> wr, Span<double> wi, Span<double> z, double norm)
     {
         int ld = nn;
@@ -41,7 +39,7 @@ internal static partial class HessenbergQr
             Parallelism.For(nn, threads, k => SolveVector(nn - 1 - k, sh.Span, ld, swr.Span, swi.Span, transposed.AsSpan(0, nn * nn), transposed.AsSpan(nn * nn, nn), norm));
         }
 
-        // 上三角部分だけを残して X とし、Z ← Z·X（ヘッセンベルグ化の逆変換。積は転置の写しに使った領域に作る）
+        // 上三角部分だけを残して X とし、Z ← Z·X（ヘッセンベルグ化の逆変換。積は転置のコピーに使った領域に作る）
         for (int j = 0; j < nn; j++)
         {
             h.Slice(j + 1 + j * ld, nn - j - 1).Clear();
@@ -55,9 +53,7 @@ internal static partial class HessenbergQr
     }
 
     // 組の先頭（wi[n] > 0）では何もしない。
-    /// <summary>
-    /// 固有値 <paramref name="n"/> の固有ベクトル（複素共役の組なら <c>n-1</c> 列が実部、<c>n</c> 列が虚部）を後退代入で求め、 その列に書く
-    /// </summary>
+    // 固有値 n の固有ベクトル（複素共役の組なら n-1 列が実部、n 列が虚部）を後退代入で求め、その列に書き込む
     private static void SolveVector(int n, Span<double> h, int ld, ReadOnlySpan<double> wr, ReadOnlySpan<double> wi, ReadOnlySpan<double> ht, ReadOnlySpan<double> sub, double norm)
     {
         double eps = NumericConstants.MachineEpsilon;
@@ -192,9 +188,7 @@ internal static partial class HessenbergQr
         }
     }
 
-    /// <summary>
-    /// 複素数の除算 <c>(xr + i·xi)/(yr + i·yi)</c>（Smith の方法）
-    /// </summary>
+    // 複素数の除算 (xr + i·xi)/(yr + i·yi)（Smith の方法）
     private static void ComplexDivide(double xr, double xi, double yr, double yi, out double cr, out double ci)
     {
         double r, d;

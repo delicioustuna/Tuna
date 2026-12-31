@@ -3,7 +3,7 @@
   <PropertyGroup>
     <!--
       .editorconfig の書き方の規則（括弧の省略・埋め込み文・ブロック後の空行など）を、ビルドの警告として出す。
-      直すときは dotnet format style で src と tests を整形する（コマンドはリポジトリ直下の .editorconfig に書いた）。
+      修正するときは dotnet format style で src と tests を整形する（コマンドはリポジトリ直下の .editorconfig に記述した）。
     -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>

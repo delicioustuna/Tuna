@@ -429,7 +429,7 @@ public class LinearAlgebraTests
     [InlineData(6, 3)]
     public void BroadcastTriangularCoefficientsMatchXMathAndCentralDifferences(int n, int k)
     {
-        // ブロードキャストの係数 L[i, j] = v[i]（テープの一時領域に写して解く）。値はコアが同じビューで解いた値と同じビット。
+        // ブロードキャストの係数 L[i, j] = v[i]（テープの一時領域にコピーして解く）。値はコアが同じビューで解いた値と同じビット。
         var random = new Random(n * 11 + k);
         var v = RandomVector(random, n);
         for (int i = 0; i < n; i++)
@@ -441,7 +441,7 @@ public class LinearAlgebraTests
         var b = RandomVector(random, n);
         var g = RandomMatrix(random, n, k);
         var h = RandomVector(random, n);
-        // コアは BLAS の配置に合わないビューを連続した行列に写して解くので、写した行列（とその転置）で解いた値と比べる。
+        // コアは BLAS の配置に合わないビューを連続した行列にコピーして解くので、コピーした行列（とその転置）で解いた値と比べる。
         var explicitMatrix = new Matrix<double>(n, n);
         var explicitTransposed = new Matrix<double>(n, n);
         for (int j = 0; j < n; j++)

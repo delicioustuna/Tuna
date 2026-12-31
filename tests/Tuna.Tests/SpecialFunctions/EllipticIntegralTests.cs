@@ -47,7 +47,7 @@ public class EllipticIntegralTests
     [InlineData(3.0, 1.0, 2.0, 0.7269459354689082)]
     // 引数の大きさが大きく異なる。
     [InlineData(1e-20, 1.0, 2.0, 1.3110287770753493)]
-    // RF(t,t,t)=1/√t。途中の和だけが溢れる大引数。
+    // RF(t,t,t)=1/√t。途中の和だけがオーバーフローする大引数。
     [InlineData(1e+308, 1e+308, 1e+308, 1e-154)]
     // RFの同次性と小さい引数。
     [InlineData(1e-200, 1e-200, 1e-200, 1e+100)]
@@ -155,7 +155,7 @@ public class EllipticIntegralTests
     [InlineData(1e-20, 1.0, 2.0, 0.955049447256928)]
     // 二つの0でもRGは√z/2で有限。
     [InlineData(0.0, 0.0, 4.0, 1.0)]
-    // RG(t,t,t)=√t。xyだけが溢れる条件。
+    // RG(t,t,t)=√t。xyだけがオーバーフローする条件。
     [InlineData(1e+200, 1e+200, 1e+200, 1e+100)]
     public void CarlsonRG_MatchesReference(double x, double y, double z, double expected)
     {
@@ -253,7 +253,7 @@ public class EllipticIntegralTests
     [InlineData(3.0, 1.0, 2.0, -0.5, 0.2072200111587186)]
     // p=0極の近傍。
     [InlineData(1.0, 2.0, 3.0, 1e-12, 16.87227136487185)]
-    // 三次の中間量が溢れても最終結果はt^(-3/2)で有限。
+    // 三次の中間量がオーバーフローしても最終結果はt^(-3/2)で有限。
     [InlineData(1e+150, 1e+150, 1e+150, 1e+150, 1e-225)]
     public void CarlsonRJ_MatchesReference(double x, double y, double z, double p, double expected)
     {
@@ -572,7 +572,7 @@ public class EllipticIntegralTests
     }
 
     // 対角値RF/RC=v^(-1/2)、RD/RJ=v^(-3/2)、RG=√vは独立な厳密恒等式。
-    // 正規化の開始点と両隣、最小非正規数、最大有限値、最終overflow/underflow。
+    // 正規化の開始点と両隣、最小非正規化数、最大有限値、最終のオーバーフロー・アンダーフロー。
     // https://dlmf.nist.gov/19.16; https://dlmf.nist.gov/19.20
     public static IEnumerable<object[]> CarlsonDiagonalBoundaryInputs()
     {
@@ -659,7 +659,7 @@ public class EllipticIntegralTests
         SpecialFunctionAssert.Close(Math.ScaleB(1.4018470999908952, exponent / 2), XMath.Special.CarlsonRG(v, 2 * v, 3 * v), 2e-12);
     }
 
-    // 微小な2引数と巨大な1引数。正規化によるsubnormalの丸めを検出。
+    // 微小な2引数と巨大な1引数。正規化による非正規化数の丸めを検出。
     // RF(t,t,z)=atanh(√(1-t/z))/√(z-t)、750桁で評価してbinary64へ丸めた。
     // https://dlmf.nist.gov/19.20
     [Fact]
@@ -689,7 +689,7 @@ public class EllipticIntegralTests
 
     private const double RelativeTolerance = 2e-12;
 
-    // R12: Π(n|0)=π/(2sqrt(1-n)) (n<1)。積分のtan置換から得られる閉形式。
+    // Π(n|0)=π/(2sqrt(1-n)) (n<1)。積分のtan置換から得られる閉形式。
     // https://dlmf.nist.gov/19.2
     [Trait("Category", "ReviewRegression")]
     [Theory]
@@ -837,7 +837,7 @@ public class EllipticIntegralTests
     [InlineData(0.2761237405809186, 1.4559843976379718)]
     [InlineData(0.9999999718600495, 1.0000001347809673)]
     [InlineData(0.9999392226818927, 1.0001744478857217)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(0.9999999999881201, 1.000000000079978)]
     [InlineData(0.9999999999988732, 1.0000000000082492)]
     [InlineData(-9952.28600631738, 99.79366749139092)]

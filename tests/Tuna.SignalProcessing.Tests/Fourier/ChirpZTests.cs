@@ -158,7 +158,7 @@ public class ChirpZTests
         Assert.True(error <= bound, $"n={n} m={count}: {error:F2} ε > {bound:F2} ε");
     }
 
-    // ---- 実数版・出力先・周期性 ----
+    // ---- 実数入力・出力先・周期性 ----
 
     [Fact]
     public void RealInputMatchesComplexInputBitwise()

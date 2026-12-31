@@ -166,7 +166,7 @@ public class MultinomialTests
         }
 
         Assert.True(Math.Abs(sum - 1) <= 2 * eps, $"sum {sum}");
-        Assert.Throws<ArgumentException>(() => new MultinomialDistribution(3, 0.2, 0.3, 0.5 + 60 * eps));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultinomialDistribution(3, 0.2, 0.3, 0.5 + 60 * eps));
     }
 
     [Fact]
@@ -175,12 +175,12 @@ public class MultinomialTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new MultinomialDistribution(-1, 0.5, 0.5));
         Assert.Throws<ArgumentOutOfRangeException>(() => new MultinomialDistribution(MultinomialDistribution.MaxTrials + 1, 0.5, 0.5));
         Assert.Throws<ArgumentException>(() => new MultinomialDistribution(3));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MultinomialDistribution(3, 1.5, -0.5));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MultinomialDistribution(3, 0.5, double.NaN));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MultinomialDistribution(3, 0.5, double.PositiveInfinity));
-        Assert.Throws<ArgumentException>(() => new MultinomialDistribution(3, 0.5, 0.4));
-        Assert.Throws<ArgumentException>(() => new MultinomialDistribution(3, 0.0, 0.0));
-        Assert.Throws<ArgumentException>(() => new MultinomialDistribution(3, 2.0, 3.0));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultinomialDistribution(3, 1.5, -0.5));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultinomialDistribution(3, 0.5, double.NaN));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultinomialDistribution(3, 0.5, double.PositiveInfinity));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultinomialDistribution(3, 0.5, 0.4));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultinomialDistribution(3, 0.0, 0.0));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultinomialDistribution(3, 2.0, 3.0));
         _ = new MultinomialDistribution(MultinomialDistribution.MaxTrials, 0.5, 0.5);
     }
 }

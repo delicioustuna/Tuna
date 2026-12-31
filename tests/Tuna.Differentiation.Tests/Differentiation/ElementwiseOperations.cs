@@ -5,10 +5,10 @@ using Tuna.LinearAlgebra;
 
 namespace Tuna.Tests.Differentiation;
 
-/// <summary>要素演算のテストで使う、演算の名前から記録つきの版・XMath の版・スカラーの記録の版への対応</summary>
+/// <summary>要素演算のテストで使う、演算の名前から、記録つきの演算・XMath の演算・スカラーの記録への対応</summary>
 internal static class ElementwiseOperations
 {
-    // 近似版は名前の末尾に Approximate を付ける。
+    // 近似式を使う演算は名前の末尾に Approximate を付ける。
     internal static readonly string[] Unary =
     [
         "Negate", "Exp", "ExpApproximate", "Log", "Sqrt", "Square", "Abs", "Expm1", "Log1p", "Logistic", "LogisticApproximate",
@@ -154,7 +154,7 @@ internal static class ElementwiseOperations
         return result;
     }
 
-    // スカラーの記録（D1）。近似版は正確な版の局所微分と比べる。
+    // スカラーの記録。approximate: true の演算は approximate: false の局所微分と比べる。
     internal static ScalarNode Scalar(string name, ScalarNode x) => name switch
     {
         "Negate" => -x,
@@ -331,7 +331,7 @@ internal static class ElementwiseOperations
             case "LogAddExp": XMath.LogAddExp(x, s, d); break;
             case "LogSubExp": XMath.LogSubExp(x, s, d); break;
             case "ScalarSubtract":
-                // 文書に書いた求め方。NaN の符号のほかは IEEE 754 の s − x と同じ（ScalarSubtractIsTheIeeeDifference）。
+                // ドキュメントに記載した求め方。NaN の符号のほかは IEEE 754 の s − x と同じ（ScalarSubtractIsTheIeeeDifference）。
                 XMath.Negate(x, d);
                 XMath.Add(d.AsReadOnly(), s, d);
                 break;

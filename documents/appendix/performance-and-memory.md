@@ -9,12 +9,11 @@
 
 ```csharp
 var buffer = new Vector<double>(n);
-var temp = new Matrix<double>(m, n);
 
 for (int iter = 0; iter < 10_000; iter++)
 {
     XMath.Multiply(A, x, buffer);      // 割り当てなし
-    XMath.InPlace.Add(buffer, bias);   // インプレース加算
+    XMath.Add(buffer, bias, buffer);   // 入力自身を出力先にして上書き加算（または buffer += bias）
     XMath.InPlace.Relu(buffer);        // インプレース活性化
 }
 ```
@@ -31,7 +30,7 @@ for (int iter = 0; iter < 10_000; iter++)
 
 ## 3. 行列分解オブジェクトの再利用（`Recompute`）
 
-同じサイズ（またはそれ以下）の行列に対して LU・Cholesky・QR・固有値・SVD を繰り返す場合は、毎回 `A.Cholesky()` などを新規生成するのではなく、一度作ったインスタンスの `Recompute` / `TryRecompute` を呼び出します。
+同じサイズ（同じ行数・列数）の行列に対して LU・Cholesky・QR・対称固有値・SVD を繰り返す場合は、作成済みのインスタンスの `Recompute` を呼び出します。Cholesky 分解で正定値でない可能性がある場合は `TryRecompute` を使えます。
 
 ```csharp
 var chol = K.Cholesky();
@@ -56,7 +55,7 @@ for (int step = 0; step < 1000; step++)
 
 独自の要素別関数を適用するとき、`Func<double, double>` デリゲートではなく **構造体演算子**（`IUnaryOperator<T>` / `IStatefulUnaryOperator<T>`）または **`[ElementwiseOperation]` 属性**を使ってください。
 
-- `struct` をジェネリック型引数 `TOperator` として渡すことで、JIT が `Invoke` 呼び出しをインライン展開し、仮想呼び出しやクロージャのヒープ割り当てを回避できます。
+- `struct` をジェネリック型引数 `TOperator` として渡すことで、JIT が `Invoke` 呼び出しをインライン展開し、仮想呼び出しやクロージャーのヒープ割り当てを回避できます。
 - `[ElementwiseOperation]` を付けたメソッドには演算子構造体も自動生成されるため、手書きのボイラープレートなしで同じ性能が得られます。
 
 ## 5. エイリアシング規則に注意する
@@ -69,6 +68,8 @@ Tuna は暗黙の一時バッファ確保を行いません。`destination` が�
 ## 6. 並列度と決定性の制御
 
 - **スレッド数の制御**: `Tuna.TunaSettings.MaxDegreeOfParallelism` で内部の並列化スレッド上限を設定できます。すでに呼び出し側で `Parallel.For` などの外側並列を行っている場合は、`MaxDegreeOfParallelism = 1` に設定してスレッドの過剰競合（oversubscription）を防ぎます。
+- **要素別演算の外側並列化**: 要素別演算、`Map` / `Zip`、および `[ElementwiseOperation]` で生成されるオーバーロードは内部で並列化しません。要素数の多い配列を複数コアで処理したい場合は、配列を連続ブロックのビュー（例: 数千要素単位のスライス）へ分割し、`Parallel.For` で各ブロックに `destination` オーバーロードを適用すると、シングルスレッド実行と結果をビット単位で一致させたまま並列化できます。
+- **JIT のウォームアップ**: .NET の階層型コンパイル（Tiered Compilation）により、初回の数百回は最適化前のコードで実行されることがあります。ベンチマークや低遅延用途では、計測や本番処理の前にウォームアップを行ってください。
 - **再現性（決定性）**: 配列の要素別演算や総和・平均などの縮約演算は、SIMD 命令セット・スレッド数・OS の C ランタイム実装によらず同じ結果を返す設計としています（BLAS・行列分解・特殊関数などを含めた対象範囲は [再現性の保証範囲](../design/README.md#再現性の保証範囲) を参照してください）。
 - **FMA 命令のない CPU**: 一部の関数（指数・対数・三角関数・逆正接など）において、FMA 命令のない CPU（x64 では AVX2 に対応しない世代など）では .NET の `Math`・`MathF` と比べて 1 桁以上遅くなる場合があります。
 - **大規模行列の固有値・特異値計算**: 対称固有値分解や特異値分解で固有値・特異値のみが必要な場合は、`computeVectors: false` を指定するとベクトル計算を省くだけでなく高速な縮約経路が自動的に選ばれます。

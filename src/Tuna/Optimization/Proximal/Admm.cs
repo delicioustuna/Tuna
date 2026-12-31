@@ -22,64 +22,64 @@ public sealed class AdmmOptions
     }
 
     /// <summary>
-    /// Gets the initial augmented Lagrangian penalty parameter ρ.
-    /// <para>拡張ラグランジュ法の罰則係数 ρ の初期値を取得します。</para>
+    /// Gets or sets the initial augmented Lagrangian penalty parameter ρ.
+    /// <para>拡張ラグランジュ法の罰則係数 ρ の初期値を取得または設定します。</para>
     /// </summary>
     /// <value>A positive finite number. The default is 1. / 正の有限値。既定値は 1。</value>
     public double Penalty { get; init; } = 1;
 
     /// <summary>
-    /// Gets the absolute residual stopping tolerance <c>ε_abs</c>.
-    /// <para>残差停止条件の絶対許容誤差 <c>ε_abs</c> を取得します。</para>
+    /// Gets or sets the absolute residual stopping tolerance <c>ε_abs</c>.
+    /// <para>残差停止条件の絶対許容誤差 <c>ε_abs</c> を取得または設定します。</para>
     /// </summary>
     /// <value>A non-negative finite number. The default is <c>1e-6</c>. / 0 以上の有限値。既定値は <c>1e-6</c>。</value>
     public double AbsoluteTolerance { get; init; } = 1e-6;
 
     /// <summary>
-    /// Gets the relative residual stopping tolerance <c>ε_rel</c>.
-    /// <para>残差停止条件の相対許容誤差 <c>ε_rel</c> を取得します。</para>
+    /// Gets or sets the relative residual stopping tolerance <c>ε_rel</c>.
+    /// <para>残差停止条件の相対許容誤差 <c>ε_rel</c> を取得または設定します。</para>
     /// </summary>
     /// <value>A non-negative finite number. The default is <c>1e-4</c>. / 0 以上の有限値。既定値は <c>1e-4</c>。</value>
     public double RelativeTolerance { get; init; } = 1e-4;
 
     /// <summary>
-    /// Gets the over-relaxation parameter α.
-    /// <para>過緩和係数 α を取得します。</para>
+    /// Gets or sets the over-relaxation parameter α.
+    /// <para>過緩和係数 α を取得または設定します。</para>
     /// </summary>
     /// <value>A value strictly between 0 and 2. The default is 1 (no over-relaxation); values in 1.5–1.8 often accelerate convergence. / 0 より大きく 2 未満の値。既定値は 1（過緩和なし）。1.5〜1.8 で収束が速まることが多くあります。</value>
     public double OverRelaxation { get; init; } = 1;
 
     /// <summary>
-    /// Gets a value indicating whether ρ is adaptively adjusted based on the primal-to-dual residual ratio.
-    /// <para>主残差と双対残差の比に応じて罰則係数 ρ を適応的に調整するかどうかを取得します。</para>
+    /// Gets or sets a value indicating whether ρ is adaptively adjusted based on the primal-to-dual residual ratio.
+    /// <para>主残差と双対残差の比に応じて罰則係数 ρ を適応的に調整するかどうかを取得または設定します。</para>
     /// </summary>
     /// <value><see langword="true"/> (the default) to enable residual balancing; otherwise, <see langword="false"/>. / 残差バランシングを有効にする場合は <see langword="true"/>（既定値）、無効にする場合は <see langword="false"/>。</value>
     public bool AdaptivePenalty { get; init; } = true;
 
     /// <summary>
-    /// Gets the residual ratio threshold μ triggering a ρ update.
-    /// <para>罰則係数 ρ を更新する残差比のしきい値 μ を取得します。</para>
+    /// Gets or sets the residual ratio threshold μ triggering a ρ update.
+    /// <para>罰則係数 ρ を更新する残差比のしきい値 μ を取得または設定します。</para>
     /// </summary>
     /// <value>A value strictly greater than 1. The default is 10. / 1 より大きい値。既定値は 10。</value>
     public double PenaltyBalance { get; init; } = 10;
 
     /// <summary>
-    /// Gets the multiplicative scaling factor τ applied when adjusting ρ.
-    /// <para>罰則係数 ρ の調整時に掛けたり割ったりする倍率 τ を取得します。</para>
+    /// Gets or sets the multiplicative scaling factor τ applied when adjusting ρ.
+    /// <para>罰則係数 ρ の調整時に掛けたり割ったりする倍率 τ を取得または設定します。</para>
     /// </summary>
     /// <value>A finite value strictly greater than 1. The default is 2. / 1 より大きい有限値。既定値は 2。</value>
     public double PenaltyFactor { get; init; } = 2;
 
     /// <summary>
-    /// Gets the maximum number of adaptive ρ updates allowed.
-    /// <para>罰則係数 ρ の適応更新回数の上限を取得します。</para>
+    /// Gets or sets the maximum number of adaptive ρ updates allowed.
+    /// <para>罰則係数 ρ の適応更新回数の上限を取得または設定します。</para>
     /// </summary>
     /// <value>A non-negative integer. The default is 50; bounding the number of updates guarantees standard ADMM convergence. / 0 以上の整数。既定値は 50（更新回数を有限に制限することで収束保証を保ちます）。</value>
     public int MaxPenaltyUpdates { get; init; } = 50;
 
     /// <summary>
-    /// Gets the maximum number of iterations.
-    /// <para>反復回数の上限を取得します。</para>
+    /// Gets or sets the maximum number of iterations.
+    /// <para>反復回数の上限を取得または設定します。</para>
     /// </summary>
     /// <value>An integer greater than or equal to 1. The default is 10000. / 1 以上の整数。既定値は 10000。</value>
     public int MaxIterations { get; init; } = 10000;
@@ -107,20 +107,20 @@ public sealed class AdmmResult
     }
 
     /// <summary>
-    /// Gets a copy of the final primal iterate <c>x</c>.
-    /// <para>最終主変数 <c>x</c> のコピーを取得します。</para>
+    /// Gets the final primal iterate <c>x</c>.
+    /// <para>最終主変数 <c>x</c> を取得します。</para>
     /// </summary>
     public Vector<double> X { get; }
 
     /// <summary>
-    /// Gets a copy of the final split variable <c>z</c>, which lies in the domain of <c>g</c> as the output of its proximal operator.
-    /// <para>最終分割変数 <c>z</c> のコピーを取得します（<c>g</c> の近接写像の出力のため <c>g</c> の定義域内に属します）。</para>
+    /// Gets the final split variable <c>z</c>, which lies in the domain of <c>g</c> as the output of its proximal operator.
+    /// <para>最終分割変数 <c>z</c> を取得します（<c>g</c> の近接写像の出力のため <c>g</c> の定義域内に属します）。</para>
     /// </summary>
     public Vector<double> Z { get; }
 
     /// <summary>
-    /// Gets a copy of the final scaled dual variable <c>u = y / ρ</c> (the Lagrange multiplier is <c>ρu</c>).
-    /// <para>最終スケール化双対変数 <c>u = y / ρ</c> のコピーを取得します（ラグランジュ乗数は <c>ρu</c>）。</para>
+    /// Gets the final scaled dual variable <c>u = y / ρ</c> (the Lagrange multiplier is <c>ρu</c>).
+    /// <para>最終スケール化双対変数 <c>u = y / ρ</c> を取得します（ラグランジュ乗数は <c>ρu</c>）。</para>
     /// </summary>
     public Vector<double> ScaledDual { get; }
 
@@ -424,14 +424,14 @@ public sealed class Admm
             throw new ArgumentOutOfRangeException(nameof(options.Penalty), "The penalty must be positive and finite.");
         }
 
-        if (!(options.AbsoluteTolerance >= 0))
+        if (!(options.AbsoluteTolerance >= 0 && double.IsFinite(options.AbsoluteTolerance)))
         {
-            throw new ArgumentOutOfRangeException(nameof(options.AbsoluteTolerance), "The tolerance must be non-negative.");
+            throw new ArgumentOutOfRangeException(nameof(options.AbsoluteTolerance), "The tolerance must be non-negative and finite.");
         }
 
-        if (!(options.RelativeTolerance >= 0))
+        if (!(options.RelativeTolerance >= 0 && double.IsFinite(options.RelativeTolerance)))
         {
-            throw new ArgumentOutOfRangeException(nameof(options.RelativeTolerance), "The tolerance must be non-negative.");
+            throw new ArgumentOutOfRangeException(nameof(options.RelativeTolerance), "The tolerance must be non-negative and finite.");
         }
 
         if (!(options.OverRelaxation > 0 && options.OverRelaxation < 2))

@@ -358,7 +358,7 @@ public class TensorTests
 
         Assert.Equal(4, count);
 
-        // 書き込み可能なビューの列挙は元の領域に書く
+        // 書き込み可能なビューの列挙は元の領域に書き込む
         foreach (var matrix in b.Matrices)
         {
             matrix[0, 0] = -1;
@@ -542,7 +542,7 @@ public class TensorTests
             Assert.Equal(XMath.Solve(a.GetMatrix(k), b.GetMatrix(k)).ToArray(), general.GetMatrix(k).ToArray());
         }
 
-        // 右辺が1列ならベクトルの右辺の経路（2階のベクトル版と同じ計算）
+        // 右辺が1列ならベクトルの右辺の経路（2 階のベクトル向けオーバーロードと同じ計算）
         var column = b[.., 0..1, ..];
         var lowerVector = XMath.SolveLowerTriangular<double>(a, column);
         var generalVector = XMath.Solve(a, column);

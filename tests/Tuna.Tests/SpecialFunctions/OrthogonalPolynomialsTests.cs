@@ -255,7 +255,7 @@ public class OrthogonalPolynomialsTests
     [InlineData(3, 1, -1.0, 0.0)]
     // |m|>nの規約。
     [InlineData(2, 3, 0.5, 0.0)]
-    // 最小intでも|m|>n。整数absのoverflowで例外を投げない。
+    // 最小intでも|m|>n。整数absのオーバーフローで例外をスローしない。
     [InlineData(2, -2147483648, 0.5, 0.0)]
     // 負のn。
     [InlineData(-1, 0, 0.5, double.NaN)]
@@ -534,7 +534,7 @@ public class OrthogonalPolynomialsTests
         SpecialFunctionAssert.Close(expected, XMath.Special.JacobiP(n, alpha, beta, x), 2e-12, 0);
     }
 
-    // |m|>nの両側、最小・最大intと0次。absのoverflowや片側だけの判定を検出。
+    // |m|>nの両側、最小・最大intと0次。absのオーバーフローや片側だけの判定を検出。
     [Theory]
     [InlineData(0, -1)]
     [InlineData(0, 1)]
@@ -562,7 +562,7 @@ public class OrthogonalPolynomialsTests
         Assert.Equal(0, y.Imaginary);
     }
 
-    // R14: P_n^-n(0)=1/(2^n n!)。ガンマ比を参照計算に使わない。
+    // P_n^-n(0)=1/(2^n n!)。ガンマ比を参照計算に使わない。
     // https://dlmf.nist.gov/14.7; https://dlmf.nist.gov/14.9.E3
     [Trait("Category", "ReviewRegression")]
     [Fact]
@@ -728,7 +728,7 @@ public class OrthogonalPolynomialsTests
     [Trait("Category", "Accuracy")]
     [Theory]
     // 固定seed探索: 入力と出力の大小を代表する点
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(32, 3.461988037941982, 0.6242892305130581, 0.9562494652312001, -20.644014204761326)]
     [InlineData(36, 3.8222307607303385, 0.40103999517440636, 0.7634014003862377, -1.5116477983138754)]
     [InlineData(0, 3.631280997588723, 1.4832676885568938, 0.06522193090239137, 1.0)]

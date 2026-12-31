@@ -1,15 +1,11 @@
 namespace Tuna.LinearAlgebra;
 
 // LAPACK dsytrd 相当、下三角を使用
-/// <summary>
-/// 対称行列の三重対角化 <c>A = QTQᵀ</c>
-/// </summary>
+// 対称行列の三重対角化 A = QTQᵀ
 internal static class TridiagonalReduction
 {
-    // d に対角（長さ n）、e に副対角（長さ n-1）、 A[i+2:n, i] に反射ベクトル（先頭の1は省略）、tau に係数（長さ n-1）を格納する。
-    /// <summary>
-    /// 下三角部分から三重対角化する
-    /// </summary>
+    // d に対角（長さ n）、e に副対角（長さ n-1）、A[i+2:n, i] に反射ベクトル（先頭の1は省略）、tau に係数（長さ n-1）を格納する。
+    // 下三角部分から三重対角化する
     internal static unsafe void Reduce(int n, Span<double> a, int lda, Span<double> d, Span<double> e, Span<double> tau)
     {
         if (n == 0)
@@ -27,7 +23,7 @@ internal static class TridiagonalReduction
         {
             fixed (double* pa = a)
             {
-                // 先頭の列ブロックごとに、パネルの反射と W を作り、残りを階数 2nb の更新 A ← A - VWᵀ - WVᵀ で更新する
+                // 先頭の列ブロックごとに、パネルの反射と W を作り、残りをランク 2nb 更新 A ← A - VWᵀ - WVᵀ で更新する
                 int i = 0;
                 if (blocked > 0)
                 {
@@ -69,9 +65,7 @@ internal static class TridiagonalReduction
     }
 
     // w は ldw = m。
-    /// <summary>
-    /// 列区間 <c>t</c> の担当の列だけを <c>A ← A - VWᵀ - WVᵀ</c> で更新する作業（<c>a</c> はパネルの先頭）
-    /// </summary>
+    // 列区間 t の担当の列だけを A ← A - VWᵀ - WVᵀ で更新するタスク（a はパネルの先頭）
     private readonly unsafe struct TrailingWork(ColumnRanges ranges, int nb, int rest, int m, double* a, int lda, double* w) : IParallelWork
     {
         public void Invoke(int t)
@@ -93,23 +87,17 @@ internal static class TridiagonalReduction
     }
 
     // LAPACK dsytrd の既定と同じ 32
-    /// <summary>
-    /// ブロック幅
-    /// </summary>
+    // ブロック幅
     internal const int BlockSize = 32;
 
     // LAPACK の既定と同じ 128
-    /// <summary>
-    /// 残りがこれ以下になったら非ブロック版で処理する
-    /// </summary>
+    // 残りの次数がこれ以下になったら非ブロック処理（dsytd2 相当）へ切り替える
     internal const int Crossover = 128;
 
     // 対称行列とベクトルの積は team の列区間ごとに計算する（pa は固定済みの a）
     // LAPACK dlatrd、下三角
     // 反射ベクトルの先頭成分（副対角）は1に置き換えたまま返す（副対角の値は e）。
-    /// <summary>
-    /// 先頭 <paramref name="nb"/> 列の反射を作り、<c>A ← A - VWᵀ - WVᵀ</c> の <c>W</c>（<c>m × nb</c>）を求める
-    /// </summary>
+    // 先頭 nb 列の反射を作り、A ← A - VWᵀ - WVᵀ の W（m × nb）を求める
     private static unsafe void ReducePanel(int m, int nb, Span<double> a, int lda, Span<double> e, Span<double> tau, Span<double> w, int ldw, ColumnTeam team, double* pa)
     {
         for (int i = 0; i < nb; i++)
@@ -177,10 +165,8 @@ internal static class TridiagonalReduction
     }
 
     // 列ブロックごとに行列積で更新するので、対角ブロック内の上三角も書き換わる。
-    // C は n × columns の部分、 V・W は n × k。
-    /// <summary>
-    /// <c>C ← C - VWᵀ - WVᵀ</c> の下三角のうち先頭 <paramref name="columns"/> 列
-    /// </summary>
+    // C は n × columns の部分、V・W は n × k。
+    // C ← C - VWᵀ - WVᵀ の下三角のうち先頭 columns 列
     private static void UpdateTrailing(int n, int columns, int k, ReadOnlySpan<double> v, int ldv, ReadOnlySpan<double> w, int ldw, Span<double> c, int ldc)
     {
         const int Width = 128;
@@ -196,9 +182,7 @@ internal static class TridiagonalReduction
     }
 
     // LAPACK dsytd2、下三角
-    /// <summary>
-    /// 非ブロック版
-    /// </summary>
+    // 非ブロック実装
     private static void ReduceUnblocked(int n, Span<double> a, int lda, Span<double> d, Span<double> e, Span<double> tau, Span<double> work)
     {
         for (int i = 0; i < n - 1; i++)
@@ -239,9 +223,7 @@ internal static class TridiagonalReduction
     }
 
     // LAPACK dormtr 'L','L','N'
-    /// <summary>
-    /// <see cref="Reduce"/> の反射の積 <c>Q</c> を <c>C</c>（<c>n × columns</c>）に左から掛ける
-    /// </summary>
+    // Reduce の反射の積 Q を C（n × columns）に左から掛ける
     internal static void ApplyQ(int n, int columns, ReadOnlySpan<double> a, int lda, ReadOnlySpan<double> tau, Span<double> c, int ldc)
     {
         // Q = diag(1, Q')。C の先頭行は変わらない
@@ -252,9 +234,7 @@ internal static class TridiagonalReduction
     }
 
     // LAPACK dorgtr、下三角
-    /// <summary>
-    /// <see cref="Reduce"/> の反射から直交行列 <c>Q</c>（<c>n × n</c>）を作る
-    /// </summary>
+    // Reduce の反射から直交行列 Q（n × n）を作る
     internal static void FormQ(int n, ReadOnlySpan<double> a, int lda, ReadOnlySpan<double> tau, Span<double> q, int ldq)
     {
         if (n == 0)

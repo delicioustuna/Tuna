@@ -7,7 +7,7 @@ namespace Tuna.Tests.Differentiation;
 
 /// <summary>
 /// 通常型の API（行列全体の縮約・<c>Embedding</c>・損失・スカラー加減算の演算子）が、同じ名前の自動微分の API と同じビットの値を返すこと。
-/// 自動微分のスカラーノードの値は <see langword="double"/> なので、float の通常の結果は double へ拡幅してから比べる。
+/// 自動微分のスカラーノードの値は <see langword="double"/> なので、float の通常の結果は double へ拡大変換してから比べる。
 /// 入力は連続な行列・転置ビュー・部分行列・ブロードキャストビューと、NaN・±∞・±0 を含む値。
 /// </summary>
 public class OrdinaryCounterpartTests

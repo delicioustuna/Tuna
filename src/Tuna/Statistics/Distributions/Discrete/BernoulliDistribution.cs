@@ -26,15 +26,10 @@ public readonly partial struct BernoulliDistribution : IDiscreteDistribution
     /// <para>成功確率を指定して <see cref="BernoulliDistribution"/> を初期化します。</para>
     /// </summary>
     /// <param name="probability">The success (value 1) probability <c>p</c> in <c>[0, 1]</c>. / 成功（値 1）の確率 <c>p</c>（<c>0 ≤ p ≤ 1</c>）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="probability"/> is <see cref="double.NaN"/> or outside <c>[0, 1]</c>. / <paramref name="probability"/> が <see cref="double.NaN"/> または <c>[0, 1]</c> の範囲外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="probability"/> is <see cref="double.NaN"/> or outside <c>[0, 1]</c>. / <paramref name="probability"/> が <see cref="double.NaN"/> または <c>[0, 1]</c> の範囲外の場合。</exception>
     public BernoulliDistribution(double probability)
-        : this(probability, forDifferentiation: false)
     {
-    }
-
-    private BernoulliDistribution(double probability, bool forDifferentiation)
-    {
-        DistributionArgument.Probability(probability, nameof(probability), forDifferentiation);
+        DistributionArgument.Probability(probability, nameof(probability));
         _p = probability;
         _q = 1 - probability;
     }

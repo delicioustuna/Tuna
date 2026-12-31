@@ -244,7 +244,7 @@ public class TrigonometricTransformTests
         Assert.Equal(6, Fourier.Sine(new double[] { 3 }, 1)[0], 15);
     }
 
-    // ---- 行・列の一括変換、ビューの配置、その場更新 ----
+    // ---- 行・列の一括変換、ビューの配置、インプレース更新 ----
 
     [Fact]
     public void RowsColumnsStridedAndInPlaceMatchVectorTransformsBitwise()

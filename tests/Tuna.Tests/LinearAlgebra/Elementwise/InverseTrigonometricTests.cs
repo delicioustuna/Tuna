@@ -46,7 +46,7 @@ public class InverseTrigonometricTests
     ];
 
     // atan2(y, x)（Phase は atan2(Im z, Re z)）。結果が非正規化数になる入力もあるので、残りは正しく丸めた値の ulp を単位とする。
-    // 入力は各象限、|y| と |x| が近い組、大きさが 2^1000 を超える・2^-900 を下回る組、比が非常に小さい組、乱数。
+    // 入力は各象限、|y| と |x| が近い組、大きさが 2^1000 を超える組や 2^-900 を下回る組、比が非常に小さい組、乱数。
     private static readonly (ulong Y, ulong X, ulong High, double LowUlps)[] PhaseReferences =
     [
         (0x4010000000000000, 0x4008000000000000, 0x3FEDAC670561BB4F, 0.4089048227156963), (0xC010000000000000, 0x4008000000000000, 0xBFEDAC670561BB4F, -0.4089048227156963),

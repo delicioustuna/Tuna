@@ -3,7 +3,7 @@ using Tuna.Optimization;
 
 namespace Tuna.Tests.Optimization;
 
-/// <summary>勾配法のテストに使う関数（値と勾配は式から直接書いたもの）</summary>
+/// <summary>勾配法のテストに使う関数（値と勾配は式から直接記述したもの）</summary>
 internal static class GradientTestFunctions
 {
     /// <summary>拡張 Rosenbrock 関数 Σ 100(xᵢ₊₁ − xᵢ²)² + (1 − xᵢ)²（最小は全成分 1 で値 0）</summary>

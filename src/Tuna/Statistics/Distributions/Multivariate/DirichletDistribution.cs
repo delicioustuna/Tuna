@@ -27,11 +27,11 @@ public sealed partial class DirichletDistribution : IMultivariateContinuousDistr
 
     /// <summary>
     /// Initializes a new instance of <see cref="DirichletDistribution"/> with the specified concentration parameters.
-    /// <para>集中度パラメーターを指定して <see cref="DirichletDistribution"/> を初期化します。</para>
+    /// <para>集中度パラメータを指定して <see cref="DirichletDistribution"/> を初期化します。</para>
     /// </summary>
-    /// <param name="alpha">The positive finite concentration parameters <c>αᵢ</c> (at least 2 elements, with a finite sum). / 各成分の集中度パラメーター <c>αᵢ</c>（2 個以上の正の有限値で、総和も有限）。</param>
+    /// <param name="alpha">The positive finite concentration parameters <c>αᵢ</c> (at least 2 elements, with a finite sum). / 各成分の集中度パラメータ <c>αᵢ</c>（2 個以上の正の有限値で、総和も有限）。</param>
     /// <exception cref="ArgumentException"><paramref name="alpha"/> has fewer than 2 elements. / <paramref name="alpha"/> の要素数が 2 未満の場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">Any element is not positive and finite, or the sum of concentrations overflows. / 正の有限値でない要素がある場合、または総和が有限でない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">Any element is not positive and finite, or the sum of concentrations overflows. / 正の有限値でない要素がある場合、または総和が有限でない場合。</exception>
     public DirichletDistribution(params ReadOnlySpan<double> alpha)
     {
         if (alpha.Length < 2)
@@ -56,7 +56,7 @@ public sealed partial class DirichletDistribution : IMultivariateContinuousDistr
         _concentration = _suffix[0];
         if (!double.IsFinite(_concentration))
         {
-            throw new ArgumentOutOfRangeException(nameof(alpha), _concentration, "The sum of the concentrations must be finite.");
+            throw new DistributionParameterOutOfRangeException(nameof(alpha), _concentration, "The sum of the concentrations must be finite.");
         }
     }
 
@@ -65,13 +65,13 @@ public sealed partial class DirichletDistribution : IMultivariateContinuousDistr
 
     /// <summary>
     /// Gets a read-only span of the concentration parameters <c>α</c>.
-    /// <para>集中度パラメーター <c>α</c> の読み取り専用スパンを取得します。</para>
+    /// <para>集中度パラメータ <c>α</c> の読み取り専用スパンを取得します。</para>
     /// </summary>
     public ReadOnlySpan<double> Alpha => _alpha;
 
     /// <summary>
     /// Gets the sum of the concentration parameters <c>α₀ = Σᵢ αᵢ</c>.
-    /// <para>集中度パラメーターの総和 <c>α₀ = Σᵢ αᵢ</c> を取得します。</para>
+    /// <para>集中度パラメータの総和 <c>α₀ = Σᵢ αᵢ</c> を取得します。</para>
     /// </summary>
     public double Concentration => _concentration;
 

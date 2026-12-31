@@ -8,7 +8,7 @@ public readonly partial struct ChiSquaredDistribution
 {
     /// <summary>
     /// Records the sum of chi-squared log densities with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、カイ二乗分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、カイ二乗分布の対数密度の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="degreesOfFreedom">Degrees of freedom. / 自由度。</param>
     /// <param name="observations">The observations. / 観測値のベクトル。</param>
@@ -167,15 +167,15 @@ public readonly partial struct ChiSquaredDistribution
             degreesOfFreedom, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? degreesOfFreedom, double? unusedSecond, double? unusedThird) =>
-        _ = new ChiSquaredDistribution(degreesOfFreedom ?? 2, forDifferentiation: true);
+        _ = new ChiSquaredDistribution(degreesOfFreedom ?? 2);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(double observation, double degreesOfFreedom, double _, double __, LikelihoodGradients gradients) =>
-        GammaLogProbability.Density(new ChiSquaredDistribution(degreesOfFreedom, forDifferentiation: true)._gamma, degreesOfFreedom, 2,
+        GammaLogProbability.Density(new ChiSquaredDistribution(degreesOfFreedom)._gamma, degreesOfFreedom, 2,
             observation, gradients, inverse: false, halfShape: true);
 
     private static LikelihoodEvaluation EvaluateTailPoint(double observation, double degreesOfFreedom, double _, double __,
         LikelihoodGradients gradients, LogProbability kind) =>
-        GammaLogProbability.Tail(new ChiSquaredDistribution(degreesOfFreedom, forDifferentiation: true)._gamma, degreesOfFreedom, 2,
+        GammaLogProbability.Tail(new ChiSquaredDistribution(degreesOfFreedom)._gamma, degreesOfFreedom, 2,
             observation, gradients, kind, inverse: false, halfShape: true);
 
     /// <summary>
@@ -188,7 +188,7 @@ public readonly partial struct ChiSquaredDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">The degrees of freedom are outside their domain. / 自由度が範囲外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode degreesOfFreedom, ScalarNode x) =>
-        GammaLogProbability.Record(new ChiSquaredDistribution(degreesOfFreedom.Value, forDifferentiation: true)._gamma, degreesOfFreedom, 2, x,
+        GammaLogProbability.Record(new ChiSquaredDistribution(degreesOfFreedom.Value)._gamma, degreesOfFreedom, 2, x,
             LogProbability.Density, inverse: false, halfShape: true);
 
     /// <summary>
@@ -201,7 +201,7 @@ public readonly partial struct ChiSquaredDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">The degrees of freedom are outside their domain. / 自由度が範囲外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogCdf(ScalarNode degreesOfFreedom, ScalarNode x) =>
-        GammaLogProbability.Record(new ChiSquaredDistribution(degreesOfFreedom.Value, forDifferentiation: true)._gamma, degreesOfFreedom, 2, x,
+        GammaLogProbability.Record(new ChiSquaredDistribution(degreesOfFreedom.Value)._gamma, degreesOfFreedom, 2, x,
             LogProbability.LowerTail, inverse: false, halfShape: true);
 
     /// <summary>
@@ -214,7 +214,7 @@ public readonly partial struct ChiSquaredDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">The degrees of freedom are outside their domain. / 自由度が範囲外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogSf(ScalarNode degreesOfFreedom, ScalarNode x) =>
-        GammaLogProbability.Record(new ChiSquaredDistribution(degreesOfFreedom.Value, forDifferentiation: true)._gamma, degreesOfFreedom, 2, x,
+        GammaLogProbability.Record(new ChiSquaredDistribution(degreesOfFreedom.Value)._gamma, degreesOfFreedom, 2, x,
             LogProbability.UpperTail, inverse: false, halfShape: true);
 
     /// <summary>
@@ -227,7 +227,7 @@ public readonly partial struct ChiSquaredDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">The degrees of freedom are outside their domain. / 自由度が範囲外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode degreesOfFreedom, ReadOnlyVectorSpan<double> observations) =>
-        GammaLogProbability.RecordSum(new ChiSquaredDistribution(degreesOfFreedom.Value, forDifferentiation: true)._gamma, degreesOfFreedom, 2,
+        GammaLogProbability.RecordSum(new ChiSquaredDistribution(degreesOfFreedom.Value)._gamma, degreesOfFreedom, 2,
             observations, inverse: false, halfShape: true);
 
     /// <summary>

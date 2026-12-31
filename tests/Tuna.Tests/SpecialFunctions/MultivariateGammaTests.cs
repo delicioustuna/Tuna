@@ -2,8 +2,7 @@ using Tuna;
 
 namespace Tuna.Tests;
 
-// 有限参照値は mpmath 1.4.1 で、定義 (p(p - 1)/4) ln π + Σⱼ ln Γ(a - j/2) を 100 桁と 140 桁で求めて binary64 への丸めが一致した値
-// （tools/DistributionReferences/generate_multivariate_references.py --special）。入力は binary64 の値を正確に変換した。
+// 有限参照値は mpmath 1.4.1 で、定義 (p(p - 1)/4) ln π + Σⱼ ln Γ(a - j/2) を 100 桁と 140 桁で求めて binary64 への丸めが一致した値。入力は binary64 の値を正確に変換した。
 // 許容誤差は 64ε(1 + κ)。κ は a についての相対条件数と、和の項の大きさ Σ|項|/|ln Γₚ(a)| の和。
 [Trait("SpecialFunction", "MultivariateGamma")]
 public class MultivariateGammaTests

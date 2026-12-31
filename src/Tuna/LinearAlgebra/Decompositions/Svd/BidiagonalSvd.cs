@@ -3,19 +3,13 @@ namespace Tuna.LinearAlgebra;
 // Demmel–Kahan の零シフト QR と相対的な収束判定により、二重対角行列の特異値を高い相対精度で求める。
 // 回転は U と V の列に作用させる（Vᵀ の行への作用と同値）。
 // LAPACK dbdsqr 相当の陰的零シフト／シフト付き QR 法
-/// <summary>
-/// 上二重対角行列の特異値分解
-/// </summary>
+// 上二重対角行列の特異値分解
 internal static class BidiagonalSvd
 {
     private const int MaxIterationFactor = 6;
 
-    /// <summary>
-    /// <paramref name="d"/>（長さ n）と <paramref name="e"/>（長さ n-1）を特異値（降順）で上書きし、 <c>U</c>（<c>uRows × n</c>）と <c>V</c>（<c>vRows × n</c>）の列に回転を作用させる
-    /// </summary>
-    /// <returns>
-    /// 収束したら真。
-    /// </returns>
+    // d（長さ n）と e（長さ n-1）を特異値（降順）で上書きし、U（uRows × n）と V（vRows × n）の列に回転を作用させる。
+    // 収束した場合は true を返す。
     internal static bool Solve(int n, Span<double> d, Span<double> e, Span<double> u, int uRows, int ldu, Span<double> v, int vRows, int ldv)
     {
         if (n == 0)
@@ -464,23 +458,17 @@ internal static class BidiagonalSvd
     }
 
     // LAPACK dlasr 'R','V','F'
-    /// <summary>
-    /// 列 <c>(start+j, start+j+1)</c> に回転 <c>j = 0, 1, …</c> を順に作用させる
-    /// </summary>
+    // 列 (start+j, start+j+1) に回転 j = 0, 1, … を順に作用させる
     private static void ApplyForward(Span<double> z, int rows, int ldz, int start, ReadOnlySpan<double> c, ReadOnlySpan<double> s) =>
         Level1Kernels.RotateSequence(z, ldz, rows, start, c, s, forward: true);
 
     // LAPACK dlasr 'R','V','B'
-    /// <summary>
-    /// 列 <c>(start+j, start+j+1)</c> に回転 <c>j = …, 1, 0</c> を逆順に作用させる
-    /// </summary>
+    // 列 (start+j, start+j+1) に回転 j = …, 1, 0 を逆順に作用させる
     private static void ApplyBackward(Span<double> z, int rows, int ldz, int start, ReadOnlySpan<double> c, ReadOnlySpan<double> s) =>
         Level1Kernels.RotateSequence(z, ldz, rows, start, c, s, forward: false);
 
     // [c s; -s c]·[f; g] = [r; 0] となる平面回転。
-    /// <summary>
-    /// LAPACK dlartg
-    /// </summary>
+    // LAPACK dlartg
     internal static void Rotation(double f, double g, out double c, out double s, out double r)
     {
         if (g == 0)
@@ -524,9 +512,7 @@ internal static class BidiagonalSvd
     }
 
     // [f g; 0 h] の小さい方の特異値。
-    /// <summary>
-    /// LAPACK dlas2
-    /// </summary>
+    // LAPACK dlas2
     internal static double SingularValues2x2Min(double f, double g, double h)
     {
         double fa = Math.Abs(f);
@@ -564,9 +550,7 @@ internal static class BidiagonalSvd
     }
 
     // 上三角 [f g; 0 h] の特異値分解 [csl snl; -snl csl]·[f g; 0 h]·[csr -snr; snr csr] = diag(ssmax, ssmin)。
-    /// <summary>
-    /// LAPACK dlasv2
-    /// </summary>
+    // LAPACK dlasv2
     internal static void Svd2x2(double f, double g, double h, out double ssmin, out double ssmax, out double snr, out double csr, out double snl, out double csl)
     {
         const double eps = NumericConstants.MachineEpsilon;

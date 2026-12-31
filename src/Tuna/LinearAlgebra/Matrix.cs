@@ -315,7 +315,7 @@ public sealed class Matrix<TElement> where TElement : unmanaged, INumberBase<TEl
 
     /// <summary>
     /// Creates a dense band matrix by evaluating <c>TOperator(i, j)</c> for <c>-lowerBandwidth &lt;= j - i &lt;= upperBandwidth</c> and setting elements outside the band to zero.
-    /// <para><c>-lowerBandwidth &lt;= j - i &lt;= upperBandwidth</c> の範囲を状態のない演算子 <c>TOperator(i, j)</c> で計算し、帯外の要素を 0 とする密行列を作成します。</para>
+    /// <para><c>-lowerBandwidth &lt;= j - i &lt;= upperBandwidth</c> の範囲を状態を持たない演算子 <c>TOperator(i, j)</c> で計算し、帯外の要素を 0 とする密行列を作成します。</para>
     /// </summary>
     /// <typeparam name="TOperator">The stateless index operator type. / 状態を持たない添字演算子の型。</typeparam>
     /// <param name="rows">The number of rows. / 行数。</param>
@@ -388,7 +388,7 @@ public sealed class Matrix<TElement> where TElement : unmanaged, INumberBase<TEl
 
     /// <summary>
     /// Creates a symmetric matrix by evaluating a stateless operator <c>TOperator(i, j)</c> for the lower triangle (<c>i &gt;= j</c>) and mirroring it to the upper triangle.
-    /// <para>下三角部分（<c>i &gt;= j</c>）を状態のない演算子 <c>TOperator(i, j)</c> で計算し、上三角部分へ対称にコピーした新しい対称行列を作成します。</para>
+    /// <para>下三角部分（<c>i &gt;= j</c>）を状態を持たない演算子 <c>TOperator(i, j)</c> で計算し、上三角部分へ対称にコピーした新しい対称行列を作成します。</para>
     /// </summary>
     /// <typeparam name="TOperator">The stateless index operator type. / 状態を持たない添字演算子の型。</typeparam>
     /// <param name="order">The order of the square matrix. / 正方行列の次数。</param>
@@ -448,7 +448,7 @@ public sealed class Matrix<TElement> where TElement : unmanaged, INumberBase<TEl
 
     /// <summary>
     /// Creates a symmetric band matrix by evaluating <c>TOperator(i, j)</c> for <c>0 &lt;= i - j &lt;= bandwidth</c>, mirroring to the upper triangle, and zeroing elements outside the band.
-    /// <para><c>0 &lt;= i - j &lt;= bandwidth</c> の範囲を状態のない演算子 <c>TOperator(i, j)</c> で計算して上三角へ対称にコピーし、帯外を 0 とする新しい対称帯行列を作成します。</para>
+    /// <para><c>0 &lt;= i - j &lt;= bandwidth</c> の範囲を状態を持たない演算子 <c>TOperator(i, j)</c> で計算して上三角へ対称にコピーし、帯外を 0 とする新しい対称帯行列を作成します。</para>
     /// </summary>
     /// <typeparam name="TOperator">The stateless index operator type. / 状態を持たない添字演算子の型。</typeparam>
     /// <param name="order">The order of the square matrix. / 正方行列の次数。</param>

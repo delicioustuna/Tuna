@@ -17,12 +17,12 @@ public static partial class XMathExtensions
         /// <remarks>
         /// <para>
         /// The value follows <c>XMath.Atan2&lt;double&gt;</c>. For finite pairs other than the origin, the partial derivatives are <c>x / (x² + y²)</c> with respect to <paramref name="y"/> and <c>-y / (x² + y²)</c> with respect to <paramref name="x"/>, computed with rescaling so that <c>x² + y²</c> neither overflows nor underflows.
-        /// On the negative x-axis (<c>x &lt; 0</c>, <c>y = ±0</c>), where the principal value is discontinuous, the same locally continuous branch gradient <c>(1 / x, 0)</c> is used.
+        /// On the negative x-axis (<c>x &lt; 0</c>, <c>y = ±0</c>), where the principal value is discontinuous, the same locally continuous branch gradient <c>(∂/∂y, ∂/∂x) = (1 / x, 0)</c> is used.
         /// Both partials are zero at the origin, where <c>atan2</c> is not differentiable, and when either input is infinite and neither is NaN, where the partials tend to zero. If either input is NaN, both partials are NaN.
         /// </para>
         /// <para>
         /// 値は <c>XMath.Atan2&lt;double&gt;</c> と同じです。原点以外の有限の組では、<paramref name="y"/> についての偏微分は <c>x / (x² + y²)</c>、<paramref name="x"/> についての偏微分は <c>-y / (x² + y²)</c> で、<c>x² + y²</c> がオーバーフロー・アンダーフローしないようにスケールを正規化して計算します。
-        /// 角度の主値が不連続になる負の x 軸上（<c>x &lt; 0</c>、<c>y = ±0</c>）でも、角度を局所的に連続につないだ場合の勾配 <c>(1 / x, 0)</c> を採用します。
+        /// 角度の主値が不連続になる負の x 軸上（<c>x &lt; 0</c>、<c>y = ±0</c>）でも、角度を局所的に連続につないだ場合の勾配 <c>(∂/∂y, ∂/∂x) = (1 / x, 0)</c> を採用します。
         /// <c>atan2</c> が微分可能でない原点と、どちらかが無限大でどちらも NaN でない組（偏微分は 0 に近づきます）では、両方の偏微分を 0 とします。どちらかが NaN の場合は、両方の偏微分を NaN とします。
         /// </para>
         /// </remarks>

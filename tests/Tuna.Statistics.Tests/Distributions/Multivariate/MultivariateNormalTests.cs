@@ -5,7 +5,7 @@ using Tuna.Statistics.Distributions;
 namespace Tuna.Tests.Statistics;
 
 // 多変量正規分布と行列正規分布: 1変量の正規分布・ベクトル化した多変量正規分布との一致、コレスキー因子からの作成、
-// 共分散の検証、x - μ が溢れる場合の計算し直し。
+// 共分散の検証、x - μ がオーバーフローする場合の計算し直し。
 public class MultivariateNormalTests
 {
     private static ReadOnlyMatrixSpan<double> Square(params double[] values) => MultivariateContractTests.Square(values);
@@ -180,24 +180,24 @@ public class MultivariateNormalTests
         Assert.Throws<ArgumentException>(() => new MultivariateNormalDistribution(ReadOnlySpan<double>.Empty, Square()));
         Assert.Throws<ArgumentException>(() => new MultivariateNormalDistribution(mean, Square(1, 0, 0, 0, 1, 0, 0, 0, 1)));
         Assert.Throws<ArgumentException>(() => new MultivariateNormalDistribution(mean, new ReadOnlyMatrixSpan<double>(new double[6], 2, 3)));
-        Assert.Throws<ArgumentException>(() => new MultivariateNormalDistribution(mean, Square(1, 0.5, 0.4, 1)));
-        Assert.Throws<ArgumentException>(() => new MultivariateNormalDistribution(mean, Square(1, 2, 2, 1)));
-        Assert.Throws<ArgumentException>(() => new MultivariateNormalDistribution(mean, Square(1, 1, 1, 1)));
-        Assert.Throws<ArgumentException>(() => new MultivariateNormalDistribution(mean, Square(0, 0, 0, 1)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MultivariateNormalDistribution(new[] { 0.0, double.NaN }, Square(1, 0, 0, 1)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MultivariateNormalDistribution(new[] { double.PositiveInfinity, 0.0 }, Square(1, 0, 0, 1)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MultivariateNormalDistribution(mean, Square(1, 0, 0, double.PositiveInfinity)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MultivariateNormalDistribution(mean, Square(1, double.NaN, double.NaN, 1)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultivariateNormalDistribution(mean, Square(1, 0.5, 0.4, 1)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultivariateNormalDistribution(mean, Square(1, 2, 2, 1)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultivariateNormalDistribution(mean, Square(1, 1, 1, 1)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultivariateNormalDistribution(mean, Square(0, 0, 0, 1)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultivariateNormalDistribution(new[] { 0.0, double.NaN }, Square(1, 0, 0, 1)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultivariateNormalDistribution(new[] { double.PositiveInfinity, 0.0 }, Square(1, 0, 0, 1)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultivariateNormalDistribution(mean, Square(1, 0, 0, double.PositiveInfinity)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultivariateNormalDistribution(mean, Square(1, double.NaN, double.NaN, 1)));
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => MultivariateNormalDistribution.FromCholeskyFactor(mean, Square(1, 0, 0, 0)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => MultivariateNormalDistribution.FromCholeskyFactor(mean, Square(1, 0, 0, -1)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => MultivariateNormalDistribution.FromCholeskyFactor(mean, Square(1, double.NaN, 0, 1)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => MultivariateNormalDistribution.FromCholeskyFactor(mean, Square(1e200, 0, 0, 1)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => MultivariateNormalDistribution.FromCholeskyFactor(mean, Square(1, 0, 0, 0)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => MultivariateNormalDistribution.FromCholeskyFactor(mean, Square(1, 0, 0, -1)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => MultivariateNormalDistribution.FromCholeskyFactor(mean, Square(1, double.NaN, 0, 1)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => MultivariateNormalDistribution.FromCholeskyFactor(mean, Square(1e200, 0, 0, 1)));
         Assert.Throws<ArgumentException>(() => MultivariateNormalDistribution.FromCholeskyFactor(mean, Square(1)));
     }
 
     /// <summary>
-    /// x₂ - μ₂ が溢れるが ‖L⁻¹(x - μ)‖² は有限な点。μ・Σ・x を 1/2・1/4・1/2 にした分布では差が溢れず、
+    /// x₂ - μ₂ がオーバーフローするが ‖L⁻¹(x - μ)‖² は有限な点。μ・Σ・x を 1/2・1/4・1/2 にした分布では差がオーバーフローせず、
     /// 密度の対数は d ln 2 だけ大きい（L も 1/2 になるだけなので z は同じ）
     /// </summary>
     private static readonly double[] OverflowMean = [0.0, -0.95e308];
@@ -306,11 +306,11 @@ public class MultivariateNormalTests
         Assert.Throws<ArgumentException>(() => new MatrixNormalDistribution(new ReadOnlyMatrixSpan<double>([], 0, 2), Square(), Square(1, 0, 0, 1)));
         Assert.Throws<ArgumentException>(() => new MatrixNormalDistribution(new ReadOnlyMatrixSpan<double>(values, 2, 1), Square(1), Square(1)));
         Assert.Throws<ArgumentException>(() => new MatrixNormalDistribution(new ReadOnlyMatrixSpan<double>(values, 2, 1), Square(1, 0, 0, 1), Square(1, 0, 0, 1)));
-        Assert.Throws<ArgumentException>(() => new MatrixNormalDistribution(new ReadOnlyMatrixSpan<double>(values, 2, 1), Square(1, 0.5, 0.4, 1), Square(1)));
-        Assert.Throws<ArgumentException>(() => new MatrixNormalDistribution(new ReadOnlyMatrixSpan<double>(values, 2, 1), Square(1, 0, 0, 1), Square(-1)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MatrixNormalDistribution(new ReadOnlyMatrixSpan<double>([1.0, double.NaN], 2, 1),
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MatrixNormalDistribution(new ReadOnlyMatrixSpan<double>(values, 2, 1), Square(1, 0.5, 0.4, 1), Square(1)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MatrixNormalDistribution(new ReadOnlyMatrixSpan<double>(values, 2, 1), Square(1, 0, 0, 1), Square(-1)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MatrixNormalDistribution(new ReadOnlyMatrixSpan<double>([1.0, double.NaN], 2, 1),
             Square(1, 0, 0, 1), Square(1)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MatrixNormalDistribution(new ReadOnlyMatrixSpan<double>(values, 2, 1), Square(1, 0, 0, 1), Square(double.PositiveInfinity)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MatrixNormalDistribution(new ReadOnlyMatrixSpan<double>(values, 2, 1), Square(1, 0, 0, 1), Square(double.PositiveInfinity)));
     }
 
     [Fact]

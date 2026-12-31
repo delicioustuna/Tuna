@@ -8,7 +8,7 @@ public readonly partial struct LogNormalDistribution
 {
     /// <summary>
     /// Records the sum of lognormal log densities with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、対数正規分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、対数正規分布の対数密度の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="mu">Mean in log coordinates. / 対数座標の平均。</param>
     /// <param name="sigma">Standard deviation in log coordinates. / 対数座標の標準偏差。</param>
@@ -177,14 +177,14 @@ public readonly partial struct LogNormalDistribution
             mu, sigma, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? mu, double? sigma, double? unusedThird) =>
-        _ = new LogNormalDistribution(mu ?? 0, sigma ?? 1, forDifferentiation: true);
+        _ = new LogNormalDistribution(mu ?? 0, sigma ?? 1);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(double observation, double mu, double sigma, double _, LikelihoodGradients gradients) =>
-        PointwiseLogLikelihood.Density(new LogNormalDistribution(mu, sigma, forDifferentiation: true), observation, gradients, Gradient);
+        PointwiseLogLikelihood.Density(new LogNormalDistribution(mu, sigma), observation, gradients, Gradient);
 
     private static LikelihoodEvaluation EvaluateTailPoint(double observation, double mu, double sigma, double _, LikelihoodGradients gradients,
         LogProbability kind) =>
-        PointwiseLogLikelihood.Tail(new LogNormalDistribution(mu, sigma, forDifferentiation: true), observation, gradients, kind, Gradient);
+        PointwiseLogLikelihood.Tail(new LogNormalDistribution(mu, sigma), observation, gradients, kind, Gradient);
 
     /// <summary>
     /// Records the lognormal log density and its derivatives.
@@ -197,7 +197,7 @@ public readonly partial struct LogNormalDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode mu, ScalarNode sigma, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new LogNormalDistribution(mu.Value, sigma.Value, forDifferentiation: true), mu, sigma, x, LogProbability.Density, Gradient);
+        ScalarDistributionLogProbability.Record(new LogNormalDistribution(mu.Value, sigma.Value), mu, sigma, x, LogProbability.Density, Gradient);
 
     /// <summary>
     /// Records the lognormal log cumulative probability and its derivatives.
@@ -210,7 +210,7 @@ public readonly partial struct LogNormalDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogCdf(ScalarNode mu, ScalarNode sigma, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new LogNormalDistribution(mu.Value, sigma.Value, forDifferentiation: true), mu, sigma, x, LogProbability.LowerTail, Gradient);
+        ScalarDistributionLogProbability.Record(new LogNormalDistribution(mu.Value, sigma.Value), mu, sigma, x, LogProbability.LowerTail, Gradient);
 
     /// <summary>
     /// Records the lognormal log survival probability and its derivatives.
@@ -223,11 +223,11 @@ public readonly partial struct LogNormalDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogSf(ScalarNode mu, ScalarNode sigma, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new LogNormalDistribution(mu.Value, sigma.Value, forDifferentiation: true), mu, sigma, x, LogProbability.UpperTail, Gradient);
+        ScalarDistributionLogProbability.Record(new LogNormalDistribution(mu.Value, sigma.Value), mu, sigma, x, LogProbability.UpperTail, Gradient);
 
     /// <summary>
     /// Records the lognormal log likelihood of independent observations as a single operation.
-    /// <para>対数正規分布の対数尤度を 1 回の演算として記録します。</para>
+    /// <para>対数正規分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="mu">The finite mean in log coordinates. / 対数座標での有限の平均。</param>
     /// <param name="sigma">The positive finite standard deviation in log coordinates. / 対数座標での正で有限の標準偏差。</param>
@@ -236,7 +236,7 @@ public readonly partial struct LogNormalDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode mu, ScalarNode sigma, ReadOnlyVectorSpan<double> observations) =>
-        ScalarDistributionLogProbability.RecordSum(new LogNormalDistribution(mu.Value, sigma.Value, forDifferentiation: true), mu, sigma, observations, Gradient);
+        ScalarDistributionLogProbability.RecordSum(new LogNormalDistribution(mu.Value, sigma.Value), mu, sigma, observations, Gradient);
 
     private static (double, double, double) Gradient(LogNormalDistribution d, double x, double value, LogProbability kind)
     {

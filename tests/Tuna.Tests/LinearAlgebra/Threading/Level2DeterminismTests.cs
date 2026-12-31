@@ -109,7 +109,7 @@ public abstract class Level2DeterminismTests<T> where T : unmanaged, INumberBase
         AcrossThreadCounts(() => [XMath.Multiply<T>(a, x).ToArray(), XMath.Multiply<T>(a.T, xt).ToArray()]);
     }
 
-    /// <summary>作業スレッドが多くても、最後の短い行の範囲だけで複素数の SIMD 経路を変えない</summary>
+    /// <summary>ワーカースレッドが多くても、最後の短い行の範囲だけで複素数の SIMD 経路を変えない</summary>
     [Fact]
     public void RowProductsHaveIdenticalBitsWithManyWorkers()
     {
@@ -234,7 +234,7 @@ public abstract class Level2DeterminismTests<T> where T : unmanaged, INumberBase
         });
     }
 
-    /// <summary>階数1の更新は列ごとの演算と列の余りを、並列数を変えても保つ</summary>
+    /// <summary>ランク 1 更新は列ごとの演算と列の余りを、並列数を変えても保つ</summary>
     [Theory]
     [InlineData(31, 29)]
     [InlineData(259, 257)]
@@ -422,7 +422,7 @@ public sealed class ComplexLevel2DeterminismTests : Level2DeterminismTests<Compl
 {
     private delegate void MatrixScale(Complex beta, int m, int n, Span<Complex> a, int lda);
 
-    // 複素数の行列の係数倍には公開 BLAS の入口がないので、内部の総称カーネルを直接呼ぶ。
+    // 複素数の行列の係数倍には公開 BLAS の入口がないので、内部のジェネリックカーネルを直接呼ぶ。
     private static readonly MatrixScale Scale = typeof(Matrix<Complex>).Assembly
         .GetType("Tuna.LinearAlgebra.ParallelLevel2`1")!.MakeGenericType(typeof(Complex))
         .GetMethod("ScaleOrClear", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic,

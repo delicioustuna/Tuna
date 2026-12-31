@@ -127,7 +127,7 @@ internal static unsafe class Gemm
 
         private readonly bool lower; // 下三角（行 >= 列）に掛かるタイルのみ計算するか
 
-        // 現在のブロック（jc, pc）と作業の分け方
+        // 現在のブロック（jc, pc）とタスクの分け方
         private double* packB;
         private int jc;
         private int nc;
@@ -167,14 +167,14 @@ internal static unsafe class Gemm
             }
             else
             {
-                // 各スレッドが同じ回数ずつ作業を受け持つように、行のパネルを均等に分ける
+                // 各スレッドが同じ回数ずつタスクを受け持つように、行のパネルを均等に分ける
                 int rounds = (rowPanels + threads * perTask - 1) / (threads * perTask);
                 rowTasks = Math.Min(rowPanels, threads * rounds);
             }
 
             int ncMax = Math.Min(NC, RoundUp(n, nr));
             int kcMax = Math.Min(KC, k);
-            // 作業と最後の短い内積ブロックによらず同じ区分から借り、動的な分担が変わっても確保しない。
+            // タスクと最後の短い内積ブロックによらず同じバケットから借り、動的な分担が変わっても確保しない。
             aBufferLength = checked((rowPanels + rowTasks - 1) / rowTasks * mr * kcMax);
             double[] bBuffer = WorkArrayPool<double>.Rent(checked(ncMax * kcMax));
             try

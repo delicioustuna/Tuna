@@ -1,18 +1,11 @@
 namespace Tuna.LinearAlgebra;
 
-/// <summary>
-/// 対称三重対角行列の固有値問題
-/// </summary>
+// 対称三重対角行列の固有値問題
 internal static class TridiagonalEigen
 {
-    // d を固有値（昇順）で、 z（n × n、null 可）を固有ベクトルを掛けたもので上書きする。
+    // d を固有値（昇順）で、z（n × n、null 可）を固有ベクトルを掛けたもので上書きする。
     // e は長さ n で、e[i] が (i+1, i) 成分（e[n-1] は作業用）。
-    /// <summary>
-    /// 陰的シフト付き QL 法（EISPACK tql2）
-    /// </summary>
-    /// <returns>
-    /// 収束したら真。
-    /// </returns>
+    // 陰的シフト付き QL 法（EISPACK tql2）。収束した場合は true を返す。
     internal static bool QlImplicit(int n, Span<double> d, Span<double> e, Span<double> z, int ldz, bool vectors)
     {
         if (n == 0)
@@ -135,9 +128,7 @@ internal static class TridiagonalEigen
         return true;
     }
 
-    /// <summary>
-    /// 固有値を昇順に並べ替え、固有ベクトルの列も対応させる（選択ソート、列の交換は高々 n-1 回）
-    /// </summary>
+    // 固有値を昇順に並べ替え、固有ベクトルの列も対応させる（選択ソート、列の交換は高々 n-1 回）
     internal static void SortAscending(int n, Span<double> d, Span<double> z, int ldz, bool vectors)
     {
         for (int i = 0; i < n - 1; i++)

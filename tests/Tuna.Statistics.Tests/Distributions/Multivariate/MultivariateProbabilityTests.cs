@@ -6,7 +6,7 @@ using Tuna.Statistics.Distributions;
 namespace Tuna.Tests.Statistics;
 
 // 多変量正規分布・多変量 t 分布の累積分布関数と超直方体の確率: 1変量・2変量の閉じた式、直交確率の閉じた式（1/8 + Σasin ρ/(4π)、相関 1/2 の 1/(n+1)）、
-// 包除原理との一致、変数の並べ替えに依らないこと、ν = ∞ の多変量正規分布との一致、scipy（Genz の方法）の参照値、標本との一致、端の規約、パラメータの検証。
+// 包除原理との一致、変数の並べ替えによらないこと、ν = ∞ の多変量正規分布との一致、scipy（Genz の方法）の参照値、標本との一致、端の規約、パラメータの検証。
 public class MultivariateProbabilityTests
 {
     private static ReadOnlyMatrixSpan<double> Square(params double[] values) => MultivariateContractTests.Square(values);

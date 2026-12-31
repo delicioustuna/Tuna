@@ -14,7 +14,7 @@ namespace Tuna.QuasiRandom;
 /// <remarks>
 /// <para>Supports up to <see cref="MaxDimension"/> dimensions and <c>2⁶⁴</c> points (indices <c>0</c> through <c>ulong.MaxValue</c>) in Gray-code order. Coordinates are mapped to <c>[2⁻⁵³, 1 - 2⁻⁵³]</c> and never equal <c>0</c> or <c>1</c>, so even the unscrambled point at index <c>0</c> can be passed directly to inverse CDF functions.</para>
 /// <para>For optimal balance properties, use a power-of-two number of points starting from index <c>0</c> without discarding the first point. Creating multiple independently scrambled instances allows estimating integration error from the sample variance of the estimates. Instances are immutable after construction and thread-safe.</para>
-/// <para>最大 <see cref="MaxDimension"/> 次元、最大 <c>2⁶⁴</c> 点（インデックス <c>0</c> から <c>ulong.MaxValue</c>）を Gray code 順で生成します。各座標は <c>[2⁻⁵³, 1 - 2⁻⁵³]</c> に写像され <c>0</c> および <c>1</c> を取らないため、非スクランブルの第 0 点もそのまま分布の逆関数（<c>InverseCdf</c>）へ渡せます。</para>
+/// <para>最大 <see cref="MaxDimension"/> 次元、最大 <c>2⁶⁴</c> 点（インデックス <c>0</c> から <c>ulong.MaxValue</c>）をグレイコード順で生成します。各座標は <c>[2⁻⁵³, 1 - 2⁻⁵³]</c> に写像され <c>0</c> および <c>1</c> を取らないため、非スクランブルの第 0 点もそのまま分布の逆関数（<c>InverseCdf</c>）へ渡せます。</para>
 /// <para>均等分布性を保つため、点の個数は 2 のべき乗とし、第 0 点を捨てずに先頭から使用してください。独立にスクランブルした複数の列で推定を繰り返すことで、推定値の標本分散から積分誤差を見積もれます。構築後は不変であり、すべてのメソッドはスレッドセーフです。</para>
 /// </remarks>
 public sealed class SobolSequence : IPointSequence
@@ -30,7 +30,7 @@ public sealed class SobolSequence : IPointSequence
     private const double Unit = 1.0 / (1UL << 52);
     private const double HalfUnit = 0.5 / (1UL << 52);
 
-    // directions[k * Dimension + j] に第 j 次元の方向数 v_(k+1) を配置し、Gray code 遷移時に同一 k の全次元を連続アクセスできるようにする。
+    // directions[k * Dimension + j] に第 j 次元の方向数 v_(k+1) を配置し、グレイコード遷移時に同一 k の全次元を連続アクセスできるようにする。
     private readonly ulong[] directions;
     private readonly ulong[] shifts;
 
@@ -170,7 +170,7 @@ public sealed class SobolSequence : IPointSequence
                     break;
                 }
 
-                // Gray code 順（Antonov & Saleev, 1979）では、第 i 点から第 i+1 点への遷移は i+1 の最下位セットビットに対応する方向数の XOR のみで求まる。
+                // グレイコード順（Antonov & Saleev, 1979）では、第 i 点から第 i+1 点への遷移は i+1 の最下位セットビットに対応する方向数の XOR のみで求まる。
                 int k = BitOperations.TrailingZeroCount(start + (ulong)column + 1);
                 Xor(state, directions.AsSpan(k * Dimension, Dimension));
             }
@@ -224,6 +224,6 @@ public sealed class SobolSequence : IPointSequence
         }
     }
 
-    // 上位 52 ビット k を (k + 0.5) * 2^-52 に写像し、開区間 [2^-53, 1 - 2^-53] に収める。
+    // 上位 52 ビット k を (k + 0.5) * 2^-52 に写像し、閉区間 [2^-53, 1 - 2^-53] に収める（0 と 1 は取らない）。
     private static double ToDouble(ulong digits) => (digits >> 12) * Unit + HalfUnit;
 }

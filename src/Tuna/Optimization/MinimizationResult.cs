@@ -5,7 +5,7 @@ namespace Tuna.Optimization;
 
 /// <summary>
 /// Specifies the reason a gradient-based or proximal minimization terminated.
-/// <para>勾配法または近接勾配法の終了理由を表します。</para>
+/// <para>勾配法または近接最適化手法の終了理由を表します。</para>
 /// </summary>
 public enum MinimizationTermination
 {
@@ -29,8 +29,8 @@ public enum MinimizationTermination
     FunctionTolerance,
 
     /// <summary>
-    /// The step size between consecutive iterates fell within tolerance.
-    /// <para>1反復あたりの点の移動量が許容誤差以下になりました。</para>
+    /// The relative step size between consecutive iterates fell within tolerance.
+    /// <para>1 反復あたりの点の相対移動量が許容誤差以下になりました。</para>
     /// </summary>
     StepTolerance,
 
@@ -83,12 +83,12 @@ public sealed class MinimizationResult
     }
 
     /// <summary>
-    /// Gets a copy of the returned solution point.
-    /// <para>返される解の点のコピーを取得します。</para>
+    /// Gets the solution point.
+    /// <para>解の点を取得します。</para>
     /// </summary>
     /// <remarks>
-    /// <para>For line-search methods this is the last accepted iterate (best evaluated); for deterministic stochastic-gradient runs this is the best evaluated point.</para>
-    /// <para>直線探索手法では最後に採用した反復点（評価した中で最良）、確率的勾配法の決定的な最小化では評価した中で最小値の点です。</para>
+    /// <para>Returned as an independent vector snapshot decoupled from the solver's internal buffers. For monotone line-search methods this is the last accepted iterate (best evaluated); for proximal methods (<c>Fista</c> / <c>Gist</c>) it is the last accepted iterate; for deterministic stochastic-gradient runs it is the iterate that satisfied the gradient tolerance, or the best evaluated point otherwise.</para>
+    /// <para>ソルバー内部のバッファから独立したベクトルとして返されます。単調直線探索手法では最後に採用した反復点（評価した中で最良）、近接勾配法（<c>Fista</c> / <c>Gist</c>）では最後に採用した反復点、確率的勾配法の決定的な最小化では勾配許容誤差を満たした反復点（未達時は評価した中で最小値の点）です。</para>
     /// </remarks>
     public Vector<double> Point { get; }
 

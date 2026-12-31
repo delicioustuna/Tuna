@@ -22,33 +22,28 @@ public readonly partial struct CauchyDistribution : IContinuousDistribution
 
     /// <summary>
     /// Initializes a new instance of <see cref="CauchyDistribution"/> with the specified location and scale.
-    /// <para>位置および尺度パラメーターを指定して <see cref="CauchyDistribution"/> を初期化します。</para>
+    /// <para>位置および尺度パラメータを指定して <see cref="CauchyDistribution"/> を初期化します。</para>
     /// </summary>
-    /// <param name="location">The location parameter <c>x₀</c> (finite). / 位置パラメーター <c>x₀</c>（有限）。</param>
-    /// <param name="scale">The scale parameter <c>γ</c> (positive and finite). / 尺度パラメーター <c>γ</c>（正かつ有限）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="location"/> is not finite, or <paramref name="scale"/> is not positive and finite. / <paramref name="location"/> が有限でない、または <paramref name="scale"/> が正の有限値でない場合。</exception>
+    /// <param name="location">The location parameter <c>x₀</c> (finite). / 位置パラメータ <c>x₀</c>（有限）。</param>
+    /// <param name="scale">The scale parameter <c>γ</c> (positive and finite). / 尺度パラメータ <c>γ</c>（正かつ有限）。</param>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="location"/> is not finite, or <paramref name="scale"/> is not positive and finite. / <paramref name="location"/> が有限でない、または <paramref name="scale"/> が正の有限値でない場合。</exception>
     public CauchyDistribution(double location, double scale)
-        : this(location, scale, forDifferentiation: false)
     {
-    }
-
-    private CauchyDistribution(double location, double scale, bool forDifferentiation)
-    {
-        DistributionArgument.Finite(location, nameof(location), forDifferentiation);
-        DistributionArgument.PositiveFinite(scale, nameof(scale), forDifferentiation);
+        DistributionArgument.Finite(location, nameof(location));
+        DistributionArgument.PositiveFinite(scale, nameof(scale));
         _location = location;
         _scale = scale;
     }
 
     /// <summary>
     /// Gets the location parameter <c>x₀</c>.
-    /// <para>位置パラメーター <c>x₀</c> を取得します。</para>
+    /// <para>位置パラメータ <c>x₀</c> を取得します。</para>
     /// </summary>
     public double Location => _location;
 
     /// <summary>
     /// Gets the scale parameter <c>γ</c>.
-    /// <para>尺度パラメーター <c>γ</c> を取得します。</para>
+    /// <para>尺度パラメータ <c>γ</c> を取得します。</para>
     /// </summary>
     public double Scale => _scale;
 

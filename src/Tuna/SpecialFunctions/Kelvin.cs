@@ -127,7 +127,7 @@ public static partial class XMath
         // 倍精度冪級数を使う上限（x ≤ 2 では打ち消し倍率が高々 4/3 倍のため倍精度で十分）
         private const double KelvinDoubleSeriesLimit = 2;
 
-        // KelvinBerBeiSeries の倍精度版（0 < x ≤ KelvinDoubleSeriesLimit）
+        // KelvinBerBeiSeries を倍精度で計算する実装（0 < x ≤ KelvinDoubleSeriesLimit）
         private static Complex KelvinBerBeiDoubleSeries(int n, double x)
         {
             double halfX = 0.5 * x;

@@ -85,7 +85,7 @@ public sealed class ElementwiseOperationAttribute : System.Attribute
     public string? OperatorName { get; set; }
 
     /// <summary>
-    /// Gets or sets the name of a nested static partial class in which to place the generated operator struct.
+    /// Gets or sets the name of a nested public static partial class in which to place the generated operator struct.
     /// <para>生成する演算子構造体を配置する入れ子の <c>public static partial</c> クラス名を取得または設定します。</para>
     /// </summary>
     /// <remarks>
@@ -131,8 +131,8 @@ public sealed class PairwiseOperationAttribute : System.Attribute
     public string? OperatorName { get; set; }
 
     /// <summary>
-    /// Gets or sets the name of a nested static partial class in which to place the generated operator struct.
-    /// <para>生成する演算子構造体を配置する入れ子クラス名を取得または設定します。</para>
+    /// Gets or sets the name of a nested public static partial class in which to place the generated operator struct.
+    /// <para>生成する演算子構造体を配置する入れ子の <c>public static partial</c> クラス名を取得または設定します。</para>
     /// </summary>
     /// <remarks>
     /// <para>When omitted, the operator struct is generated directly in the declaring type.</para>

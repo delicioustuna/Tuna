@@ -550,6 +550,12 @@ public static partial class XMathExtensions
         public static MatrixSpan<T> RowAutoCorrelations<T>(ReadOnlyMatrixSpan<T> x, int maxLag, ConvolutionMethod method, MatrixSpan<T> destination)
             where T : unmanaged, INumberBase<T>
         {
+            RequireMaxLag(x.Columns, maxLag);
+            if (destination.Rows != x.Rows || destination.Columns != maxLag + 1)
+            {
+                throw new ArgumentException($"The destination must be {x.Rows} x {maxLag + 1}.", nameof(destination));
+            }
+
             ColumnAutoCorrelations(x.T, maxLag, method, destination.T);
             return destination;
         }

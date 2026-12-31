@@ -98,7 +98,7 @@ public static partial class XMath
         {
             if (x < 2 * MinNormal)
             {
-                // x/2 は非正規数の x で下位ビットを失うため、対数の差で求める
+                // x/2 は非正規化数の x で下位ビットを失うため、対数の差で求める
                 double logHalf = Math.Log(x) - Ln2;
                 return (a - 1) * logHalf - 0.5 * x - Ln2 - LogGamma(a);
             }

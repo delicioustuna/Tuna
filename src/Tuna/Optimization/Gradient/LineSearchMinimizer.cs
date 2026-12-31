@@ -44,19 +44,19 @@ public abstract class LineSearchMinimizer
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(dimension, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(options.HistorySize, 1, nameof(options.HistorySize));
-        if (!(options.GradientTolerance >= 0))
+        if (!double.IsFinite(options.GradientTolerance) || options.GradientTolerance < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(options.GradientTolerance), "The gradient tolerance must be non-negative.");
+            throw new ArgumentOutOfRangeException(nameof(options.GradientTolerance), options.GradientTolerance, "The gradient tolerance must be finite and non-negative.");
         }
 
-        if (!(options.FunctionTolerance >= 0))
+        if (!double.IsFinite(options.FunctionTolerance) || options.FunctionTolerance < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(options.FunctionTolerance), "The function tolerance must be non-negative.");
+            throw new ArgumentOutOfRangeException(nameof(options.FunctionTolerance), options.FunctionTolerance, "The function tolerance must be finite and non-negative.");
         }
 
-        if (options.StepTolerance is { } xtol && !(xtol >= 0))
+        if (options.StepTolerance is { } xtol && (!double.IsFinite(xtol) || xtol < 0))
         {
-            throw new ArgumentOutOfRangeException(nameof(options.StepTolerance), "The step tolerance must be non-negative.");
+            throw new ArgumentOutOfRangeException(nameof(options.StepTolerance), xtol, "The step tolerance must be finite and non-negative.");
         }
 
         ArgumentOutOfRangeException.ThrowIfLessThan(options.MaxIterations, 1, nameof(options.MaxIterations));
@@ -109,8 +109,8 @@ public abstract class LineSearchMinimizer
     public int Iterations { get; private set; }
 
     /// <summary>
-    /// Gets the total number of objective evaluations (calls to <see cref="Tell"/>).
-    /// <para>目的関数の評価回数（<see cref="Tell"/> の呼び出し回数）を取得します。</para>
+    /// Gets the total number of objective evaluations.
+    /// <para>目的関数の総評価回数を取得します。</para>
     /// </summary>
     public long Evaluations { get; private set; }
 
@@ -214,7 +214,7 @@ public abstract class LineSearchMinimizer
 
     /// <summary>
     /// Reports the objective value and gradient for the trial point returned by <see cref="Ask"/> and advances the solver.
-    /// <para><see cref="Ask"/> が返した試行点での目的関数値と勾配を報告し、探索を1ステップ進めます。</para>
+    /// <para><see cref="Ask"/> が返した試行点での目的関数値と勾配を報告し、探索を進めます。</para>
     /// </summary>
     /// <param name="value">The objective value. <see cref="double.NaN"/> and infinities are treated as failed evaluations (terminating immediately on the initial point). / 目的関数値。<see cref="double.NaN"/> や無限大は評価失敗として扱われます（初期点の場合は即座に終了します）。</param>
     /// <param name="gradient">The gradient vector of length <see cref="Dimension"/> (copied internally). / 長さが <see cref="Dimension"/> の勾配ベクトル（内部にコピーされます）。</param>
@@ -246,7 +246,7 @@ public abstract class LineSearchMinimizer
     /// <returns>The minimization result containing a copy of the final iterate, objective value, gradient norm, iteration and evaluation counts, and termination reason. / 最終反復点のコピー、目的関数値、勾配ノルム、反復回数・評価回数、終了理由を含む最小化結果。</returns>
     /// <remarks>
     /// <para>Exceptions thrown by <paramref name="objective"/> are propagated directly; the pending trial point remains active so execution can be resumed with <see cref="Ask"/> and <see cref="Tell"/>.</para>
-    /// <para><paramref name="objective"/> から送出された例外はそのまま伝播します。評価待ちの試行点は保持されるため、<see cref="Ask"/> と <see cref="Tell"/> で探索を継続できます。</para>
+    /// <para><paramref name="objective"/> からスローされた例外はそのまま伝播します。評価待ちの試行点は保持されるため、<see cref="Ask"/> と <see cref="Tell"/> で探索を継続できます。</para>
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="objective"/> is <see langword="null"/>. / <paramref name="objective"/> が <see langword="null"/> の場合。</exception>
     /// <exception cref="ArgumentException"><paramref name="initialPoint"/> does not have length <see cref="Dimension"/> or contains a non-finite value. / <paramref name="initialPoint"/> の長さが <see cref="Dimension"/> と一致しない、または有限でない成分を含む場合。</exception>
@@ -269,7 +269,7 @@ public abstract class LineSearchMinimizer
     /// <returns>The minimization result containing a copy of the final iterate, objective value, gradient norm, iteration and evaluation counts, and termination reason. / 最終反復点のコピー、目的関数値、勾配ノルム、反復回数・評価回数、終了理由を含む最小化結果。</returns>
     /// <remarks>
     /// <para>Exceptions thrown by <paramref name="objective"/> are propagated directly; the pending trial point remains active so execution can be resumed with <see cref="Ask"/> and <see cref="Tell"/>.</para>
-    /// <para><paramref name="objective"/> から送出された例外はそのまま伝播します。評価待ちの試行点は保持されるため、<see cref="Ask"/> と <see cref="Tell"/> で探索を継続できます。</para>
+    /// <para><paramref name="objective"/> からスローされた例外はそのまま伝播します。評価待ちの試行点は保持されるため、<see cref="Ask"/> と <see cref="Tell"/> で探索を継続できます。</para>
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="objective"/> is <see langword="null"/>. / <paramref name="objective"/> が <see langword="null"/> の場合。</exception>
     /// <exception cref="ArgumentException"><paramref name="initialPoint"/> does not have length <see cref="Dimension"/> or contains a non-finite value. / <paramref name="initialPoint"/> の長さが <see cref="Dimension"/> と一致しない、または有限でない成分を含む場合。</exception>

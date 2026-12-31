@@ -7,7 +7,7 @@ using Tuna.Tests.LinearAlgebra;
 namespace Tuna.Tests;
 
 /// <summary>
-/// 要素数が int の上限に近い入力（8〜16 GiB）で、長さから求める個数が溢れないこと。メモリを多く使うので、
+/// 要素数が int の上限に近い入力（8〜16 GiB）で、長さから求める個数がオーバーフローしないこと。メモリを多く使うので、
 /// 環境変数 <c>TUNA_LARGE_MEMORY_TESTS=1</c> のときだけ確かめる（ほかではスキップとして報告する）。
 /// <c>TUNA_LARGE_MEMORY_TESTS=1 dotnet test tests/Tuna.Tests/Tuna.Tests.csproj -c Release --filter Category=LargeMemory</c>
 /// </summary>
@@ -17,8 +17,8 @@ public unsafe class LargeMemoryTests
 {
 
     /// <summary>
-    /// 約 21.5 億要素の float の縮約は、並列でも1スレッドと同じ値になる（並列の区間の数の計算が溢れ、2スレッド以上で配列の確保に失敗していた）。
-    /// 0 で埋めた領域に少数の値を置く（Linux では、書かない領域は読んでも物理メモリを使わない）
+    /// 約 21.5 億要素の float の縮約は、並列でも1スレッドと同じ値になる（並列の区間の数の計算がオーバーフローすると、2スレッド以上で配列の確保に失敗する）。
+    /// 0 で埋めた領域に少数の値を置く（Linux では、書き込まない領域は読んでも物理メモリを使わない）
     /// </summary>
     [LargeMemoryFact]
     public void ReductionsOfLongestFloatVectorWorkInParallel()
@@ -56,8 +56,8 @@ public unsafe class LargeMemoryTests
     }
 
     /// <summary>
-    /// 2³⁰ 個を超える ulong・double の Philox の一括生成は、1個ずつの繰り返しと値・状態が同じ
-    /// （語の数が int を超えて OverflowException になっていた）。ブロックの境界と語3から始める
+    /// Philox で ulong・double を 2³⁰ 個より多く生成し、32 ビットワードの総数が int の上限を超えても、
+    /// 一括生成と逐次生成で値と状態が一致することを確認する。ブロック境界とワード 3 の両方から開始する。
     /// </summary>
     [LargeMemoryTheory]
     [InlineData(4)]
@@ -102,13 +102,13 @@ public unsafe class LargeMemoryTests
     }
 
     /// <summary>
-    /// 長さが int の上限に近い uint の Philox の一括生成は、1個ずつの繰り返しと値・状態が同じで、領域の外に書かない
-    /// （AVX2 で4ブロックずつ求める経路の終了条件 <c>g + 16 ≤ 長さ</c> が溢れ、範囲外に書いていた）
+    /// 長さが int の上限に近い uint の Philox の一括生成は、1個ずつの繰り返しと値・状態が同じで、領域の外に書き込まない
+    /// （AVX2 で4ブロックずつ求める経路の終了条件 <c>g + 16 ≤ 長さ</c> がオーバーフローすると、範囲外に書き込んでしまう）
     /// </summary>
     [LargeMemoryFact]
     public void PhiloxBulkFillOfLongestUInt32SpanMatchesOneAtATime()
     {
-        int n = int.MaxValue - 15; // 16 語（4ブロック）の倍数で、最後の4ブロックを書いた後の g + 16 が溢れる
+        int n = int.MaxValue - 15; // 16 ワード（4 ブロック）の倍数で、末尾の位置に 16 を加えると int の上限を超える
         var start = new Philox4x32State(1, 2, 7, 4);
         uint* p = (uint*)NativeMemory.Alloc((nuint)n + 16, sizeof(uint));
         try
@@ -137,8 +137,8 @@ public unsafe class LargeMemoryTests
     }
 
     /// <summary>
-    /// 長さが int の上限に近い float の <see cref="Blas.Swap(Span{float}, Span{float})"/> が、交換を終えた後で例外にならない
-    /// （4 KB ずつの区切りの位置 <c>i += 1024</c> が最後の区切りの後に負へ折り返し、長さ 2,147,482,625 以上で ArgumentOutOfRangeException になっていた）。
+    /// 長さが int の上限に近い float の <see cref="Blas.Swap(Span{float}, Span{float})"/> が、最後の区間まで交換を完了することを確認する。
+    /// 最後の区間が 1,024 要素に満たない場合に、位置を一律に 1,024 ずつ進めると int の上限を超える。
     /// x と y に同じ領域を渡す（自身との交換は値を変えない）
     /// </summary>
     [LargeMemoryTheory]
@@ -164,7 +164,7 @@ public unsafe class LargeMemoryTests
         }
     }
 
-    /// <summary><see cref="SwapOfLongFloatVectorReachesTheEnd"/> の double 版（区切りは 512 要素で、長さ 2,147,483,137 以上で折り返していた）</summary>
+    /// <summary><see cref="SwapOfLongFloatVectorReachesTheEnd"/> と同じ境界条件を double で確認する（1 区間は 512 要素）。</summary>
     [LargeMemoryTheory]
     [InlineData(2147483136)]
     [InlineData(2147483137)]
@@ -189,8 +189,8 @@ public unsafe class LargeMemoryTests
     }
 
     /// <summary>
-    /// 2³⁰ 個以上の連続した Complex の Phase・Magnitude は、末尾と 2³⁰ の境界の前後まで 1 要素ずつの結果と同じ値になる
-    /// （double の要素数が int を超えてスパンの変換で OverflowException になっていた。2³⁰ + 11 は SIMD の本体と端数の両方で境界を越える）。
+    /// 2³⁰ 個以上の連続した Complex を double に換算すると、要素数が int の上限を超える。
+    /// Phase・Magnitude の結果を 2³⁰ の前後と末尾で逐次計算と照合する。2³⁰ + 11 個の場合は SIMD の端数処理も含む。
     /// 入力は約 16 GiB、出力は約 8 GiB の仮想領域を使う
     /// </summary>
     [LargeMemoryTheory]
@@ -259,7 +259,7 @@ public unsafe class LargeMemoryTests
     [InlineData(int.MaxValue, 4)]
     public void LogSumExpOfLongZeroFloatVectorIsLogOfLength(int length, int threads) => CheckLogSumExpOfZeros<float>(length, threads);
 
-    /// <summary><see cref="LogSumExpOfLongZeroFloatVectorIsLogOfLength"/> の double 版</summary>
+    /// <summary><see cref="LogSumExpOfLongZeroFloatVectorIsLogOfLength"/> と同じことを double で確かめる</summary>
     [LargeMemoryTheory]
     [InlineData(2147482624, 1)]
     [InlineData(2147482625, 1)]

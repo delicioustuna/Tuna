@@ -19,7 +19,7 @@ public static class TunaSettings
     /// <para>This limit applies to every operation that Tuna parallelizes internally, including BLAS and matrix decompositions, signal processing such as Fourier and continuous wavelet transforms, and parallel <see cref="XMath"/> operations.</para>
     /// <para>The effective thread count is capped at <see cref="Environment.ProcessorCount"/> observed at process startup. Small inputs run single-threaded regardless of this setting, and concurrent callers that cannot acquire worker threads fall back to single-threaded execution.</para>
     /// <para>この上限は、BLAS と行列分解、フーリエ変換や連続ウェーブレット変換などの信号処理、<see cref="XMath"/> の並列演算を含め、Tuna が内部で並列化するすべての演算に適用されます。</para>
-    /// <para>実際に使用されるスレッド数はプロセス起動時の <see cref="Environment.ProcessorCount"/> が上限となります。小さな入力は設定にかかわらず単一スレッドで実行され、複数スレッドから同時に呼び出されて作業スレッドを確保できない場合も単一スレッドにフォールバックします。</para>
+    /// <para>実際に使用されるスレッド数はプロセス起動時の <see cref="Environment.ProcessorCount"/> が上限となります。小さな入力は設定にかかわらず単一スレッドで実行され、複数スレッドから同時に呼び出されてワーカースレッドを確保できない場合も単一スレッドにフォールバックします。</para>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The value is less than 1. / 設定値が 1 未満の場合。</exception>
     public static int MaxDegreeOfParallelism

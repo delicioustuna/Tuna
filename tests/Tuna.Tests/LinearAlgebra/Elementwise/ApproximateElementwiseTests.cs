@@ -53,7 +53,7 @@ public class ApproximateElementwiseTests
                 float rounded = (float)truth;
                 if (!float.IsFinite(rounded))
                 {
-                    // 溢れ（Exp の x > 88.72 など）は ∞ で、正しく丸めた値と同じ
+                    // オーバーフロー（Exp の x > 88.72 など）は ∞ で、正しく丸めた値と同じ
                     Assert.True(rounded == y[i], $"{f.Name}({x[i]:R}) = {y[i]:R}, reference {truth:R}");
                     continue;
                 }
@@ -128,7 +128,7 @@ public class ApproximateElementwiseTests
         Func<Vector<float>, Vector<float>> exp = x => Exp(x, true), logistic = x => Logistic(x, true), silu = x => Silu(x, true),
             softplus = x => Softplus(x, true), gelu = x => Gelu(x, true), tanh = x => Tanh(x, true);
 
-        // 指数: ±∞・±0・溢れの境目・非正規化数・0 への下位桁あふれ
+        // 指数: ±∞・±0・オーバーフローの境目・非正規化数・0 へのアンダーフロー
         AssertBits("Exp", exp, float.PositiveInfinity, float.PositiveInfinity);
         AssertBits("Exp", exp, float.NegativeInfinity, 0);
         AssertBits("Exp", exp, 0, 1);
@@ -188,7 +188,7 @@ public class ApproximateElementwiseTests
         AssertBits("Gelu", gelu, 1e30f, 1e30f);
         AssertBits("Gelu", gelu, -1e13f, -0f);
         AssertBits("Gelu", gelu, -100, -0f);
-        AssertNear("Gelu", gelu, -11, Gelu(-11.0, true), 1);   // z ≈ -112.5。真の値はfloatの最小非正規数より小さい
+        AssertNear("Gelu", gelu, -11, Gelu(-11.0, true), 1);   // z ≈ -112.5。真の値はfloatの最小非正規化数より小さい
 
         // NaN は入力そのもの（符号・内容・シグナリングを変えない）
         float[] nans =
@@ -277,7 +277,7 @@ public class ApproximateElementwiseTests
             Assert.Equal(expected, ColumnMajor(mc));
             Assert.Equal(matrix(a, true).T.ToArray(), matrix(a.T.ToMatrix(), true).ToArray());
 
-            // approximate: false は元の版と同じ
+            // approximate: false は approximate を指定しないオーバーロードと同じ
             Assert.True(exact(x).ToArray().SequenceEqual(allocating(x, false).ToArray()), $"{name}: approximate: false differs from the exact version");
         }
 

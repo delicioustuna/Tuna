@@ -7,7 +7,7 @@ public readonly partial struct BernoulliDistribution
 {
     /// <summary>
     /// Records the sum of Bernoulli log masses with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、ベルヌーイ分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、ベルヌーイ分布の対数確率質量の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="probability">Success probability. / 成功確率。</param>
     /// <param name="observations">The integer observations. / 整数の観測値。</param>
@@ -97,11 +97,11 @@ public readonly partial struct BernoulliDistribution
             probability, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? probability, double? unusedSecond, double? unusedThird) =>
-        _ = new BernoulliDistribution(probability ?? 0, forDifferentiation: true);
+        _ = new BernoulliDistribution(probability ?? 0);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(long observation, double probability, double _, double __, LikelihoodGradients gradients)
     {
-        var distribution = new BernoulliDistribution(probability, forDifferentiation: true);
+        var distribution = new BernoulliDistribution(probability);
         return new(distribution.LogPmf(observation),
             new((gradients & LikelihoodGradients.First) != 0 ? distribution.LogPmfProbabilityDerivative(observation) : 0));
     }
@@ -114,7 +114,7 @@ public readonly partial struct BernoulliDistribution
             return EvaluateLikelihoodPoint(kind == LogProbability.LowerTail ? 0 : 1, probability, 0, 0, gradients);
         }
 
-        var distribution = new BernoulliDistribution(probability, forDifferentiation: true);
+        var distribution = new BernoulliDistribution(probability);
         return new(kind == LogProbability.LowerTail ? distribution.LogCdf(observation) : distribution.LogSf(observation));
     }
 
@@ -133,7 +133,7 @@ public readonly partial struct BernoulliDistribution
     /// <exception cref="InvalidOperationException">The probability node is stale or its tape has already run backward. / 成功確率のノードが失効しているか、テープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPmf(ScalarNode probability, long k)
     {
-        var distribution = new BernoulliDistribution(probability.Value, forDifferentiation: true);
+        var distribution = new BernoulliDistribution(probability.Value);
         double value = distribution.LogPmf(k);
         if (!probability.RequiresGradient)
         {
@@ -165,7 +165,7 @@ public readonly partial struct BernoulliDistribution
     /// <exception cref="InvalidOperationException">The probability node is stale or its tape has already run backward. / 成功確率のノードが失効しているか、テープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPmf(ScalarNode probability, ReadOnlyVectorSpan<long> observations)
     {
-        var distribution = new BernoulliDistribution(probability.Value, forDifferentiation: true);
+        var distribution = new BernoulliDistribution(probability.Value);
         bool requiresGradient = probability.RequiresGradient;
         double logSuccess = DistributionMath.Log(distribution._p);
         double logFailure = distribution.LogQ;
@@ -228,17 +228,17 @@ public readonly partial struct BernoulliDistribution
             return LogPmf(probability, 0);
         }
 
-        double value = new BernoulliDistribution(probability.Value, forDifferentiation: true).LogCdf(k);
+        double value = new BernoulliDistribution(probability.Value).LogCdf(k);
         return ScalarNode.Record(value, [(probability, 0)]);
     }
 
     /// <summary>
     /// Records the Bernoulli log survival probability and its derivative with respect to the success probability.
-    /// <para>ベルヌーイ分布の対数上側確率と成功確率に関する微分を記録します。</para>
+    /// <para>ベルヌーイ分布の対数生存確率と成功確率に関する微分を記録します。</para>
     /// </summary>
     /// <param name="probability">The success probability <c>p</c>, between 0 and 1. / 0 以上 1 以下の成功確率 <c>p</c>。</param>
     /// <param name="k">The threshold in <c>P(X &gt; k)</c>. / 上側確率 <c>P(X &gt; k)</c> のしきい値。</param>
-    /// <returns>The log survival probability node. / 対数上側確率を表すノード。</returns>
+    /// <returns>The log survival probability node. / 対数生存確率を表すノード。</returns>
     /// <exception cref="DistributionParameterOutOfRangeException">The success probability is outside [0, 1]. / 成功確率が 0 以上 1 以下の範囲外の場合。</exception>
     /// <exception cref="InvalidOperationException">The probability node is stale or its tape has already run backward. / 成功確率のノードが失効しているか、テープが逆伝播済みの場合。</exception>
     public static ScalarNode LogSf(ScalarNode probability, long k)
@@ -248,7 +248,7 @@ public readonly partial struct BernoulliDistribution
             return LogPmf(probability, 1);
         }
 
-        double value = new BernoulliDistribution(probability.Value, forDifferentiation: true).LogSf(k);
+        double value = new BernoulliDistribution(probability.Value).LogSf(k);
         return ScalarNode.Record(value, [(probability, 0)]);
     }
 }

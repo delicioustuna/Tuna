@@ -2,7 +2,7 @@ namespace Tuna.RandomSource;
 
 /// <summary>
 /// Provides extension methods for uniformly shuffling and generating random permutations with an <see cref="IRandomSource"/>.
-/// <para><see cref="IRandomSource"/> を用いて有限列を一様にシャッフルおよび順列生成するための拡張メソッドを提供します。</para>
+/// <para><see cref="IRandomSource"/> を用いて有限列を一様にシャッフルしたり、一様なランダム順列を生成したりするための拡張メソッドを提供します。</para>
 /// </summary>
 /// <remarks>
 /// <para>For subclasses of <see cref="RandomGenerator"/> (such as <see cref="Philox4x32Random"/> and <see cref="Pcg64DxsmRandom"/>), the entire operation executes under a single lock acquisition while producing the exact same outputs and random consumption as repeated single-element calls.</para>

@@ -164,7 +164,7 @@ public static partial class XMath
                     }
                 }
 
-                // e⁻ᵘ が非正規数になる範囲では、前因子との積を 1 つの指数にまとめて途中のアンダーフローを避ける
+                // e⁻ᵘ が非正規化数になる範囲では、前因子との積を 1 つの指数にまとめて途中のアンダーフローを避ける
                 double leading = u < 700 ? SqrtTwoPi / x * Math.Exp(-u) : Math.Exp(Math.Log(SqrtTwoPi / x) - u);
                 cdf = leading * sum;
                 pdf = leading / x * derivativeSum;
@@ -198,7 +198,7 @@ public static partial class XMath
                 }
             }
 
-            // e^(-2x²) = e^(-(2x)²/2)（2x は正確）は (2x)² の丸め誤差を補正し、非正規数になる裾でも丸めを最後の 1 回にする
+            // e^(-2x²) = e^(-(2x)²/2)（2x は正確）は (2x)² の丸め誤差を補正し、非正規化数になる裾でも丸めを最後の 1 回にする
             sf = ScaledExpMinusHalfSquare(2 * x, 2 * alternating);
             pdf = ScaledExpMinusHalfSquare(2 * x, 8 * x * derivativeAlternating);
             cdf = 1 - sf;

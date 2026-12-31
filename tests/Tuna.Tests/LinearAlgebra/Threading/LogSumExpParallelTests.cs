@@ -5,7 +5,7 @@ using Tuna.LinearAlgebra;
 
 namespace Tuna.Tests.LinearAlgebra;
 
-/// <summary>長い指数和も、区間の端数・最大値の個数・並列数によらず逐次版と同じ値になる</summary>
+/// <summary>長い指数和も、区間の端数・最大値の個数・並列数によらず逐次実装と同じ値になる</summary>
 [Trait("LinearAlgebra", "Parallelism")]
 [Collection(nameof(ParallelismCollection))]
 public class LogSumExpParallelTests

@@ -35,14 +35,17 @@ var C = Matrix<double>.FromColumnMajor(2, 3, [1, 4, 2, 5, 3, 6]);
 
 var I = Matrix<double>.Identity(3);
 var D = Matrix<double>.FromDiagonal([2.0, 3.0]);
+var seq = Vector<double>.Generate(4, i => i * 0.5);                        // インデックスから生成
+var K = Matrix<double>.GenerateSymmetric(3, (i, j) => Math.Exp(-Math.Abs(i - j))); // 対称行列を生成
+Matrix<double> copy = A.Clone();                                           // 独立したコピーを作成
 ```
 
-- 行列のデータは列優先で格納しています。これは、`A.AsSpan()[i + j * A.Rows]` のように値をセットすることに対応します。
+- 行列のデータは列優先で格納しています。第 `i` 行・第 `j` 列の要素 `A[i, j]` は、`A.AsSpan()[i + j * A.Rows]` に対応します。
 - その他のクラスにおいて、データ点の集合を行列で表すときは 1 列 = 1 点（次元数 × 点数）を基本としています。
 
 ### 3 階テンソル（行列のバッチ）
 
-`Tensor<T>` は形状 `[Rows, Columns, Count]` の 3 階配列で、同じ形状の行列を第 3 軸方向に並べた構造です。
+`Tensor<T>` は形状 `[rows, columns, matrixCount]`（`Lengths` プロパティで取得）の 3 階配列で、同じ形状の行列を第 3 軸方向に並べた構造です。
 
 ```csharp
 var T = Tensor<double>.FromMatrices(A0, A1, A2);
@@ -76,7 +79,7 @@ block[0, 0] = -1; // A[1, 1] = -1 と同じ
 Matrix<double> kept = A[0..2, ..].ToMatrix();
 ```
 
-ビューは `ref struct` のため、フィールドや非同期メソッドをまたいで保持することはできませんが、 `XMath` では引数や演算子として渡せる設計としています。
+ビューは `ref struct` のため、フィールドや非同期メソッドをまたいで保持することはできませんが、`XMath` では引数や演算子として渡せる設計としています。
 
 ## 中身の表示（`ToString`）
 
@@ -98,12 +101,12 @@ Console.WriteLine(A.T.ToString()); // ビューは ToString() を明示的に呼
 //              3             6
 ```
 
-ビューは `ref struct` のため、`Console.WriteLine(view)` や補間文字列 `$"{view}"` には直接渡せません。（コンパイルエラー `CS1503`・`CS9244` になります）
+ビューは `ref struct` のため、`Console.WriteLine(view)` や補間文字列 `$"{view}"` には直接渡せません（コンパイルエラー `CS1503`・`CS9244` になります）。
 `view.ToString()` を明示的に呼び出してください。
 
 ## コレクション・外部メモリとの受け渡し
 
-`List<T>` や LINQ の結果からは以下に示すように静的ファクトリで作成することが出来ます。
+`List<T>` や LINQ の結果からは、次のように静的ファクトリで作成できます。
 行列とテンソルでは要素の並び順をメソッド名で明示します。
 
 ```csharp
@@ -152,5 +155,16 @@ Vector<double> y = A * x;
 - `Vector<T>`・`Matrix<T>` とスカラー `s` の `x + s`・`s + x`・`x - s`・`s - x` は、各要素にスカラーを加算・減算します（`s - x` は `s` から各要素を引いた値です）。
 - `x / s` は `Vector<T>`・`Matrix<T>`・`Tensor<T>` と各ビューの要素をスカラー `s` で割ります。要素ごとの除算には `XMath.Divide(x, y)` を使います。
 - コンテナの `+=`・`-=`・`*=`・`/=` は**インプレース**で元のインスタンスを更新します。ビューをインプレースでスカラー除算するには `XMath.InPlace.Divide(view, s)` を使います。
+
+## よくあるコンパイルエラーと対処
+
+| エラーコード | 主な原因 | 対処 |
+| --- | --- | --- |
+| `CS0104` | `using System.Numerics;` と `using Tuna.LinearAlgebra;` の併記による `Vector<T>` の名前衝突 | `using System.Numerics;` を外し、`using Complex = System.Numerics.Complex;` などのエイリアスを使う |
+| `CS1503`・`CS9244` | `Console.WriteLine(view)` や補間文字列 `$"{view}"` に `ref struct` ビューを直接渡した | `view.ToString()` を明示的に呼び出す |
+| `CS0103`・`CS0411`・`CS1503` | `using static Tuna.XMath;` を使っているファイルで、自動微分・信号処理が `XMath` に追加するメンバーを修飾なしで呼んだ | `XMath.Sum(...)`・`XMath.Convolve(...)` のように `XMath.` を付けて呼び出す |
+| `CS8377`・`CS0411`・`CS1503` | 2 つのベクトル・行列に `XMath.InPlace.Add(x, y)` を呼んだ、またはブロードキャストなしで `XMath.Subtract(A, v)` などを呼んだ | 前者は `XMath.Add(x, y, x)` または `x += y` を使い、後者は `v.Broadcast(...)` で形状を合わせる |
+| `CS0029` | `using Tuna.Differentiation;` があるファイルで `XMath.Sin(1)` のように整数リテラルを渡し、戻り値を `double` として受け取った（`ScalarNode` のオーバーロードが選ばれる） | `1.0` のように浮動小数点リテラルを渡す（定数ノードにしたい場合は `(ScalarNode)1.0` と明示する） |
+| `CS9260` | プロジェクトの `<LangVersion>` が 13 以前に固定されている | `<LangVersion>` の固定を外し、C# 14 以降（.NET 10 SDK の既定）を使う |
 
 メモリ割り当てを抑えたい場合の詳しい使い方は、[付録: メモリ割り当ての回避とパフォーマンス](appendix/performance-and-memory.md) を参照してください。

@@ -132,7 +132,7 @@ internal static class ProximalSteps
         return Normalize(sum, largest, out exponent);
     }
 
-    // value·2^scale を、0 か 1 ≤ |mantissa| < 2 の mantissa·2^exponent に直す
+    // value·2^scale を、0 か 1 ≤ |mantissa| < 2 の mantissa·2^exponent の形に正規化する
     private static double Normalize(double value, int scale, out int exponent)
     {
         if (value == 0)

@@ -6,7 +6,7 @@ public static partial class XMath
 {
     public static partial class Special
     {
-        // これ未満の a では、UpperGammaSmallA の線形計算で非正規数の下位ビットが失われるため、x < 1.1 の上側を Q(a, x) ≈ a E₁(x) で近似する
+        // これ未満の a では、UpperGammaSmallA の線形計算で非正規化数の下位ビットが失われるため、x < 1.1 の上側を Q(a, x) ≈ a E₁(x) で近似する
         private const double LogGammaTinyA = 1e-20;
 
         /// <summary>
@@ -90,7 +90,7 @@ public static partial class XMath
             }
         }
 
-        // 直接計算した裾の対数から ln P と ln Q を割り当てる（upper が真なら直接計算したのは Q）
+        // 直接計算した裾の対数から ln P と ln Q を割り当てる（upper が true なら直接計算したのは Q）
         private static void AssignLogTails(double logTail, bool upper, out double logP, out double logQ)
         {
             // 丸めで正になった値は 1 とみなす（もう一方は -∞ になる）
@@ -135,7 +135,7 @@ public static partial class XMath
             return a * Log(x) - x - LogGamma(a);
         }
 
-        // ln Q(a, x)（x < 1.1 で UseLowerGammaSeriesForSmallX が偽の範囲）
+        // ln Q(a, x)（x < 1.1 で UseLowerGammaSeriesForSmallX が false の範囲）
         private static double LogUpperGammaSmallA(double a, double x)
         {
             if (a < LogGammaTinyA)

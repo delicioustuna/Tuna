@@ -92,9 +92,17 @@ public class Pcg64DxsmTests
     {
         var source = new Pcg64DxsmRandom(21);
         var saved = source.GetState();
-        Assert.Throws<ArgumentException>(() => source.RestoreState(saved with { Increment = 0 }));
-        Assert.Throws<ArgumentException>(() => source.RestoreState(saved with { Increment = 2 }));
-        Assert.Throws<ArgumentException>(() => source.RestoreState(saved with { Version = 0 }));
+        var r0 = Assert.Throws<ArgumentException>(() => source.RestoreState(saved with { Increment = 0 }));
+        var r2 = Assert.Throws<ArgumentException>(() => source.RestoreState(saved with { Increment = 2 }));
+        var rv = Assert.Throws<ArgumentException>(() => source.RestoreState(saved with { Version = 0 }));
+        Assert.Equal("saved", r0.ParamName);
+        Assert.Equal("saved", r2.ParamName);
+        Assert.Equal("saved", rv.ParamName);
         Assert.Equal(saved, source.GetState());
+
+        var c0 = Assert.Throws<ArgumentException>(() => new Pcg64DxsmRandom(saved with { Increment = 0 }));
+        var cv = Assert.Throws<ArgumentException>(() => new Pcg64DxsmRandom(saved with { Version = 0 }));
+        Assert.Equal("state", c0.ParamName);
+        Assert.Equal("state", cv.ParamName);
     }
 }

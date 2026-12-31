@@ -416,7 +416,7 @@ public class BlasTests
                 call();
             }
 
-            // 段階的 JIT の切り替えの途中で、実行時が一度だけ数 KB を割り当てることがある（変更していない Syr でも起きる）。
+            // 段階的 JIT の切り替えの途中で、ランタイムが一度だけ数 KB を割り当てることがある（変更していない Syr でも起きる）。
             // 呼び出しごとの割り当てならどの回も 0 にならないので、何回か測って 0 の回があればよい
             long allocated = long.MaxValue;
             for (int round = 0; round < 5 && allocated != 0; round++)

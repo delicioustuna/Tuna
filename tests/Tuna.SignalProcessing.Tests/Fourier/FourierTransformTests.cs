@@ -5,7 +5,7 @@ using static Tuna.Tests.SignalProcessing.FourierReference;
 
 namespace Tuna.Tests.SignalProcessing;
 
-/// <summary>FFT の API: 一括変換と1本ずつの変換のビット一致、ビューの配置、その場更新、倍率、例外、補助関数</summary>
+/// <summary>FFT の API: 一括変換と1本ずつの変換のビット一致、ビューの配置、インプレース更新、倍率、例外、補助関数</summary>
 [Trait("Fourier", "Transform")]
 public class FourierTransformTests
 {
@@ -78,7 +78,7 @@ public class FourierTransformTests
             var inverse = Fourier.InverseRows(x);
             for (int i = 0; i < rows; i++)
             {
-                // 行は間隔 rows のビュー（集めてから変換する経路）、配列に写した行は連続の経路
+                // 行は間隔 rows のビュー（集めてから変換する経路）、配列にコピーした行は連続の経路
                 var row = x.Row(i).ToVector();
                 AssertBitwiseEqual(Fourier.Forward(row), forward.Row(i), $"rows {rows}, row {i}");
                 AssertBitwiseEqual(Fourier.Forward(x.Row(i)), forward.Row(i), $"rows {rows}, strided row {i}");
@@ -217,7 +217,7 @@ public class FourierTransformTests
         }
     }
 
-    // ---- その場更新・計画の再利用・入力を書き換えないこと ----
+    // ---- インプレース更新・計画の再利用・入力を書き換えないこと ----
 
     [Theory]
     [MemberData(nameof(Lengths))]
@@ -244,7 +244,7 @@ public class FourierTransformTests
         Fourier.InPlace.InverseColumns(c.T.T);
         AssertBitwiseEqual(Fourier.InverseColumns(Fourier.ForwardColumns(cCopy)), c);
 
-        // 転置ビューのその場更新（集めて書き戻す経路）
+        // 転置ビューのインプレース更新（集めて書き戻す経路）
         var t = RandomMatrix(n, 4, n + 8);
         var tCopy = t.Clone();
         Fourier.InPlace.ForwardRows(t.T);
@@ -507,4 +507,52 @@ public class FourierTransformTests
     [InlineData(131073, 131220)]
     [InlineData(1000001, 1000188)]
     public void NextFastLengthMatchesScipy(int length, int expected) => Assert.Equal(expected, Fourier.NextFastLength(length));
+
+    [Fact]
+    public void ColumnTransformsReportOriginalMatrixOrientationOnShapeMismatch()
+    {
+        var input = new Matrix<double>(2, 3);
+        var wrong = new Matrix<double>(4, 5);
+
+        var shiftErr = Assert.Throws<ArgumentException>(() => Fourier.ShiftColumns(input, wrong));
+        Assert.Contains("2x3 vs 4x5", shiftErr.Message);
+        var invShiftErr = Assert.Throws<ArgumentException>(() => Fourier.InverseShiftColumns(input, wrong));
+        Assert.Contains("2x3 vs 4x5", invShiftErr.Message);
+
+        var cosErr = Assert.Throws<ArgumentException>(() => Fourier.CosineColumns(input, 2, FourierNormalization.Backward, wrong));
+        Assert.Contains("2 x 3", cosErr.Message);
+        Assert.Contains("4 x 5", cosErr.Message);
+        var invCosErr = Assert.Throws<ArgumentException>(() => Fourier.InverseCosineColumns(input, 2, FourierNormalization.Backward, wrong));
+        Assert.Contains("2 x 3", invCosErr.Message);
+        Assert.Contains("4 x 5", invCosErr.Message);
+        var sinErr = Assert.Throws<ArgumentException>(() => Fourier.SineColumns(input, 2, FourierNormalization.Backward, wrong));
+        Assert.Contains("2 x 3", sinErr.Message);
+        Assert.Contains("4 x 5", sinErr.Message);
+        var invSinErr = Assert.Throws<ArgumentException>(() => Fourier.InverseSineColumns(input, 2, FourierNormalization.Backward, wrong));
+        Assert.Contains("2 x 3", invSinErr.Message);
+        Assert.Contains("4 x 5", invSinErr.Message);
+
+        var cPlan = FourierPlan.Create(2);
+        var cInput = new Matrix<Complex>(2, 3);
+        var cWrong = new Matrix<Complex>(4, 5);
+        var cFwdErr = Assert.Throws<ArgumentException>(() => cPlan.ForwardColumns(cInput, FourierNormalization.Backward, cWrong));
+        Assert.Contains("2 x 3", cFwdErr.Message);
+        Assert.Contains("4 x 5", cFwdErr.Message);
+        var cInvErr = Assert.Throws<ArgumentException>(() => cPlan.InverseColumns(cInput, FourierNormalization.Backward, cWrong));
+        Assert.Contains("2 x 3", cInvErr.Message);
+        Assert.Contains("4 x 5", cInvErr.Message);
+
+        var rPlan = RealFourierPlan.Create(4);
+        var rInput = new Matrix<double>(4, 3);
+        var rFwdErr = Assert.Throws<ArgumentException>(() => rPlan.ForwardColumns(rInput, FourierNormalization.Backward, cWrong));
+        Assert.Contains("3 x 3", rFwdErr.Message);
+        Assert.Contains("4 x 5", rFwdErr.Message);
+        var rSpec = new Matrix<Complex>(3, 5);
+        var rInvErr = Assert.Throws<ArgumentException>(() => rPlan.InverseColumns(rSpec, FourierNormalization.Backward, new Matrix<double>(2, 6)));
+        Assert.Contains("4 x 5", rInvErr.Message);
+        Assert.Contains("2 x 6", rInvErr.Message);
+
+        var acErr = Assert.Throws<ArgumentException>(() => XMath.RowAutoCorrelations(input, 2, ConvolutionMethod.Direct, wrong));
+        Assert.Contains("2 x 3", acErr.Message);
+    }
 }

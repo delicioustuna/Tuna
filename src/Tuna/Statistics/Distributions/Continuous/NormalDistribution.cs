@@ -18,16 +18,11 @@ public readonly partial struct NormalDistribution : IContinuousDistribution
     /// </summary>
     /// <param name="mean">The mean <c>μ</c> (finite). / 平均 <c>μ</c>（有限）。</param>
     /// <param name="standardDeviation">The standard deviation <c>σ</c> (positive and finite). / 標準偏差 <c>σ</c>（正かつ有限）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="mean"/> is not finite, or <paramref name="standardDeviation"/> is not positive and finite. / <paramref name="mean"/> が有限でない、または <paramref name="standardDeviation"/> が正の有限値でない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="mean"/> is not finite, or <paramref name="standardDeviation"/> is not positive and finite. / <paramref name="mean"/> が有限でない、または <paramref name="standardDeviation"/> が正の有限値でない場合。</exception>
     public NormalDistribution(double mean, double standardDeviation)
-        : this(mean, standardDeviation, forDifferentiation: false)
     {
-    }
-
-    private NormalDistribution(double mean, double standardDeviation, bool forDifferentiation)
-    {
-        DistributionArgument.Finite(mean, nameof(mean), forDifferentiation);
-        DistributionArgument.PositiveFinite(standardDeviation, nameof(standardDeviation), forDifferentiation);
+        DistributionArgument.Finite(mean, nameof(mean));
+        DistributionArgument.PositiveFinite(standardDeviation, nameof(standardDeviation));
         _mean = mean;
         _standardDeviation = standardDeviation;
     }

@@ -141,7 +141,7 @@ public class ConditionTests
         withNaN[1, 2] = double.NaN;
         Assert.True(double.IsNaN(withNaN.Lu().EstimateReciprocalConditionNumber()));
 
-        // 数値的に特異（推定の途中で溢れる）なら 0
+        // 数値的に特異（推定の途中でオーバーフローする）なら 0
         var nearlySingular = new Matrix<double>(2, 2);
         nearlySingular[0, 0] = 1;
         nearlySingular[1, 0] = 1;
@@ -265,7 +265,7 @@ public class ConditionTests
 
         Assert.Equal(max, error);
 
-        // コレスキーは係数の下三角部分だけを読む。転置ビューの係数は写してから読むが、結果は同じ
+        // コレスキーは係数の下三角部分だけを読む。転置ビューの係数はコピーしてから読むが、結果は同じ
         var chol = a.Cholesky();
         var y = chol.Solve(b);
         var z = y.Clone();
@@ -312,7 +312,7 @@ public class ConditionTests
     }
 
     // A=[scale], b=[scale] の厳密解は1。残差と |A*x| が有限でも、
-    // |b|+|A*x| だけが溢れて後退誤差を0と誤判定する問題を、尺度が小さい対照と比較する。
+    // |b|+|A*x| だけがオーバーフローして後退誤差を0と誤判定する問題を、尺度が小さい対照と比較する。
     [Trait("Category", "CoreAuditFollowup20261102")]
     [Theory]
     [InlineData(false, false, 3e307, 2.0, 0.3333333333333333)]

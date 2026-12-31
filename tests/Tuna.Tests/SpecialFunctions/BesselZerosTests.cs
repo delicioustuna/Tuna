@@ -5,7 +5,6 @@ namespace Tuna.Tests;
 
 // mpmath 1.4.1による独立参照値。binary64入力を正確に変換し、
 // 90/160桁（正規分布は490/560桁）でbinary64への丸め一致を確認。
-// 生成式と選定理由: tools/SpecialFunctionReferences/generate_remaining_accuracy_references.py
 // 通常テストはC#の固定値と対象APIの直接呼び出しだけで完結する。
 [Trait("SpecialFunction", "BesselZeros")]
 public class BesselZerosTests

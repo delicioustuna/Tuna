@@ -114,7 +114,7 @@ internal sealed class GenzProbability : IMultivariateIntegrand
         if (_studentT)
         {
             // u = x[d - 1] のカイ二乗分位点 V から s = √(V/ν) を求める。
-            // ν が小さいと s が 0 に丸まる測度が非無視となるため、有限端は 0 に縮み無限端は無限のまま保つ。
+            // ν が小さいと s が 0 に丸まる測度が無視できなくなるため、有限端は 0 に縮み無限端は無限のまま保つ。
             scale = Math.Sqrt(2 * XMath.Special.InverseRegularizedGammaP(_degreesOfFreedom / 2, x[d - 1]) / _degreesOfFreedom);
         }
 

@@ -111,8 +111,8 @@ public static partial class XMath
         approximate ? ApproximateExp(x) : Exp(x);
 
     /// <summary>
-    /// Computes the elementwise exponential <c>exp(x)</c> of a vector and writes the result to <paramref name="destination"/>.
-    /// <para>ベクトルの要素ごとの指数関数 <c>exp(x)</c> を計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// Computes the elementwise exponential <c>exp(x)</c> of a vector and writes the result to <paramref name="destination"/>, optionally using a fast approximation for <see cref="float"/>.
+    /// <para>ベクトルの要素ごとの指数関数 <c>exp(x)</c> を計算し、<paramref name="destination"/> に書き込みます（<see cref="float"/> では高速な近似式を選択可能）。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input vector. / 入力ベクトル。</param>
@@ -139,8 +139,8 @@ public static partial class XMath
         approximate ? ApproximateExp(x) : Exp(x);
 
     /// <summary>
-    /// Computes the elementwise exponential <c>exp(x)</c> of a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列の要素ごとの指数関数 <c>exp(x)</c> を計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// Computes the elementwise exponential <c>exp(x)</c> of a matrix and writes the result to <paramref name="destination"/>, optionally using a fast approximation for <see cref="float"/>.
+    /// <para>行列の要素ごとの指数関数 <c>exp(x)</c> を計算し、<paramref name="destination"/> に書き込みます（<see cref="float"/> では高速な近似式を選択可能）。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -247,8 +247,8 @@ public static partial class XMath
         approximate ? ApproximateLogistic(x) : Logistic(x);
 
     /// <summary>
-    /// Applies the logistic sigmoid function elementwise to a vector and writes the result to <paramref name="destination"/>.
-    /// <para>ベクトルの各要素にロジスティック関数を適用し、<paramref name="destination"/> に書き込みます。</para>
+    /// Applies the logistic sigmoid function elementwise to a vector and writes the result to <paramref name="destination"/>, optionally using a fast approximation for <see cref="float"/>.
+    /// <para>ベクトルの各要素にロジスティック関数を適用し、<paramref name="destination"/> に書き込みます（<see cref="float"/> では高速な近似式を選択可能）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point type. / 浮動小数点型。</typeparam>
     /// <param name="x">The input vector. / 入力ベクトル。</param>
@@ -274,8 +274,8 @@ public static partial class XMath
         approximate ? ApproximateLogistic(x) : Logistic(x);
 
     /// <summary>
-    /// Applies the logistic sigmoid function elementwise to a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各要素にロジスティック関数を適用し、<paramref name="destination"/> に書き込みます。</para>
+    /// Applies the logistic sigmoid function elementwise to a matrix and writes the result to <paramref name="destination"/>, optionally using a fast approximation for <see cref="float"/>.
+    /// <para>行列の各要素にロジスティック関数を適用し、<paramref name="destination"/> に書き込みます（<see cref="float"/> では高速な近似式を選択可能）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point type. / 浮動小数点型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -317,8 +317,8 @@ public static partial class XMath
         approximate ? ApproximateSilu(x) : Silu(x);
 
     /// <summary>
-    /// Applies the SiLU function elementwise to a vector and writes the result to <paramref name="destination"/>.
-    /// <para>ベクトルの各要素に SiLU 関数を適用し、<paramref name="destination"/> に書き込みます。</para>
+    /// Applies the SiLU function elementwise to a vector and writes the result to <paramref name="destination"/>, optionally using a fast approximation for <see cref="float"/>.
+    /// <para>ベクトルの各要素に SiLU 関数を適用し、<paramref name="destination"/> に書き込みます（<see cref="float"/> では高速な近似式を選択可能）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point type. / 浮動小数点型。</typeparam>
     /// <param name="x">The input vector. / 入力ベクトル。</param>
@@ -344,8 +344,8 @@ public static partial class XMath
         approximate ? ApproximateSilu(x) : Silu(x);
 
     /// <summary>
-    /// Applies the SiLU function elementwise to a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各要素に SiLU 関数を適用し、<paramref name="destination"/> に書き込みます。</para>
+    /// Applies the SiLU function elementwise to a matrix and writes the result to <paramref name="destination"/>, optionally using a fast approximation for <see cref="float"/>.
+    /// <para>行列の各要素に SiLU 関数を適用し、<paramref name="destination"/> に書き込みます（<see cref="float"/> では高速な近似式を選択可能）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point type. / 浮動小数点型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -387,8 +387,8 @@ public static partial class XMath
         approximate ? ApproximateSoftplus(x) : Softplus(x);
 
     /// <summary>
-    /// Applies the softplus function elementwise to a vector and writes the result to <paramref name="destination"/>.
-    /// <para>ベクトルの各要素に Softplus 関数を適用し、<paramref name="destination"/> に書き込みます。</para>
+    /// Applies the softplus function elementwise to a vector and writes the result to <paramref name="destination"/>, optionally using a fast approximation for <see cref="float"/>.
+    /// <para>ベクトルの各要素に Softplus 関数を適用し、<paramref name="destination"/> に書き込みます（<see cref="float"/> では高速な近似式を選択可能）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point type. / 浮動小数点型。</typeparam>
     /// <param name="x">The input vector. / 入力ベクトル。</param>
@@ -414,8 +414,8 @@ public static partial class XMath
         approximate ? ApproximateSoftplus(x) : Softplus(x);
 
     /// <summary>
-    /// Applies the softplus function elementwise to a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各要素に Softplus 関数を適用し、<paramref name="destination"/> に書き込みます。</para>
+    /// Applies the softplus function elementwise to a matrix and writes the result to <paramref name="destination"/>, optionally using a fast approximation for <see cref="float"/>.
+    /// <para>行列の各要素に Softplus 関数を適用し、<paramref name="destination"/> に書き込みます（<see cref="float"/> では高速な近似式を選択可能）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point type. / 浮動小数点型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -463,8 +463,8 @@ public static partial class XMath
         approximate ? ApproximateGelu(x) : Gelu(x);
 
     /// <summary>
-    /// Applies the GELU function elementwise to a vector and writes the result to <paramref name="destination"/>.
-    /// <para>ベクトルの各要素に GELU 関数を適用し、<paramref name="destination"/> に書き込みます。</para>
+    /// Applies the GELU function elementwise to a vector and writes the result to <paramref name="destination"/>, optionally using the <c>tanh</c>-based approximation.
+    /// <para>ベクトルの各要素に GELU 関数を適用し、<paramref name="destination"/> に書き込みます（<c>tanh</c> による近似式を選択可能）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point type. / 浮動小数点型。</typeparam>
     /// <param name="x">The input vector. / 入力ベクトル。</param>
@@ -490,8 +490,8 @@ public static partial class XMath
         approximate ? ApproximateGelu(x) : Gelu(x);
 
     /// <summary>
-    /// Applies the GELU function elementwise to a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各要素に GELU 関数を適用し、<paramref name="destination"/> に書き込みます。</para>
+    /// Applies the GELU function elementwise to a matrix and writes the result to <paramref name="destination"/>, optionally using the <c>tanh</c>-based approximation.
+    /// <para>行列の各要素に GELU 関数を適用し、<paramref name="destination"/> に書き込みます（<c>tanh</c> による近似式を選択可能）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point type. / 浮動小数点型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>

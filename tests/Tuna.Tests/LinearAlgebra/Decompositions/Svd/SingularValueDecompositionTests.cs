@@ -116,7 +116,7 @@ public class SingularValueDecompositionTests
     }
 
     /// <summary>
-    /// 分割統治法の減次が多く起こる行列（低ランク、重複した特異値）と、再帰が深くなる大きさでも
+    /// 分割統治法のデフレーションが多く起こる行列（低ランク、重複した特異値）と、再帰が深くなる大きさでも
     /// 残差と直交性が保たれる
     /// </summary>
     [Theory]
@@ -153,7 +153,7 @@ public class SingularValueDecompositionTests
         }
     }
 
-    /// <summary>極端な縮尺でもオーバーフロー・アンダーフローしない</summary>
+    /// <summary>極端なスケールでもオーバーフロー・アンダーフローしない</summary>
     [Theory]
     [InlineData(1e300)]
     [InlineData(1e-300)]
@@ -166,8 +166,8 @@ public class SingularValueDecompositionTests
     }
 
     /// <summary>
-    /// 特異ベクトルも求める分割統治法（n &gt; 25）でも、特異値と数値的なランクは縮尺どおりに変わる。
-    /// 小さい行列では永年方程式の dⱼ² - σ² などがアンダーフローしていたので、二重対角行列を正規化してから解く
+    /// 特異ベクトルも求める分割統治法（n &gt; 25）でも、特異値と数値的なランクはスケールどおりに変わる。
+    /// 小さい行列では永年方程式の dⱼ² - σ² などがアンダーフローするので、二重対角行列を正規化してから解く
     /// </summary>
     [Theory]
     [InlineData(64, 64, -1000)]
@@ -178,7 +178,7 @@ public class SingularValueDecompositionTests
     [InlineData(64, 64, 1000)]
     public void DivideAndConquerScalesExactlyWithPowersOfTwo(int m, int n, int exponent)
     {
-        // 階数 min(m, n) - 8 の行列（縦長に作り、最後の8列は前の列の和）で、零特異値とランクの判定も確かめる
+        // ランク min(m, n) - 8 の行列（縦長に作り、最後の8列は前の列の和）で、零特異値とランクの判定も確かめる
         int rows = Math.Max(m, n);
         int columns = Math.Min(m, n);
         var tall = Random(rows, columns, 21);

@@ -8,8 +8,8 @@ namespace Tuna.Tests.LinearAlgebra;
 
 /// <summary>
 /// 中央値が、並べ替えて中央をとる定義とビット単位で一致すること。並べ替えは全順序（-0 &lt; +0）で、要素数が偶数なら中央の2つの中点
-/// <c>(a + b)/2</c>（溢れるときは <c>a/2 + b/2</c>）。NaN は、ignoreNaN なら除き、そうでなければ最初の NaN を返す。
-/// double・float・Half は整数の鍵で、NFloat は汎用の経路で選ぶ。長さ 601 を超えると Floyd–Rivest の標本からの絞り込みを通る。
+/// <c>(a + b)/2</c>（オーバーフローするときは <c>a/2 + b/2</c>）。NaN は、ignoreNaN なら除き、そうでなければ最初の NaN を返す。
+/// double・float・Half は整数のキーで、NFloat は汎用の経路で選ぶ。長さ 601 を超えると Floyd–Rivest の標本からの絞り込みを通る。
 /// </summary>
 [Trait("LinearAlgebra", "XMath")]
 public class MedianTests
@@ -134,7 +134,7 @@ public class MedianTests
     [Fact]
     public void MedianMatchesTheSortedDefinitionForSingle() => CheckMedians<float>(int.MaxValue);
 
-    // Half は整数の鍵（short）、NFloat は値そのものを全順序で比べる汎用の経路
+    // Half は整数のキー（short）、NFloat は値そのものを全順序で比べる汎用の経路
     [Fact]
     public void MedianMatchesTheSortedDefinitionForHalfAndGenericTypes()
     {

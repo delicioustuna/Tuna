@@ -159,10 +159,10 @@ public static partial class XMath
 
         /// <summary>
         /// Computes the natural logarithm of the multivariate beta function, <c>ln B(α) = Σᵢ ln Γ(αᵢ) - ln Γ(Σᵢ αᵢ)</c>.
-        /// <para>多変量ベータ関数の自然対数 <c>ln B(α) = Σᵢ ln Γ(αᵢ) - ln Γ(Σᵢ αᵢ)</c>（ディリクレ分布の正規化定数）を計算します。</para>
+        /// <para>多変量ベータ関数の自然対数 <c>ln B(α) = Σᵢ ln Γ(αᵢ) - ln Γ(Σᵢ αᵢ)</c>（ディリクレ分布の対数正規化定数）を計算します。</para>
         /// </summary>
         /// <param name="alpha">The positive concentration parameters (may include <see cref="double.PositiveInfinity"/>). / 正のパラメータ列（<see cref="double.PositiveInfinity"/> も許容）。</param>
-        /// <returns>The value of <c>ln B(α)</c>, <c>0</c> for a single element, <see cref="double.NegativeInfinity"/> if any element is <see cref="double.PositiveInfinity"/> with at least two elements, or <see cref="double.NaN"/> if <paramref name="alpha"/> is empty or contains a non-positive or <see cref="double.NaN"/> element. / <c>ln B(α)</c> の値。要素が 1 個なら <c>0</c>、2 個以上で <see cref="double.PositiveInfinity"/> を含む場合は <see cref="double.NegativeInfinity"/>。空または 0 以下・<see cref="double.NaN"/> の要素を含む場合は <see cref="double.NaN"/>。</returns>
+        /// <returns>The value of <c>ln B(α)</c>, <c>0</c> for a single element, <see cref="double.NegativeInfinity"/> if any element is <see cref="double.PositiveInfinity"/> with at least two elements, or <see cref="double.NaN"/> if <paramref name="alpha"/> is empty or contains a non-positive or <see cref="double.NaN"/> element. / <c>ln B(α)</c> の値。要素が 1 個なら <c>0</c>、2 個以上で <see cref="double.PositiveInfinity"/> を含む場合は <see cref="double.NegativeInfinity"/>。空の場合、または 0 以下か <see cref="double.NaN"/> の要素を含む場合は <see cref="double.NaN"/>。</returns>
         /// <seealso href="https://en.wikipedia.org/wiki/Beta_function#Multivariate_beta_function"/>
         public static double LogBeta(ReadOnlySpan<double> alpha)
         {

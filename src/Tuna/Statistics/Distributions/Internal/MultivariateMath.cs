@@ -28,7 +28,7 @@ internal static class MultivariateMath
             double value = values[i];
             if (!double.IsFinite(value))
             {
-                throw new ArgumentOutOfRangeException(name, value, "Each element must be finite.");
+                throw new DistributionParameterOutOfRangeException(name, value, "Each element must be finite.");
             }
 
             copy[i] = value;
@@ -56,7 +56,7 @@ internal static class MultivariateMath
                 double value = values[i, j];
                 if (!double.IsFinite(value))
                 {
-                    throw new ArgumentOutOfRangeException(name, value, "Each element must be finite.");
+                    throw new DistributionParameterOutOfRangeException(name, value, "Each element must be finite.");
                 }
 
                 copy[i + j * rows] = value;
@@ -71,7 +71,7 @@ internal static class MultivariateMath
         var copy = FiniteMatrix(values, n, n, name);
         if (!IsSymmetric(values))
         {
-            throw new ArgumentException("The matrix must be symmetric.", name);
+            throw new DistributionParameterOutOfRangeException(name, null, "The matrix must be symmetric.");
         }
 
         MirrorLower(copy, n);
@@ -83,7 +83,7 @@ internal static class MultivariateMath
         var factor = (double[])symmetric.Clone();
         if (!FactorInPlace(factor, n))
         {
-            throw new ArgumentException("The matrix must be positive definite.", name);
+            throw new DistributionParameterOutOfRangeException(name, null, "The matrix must be positive definite.");
         }
 
         return factor;
@@ -101,7 +101,7 @@ internal static class MultivariateMath
                 double value = values[i, j];
                 if (!double.IsFinite(value) || (i == j && !(value > 0)))
                 {
-                    throw new ArgumentOutOfRangeException(name, value, "The lower triangle must be finite and the diagonal must be positive.");
+                    throw new DistributionParameterOutOfRangeException(name, value, "The lower triangle must be finite and the diagonal must be positive.");
                 }
 
                 factor[i + j * n] = value;
@@ -126,7 +126,7 @@ internal static class MultivariateMath
 
                 if (!double.IsFinite(sum))
                 {
-                    throw new ArgumentOutOfRangeException(name, sum, "The product of the factor and its transpose must be finite.");
+                    throw new DistributionParameterOutOfRangeException(name, sum, "The product of the factor and its transpose must be finite.");
                 }
 
                 product[i + j * n] = sum;
@@ -491,7 +491,7 @@ internal static class MultivariateMath
         {
             if (!(value >= 0 && value < double.PositiveInfinity))
             {
-                throw new ArgumentOutOfRangeException(name, value, "Each probability must be non-negative and finite.");
+                throw new DistributionParameterOutOfRangeException(name, value, "Each probability must be non-negative and finite.");
             }
 
             sum += value;
@@ -499,7 +499,7 @@ internal static class MultivariateMath
 
         if (!(Math.Abs(sum - 1) <= 16 * values.Length * NumericConstants.MachineEpsilon))
         {
-            throw new ArgumentException($"The probabilities must sum to one (the sum is {sum}).", name);
+            throw new DistributionParameterOutOfRangeException(name, sum, $"The probabilities must sum to one (the sum is {sum}).");
         }
 
         var copy = new double[values.Length];

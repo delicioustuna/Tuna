@@ -4,7 +4,7 @@ using Tuna.Statistics.Distributions;
 namespace Tuna.Tests.Statistics;
 
 /// <summary>
-/// 参照値のパラメータ（tools/DistributionReferences/generate_multivariate_references.py の詰め方）から多変量分布を作る。
+/// 参照値のパラメータから多変量分布を作る。
 /// 行列は列優先で、次元・試行回数を表す整数と離散分布の評価点も double で持つ。
 /// </summary>
 internal static class MultivariateCatalog

@@ -115,7 +115,7 @@ public sealed class WaveletPacketTree
 
     /// <summary>
     /// Converts a zero-based frequency-ordered node index to its corresponding natural-order index using the Gray code <c>p ^ (p &gt;&gt; 1)</c>.
-    /// <para>0 始まりの周波数順ノード番号を、グレイ符号 <c>p ^ (p &gt;&gt; 1)</c> によって自然順のノード番号に変換します。</para>
+    /// <para>0 始まりの周波数順ノード番号を、グレイコード <c>p ^ (p &gt;&gt; 1)</c> によって自然順のノード番号に変換します。</para>
     /// </summary>
     /// <param name="frequencyIndex">The zero-based index in ascending frequency order. / 周波数の昇順における 0 始まりの番号。</param>
     /// <returns>The corresponding natural-order node index at the same level. / 同じ段における対応する自然順のノード番号。</returns>

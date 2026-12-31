@@ -4,7 +4,7 @@ using DoubleVector = Tuna.LinearAlgebra.Vector<double>;
 
 namespace Tuna.Tests.LinearAlgebra;
 
-/// <summary>公開コンテナーの格納順、コピー・共有契約と既存演算への接続。</summary>
+/// <summary>公開コンテナの格納順、コピー・共有契約と既存演算への接続。</summary>
 [Trait("LinearAlgebra", "Containers")]
 public class DenseContainerTests
 {

@@ -7,7 +7,7 @@ public readonly partial struct GeometricDistribution
 {
     /// <summary>
     /// Records the sum of geometric log masses with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、幾何分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、幾何分布の対数確率質量の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="probability">Success probability. / 成功確率。</param>
     /// <param name="observations">The integer observations. / 整数の観測値。</param>
@@ -97,29 +97,29 @@ public readonly partial struct GeometricDistribution
             probability, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? probability, double? unusedSecond, double? unusedThird) =>
-        _ = new GeometricDistribution(probability ?? 1, forDifferentiation: true);
+        _ = new GeometricDistribution(probability ?? 1);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(long observation, double probability, double _, double __, LikelihoodGradients gradients) =>
-        PointwiseLogLikelihood.Mass(new GeometricDistribution(probability, forDifferentiation: true), observation, gradients, Gradient);
+        PointwiseLogLikelihood.Mass(new GeometricDistribution(probability), observation, gradients, Gradient);
 
     private static LikelihoodEvaluation EvaluateTailPoint(long observation, double probability, double _, double __, LikelihoodGradients gradients,
         LogProbability kind) =>
-        PointwiseLogLikelihood.Mass(new GeometricDistribution(probability, forDifferentiation: true), observation, gradients, Gradient, kind);
+        PointwiseLogLikelihood.Mass(new GeometricDistribution(probability), observation, gradients, Gradient, kind);
 
     /// <summary>
-    /// Records the geometric log mass and its derivatives.
-    /// <para>幾何分布の対数質量とその微分を記録します。</para>
+    /// Records the geometric log mass and its derivative.
+    /// <para>幾何分布の対数確率質量とその微分を記録します。</para>
     /// </summary>
     /// <param name="probability">The success probability. / 成功確率。</param>
     /// <param name="k">The integer observation. / 整数の観測値。</param>
-    /// <returns>The log mass node. / 対数質量を表すノード。</returns>
+    /// <returns>The log mass node. / 対数確率質量を表すノード。</returns>
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPmf(ScalarNode probability, long k) =>
-        ScalarDistributionLogProbability.RecordMass(new GeometricDistribution(probability.Value, forDifferentiation: true), probability, default, k, LogProbability.Density, Gradient);
+        ScalarDistributionLogProbability.RecordMass(new GeometricDistribution(probability.Value), probability, default, k, LogProbability.Density, Gradient);
 
     /// <summary>
-    /// Records the geometric log cumulative probability and its derivatives.
+    /// Records the geometric log cumulative probability and its derivative.
     /// <para>幾何分布の対数累積確率とその微分を記録します。</para>
     /// </summary>
     /// <param name="probability">The success probability. / 成功確率。</param>
@@ -128,10 +128,10 @@ public readonly partial struct GeometricDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogCdf(ScalarNode probability, long k) =>
-        ScalarDistributionLogProbability.RecordMass(new GeometricDistribution(probability.Value, forDifferentiation: true), probability, default, k, LogProbability.LowerTail, Gradient);
+        ScalarDistributionLogProbability.RecordMass(new GeometricDistribution(probability.Value), probability, default, k, LogProbability.LowerTail, Gradient);
 
     /// <summary>
-    /// Records the geometric log survival probability and its derivatives.
+    /// Records the geometric log survival probability and its derivative.
     /// <para>幾何分布の対数生存確率とその微分を記録します。</para>
     /// </summary>
     /// <param name="probability">The success probability. / 成功確率。</param>
@@ -140,11 +140,11 @@ public readonly partial struct GeometricDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogSf(ScalarNode probability, long k) =>
-        ScalarDistributionLogProbability.RecordMass(new GeometricDistribution(probability.Value, forDifferentiation: true), probability, default, k, LogProbability.UpperTail, Gradient);
+        ScalarDistributionLogProbability.RecordMass(new GeometricDistribution(probability.Value), probability, default, k, LogProbability.UpperTail, Gradient);
 
     /// <summary>
     /// Records the geometric log likelihood of independent observations as a single operation.
-    /// <para>幾何分布の対数尤度を 1 回の演算として記録します。</para>
+    /// <para>幾何分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="probability">The success probability. / 成功確率。</param>
     /// <param name="observations">The observations, summed in input order. / 入力順に集計する観測値。</param>
@@ -152,7 +152,7 @@ public readonly partial struct GeometricDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPmf(ScalarNode probability, ReadOnlyVectorSpan<long> observations) =>
-        ScalarDistributionLogProbability.RecordMassSum(new GeometricDistribution(probability.Value, forDifferentiation: true), probability, default, observations, Gradient);
+        ScalarDistributionLogProbability.RecordMassSum(new GeometricDistribution(probability.Value), probability, default, observations, Gradient);
 
     private static (double, double) Gradient(GeometricDistribution d, long k, double value, LogProbability kind)
     {

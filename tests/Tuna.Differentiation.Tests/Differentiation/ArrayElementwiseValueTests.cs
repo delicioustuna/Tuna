@@ -5,7 +5,7 @@ using static Tuna.Tests.Differentiation.ElementwiseOperations;
 
 namespace Tuna.Tests.Differentiation;
 
-/// <summary>要素演算の値が、XMath の配列版に同じビュー（部分・転置を含む）を渡した結果と同じビットになること</summary>
+/// <summary>要素演算の値が、XMath の配列向けオーバーロードに同じビュー（部分・転置を含む）を渡した結果と同じビットになること</summary>
 public class ArrayElementwiseValueTests
 {
     public static TheoryData<string> UnaryCases() => UnaryNames();

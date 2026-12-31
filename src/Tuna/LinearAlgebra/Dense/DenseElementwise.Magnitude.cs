@@ -129,7 +129,7 @@ internal static partial class DenseElementwise
         }
     }
 
-    // double.Hypot と同じ式。各ステップの対応は Vector256 版のコメントを参照
+    // double.Hypot と同じ式。各ステップの対応は Vector256 向けの実装のコメントを参照
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static Vector128<double> Hypot(Vector128<double> x, Vector128<double> y)
     {

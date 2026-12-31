@@ -21,7 +21,7 @@ public sealed partial class LkjCorrelationDistribution
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(dimension, 2);
         double eta = shape.Value;
-        DistributionArgument.PositiveFinite(eta, nameof(shape), forDifferentiation: true);
+        DistributionArgument.PositiveFinite(eta, nameof(shape));
         if (correlations.Length != PackedLogPdf.PackedLength(dimension - 1))
         {
             throw new ArgumentException("The packed correlations must match the matrix order.", nameof(correlations));
@@ -99,8 +99,8 @@ public sealed partial class LkjCorrelationDistribution
     }
 
     /// <summary>
-    /// Records the LKJ log density in its correlation Cholesky coordinates.
-    /// <para>相関行列の Cholesky 因子を座標とする LKJ 分布の対数密度とその微分を記録します。</para>
+    /// Records the LKJ log density in its correlation Cholesky coordinates and its derivatives.
+    /// <para>相関行列のコレスキー因子を座標とする LKJ 分布の対数密度とその微分を記録します。</para>
     /// </summary>
     /// <param name="dimension">The matrix order, at least two. / 2 以上の行列次数。</param>
     /// <param name="shape">The positive finite shape. / 正で有限の形状。</param>
@@ -118,7 +118,7 @@ public sealed partial class LkjCorrelationDistribution
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(dimension, 2);
         double eta = shape.Value;
-        DistributionArgument.PositiveFinite(eta, nameof(shape), forDifferentiation: true);
+        DistributionArgument.PositiveFinite(eta, nameof(shape));
         int length = PackedLogPdf.PackedLength(dimension);
         if (lowerFactor.Length != length)
         {

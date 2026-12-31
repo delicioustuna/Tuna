@@ -91,7 +91,7 @@ public sealed partial class FourierPlan
     }
 
     /// <summary>
-    /// Computes the forward discrete Fourier transform independently for each row of a matrix using <see cref="FourierNormalization.Backward"/>.
+    /// Computes the forward discrete Fourier transform independently for each row of a matrix using <see cref="FourierNormalization.Backward"/> and writes the result to <paramref name="destination"/>.
     /// <para>行列の各行ごとに順方向離散フーリエ変換を <see cref="FourierNormalization.Backward"/> で計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input complex matrix with <see cref="Length"/> columns. / 列数が <see cref="Length"/> の入力複素数行列。</param>
@@ -102,7 +102,7 @@ public sealed partial class FourierPlan
         ForwardRows(x, FourierNormalization.Backward, destination);
 
     /// <summary>
-    /// Computes the forward discrete Fourier transform independently for each row of a matrix with the specified normalization.
+    /// Computes the forward discrete Fourier transform independently for each row of a matrix with the specified normalization and writes the result to <paramref name="destination"/>.
     /// <para>指定した正規化方式で行列の各行ごとに順方向離散フーリエ変換を計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input complex matrix with <see cref="Length"/> columns. / 列数が <see cref="Length"/> の入力複素数行列。</param>
@@ -118,7 +118,7 @@ public sealed partial class FourierPlan
     }
 
     /// <summary>
-    /// Computes the forward discrete Fourier transform independently for each column of a matrix using <see cref="FourierNormalization.Backward"/>.
+    /// Computes the forward discrete Fourier transform independently for each column of a matrix using <see cref="FourierNormalization.Backward"/> and writes the result to <paramref name="destination"/>.
     /// <para>行列の各列ごとに順方向離散フーリエ変換を <see cref="FourierNormalization.Backward"/> で計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input complex matrix with <see cref="Length"/> rows. / 行数が <see cref="Length"/> の入力複素数行列。</param>
@@ -129,7 +129,7 @@ public sealed partial class FourierPlan
         ForwardColumns(x, FourierNormalization.Backward, destination);
 
     /// <summary>
-    /// Computes the forward discrete Fourier transform independently for each column of a matrix with the specified normalization.
+    /// Computes the forward discrete Fourier transform independently for each column of a matrix with the specified normalization and writes the result to <paramref name="destination"/>.
     /// <para>指定した正規化方式で行列の各列ごとに順方向離散フーリエ変換を計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input complex matrix with <see cref="Length"/> rows. / 行数が <see cref="Length"/> の入力複素数行列。</param>
@@ -140,12 +140,14 @@ public sealed partial class FourierPlan
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="normalization"/> is not a valid <see cref="FourierNormalization"/> value. / <paramref name="normalization"/> が無効な値の場合。</exception>
     public MatrixSpan<Complex> ForwardColumns(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<Complex> destination)
     {
-        FourierViews.ComplexRows<ForwardDirection>(this, x.T, destination.T, FourierScaling.Forward(normalization, Length));
+        double scale = FourierScaling.Forward(normalization, Length);
+        FourierViews.RequireShape(x.Rows, x.Columns, destination.Rows, destination.Columns);
+        FourierViews.ComplexRows<ForwardDirection>(this, x.T, destination.T, scale);
         return destination;
     }
 
     /// <summary>
-    /// Computes the inverse discrete Fourier transform independently for each row of a matrix using <see cref="FourierNormalization.Backward"/>.
+    /// Computes the inverse discrete Fourier transform independently for each row of a matrix using <see cref="FourierNormalization.Backward"/> and writes the result to <paramref name="destination"/>.
     /// <para>行列の各行ごとに逆離散フーリエ変換を <see cref="FourierNormalization.Backward"/> で計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input complex matrix with <see cref="Length"/> columns. / 列数が <see cref="Length"/> の入力複素数行列。</param>
@@ -156,7 +158,7 @@ public sealed partial class FourierPlan
         InverseRows(x, FourierNormalization.Backward, destination);
 
     /// <summary>
-    /// Computes the inverse discrete Fourier transform independently for each row of a matrix with the specified normalization.
+    /// Computes the inverse discrete Fourier transform independently for each row of a matrix with the specified normalization and writes the result to <paramref name="destination"/>.
     /// <para>指定した正規化方式で行列の各行ごとに逆離散フーリエ変換を計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input complex matrix with <see cref="Length"/> columns. / 列数が <see cref="Length"/> の入力複素数行列。</param>
@@ -172,7 +174,7 @@ public sealed partial class FourierPlan
     }
 
     /// <summary>
-    /// Computes the inverse discrete Fourier transform independently for each column of a matrix using <see cref="FourierNormalization.Backward"/>.
+    /// Computes the inverse discrete Fourier transform independently for each column of a matrix using <see cref="FourierNormalization.Backward"/> and writes the result to <paramref name="destination"/>.
     /// <para>行列の各列ごとに逆離散フーリエ変換を <see cref="FourierNormalization.Backward"/> で計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input complex matrix with <see cref="Length"/> rows. / 行数が <see cref="Length"/> の入力複素数行列。</param>
@@ -183,7 +185,7 @@ public sealed partial class FourierPlan
         InverseColumns(x, FourierNormalization.Backward, destination);
 
     /// <summary>
-    /// Computes the inverse discrete Fourier transform independently for each column of a matrix with the specified normalization.
+    /// Computes the inverse discrete Fourier transform independently for each column of a matrix with the specified normalization and writes the result to <paramref name="destination"/>.
     /// <para>指定した正規化方式で行列の各列ごとに逆離散フーリエ変換を計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input complex matrix with <see cref="Length"/> rows. / 行数が <see cref="Length"/> の入力複素数行列。</param>
@@ -194,7 +196,9 @@ public sealed partial class FourierPlan
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="normalization"/> is not a valid <see cref="FourierNormalization"/> value. / <paramref name="normalization"/> が無効な値の場合。</exception>
     public MatrixSpan<Complex> InverseColumns(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<Complex> destination)
     {
-        FourierViews.ComplexRows<InverseDirection>(this, x.T, destination.T, FourierScaling.Inverse(normalization, Length));
+        double scale = FourierScaling.Inverse(normalization, Length);
+        FourierViews.RequireShape(x.Rows, x.Columns, destination.Rows, destination.Columns);
+        FourierViews.ComplexRows<InverseDirection>(this, x.T, destination.T, scale);
         return destination;
     }
 }

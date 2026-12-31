@@ -86,7 +86,7 @@ public readonly partial struct ExponentialDistribution : IPointwiseDistribution<
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogPdf(double)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogPdfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> observations) =>
         PointwiseEvaluation.Evaluate<ExponentialDistribution, PointwiseFamily, double, double, double, double>(
@@ -94,7 +94,7 @@ public readonly partial struct ExponentialDistribution : IPointwiseDistribution<
 
     /// <summary>
     /// Evaluates the exponential log density for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いて指数分布の観測ごとの対数密度を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、指数分布の観測ごとの対数密度を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="rate">Rate. / 率。</param>
     /// <param name="observations">The observations. / 観測値のベクトル。</param>
@@ -104,7 +104,7 @@ public readonly partial struct ExponentialDistribution : IPointwiseDistribution<
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogPdf(double)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は <paramref name="observations"/> またはパラメータベクトルと完全に同一の領域（インプレース）を指定できます。部分的な重なりは例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="destination"/> has a different length from the observations, or <paramref name="destination"/> partially overlaps an input. / パラメータベクトルまたは <paramref name="destination"/> の長さが観測数と一致しない場合、または <paramref name="destination"/> が入力と部分的に重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogPdfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination) =>
         PointwiseEvaluation.Evaluate<ExponentialDistribution, PointwiseFamily, double, double, double, double>(
@@ -122,7 +122,7 @@ public readonly partial struct ExponentialDistribution : IPointwiseDistribution<
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogCdf(double)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogCdfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> observations) =>
         PointwiseEvaluation.Evaluate<ExponentialDistribution, PointwiseFamily, double, double, double, double>(
@@ -130,7 +130,7 @@ public readonly partial struct ExponentialDistribution : IPointwiseDistribution<
 
     /// <summary>
     /// Evaluates the exponential log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いて指数分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、指数分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="rate">Rate. / 率。</param>
     /// <param name="observations">The observations. / 観測値のベクトル。</param>
@@ -140,7 +140,7 @@ public readonly partial struct ExponentialDistribution : IPointwiseDistribution<
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogCdf(double)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は <paramref name="observations"/> またはパラメータベクトルと完全に同一の領域（インプレース）を指定できます。部分的な重なりは例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="destination"/> has a different length from the observations, or <paramref name="destination"/> partially overlaps an input. / パラメータベクトルまたは <paramref name="destination"/> の長さが観測数と一致しない場合、または <paramref name="destination"/> が入力と部分的に重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogCdfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination) =>
         PointwiseEvaluation.Evaluate<ExponentialDistribution, PointwiseFamily, double, double, double, double>(
@@ -158,7 +158,7 @@ public readonly partial struct ExponentialDistribution : IPointwiseDistribution<
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogSf(double)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogSfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> observations) =>
         PointwiseEvaluation.Evaluate<ExponentialDistribution, PointwiseFamily, double, double, double, double>(
@@ -166,7 +166,7 @@ public readonly partial struct ExponentialDistribution : IPointwiseDistribution<
 
     /// <summary>
     /// Evaluates the exponential log survival probability for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いて指数分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、指数分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="rate">Rate. / 率。</param>
     /// <param name="observations">The observations. / 観測値のベクトル。</param>
@@ -176,7 +176,7 @@ public readonly partial struct ExponentialDistribution : IPointwiseDistribution<
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogSf(double)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は <paramref name="observations"/> またはパラメータベクトルと完全に同一の領域（インプレース）を指定できます。部分的な重なりは例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="destination"/> has a different length from the observations, or <paramref name="destination"/> partially overlaps an input. / パラメータベクトルまたは <paramref name="destination"/> の長さが観測数と一致しない場合、または <paramref name="destination"/> が入力と部分的に重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogSfPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination) =>
         PointwiseEvaluation.Evaluate<ExponentialDistribution, PointwiseFamily, double, double, double, double>(
@@ -195,7 +195,7 @@ public readonly partial struct ExponentialDistribution : IPointwiseDistribution<
     /// <para>各要素は、その区間のパラメータを持つ分布の <see cref="LogIntervalProbability(double, double)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="upperLimits"/> has a different length from <paramref name="lowerLimits"/>. / パラメータベクトルまたは <paramref name="upperLimits"/> の長さが <paramref name="lowerLimits"/> と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits) =>
         PointwiseEvaluation.EvaluateInterval<ExponentialDistribution, PointwiseFamily, double, double, double>(
@@ -203,7 +203,7 @@ public readonly partial struct ExponentialDistribution : IPointwiseDistribution<
 
     /// <summary>
     /// Evaluates the exponential log interval probability <c>ln(F(u) - F(l))</c> for each interval with shared or per-interval parameters and writes the results to the destination.
-    /// <para>共通または区間ごとのパラメータを用いて指数分布の区間ごとの区間確率の対数 <c>ln(F(u) - F(l))</c> を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または区間ごとのパラメータを用いて、指数分布の区間ごとの区間確率の対数 <c>ln(F(u) - F(l))</c> を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="rate">Rate. / 率。</param>
     /// <param name="lowerLimits">The lower limits <c>l</c>. / 区間の下限 <c>l</c> のベクトル。</param>
@@ -214,7 +214,7 @@ public readonly partial struct ExponentialDistribution : IPointwiseDistribution<
     /// <para>各要素は、その区間のパラメータを持つ分布の <see cref="LogIntervalProbability(double, double)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は端点のベクトルまたはパラメータベクトルと完全に同一の領域（インプレース）を指定できます。部分的な重なりは例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter, <paramref name="upperLimits"/>, or <paramref name="destination"/> has a different length from <paramref name="lowerLimits"/>, or <paramref name="destination"/> partially overlaps an input. / パラメータベクトル、<paramref name="upperLimits"/>、または <paramref name="destination"/> の長さが <paramref name="lowerLimits"/> と一致しない場合、または <paramref name="destination"/> が入力と部分的に重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogIntervalProbabilityPointwise(ScalarSet<double> rate, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits,
         VectorSpan<double> destination) =>

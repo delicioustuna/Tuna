@@ -79,6 +79,14 @@ public class ElementTypeDiagnosticTests
             first);
         Assert.Contains("TensorNode<Half>", diagnostics[3].GetMessage(System.Globalization.CultureInfo.InvariantCulture));
         Assert.Contains("NFloat", diagnostics[^1].GetMessage(System.Globalization.CultureInfo.InvariantCulture));
+
+        var sumMessage = diagnostics[10].GetMessage(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.StartsWith("XMath.Sum<Half>(VectorNode<Half>) uses ", sumMessage, StringComparison.Ordinal);
+        Assert.DoesNotContain("extension(", sumMessage, StringComparison.Ordinal);
+
+        var sinMessage = diagnostics[11].GetMessage(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.StartsWith("XMath.Sin<Half>(VectorNode<Half>) uses ", sinMessage, StringComparison.Ordinal);
+        Assert.DoesNotContain("extension(", sinMessage, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -166,6 +174,9 @@ public class ElementTypeDiagnosticTests
             """;
         var diagnostics = Analyze(source);
         Assert.Equal(["half.Count()"], diagnostics.Select(Target));
+        var message = diagnostics[0].GetMessage(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.StartsWith("VectorNode<Half>.Count() uses ", message, StringComparison.Ordinal);
+        Assert.DoesNotContain("extension", message, StringComparison.Ordinal);
     }
 
     [Fact]

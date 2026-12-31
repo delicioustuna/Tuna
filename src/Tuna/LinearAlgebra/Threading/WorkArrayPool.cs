@@ -4,30 +4,26 @@ using System.Runtime.CompilerServices;
 
 namespace Tuna.LinearAlgebra;
 
-// 共有の ArrayPool<T>.Shared は、返した配列をまずそのスレッドの手元に置き、共有の置き場はスレッドの間で取り合う。
-// 並列区間の作業の中（入れ子で逐次に実行する行列積なども含む）で借りると、どのスレッドがどの作業を受け持つかが回ごとに変わるので、
-// 同じ計算を繰り返しても、呼び出し元のスレッドが借りるときに手元にも共有の置き場にも配列がなく、まれに確保していた。
-// ここでは作業の中で借りる配列を、作業を実行しているスロット（呼び出し元は 0、作業スレッド w は w + 1）ごとの置き場から出す。
-// 置き場はそのスロットのスレッドだけが区間の中で触り、足りなかった大きさは区間の後に呼び出し元が、それまでに区間に参加したすべてのスロットに足す
-// （それまでより多くのスロットが参加した区間の後も、増えたスロットに足す）。
-// 足す数は、1つの作業の中で同時に借りた数の最大なので、どのスロットがどの作業を受け持っても足り、同じ計算を繰り返すと2回目以降は作業の中で確保しない。
-// ただし区間の後に足す（まだ使っていないスロットのために先に確保する）のは、すべての型・スロットを合わせて WorkArrayPools.FillLimitBytes までにし、
-// 小さい区分から、区分ごとにスロットの順に足す。足さなかった配列は、そのスロットの作業が実際に借りるときに共有のプールから借りる
-// （返した配列はそのスロットの置き場に入れ、上限には数えない）。
-// 先に確保する配列は計算に要らないので、確保できなければ（GC ヒープの上限など）足すのをやめ、先に確保した配列を手放して計算の結果を返す。
-// 作業の外では ArrayPool<T>.Shared と同じ。大きさの区分（16 から 2 倍ずつ 2^30 まで）も同じにする。
-/// <summary>
-/// 並列区間の作業の中で使う配列のプール
-/// </summary>
+// 共有の ArrayPool<T>.Shared は、返却された配列をまずそのスレッドのローカルキャッシュに置き、共有プールはスレッド間で競合する。
+// 並列区間のタスク内（入れ子で逐次実行する行列積などを含む）で借りると、どのスレッドがどのタスクを受け持つかが回ごとに変わるため、
+// 同じ計算を繰り返しても、呼び出し元スレッドが借りるときにローカルキャッシュにも共有プールにも配列がなく、まれに新規確保が発生していた。
+// ここではタスク内で借りる配列を、タスクを実行しているスロット（呼び出し元は 0、ワーカースレッド w は w + 1）ごとのプールから払い出す。
+// 各スロットのプールはそのスロットのスレッドだけが区間内で操作し、不足したサイズは区間の終了後に呼び出し元が、それまでに参加したすべてのスロットへ補充する
+// （それまでより多くのスロットが参加した区間の終了後も、増えたスロットへ補充する）。
+// 補充する個数は 1 つのタスク内で同時に借りた数の最大値であるため、どのスロットがどのタスクを受け持っても不足せず、同じ計算を繰り返すと 2 回目以降はタスク内で新規確保しない。
+// ただし区間の終了後に補充する（まだ使っていないスロットのために事前確保する）量は、すべての型・スロットを合わせて WorkArrayPools.FillLimitBytes までとし、
+// 小さいバケットから、バケットごとにスロット順で補充する。補充しなかった配列は、そのスロットのタスクが実際に借りるときに共有プールから借りる
+// （返却された配列はそのスロットのプールへ格納し、事前確保の上限には算入しない）。
+// 事前確保する配列は計算結果の生成自体には必須ではないため、確保に失敗した場合（GC ヒープの上限など）は補充を中止し、事前確保済みの配列を解放して計算結果を返す。
+// タスク外では ArrayPool<T>.Shared と同じ。バケットサイズ（16 から 2 倍ずつ 2^30 まで）も揃える。
+// 並列区間のタスク内で使う配列プール
 internal static class WorkArrayPool<T>
 {
-    // 作業の中で初めて借りたときに作る（作業の外だけで使う型では作らない）
+    // タスク内で初めて借りたときに生成する（タスク外だけで使う型では生成しない）
     private static readonly Slot[] Slots = Create();
 
-    // 作業の中では、そのスロットの置き場から出す。
-    /// <summary>
-    /// 長さ <paramref name="minimumLength"/> 以上の配列を借りる（<see cref="ArrayPool{T}.Rent(int)"/> と同じ）
-    /// </summary>
+    // タスク内では、そのスロットのプールから払い出す。
+    // 長さ minimumLength 以上の配列を借りる（ArrayPool<T>.Rent(int) と同じ）
     internal static T[] Rent(int minimumLength)
     {
         if (!Parallelism.InWork)
@@ -44,10 +40,8 @@ internal static class WorkArrayPool<T>
         return Slots[Parallelism.Slot].Rent(bucket);
     }
 
-    // 借りたときと同じく作業の中か外かで返す先を選ぶので、作業の中で借りたものは同じ作業の中で返す。
-    /// <summary>
-    /// <see cref="Rent"/> で借りた配列を返す（<see cref="ArrayPool{T}.Return(T[], bool)"/> と同じ）
-    /// </summary>
+    // 借りたときと同じくタスク内かタスク外かで返却先を選ぶため、タスク内で借りたものは同じタスク内で返却する。
+    // Rent で借りた配列を返却する（ArrayPool<T>.Return(T[], bool) と同じ）
     internal static void Return(T[] array, bool clearArray = false)
     {
         int bucket = WorkArrayPools.SelectBucket(array.Length);
@@ -77,13 +71,11 @@ internal static class WorkArrayPool<T>
         return slots;
     }
 
-    // 区間の後と片付けのときに WorkArrayPools から呼ぶ（どちらも並列区間を占有している）
-    /// <summary>
-    /// 型ごとの置き場をまとめて扱う
-    /// </summary>
+    // 区間の終了後とトリム時に WorkArrayPools から呼ぶ（どちらも並列区間を占有している）
+    // 型ごとのプールをまとめて管理する
     private sealed class Pool(Slot[] slots) : WorkArrayPools.IPool
     {
-        // 小さい区分から、区分ごとにスロットの順に足す（上限に当たっても、小さい配列はなるべく多くのスロットに足りるように）
+        // 小さいバケットから、バケットごとにスロット順で補充する（上限に達しても、小さい配列はなるべく多くのスロットに行き渡るように）
         public void TopUp(int threads, ref long budget)
         {
             int count = Math.Min(threads, slots.Length);
@@ -113,7 +105,7 @@ internal static class WorkArrayPool<T>
             return bytes;
         }
 
-        // 作業が例外で終わって返さなかった分は数えない
+        // タスクが例外で終了して返却されなかった分はカウントをリセットする
         public void ResetHeld()
         {
             foreach (var slot in slots)
@@ -130,7 +122,7 @@ internal static class WorkArrayPool<T>
             }
         }
 
-        // 区分ごとに、どのスロットでも使っていなければ、すべてのスロットで手放す（一部のスロットだけ手放すと、次に足すときに戻す）
+        // バケットごとに、どのスロットでも使われていなければ全スロットで解放する（一部だけ解放すると次の補充時に再確保してしまうため）
         public void Trim(long now, bool all)
         {
             for (int bucket = 0; bucket < WorkArrayPools.Buckets; bucket++)
@@ -152,35 +144,25 @@ internal static class WorkArrayPool<T>
         }
     }
 
-    /// <summary>
-    /// 1つのスロットの置き場（大きさの区分ごとの積み重ね）
-    /// </summary>
+    // 1 つのスロットのプール（サイズ別バケットごとのスタック）
     private sealed class Slot
     {
         private readonly T[]?[]?[] stacks = new T[]?[]?[WorkArrayPools.Buckets];
         private readonly int[] counts = new int[WorkArrayPools.Buckets];
 
-        /// <summary>
-        /// 借りていてまだ返していない数
-        /// </summary>
+        // 借り出し中で未返却の個数
         private readonly int[] held = new int[WorkArrayPools.Buckets];
 
-        /// <summary>
-        /// 最後に借りた時刻（<see cref="Environment.TickCount64"/>）
-        /// </summary>
+        // 最後に借りた時刻（Environment.TickCount64）
         private readonly long[] used = new long[WorkArrayPools.Buckets];
 
-        /// <summary>
-        /// 区間の後に足した（先に確保した）数（手放すまで減らさない）
-        /// </summary>
+        // 区間の終了後に事前確保して補充した個数（解放するまで減らさない）
         private readonly int[] filled = new int[WorkArrayPools.Buckets];
 
-        /// <summary>
-        /// 1つの作業の中で同時に借りた数の最大（置き場が足りなかったときに更新する）
-        /// </summary>
+        // 1 つのタスク内で同時に借りた個数の最大値（プールが不足したときに更新する）
         internal readonly int[] Need = new int[WorkArrayPools.Buckets];
 
-        // 足りなければ共有のプールから借り、返すときにこの置き場に入れる。
+        // 不足していれば共有プールから借り、返却時にこのスロットのプールへ格納する。
         internal T[] Rent(int bucket)
         {
             used[bucket] = Environment.TickCount64;
@@ -204,17 +186,15 @@ internal static class WorkArrayPool<T>
             return ArrayPool<T>.Shared.Rent(WorkArrayPools.BucketLength(bucket));
         }
 
-        // 積み重ねを広げる（確保する）のは、足りなかった区間の中か区間の後だけ。
+        // スタックを拡張（確保）するのは、不足が起きた区間内か区間の終了後だけ。
         internal void Return(int bucket, T[] array)
         {
             held[bucket]--;
             Push(bucket, array);
         }
 
-        // 区間の後に呼び出し元が呼ぶ。返していない配列はないので、置き場の数が持っている数になる。
-        /// <summary>
-        /// 区分 <paramref name="bucket"/> の置き場の数を、足した配列の大きさの合計が <paramref name="budget"/> を超えない分だけ <paramref name="need"/> まで足す
-        /// </summary>
+        // 区間の終了後に呼び出し元が呼ぶ。未返却の配列はないため、プール内の個数が保持総数になる。
+        // バケット bucket のプール個数を、補充した配列サイズの合計が budget を超えない範囲で need まで補充する
         internal void Fill(int bucket, int need, ref long budget)
         {
             long bytes = (long)WorkArrayPools.BucketLength(bucket) * Unsafe.SizeOf<T>();
@@ -227,10 +207,8 @@ internal static class WorkArrayPool<T>
             }
         }
 
-        // 作業が例外で終わって返さなかった配列は、置き場の数から除く
-        /// <summary>
-        /// 区間の後に足した配列のうち、置き場にある分の大きさの合計（バイト）
-        /// </summary>
+        // タスクが例外で終了して返却されなかった配列はプール内の個数から除く
+        // 区間の終了後に補充した配列のうち、プールに残っている分の合計サイズ（バイト）
         internal long FilledBytes()
         {
             long bytes = 0;
@@ -244,7 +222,7 @@ internal static class WorkArrayPool<T>
 
         internal void ResetHeld() => Array.Clear(held);
 
-        // 区分ごとに、区間の後に足した数だけ置き場の配列を手放す（同じ区分の配列はどれも同じ長さなので、どれを手放してもよい）
+        // バケットごとに、区間の終了後に補充した個数だけプール内の配列を解放する（同一バケット内の配列はすべて同じ長さ）
         internal void ReleaseFilled()
         {
             for (int bucket = 0; bucket < filled.Length; bucket++)
@@ -262,10 +240,8 @@ internal static class WorkArrayPool<T>
 
         internal long Used(int bucket) => used[bucket];
 
-        // 足す数も忘れる（手放した区分を、ほかの区分が足りなかったときに足し直さない。また借りて足りなければ覚え直す）
-        /// <summary>
-        /// 区分 <paramref name="bucket"/> の配列を手放す
-        /// </summary>
+        // 必要個数の記録もクリアする（解放したバケットを、他バケット不足時に再補充しない。再び不足したら記録し直す）
+        // バケット bucket の配列を解放する
         internal void Release(int bucket)
         {
             if (counts[bucket] > 0)
@@ -293,95 +269,62 @@ internal static class WorkArrayPool<T>
     }
 }
 
-/// <summary>
-/// <see cref="WorkArrayPool{T}"/> の型によらない部分（足りなかった区分を足すことと片付け）
-/// </summary>
+// WorkArrayPool<T> の型に依存しない共通部分（不足バケットの補充とトリム）
 internal static class WorkArrayPools
 {
-    /// <summary>
-    /// 大きさの区分の数（16 から 2 倍ずつ 2^30 まで。<see cref="ArrayPool{T}.Shared"/> と同じ）
-    /// </summary>
+    // バケット数（16 から 2 倍ずつ 2^30 まで。ArrayPool<T>.Shared と同じ）
     internal const int Buckets = 27;
 
     // ArrayPool<T>.Shared の目安と同じ。
-    /// <summary>
-    /// この時間使わなかった区分の配列は、gen2 の GC の後に手放す
-    /// </summary>
+    // この時間使われなかったバケットの配列は、gen2 GC の後に解放する
     internal const long TrimAfterMilliseconds = 60_000;
 
-    // スロットの数（並列数）によらない上限にする（1スロットに型ごとに 4 MiB の上限では、並列数 32 で 62 MiB を先に確保した。#136 のレビュー）。
-    // 値は、並列数 4 でその上限（4 スロット分）と同じ量にする。先に確保した配列は使わなくなっても片付けるまで上限に数えるので、
-    // 上限が小さいと、前に使った形の配列で埋まって次の形の配列を足せない（4 MiB では、AD のテストの順で上限がほぼ埋まり、
-    // 全体のテストの1回で 300 次の線形代数のモデルがくり返しの中で確保した）。
-    // 上限を超える分は、作業が実際に借りるときに共有のプールから借りる（確保しても計算に比べて小さい）。
-    /// <summary>
-    /// 区間の後に先に確保して足した配列の大きさの合計の上限（すべての型・スロットを合わせる、バイト）
-    /// </summary>
+    // スロット数（並列度）に依存しない上限とする（1 スロットごとに型別上限を設けると、高並列時に事前確保量が過大になるため）。
+    // 事前確保した配列は使わなくなってもトリムされるまで上限に算入されるため、上限が小さすぎると
+    // 前に使ったサイズの配列で埋まり、別のサイズの配列を補充できなくなる。
+    // 上限を超える分は、タスクが実際に借りるときに共有プールから借りる。
+    // 区間の終了後に事前確保して補充する配列サイズの合計上限（すべての型・スロット合計、バイト）
     internal const long FillLimitBytes = 16L << 20;
 
     private static readonly List<IPool> Pools = [];
 
-    /// <summary>
-    /// 作業の中で置き場が足りなかったら 1
-    /// </summary>
+    // タスク内でプールが不足した場合は 1
     private static int shortage;
 
-    /// <summary>
-    /// 作業の中で置き場が足りなかった回数
-    /// </summary>
+    // タスク内でプールが不足した回数
     private static long shortages;
 
-    // メモリが逼迫していて、すべての区分の配列を手放した回数
+    // メモリ逼迫により全バケットの配列を解放した回数
     private static long trimsAll;
 
-    /// <summary>
-    /// 片付けを次の区間の後に回したら 1（2 ならメモリが逼迫していて、すべて手放す）
-    /// </summary>
+    // トリムを次の区間の終了後へ遅延した場合は 1（2 はメモリ逼迫による全解放）
     private static int trimRequest;
 
-    /// <summary>
-    /// 最後に並列区間を終えた時刻（<see cref="Environment.TickCount64"/>）
-    /// </summary>
+    // 最後に並列区間を終了した時刻（Environment.TickCount64）
     private static long lastRegion;
 
-    /// <summary>
-    /// 足りなかった区分を足すスロットの数（それまでの区間に参加したスレッド数の最大。区間の後に呼び出し元だけが触る）
-    /// </summary>
+    // 不足バケットを補充する対象スロット数（これまでの区間に参加したスレッド数の最大値。区間の終了後に呼び出し元だけが操作する）
     private static int filledThreads;
 
-    /// <summary>
-    /// この時刻（<see cref="Environment.TickCount64"/>）までは先に確保しない（確保できなかった時刻から <see cref="TrimAfterMilliseconds"/> 後。区間の後に呼び出し元だけが触る）
-    /// </summary>
+    // この時刻（Environment.TickCount64）までは事前確保を行わない（確保失敗時刻から TrimAfterMilliseconds 後。区間の終了後に呼び出し元だけが操作する）
     private static long fillSuspendedUntil = long.MinValue;
 
-    /// <summary>
-    /// 型ごとの置き場
-    /// </summary>
+    // 型ごとのプール
     internal interface IPool
     {
-        /// <summary>
-        /// スロット <c>[0, threads)</c> に、足りなかった区分の配列を、足した大きさの合計が <paramref name="budget"/> を超えない分だけ足す（足した分を引く）
-        /// </summary>
+        // スロット [0, threads) に不足バケットの配列を、補充サイズ合計が budget を超えない範囲で補充する（補充した分を budget から差し引く）
         void TopUp(int threads, ref long budget);
 
-        /// <summary>
-        /// 区間の後に足した配列のうち、置き場にある分の大きさの合計（バイト）
-        /// </summary>
+        // 区間の終了後に補充した配列のうち、プールに残っている分の合計サイズ（バイト）
         long FilledBytes();
 
-        /// <summary>
-        /// 借りていてまだ返していない数を 0 に戻す
-        /// </summary>
+        // 借り出し中で未返却のカウントを 0 にリセットする
         void ResetHeld();
 
-        /// <summary>
-        /// 区間の後に先に確保して足した配列を手放す
-        /// </summary>
+        // 区間の終了後に事前確保して補充した配列を解放する
         void ReleaseFilled();
 
-        /// <summary>
-        /// 使わない区分（<paramref name="all"/> なら全部）の配列を手放す
-        /// </summary>
+        // 未使用のバケット（all が true なら全バケット）の配列を解放する
         void Trim(long now, bool all);
     }
 
@@ -389,13 +332,11 @@ internal static class WorkArrayPools
 
     internal static int BucketLength(int bucket) => 16 << bucket;
 
-    // テストが、同じ計算をくり返したときに置き場が足りなくならないことを数えるのに使う。
-    /// <summary>
-    /// 作業の中で置き場が足りなかった回数
-    /// </summary>
+    // 同じ計算を繰り返したときにプール不足が発生しないことをテストで計測するためのカウンタ。
+    // タスク内でプールが不足した回数
     internal static long Shortages => Interlocked.Read(ref shortages);
 
-    // テストが、メモリの逼迫ですべて手放した前後の呼び出しを、置き場が足りなかった回を数える対象から外すのに使う。
+    // メモリ逼迫による全解放が起きた前後の呼び出しを、不足カウントのテスト対象から除外するためのカウンタ。
     internal static long TrimsAll => Interlocked.Read(ref trimsAll);
 
     internal static void ReportShortage()
@@ -417,13 +358,10 @@ internal static class WorkArrayPools
         }
     }
 
-    // Parallelism が区間の作業がすべて終わった後、区間を占有したまま呼び出し元のスレッドで呼ぶ。
-    // 参加したスロットが増えた区間の後にも足す。足りなかった区分を足した区間より多くのスロットが参加した区間で、
-    // たまたま足りていた（増えたスロットがその区分を借りる作業を受け持たなかった）場合に、次の回に足りなくならないように。
-    // 先に確保できなかったら、TrimAfterMilliseconds の間は先に確保しない（確保できない間、区間のたびに GC をくり返さないように）。
-    /// <summary>
-    /// 区間の中で足りなかった区分を、それまでの区間に参加したすべてのスロットに足す（この区間には <paramref name="threads"/> 個のスロットが参加した）
-    /// </summary>
+    // Parallelism が区間のタスク完了後、区間を占有したまま呼び出し元スレッドで呼ぶ。
+    // 参加スロットが増えた区間の終了後にも補充する（増えたスロットがたまたま該当バケットを借りなかった場合でも、次回に不足しないようにするため）。
+    // 事前確保に失敗した場合は TrimAfterMilliseconds の間は事前確保を停止する（確保できない間に区間のたび GC を繰り返さないようにするため）。
+    // 区間内で不足したバケットを、これまでに参加したすべてのスロットへ補充する（この区間には threads 個のスロットが参加した）
     internal static void AfterRegion(int threads)
     {
         bool wider = threads > filledThreads;
@@ -459,9 +397,8 @@ internal static class WorkArrayPools
         Volatile.Write(ref lastRegion, now);
     }
 
-    // 区間の作業はもう終わっていて、先に確保する配列は計算に要らない。確保できなければ（GC ヒープの上限など）足すのをやめ、
-    // 計算の結果を返せるように、先に確保した配列を手放して偽を返す（呼び出し元は、しばらく先に確保しない）。
-    // 上限の中でも、ヒープの残りが少なければ確保できないことがある（#136 のレビュー）。
+    // 区間のタスクは完了しており、事前確保する配列は計算結果の生成には必須ではない。
+    // ヒープ残量不足などで確保できない場合は補充を中止し、事前確保済みの配列を解放して false を返す（呼び出し元は一定時間、事前確保を停止する）。
     private static bool TryTopUp()
     {
         long budget = FillLimitBytes;
@@ -494,7 +431,7 @@ internal static class WorkArrayPools
     {
         lock (Pools)
         {
-            // 手放す前に数える（手放したために足りなかった回を数えたテストが、この回数の増分も必ず見るように）
+            // 解放前にカウントする（解放後に不足回数を計測するテストが、この増分も確実に観測できるようにするため）
             if (all)
             {
                 Interlocked.Increment(ref trimsAll);
@@ -507,18 +444,16 @@ internal static class WorkArrayPools
         }
     }
 
-    // ArrayPool<T>.Shared と同じく、物理メモリの使用量が逼迫の閾値の 90% を超えたら高い。
+    // ArrayPool<T>.Shared と同じく、物理メモリ使用量が逼迫閾値の 90% 以上ならメモリ逼迫とみなす。
     private static bool HighMemoryPressure()
     {
         var info = GC.GetGCMemoryInfo();
         return info.MemoryLoadBytes >= info.HighMemoryLoadThresholdBytes * 0.9;
     }
 
-    // 並列区間の実行中に片付けると、そのスロットのスレッドと同時に置き場を触るので、区間の後に回す。
-    // 並列区間をしばらく使っていないとき（またはメモリが逼迫しているとき）は、占有できればここで片付ける。
-    /// <summary>
-    /// gen2 の GC のたびに終了処理が呼ばれ、置き場を片付ける
-    /// </summary>
+    // 並列区間の実行中にトリムするとそのスロットのスレッドと競合するため、区間の終了後へ遅延する。
+    // 並列区間をしばらく使っていない場合（またはメモリ逼迫時）は、排他取得できればここでトリムする。
+    // gen2 GC のたびにファイナライザが呼ばれ、プールをトリムする
     private sealed class Gen2Callback
     {
         ~Gen2Callback()

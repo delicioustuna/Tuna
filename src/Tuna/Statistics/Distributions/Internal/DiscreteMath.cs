@@ -6,7 +6,7 @@ internal static class DiscreteMath
     internal static long InverseCdf<TDistribution>(in TDistribution distribution, double p, long guess)
         where TDistribution : IDiscreteDistribution
     {
-        DistributionArgument.Probability(p, nameof(p));
+        DistributionArgument.EvaluationProbability(p, nameof(p));
         TDistribution d = distribution;
         if (p == 0)
         {
@@ -30,7 +30,7 @@ internal static class DiscreteMath
     internal static long InverseSf<TDistribution>(in TDistribution distribution, double q, long guess)
         where TDistribution : IDiscreteDistribution
     {
-        DistributionArgument.Probability(q, nameof(q));
+        DistributionArgument.EvaluationProbability(q, nameof(q));
         TDistribution d = distribution;
         if (q == 1)
         {

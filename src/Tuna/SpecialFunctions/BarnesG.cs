@@ -10,7 +10,7 @@ public static partial class XMath
         // ζ'(-1) = 1/12 - ln A (A はグレイシャー・キンケリン定数)
         private const double ZetaDerivativeAtMinusOne = -0.16542114370045092;
 
-        // |z| ≤ 40 では漸化式 G(z+1) = Γ(z) G(z) で [1/2, 3/2] へ寄せ、それを超えると漸近展開と反転公式を用いる
+        // |z| ≤ 40 では漸化式 G(z+1) = Γ(z) G(z) で [1/2, 3/2] へ寄せ、それを超えると漸近展開と反射公式を用いる
         private const double BarnesGRecurrenceLimit = 40;
 
         /// <summary>

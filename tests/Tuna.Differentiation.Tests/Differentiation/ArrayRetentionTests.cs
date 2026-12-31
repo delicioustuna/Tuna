@@ -798,7 +798,7 @@ public class ArrayRetentionTests
     [Fact]
     public void BroadcastTriangularCoefficientsAllocateNothing()
     {
-        // ブロードキャストの係数（L[i, j] = v[i]）は、コアの三角求解が呼ぶたびに写す配置なので、テープの一時領域に写して解く。
+        // ブロードキャストの係数（L[i, j] = v[i]）は、コアの三角求解が呼ぶたびにコピーする配置なので、テープの一時領域にコピーして解く。
         var random = new Random(40);
         var v = new LinearAlgebra.Vector<double>(40);
         var x = new LinearAlgebra.Vector<double>(40);
@@ -1023,7 +1023,7 @@ public class ArrayRetentionTests
         return GC.GetGCMemoryInfo(GCKind.FullBlocking).PromotedBytes;
     }
 
-    // 計画 3.7 の測り方：数える直前に gen0 の GC を入れ、窓を3回まで測って、どれかが 0 なら確保しないとみなす。
+    // 数える直前に gen0 の GC を入れ、計測ウィンドウを3回まで測って、どれかが 0 なら確保しないとみなす。
     private static void AssertNoAllocation(Action action)
     {
         long allocated = 0;

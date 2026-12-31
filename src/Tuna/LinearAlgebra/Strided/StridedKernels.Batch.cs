@@ -17,10 +17,7 @@ internal static partial class StridedKernels
     internal static void SumMatrices<T>(ReadOnlyTensorSpan<T> x, MatrixSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
-        if (destination.Rows != x.Rows || destination.Columns != x.Columns)
-        {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
-        }
+        RequireDestinationShape(destination, x.Rows, x.Columns);
 
         RequireDisjoint(x, destination.Unsqueeze(2));
         if (destination.IsEmpty)
@@ -129,17 +126,17 @@ internal static partial class StridedKernels
         int m = a.Rows, k = a.Columns, n = b.Columns, count = a.MatrixCount;
         if (b.Rows != k)
         {
-            throw new ArgumentException("Inner dimensions must agree.");
+            throw new ArgumentException($"Inner dimensions must agree ({a.Rows}x{a.Columns} vs {b.Rows}x{b.Columns}).");
         }
 
         if (b.MatrixCount != count)
         {
-            throw new ArgumentException("Both batches must have the same number of matrices.");
+            throw new ArgumentException($"Both batches must have the same number of matrices ({count} vs {b.MatrixCount}).");
         }
 
         if (c.Rows != m || c.Columns != n || c.MatrixCount != count)
         {
-            throw new ArgumentException("Destination shape must agree.", "destination");
+            throw new ArgumentException($"Destination shape must agree (expected {m}x{n}x{count}, got {c.Rows}x{c.Columns}x{c.MatrixCount}).", "destination");
         }
 
         RequireDisjoint(a, c);
@@ -231,7 +228,7 @@ internal static partial class StridedKernels
         }
     }
 
-    // 部分ピボット付き LU 分解によるバッチ求解（いずれかが特異なら最初の番号で ArgumentException を送出）。
+    // 部分ピボット付き LU 分解によるバッチ求解（いずれかが特異なら最初の番号で ArgumentException をスロー）。
     internal static unsafe void Solve(ReadOnlyTensorSpan<double> a, ReadOnlyTensorSpan<double> b, TensorSpan<double> x)
     {
         RequireSystemShape(a, b, x);
@@ -393,7 +390,7 @@ internal static partial class StridedKernels
 
         if (x.Rows != b.Rows || x.Columns != b.Columns || x.MatrixCount != b.MatrixCount)
         {
-            throw new ArgumentException("Destination shape must agree.", "destination");
+            throw new ArgumentException($"Destination shape must agree (expected {b.Rows}x{b.Columns}x{b.MatrixCount}, got {x.Rows}x{x.Columns}x{x.MatrixCount}).", "destination");
         }
     }
 

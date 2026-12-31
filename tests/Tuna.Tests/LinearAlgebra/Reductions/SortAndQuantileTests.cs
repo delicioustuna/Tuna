@@ -9,7 +9,7 @@ namespace Tuna.Tests.LinearAlgebra;
 /// <summary>
 /// 並べ替えと分位点が、全順序（-0 &lt; +0、NaN は最後に元の順）で並べた定義とビット単位で一致すること。ArgSort は安定。
 /// 分位点は Hyndman–Fan の定義 7（h = (n - 1)p、j = ⌊h⌋、g = h - j、Q = xⱼ + g(xⱼ₊₁ - xⱼ)）で、g = 1/2 は中央値と同じ中点。
-/// double・float・Half は整数の鍵、NFloat と整数型は値を比べる汎用の経路を通る。
+/// double・float・Half は整数のキー、NFloat と整数型は値を比べる汎用の経路を通る。
 /// </summary>
 [Trait("LinearAlgebra", "XMath")]
 public class SortAndQuantileTests
@@ -188,7 +188,7 @@ public class SortAndQuantileTests
                 var contiguous = new Tuna.LinearAlgebra.Vector<T>(n);
                 Assert.Equal(expected.Select(Bits), Sort(strided.Row(1), contiguous).ToArray().Select(Bits));
 
-                // 出力先が入力そのもの・その場の並べ替え（連続とストライド付き）
+                // 出力先が入力そのもの・インプレースの並べ替え（連続とストライド付き）
                 var vector = x.ToVector();
                 Sort(vector, vector);
                 Assert.Equal(expected.Select(Bits), vector.ToArray().Select(Bits));
@@ -420,11 +420,11 @@ public class SortAndQuantileTests
             }
         }
 
-        // 無限大と、差が溢れる区間
+        // 無限大と、差がオーバーフローする区間
         Assert.True(double.IsNaN(Quantile(new[] { double.NegativeInfinity, double.PositiveInfinity }.ToVector(), 0.25)));
         Assert.Equal(double.NegativeInfinity, Quantile(new[] { double.NegativeInfinity, 0 }.ToVector(), 0.75));
         Assert.Equal(double.PositiveInfinity, Quantile(new[] { 0, double.PositiveInfinity }.ToVector(), 0.25));
-        double wide = Quantile(new[] { double.MaxValue, -double.MaxValue }.ToVector(), 0.25);       // 差 b - a は溢れる
+        double wide = Quantile(new[] { double.MaxValue, -double.MaxValue }.ToVector(), 0.25);       // 差 b - a はオーバーフローする
         Assert.True(Math.Abs(wide + 0.5 * double.MaxValue) <= 1e-15 * double.MaxValue, $"{wide:R}");
         Assert.Equal(0.875 * double.MaxValue, Quantile(new[] { double.MaxValue, 0.75 * double.MaxValue }.ToVector(), 0.5));
 

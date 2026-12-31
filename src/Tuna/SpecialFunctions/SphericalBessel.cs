@@ -49,7 +49,7 @@ public static partial class XMath
         }
 
         // 原点近傍（0 < x ≤ BesselSmallArgument）の級数先頭 2 項: jₙ(x) = xⁿ/(2n+1)!! · (1 - x²/(2(2n+3)))。
-        // √(π/(2x)) と J_(n+1/2) の積は非正規数の範囲で精度が落ちるため、xⁿ を仮数と 2 進指数に分けて最後に 1 回だけ丸める
+        // √(π/(2x)) と J_(n+1/2) の積は非正規化数の範囲で精度が落ちるため、xⁿ を仮数と 2 進指数に分けて最後に 1 回だけ丸める
         private static double SphericalBesselJSmall(int n, double x)
         {
             int e = Math.ILogB(x);

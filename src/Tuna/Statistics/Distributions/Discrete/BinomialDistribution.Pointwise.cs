@@ -87,7 +87,8 @@ public readonly partial struct BinomialDistribution : IPointwiseDistribution<lon
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogPmf(long)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A trial count is outside <c>[0, MaxTrials]</c>. / 試行回数が <c>[0, MaxTrials]</c> の範囲外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A probability parameter is outside <c>[0, 1]</c>. / 成功確率が <c>[0, 1]</c> の範囲外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogPmfPointwise(ScalarSet<long> trials, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations) =>
         PointwiseEvaluation.Evaluate<BinomialDistribution, PointwiseFamily, long, long, double, double>(
@@ -95,7 +96,7 @@ public readonly partial struct BinomialDistribution : IPointwiseDistribution<lon
 
     /// <summary>
     /// Evaluates the binomial log probability mass for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いて二項分布の観測ごとの対数確率質量を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、二項分布の観測ごとの対数確率質量を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="trials">Number of trials. / 試行回数。</param>
     /// <param name="probability">Success probability. / 成功確率。</param>
@@ -106,7 +107,8 @@ public readonly partial struct BinomialDistribution : IPointwiseDistribution<lon
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogPmf(long)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は <see cref="double"/> 型のパラメータベクトルと完全に同一の領域（インプレース）を指定できます。それ以外の形で入力と重なる場合は例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="destination"/> has a different length from the observations, or <paramref name="destination"/> overlaps an input other than as an exact alias of <paramref name="probability"/>. / パラメータベクトルまたは <paramref name="destination"/> の長さが観測数と一致しない場合、または <paramref name="destination"/> が <paramref name="probability"/> との完全一致以外の形で入力と重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A trial count is outside <c>[0, MaxTrials]</c>. / 試行回数が <c>[0, MaxTrials]</c> の範囲外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A probability parameter is outside <c>[0, 1]</c>. / 成功確率が <c>[0, 1]</c> の範囲外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogPmfPointwise(ScalarSet<long> trials, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination) =>
         PointwiseEvaluation.Evaluate<BinomialDistribution, PointwiseFamily, long, long, double, double>(
@@ -125,7 +127,8 @@ public readonly partial struct BinomialDistribution : IPointwiseDistribution<lon
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogCdf(long)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A trial count is outside <c>[0, MaxTrials]</c>. / 試行回数が <c>[0, MaxTrials]</c> の範囲外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A probability parameter is outside <c>[0, 1]</c>. / 成功確率が <c>[0, 1]</c> の範囲外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogCdfPointwise(ScalarSet<long> trials, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations) =>
         PointwiseEvaluation.Evaluate<BinomialDistribution, PointwiseFamily, long, long, double, double>(
@@ -133,7 +136,7 @@ public readonly partial struct BinomialDistribution : IPointwiseDistribution<lon
 
     /// <summary>
     /// Evaluates the binomial log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いて二項分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、二項分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="trials">Number of trials. / 試行回数。</param>
     /// <param name="probability">Success probability. / 成功確率。</param>
@@ -144,7 +147,8 @@ public readonly partial struct BinomialDistribution : IPointwiseDistribution<lon
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogCdf(long)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は <see cref="double"/> 型のパラメータベクトルと完全に同一の領域（インプレース）を指定できます。それ以外の形で入力と重なる場合は例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="destination"/> has a different length from the observations, or <paramref name="destination"/> overlaps an input other than as an exact alias of <paramref name="probability"/>. / パラメータベクトルまたは <paramref name="destination"/> の長さが観測数と一致しない場合、または <paramref name="destination"/> が <paramref name="probability"/> との完全一致以外の形で入力と重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A trial count is outside <c>[0, MaxTrials]</c>. / 試行回数が <c>[0, MaxTrials]</c> の範囲外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A probability parameter is outside <c>[0, 1]</c>. / 成功確率が <c>[0, 1]</c> の範囲外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogCdfPointwise(ScalarSet<long> trials, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination) =>
         PointwiseEvaluation.Evaluate<BinomialDistribution, PointwiseFamily, long, long, double, double>(
@@ -163,7 +167,8 @@ public readonly partial struct BinomialDistribution : IPointwiseDistribution<lon
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogSf(long)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A trial count is outside <c>[0, MaxTrials]</c>. / 試行回数が <c>[0, MaxTrials]</c> の範囲外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A probability parameter is outside <c>[0, 1]</c>. / 成功確率が <c>[0, 1]</c> の範囲外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogSfPointwise(ScalarSet<long> trials, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations) =>
         PointwiseEvaluation.Evaluate<BinomialDistribution, PointwiseFamily, long, long, double, double>(
@@ -171,7 +176,7 @@ public readonly partial struct BinomialDistribution : IPointwiseDistribution<lon
 
     /// <summary>
     /// Evaluates the binomial log survival probability for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いて二項分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、二項分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="trials">Number of trials. / 試行回数。</param>
     /// <param name="probability">Success probability. / 成功確率。</param>
@@ -182,7 +187,8 @@ public readonly partial struct BinomialDistribution : IPointwiseDistribution<lon
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogSf(long)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は <see cref="double"/> 型のパラメータベクトルと完全に同一の領域（インプレース）を指定できます。それ以外の形で入力と重なる場合は例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="destination"/> has a different length from the observations, or <paramref name="destination"/> overlaps an input other than as an exact alias of <paramref name="probability"/>. / パラメータベクトルまたは <paramref name="destination"/> の長さが観測数と一致しない場合、または <paramref name="destination"/> が <paramref name="probability"/> との完全一致以外の形で入力と重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A trial count is outside <c>[0, MaxTrials]</c>. / 試行回数が <c>[0, MaxTrials]</c> の範囲外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A probability parameter is outside <c>[0, 1]</c>. / 成功確率が <c>[0, 1]</c> の範囲外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogSfPointwise(ScalarSet<long> trials, ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination) =>
         PointwiseEvaluation.Evaluate<BinomialDistribution, PointwiseFamily, long, long, double, double>(

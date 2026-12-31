@@ -170,7 +170,7 @@ public class ArrayReductionTests
     [Fact]
     public void ReachedReductionsFollowIeeeProducts()
     {
-        // 届いた列・行ごとの縮約は、随伴が 0 の列・行でも IEEE 754 のとおりに掛ける（0·∞ は NaN、計画 3.6）。
+        // 届いた列・行ごとの縮約は、随伴が 0 の列・行でも IEEE 754 のとおりに掛ける（0·∞ は NaN）。
         var data = new Matrix<double>(2, 2);
         data[0, 0] = double.PositiveInfinity;
         data[0, 1] = 1;
@@ -236,7 +236,7 @@ public class ArrayReductionTests
         Assert.True(double.IsNaN(XMath.Mean(empty).Value));
         Assert.Equal(-inf, XMath.LogSumExp(empty).Value);
 
-        // すべての演算を通した損失の逆伝播は、空の勾配のまま例外を投げない。
+        // すべての演算を通した損失の逆伝播は、空の勾配のまま例外をスローしない。
         ScalarNode loss = XMath.SumOfSquares(empty) + XMath.Mean(empty) + XMath.LogSumExp(empty) + Loss(tape, "Softmax", empty) + Loss(tape, "LogSoftmax", empty);
         foreach (string name in MatrixNames)
         {
@@ -299,7 +299,7 @@ public class ArrayReductionTests
     public void MultinomialLogisticRegressionMatchesTheAnalyticGradient()
     {
         // K 種類・D 次元・N 件。スコア Z = W·X + b·1ᵀ（列が標本）、損失 E = −Σ T ∘ ln softmax(Z)。解析的な勾配は (P − T)·Xᵀ と (P − T)·1。
-        // 同じ損失を ln Σ exp と列ごとの和（Σ lse(Z) − Σ T ∘ Z）でも、標本を行に置いた行ごとの版（Zᵀ = Xᵀ·Wᵀ + 1·bᵀ）でも書く。
+        // 同じ損失を ln Σ exp と列ごとの和（Σ lse(Z) − Σ T ∘ Z）でも、標本を行に置いた行ごとの式（Zᵀ = Xᵀ·Wᵀ + 1·bᵀ）でも表す。
         const int classes = 4, features = 3, samples = 50;
         var random = new Random(73);
         var weight = Uniform<double>(random, classes, features, -1, 1);
@@ -572,7 +572,7 @@ public class ArrayReductionTests
         AssertSameBits<double>([double.CreateTruncating(value)], [Scalar(name, x).Value], context);
     }
 
-    // 3通りの置き方で勾配を文書の式と比べる。0: 葉そのもの（勾配へ直接書く）、1: 大きい葉の転置の部分行列、2: 同じ葉に2回使う（2回目の寄与を足し込む）。
+    // 3通りの置き方で勾配を文書の式と比べる。0: 葉そのもの（勾配へ直接書き込む）、1: 大きい葉の転置の部分行列、2: 同じ葉に2回使う（2回目の寄与を足し込む）。
     private static void MatrixGradients<T>(string name) where T : unmanaged, IFloatingPointIeee754<T>
     {
         var storage = Uniform<T>(new Random(200 + Array.IndexOf(MatrixNames, name)), 9, 7, -4, 4);

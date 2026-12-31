@@ -45,7 +45,7 @@ public class MultivariateStudentTTests
     [Fact]
     public void TinyDegreesOfFreedomSamplesAreNeverNaN()
     {
-        // ν が極小だと z √(ν/V) が溢れる。先に Lz を求めてから掛けるので、成分は ±∞ か有限で NaN にならない（単独の版と複数の版）
+        // ν が極小だと z √(ν/V) がオーバーフローする。先に Lz を求めてから掛けるので、成分は ±∞ か有限で NaN にならない（1 標本を返すオーバーロードと複数の標本を返すオーバーロード）
         var t = new MultivariateStudentTDistribution(0.001, new double[2], Square(1, 0, 0, 1));
         var single = t.Sample(new Pcg64DxsmRandom(17, 3));
         Assert.All(single.ToArray(), v => Assert.False(double.IsNaN(v)));
@@ -92,7 +92,7 @@ public class MultivariateStudentTTests
     [Fact]
     public void TailBeyondTheOverflowOfTheSquaredNormIsFinite()
     {
-        // ‖z‖² が溢れる点でも、ln p = c - ((ν + d)/2) ln(‖z‖²/ν) + O(ν/‖z‖²) を対数のまま求める
+        // ‖z‖² がオーバーフローする点でも、ln p = c - ((ν + d)/2) ln(‖z‖²/ν) + O(ν/‖z‖²) を対数のまま求める
         var t = new MultivariateStudentTDistribution(3, new[] { 0.0, 0.0 }, Square(1, 0, 0, 1));
         double logPdf = t.LogPdf(new[] { 1e200, 1e200 });
         double expected = t.LogPdf(new[] { 1e100, 1e100 }) - 2.5 * Math.Log(1e200);
@@ -130,14 +130,14 @@ public class MultivariateStudentTTests
     {
         var scale = MultivariateContractTests.Covariance3;
         double[] location = MultivariateContractTests.Mean3;
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MultivariateStudentTDistribution(0, location, Square(scale)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MultivariateStudentTDistribution(-1, location, Square(scale)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MultivariateStudentTDistribution(double.NaN, location, Square(scale)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MultivariateStudentTDistribution(2, new[] { 0.0, double.NaN, 0.0 }, Square(scale)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultivariateStudentTDistribution(0, location, Square(scale)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultivariateStudentTDistribution(-1, location, Square(scale)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultivariateStudentTDistribution(double.NaN, location, Square(scale)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultivariateStudentTDistribution(2, new[] { 0.0, double.NaN, 0.0 }, Square(scale)));
         Assert.Throws<ArgumentException>(() => new MultivariateStudentTDistribution(2, ReadOnlySpan<double>.Empty, Square()));
         Assert.Throws<ArgumentException>(() => new MultivariateStudentTDistribution(2, location, Square(1, 0, 0, 1)));
-        Assert.Throws<ArgumentException>(() => new MultivariateStudentTDistribution(2, new[] { 0.0, 0.0 }, Square(1, 2, 2, 1)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => MultivariateStudentTDistribution.FromCholeskyFactor(2, new[] { 0.0 }, Square(0.0)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => MultivariateStudentTDistribution.FromCholeskyFactor(0, new[] { 0.0 }, Square(1.0)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new MultivariateStudentTDistribution(2, new[] { 0.0, 0.0 }, Square(1, 2, 2, 1)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => MultivariateStudentTDistribution.FromCholeskyFactor(2, new[] { 0.0 }, Square(0.0)));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => MultivariateStudentTDistribution.FromCholeskyFactor(0, new[] { 0.0 }, Square(1.0)));
     }
 }

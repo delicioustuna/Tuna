@@ -12,7 +12,7 @@ public class ComplexComponentTests
 {
     private static readonly double Tiny = double.Epsilon;
 
-    // 符号付きの 0、溢れ・アンダーフローの境界、非正規化数、∞・NaN を含む
+    // 符号付きの 0、オーバーフロー・アンダーフローの境界、非正規化数、∞・NaN を含む
     private static readonly Complex[] Special =
     [
         new(0, 0), new(-0.0, 0), new(0, -0.0), new(-0.0, -0.0),
@@ -107,7 +107,7 @@ public class ComplexComponentTests
     }
 
     /// <summary>
-    /// 大きさの SIMD 版（DenseElementwise.Magnitude.cs）は double.Hypot の分岐をレーンの選択にしたもので、Complex.Magnitude とビット単位で一致する。
+    /// 大きさの SIMD 実装（DenseElementwise.Magnitude.cs）は double.Hypot の分岐をレーンの選択にしたもので、Complex.Magnitude とビット単位で一致する。
     /// 分岐の境目（バイアス付き指数 523・1523 の前後、指数の差 54・55、指数が等しい組、非正規化数、0・∞・NaN との組）を総当たりで組み合わせ、
     /// SIMD の本体と端数の両方を通す。列が連続した部分行列（列ごとに SIMD）も確かめる
     /// </summary>
@@ -257,7 +257,7 @@ public class ComplexComponentTests
         // 実部の位置（double で 0・2・4・6 番目）を出力先にすると、入力の要素と重なる
         Assert.Throws<ArgumentException>(() => Into(function, new ReadOnlyVectorSpan<Complex>(storage),
             new VectorSpan<double>(MemoryMarshal.Cast<Complex, double>(storage.AsSpan()), [4], [2])));
-        // 2×2 の行列を、同じ配列の前半の double へ書く
+        // 2×2 の行列を、同じ配列の前半の double へ書き込む
         Assert.Throws<ArgumentException>(() => Into(function, new MatrixSpan<Complex>(storage, 2, 2),
             new MatrixSpan<double>(MemoryMarshal.Cast<Complex, double>(storage.AsSpan()), 2, 2)));
         Assert.Equal(original, storage);

@@ -133,10 +133,7 @@ public static partial class XMath
     public static MatrixSpan<T> Outer<T>(ReadOnlyVectorSpan<T> u, ReadOnlyVectorSpan<T> v, MatrixSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
-        if (destination.Rows != u.Length || destination.Columns != v.Length)
-        {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
-        }
+        StridedKernels.RequireDestinationShape(destination, u.Length, v.Length);
 
         if (u.Length == 0 || v.Length == 0)
         {
@@ -194,10 +191,7 @@ public static partial class XMath
     {
         int n = u.Length;
         RequireWedgeLengths(n, v.Length);
-        if (destination.Rows != n || destination.Columns != n)
-        {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
-        }
+        StridedKernels.RequireDestinationShape(destination, n, n);
 
         StridedKernels.RequireDisjoint(u.AsMatrix(), destination);
         StridedKernels.RequireDisjoint(v.AsMatrix(), destination);
@@ -209,7 +203,7 @@ public static partial class XMath
     {
         if (uLength != vLength)
         {
-            throw new ArgumentException("The vectors must have the same length.", "v");
+            throw new ArgumentException($"Vector lengths must agree ({uLength} vs {vLength}).", "v");
         }
     }
 
@@ -273,7 +267,7 @@ public static partial class XMath
 
     /// <summary>
     /// Computes the cross product <c>u × v</c> of two three-dimensional vectors.
-    /// <para>2 つの 3 次元ベクトルの外積 <c>u × v</c> を計算します。</para>
+    /// <para>2 つの 3 次元ベクトルのクロス積 <c>u × v</c> を計算します。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="u">The first vector, of length 3. / 長さ 3 の第 1 ベクトル。</param>
@@ -296,7 +290,7 @@ public static partial class XMath
 
     /// <summary>
     /// Writes the cross product <c>u × v</c> to <paramref name="destination"/>.
-    /// <para>外積 <c>u × v</c> を <paramref name="destination"/> に書き込みます。</para>
+    /// <para>クロス積 <c>u × v</c> を <paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="u">The first vector, of length 3. / 長さ 3 の第 1 ベクトル。</param>
@@ -446,6 +440,8 @@ public static partial class XMath
     public static MatrixSpan<T> Transpose<T>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
+        StridedKernels.RequireDisjoint(x, destination);
+        StridedKernels.RequireDestinationShape(destination, x.Columns, x.Rows);
         StridedKernels.Copy(x.T, destination);
         return destination;
     }

@@ -8,18 +8,18 @@ namespace Tuna.Tests.LinearAlgebra;
 using Tuna.LinearAlgebra;
 
 /// <summary>
-/// 指数・対数を含む要素演算の SIMD 版（float・double）。
-/// SIMD 版は Math.Exp・Math.Log を自前の指数・対数（誤差 0.51 ulp 未満）に置き換えたもので、スカラーの定義（XMath の同名の関数）とは
+/// 指数・対数を含む要素演算の SIMD 実装（float・double）。
+/// SIMD 実装は Math.Exp・Math.Log を自前の指数・対数（誤差 0.51 ulp 未満）に置き換えたもので、スカラーの定義（XMath の同名の関数）とは
 /// 末尾の桁が違いうる。そのため次の4つを確かめる。
 /// <list type="bullet">
-/// <item><description>配置によらない: 同じ入力は、連続領域の本体・端数・部分行列・転置ビュー・ストライド付きのビュー・その場更新のどれでも同じビット</description></item>
+/// <item><description>配置によらない: 同じ入力は、連続領域の本体・端数・部分行列・転置ビュー・ストライド付きのビュー・インプレース更新のどれでも同じビット</description></item>
 /// <item><description>精度: 指数・対数は正しく丸めた値（mpmath で求めた参照値）との差が 0.51 ulp 未満</description></item>
-/// <item><description>変更前との近さ: double は変更前（スカラーの定義）と 4 ulp 以内で、ほとんどの入力で同じビット。
+/// <item><description>スカラーの定義との近さ: double はスカラーの定義と 4 ulp 以内で、ほとんどの入力で同じビット。
 /// 特別な値のうち ±0・±∞ は同じビット、NaN は NaN であること。float の合成した演算も NaN 以外は同じビット（2^32 通りで確かめた。ここでは標本）</description></item>
 /// <item><description>命令セットによらない: 決まった入力の結果のビット列のハッシュが、AVX-512・AVX2・SSE・SIMD なしで同じ</description></item>
 /// </list>
-/// 近似版（approximate: true）も同じ表で配置と命令セットによらないことを確かめる。double は正確な版と同じハッシュになる。
-/// float の近似版の誤差と特別な入力は ApproximateElementwiseTests で確かめる。
+/// approximate: true の近似実装も同じ表で配置と命令セットによらないことを確かめる。double は approximate: false と同じハッシュになる。
+/// float の近似実装の誤差と特別な入力は ApproximateElementwiseTests で確かめる。
 /// </summary>
 [Trait("LinearAlgebra", "XMath")]
 public class TranscendentalSimdTests
@@ -54,7 +54,7 @@ public class TranscendentalSimdTests
         T alpha = T.CreateTruncating(0.7);
         yield return new("Elu", v => Elu(v, alpha), x => Elu(x, alpha), (x, d) => Elu(x, alpha, d), x => InPlace.Elu(x, alpha), -10, 10);
 
-        // 近似版（approximate: true）。double は正確な版と同じ値、float は近似の式（ApproximateElementwiseTests で誤差と特別な入力を確かめる）
+        // approximate: true の近似実装。double は approximate: false と同じ値、float は近似の式（ApproximateElementwiseTests で誤差と特別な入力を確かめる）
         yield return new("Exp approximate", v => T.Exp(v), x => Exp(x, true), (x, d) => Exp(x, true, d), x => InPlace.Exp(x, true), -30, 30);
         yield return new("Tanh approximate", v => Tanh(v, true), x => Tanh(x, true), (x, d) => Tanh(x, true, d), x => InPlace.Tanh(x, true), -10, 10);
         yield return new("Logistic approximate", v => Logistic(v, true), x => Logistic(x, true), (x, d) => Logistic(x, true, d), x => InPlace.Logistic(x, true), -40, 40);
@@ -76,7 +76,7 @@ public class TranscendentalSimdTests
         return bits < 0 ? sign - bits : bits;
     }
 
-    /// <summary>特別な値（±0・±∞・NaN・非正規化数・最大値・定義域の境目・指数の下位桁あふれと溢れの境目）</summary>
+    /// <summary>特別な値（±0・±∞・NaN・非正規化数・最大値・定義域の境目・指数のアンダーフローとオーバーフローの境目）</summary>
     private static T[] SpecialValues<T>() where T : unmanaged, IFloatingPointIeee754<T>, IMinMaxValue<T>
     {
         bool isDouble = Unsafe.SizeOf<T>() == sizeof(double);
@@ -112,7 +112,7 @@ public class TranscendentalSimdTests
     }
 
     /// <summary>
-    /// 1要素だけのベクトルで求めた値（端数の経路）を基準に、ビット単位で一致すること。NaN どうしは静かな NaN のビットを立てて比べる
+    /// 1要素だけのベクトルで求めた値（端数の経路）を基準に、ビット単位で一致すること。NaN どうしは quiet NaN のビットを立てて比べる
     /// （配置間の比較。Math.Exp・Math.Log との NaN のビット一致は求めない）
     /// </summary>
     private static void AssertSame<T>(string context, T expected, T actual) where T : unmanaged, IFloatingPointIeee754<T>
@@ -170,12 +170,12 @@ public class TranscendentalSimdTests
             op.Into(original[1..12, 2..9], target[1..12, 2..9]);
             AssertBlock(target, 1, 12, 2, 9, "submatrix");
 
-            // 行が連続した転置ビュー（行ごとに SIMD）のその場更新
+            // 行が連続した転置ビュー（行ごとに SIMD）のインプレース更新
             target = original.Clone();
             op.InPlace(target.T[2..9, 1..12]);
             AssertBlock(target, 1, 12, 2, 9, "transposed submatrix");
 
-            // 入力と出力の向きが違う・1行だけ（作業領域に集めて SIMD）
+            // 入力と出力の向きが違う場合や 1 行だけの場合（作業領域に集めて SIMD）
             var transposed = new Matrix<T>(11, 13);
             op.Into(original, transposed.T);
             AssertBlock(transposed.T.ToMatrix(), 0, 13, 0, 11, "mixed orientation");
@@ -273,7 +273,7 @@ public class TranscendentalSimdTests
                 }
                 else if (double.IsInfinity(before) || before == 0)
                 {
-                    // ±∞・±0 は変更前と同じビット（0 の符号も）。
+                    // ±∞・±0 はスカラーの定義と同じビット（0 の符号も）。
                     AssertSame($"{op.Name}({x[i]:R})", before, result[i]);
                 }
                 else
@@ -309,13 +309,13 @@ public class TranscendentalSimdTests
                 }
                 else if (op.Name is "Exp" or "Log")
                 {
-                    // 変更前は MathF.Exp・MathF.Log（float で計算）。変更後は double で計算して丸めるので、正しく丸めた値に近い
+                    // MathF.Exp・MathF.Log（float で計算）と違い、double で計算して丸めるので、正しく丸めた値に近い
                     Assert.True(Math.Abs(Ordinal(before) - Ordinal(result[i])) <= 1,
                         $"{op.Name}({x[i]:R}): before {before:R}, after {result[i]:R}");
                 }
                 else
                 {
-                    // NaN 以外の合成した演算は変更前も double で計算して丸めていたので、同じビット
+                    // NaN 以外の合成した演算はスカラーの定義も double で計算して丸めるので、同じビット
                     AssertSame($"{op.Name}({x[i]:R})", before, result[i]);
                 }
             }
@@ -324,7 +324,7 @@ public class TranscendentalSimdTests
 
     /// <summary>
     /// NaN（符号・内容・シグナリングの違うもの）の指数・対数と負の数・-∞ の対数は NaN。
-    /// ビット列は Math ではなく、同じ API の1要素の結果と比べる。本体と端数のすべての位置で、静かにするビットも含め一致すること。
+    /// ビット列は Math ではなく、同じ API の1要素の結果と比べる。本体と端数のすべての位置で、quiet NaN にするビットも含め一致すること。
     /// </summary>
     [Fact]
     public void NaNAndNegativeInputsKeepNaNAndPositionIndependentBits()
@@ -372,7 +372,7 @@ public class TranscendentalSimdTests
     }
 
     // mpmath（300 ビット）で求めた e^x・ln x を binary64 の組 (hi, lo) にしたもの（hi は最近接丸め）。
-    // 入力は 0・1 の近く、表の区間の境目、溢れ・下位桁あふれの近く、全域の乱数
+    // 入力は 0・1 の近く、表の区間の境目、オーバーフロー・アンダーフローの近く、全域の乱数
     private static readonly (ulong X, ulong Hi, ulong Lo)[] ExpReferences =
     [
         (0x01A56E1FC2F8F359, 0x3FF0000000000000, 0x0000000000000000), (0x81A56E1FC2F8F359, 0x3FF0000000000000, 0x0000000000000000),
@@ -559,7 +559,7 @@ public class TranscendentalSimdTests
             ["Selu float"] = 0xC4A14B737CA849FD,
             ["Elu float"] = 0x2B85F3A612C825D7,
 
-            // 近似版。double は正確な版と同じ値なので同じハッシュ
+            // approximate: true の近似実装。double は approximate: false と同じ値なので同じハッシュ
             ["Exp approximate double"] = 0x7B49D2CCA9072870,
             ["Tanh approximate double"] = 0xBF7AA6177032982A,
             ["Logistic approximate double"] = 0xD188B0FCC36385E4,

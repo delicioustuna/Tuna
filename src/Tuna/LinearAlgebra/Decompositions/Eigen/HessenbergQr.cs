@@ -1,22 +1,16 @@
 
 namespace Tuna.LinearAlgebra;
 
-// 未収束部分が大きい間は LAPACK dlaqr0 と同じく積極的早期収縮（dlaqr3）を行い、
-// その窓の固有値をシフトにして複数のバルジを連ねた掃引（dlaqr5 の考え方）で反復する。
+// 未収束部分が大きい間は LAPACK dlaqr0 と同様に積極的早期デフレーション（AED、dlaqr3）を行い、
+// そのウィンドウの固有値をシフトにして複数バルジのスイープ（dlaqr5 の考え方）で反復する。
 // 小さい部分は通常の二重シフト（例外シフトを含む）で処理する。
-/// <summary>
-/// ヘッセンベルグ行列の Francis 二重シフト QR 法と、実シューア形からの固有ベクトルの後退代入（EISPACK hqr2 相当）
-/// </summary>
+// ヘッセンベルグ行列の Francis 二重シフト QR 法と、実シューア形からの固有ベクトルの後退代入（EISPACK hqr2 相当）
 internal static partial class HessenbergQr
 {
-    // vectors が真なら z（ヘッセンベルグ化の直交行列）に固有ベクトルの実形式を求める。
-    // backSubstitute が偽なら後退代入をせず、H に実シューア形、z にシューアベクトルを残す。
-    /// <summary>
-    /// ヘッセンベルグ行列 <c>H</c>（<c>n × n</c>、上書きされる）の固有値を <paramref name="wr"/>, <paramref name="wi"/> に求める
-    /// </summary>
-    /// <returns>
-    /// 収束したら真。
-    /// </returns>
+    // ヘッセンベルグ行列 H（n × n、インプレースで上書き）の固有値を wr, wi に求める。
+    // vectors が true のとき z（ヘッセンベルグ化の直交行列）に固有ベクトルの実形式を求め、
+    // backSubstitute が false のときは後退代入を省略して H に実シューア形、z にシューアベクトルを残す。
+    // 収束した場合は true を返す。
     internal static bool Solve(int nn, int low, int high, Span<double> h, Span<double> wr, Span<double> wi, Span<double> z, bool vectors, bool backSubstitute = true)
     {
         int ld = nn;
@@ -24,7 +18,7 @@ internal static partial class HessenbergQr
         double exshift = 0.0;
         double p = 0, q = 0, r = 0, s = 0, zz = 0, w, x, y;
 
-        // 平衡化で孤立した固有値と、行列ノルム
+        // バランシングで孤立した固有値と行列ノルム
         double norm = 0.0;
         for (int i = 0; i < nn; i++)
         {
@@ -155,7 +149,7 @@ internal static partial class HessenbergQr
                     return false;
                 }
 
-                // 大きな未収束部分では積極的早期収縮（AED）と、その窓の固有値をシフトにした複数回の掃引を行う。
+                // 大きな未収束部分では積極的早期デフレーション（AED）と、そのウィンドウの固有値をシフトにしたマルチシフトスイープを行う。
                 // 例外シフトの回（iter = 10, 20, ...）は下の通常の二重シフトに任せる
                 if (n - l + 1 >= AedMinimum && (iter == 0 || iter % 10 != 0))
                 {
@@ -288,21 +282,15 @@ internal static partial class HessenbergQr
     }
 
     // LAPACK の NMIN と同じ 75
-    /// <summary>
-    /// 積極的早期収縮を使う未収束部分の最小の大きさ
-    /// </summary>
+    // 積極的早期デフレーション（AED）を使う未収束部分の最小サイズ
     private const int AedMinimum = 75;
 
     // LAPACK の NIBBLE と同じ 14
-    /// <summary>
-    /// 収縮した固有値の割合（%）がこれを超えたら掃引を省略して次の収縮を試す
-    /// </summary>
+    // デフレーションした固有値の割合（%）がこれを超えたらスイープを省略して次の AED を試す
     private const int Nibble = 14;
 
     // LAPACK iparmq の NS
-    /// <summary>
-    /// 1回の反復で使うシフトの数
-    /// </summary>
+    // 1回の反復で使うシフトの数
     private static int ShiftCount(int nh)
     {
         int ns = nh < 30 ? 2 : nh < 60 ? 4 : nh < 150 ? 10 : nh < 590 ? Math.Max(10, nh / (int)Math.Round(Math.Log2(nh))) : nh < 3000 ? 64 : 128;
@@ -310,9 +298,7 @@ internal static partial class HessenbergQr
     }
 
     // LAPACK iparmq の NW
-    /// <summary>
-    /// 積極的早期収縮の窓の大きさ
-    /// </summary>
+    // 積極的早期デフレーション（AED）のウィンドウサイズ
     private static int WindowSize(int nh)
     {
         int ns = ShiftCount(nh);

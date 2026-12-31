@@ -21,7 +21,7 @@ internal static partial class DenseElementwise
     private const ulong MinNormalBits = 0x0010000000000000;
     private const ulong PositiveNormalRange = 0x7FE0000000000000; // 正の正規化数は (bits - MinNormalBits) がこれ未満
     private const long DoubleShiftBits = 0x4338000000000000;     // 0x1.8p52 のビット列。整数を足して引き戻すと double になる
-    private const ulong QuietBit = 1UL << 51;                    // NaN を静かにするビット
+    private const ulong QuietBit = 1UL << 51;                    // NaN を quiet NaN にするビット
 
     private const double TwoPow54 = 18014398509481984.0;          // 2^54。非正規化数を正規化数へ誤差なく移す
     private const double TwoPow53 = 9007199254740992.0;           // 2^53。これ以上の有限 double はすべて偶数整数

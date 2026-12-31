@@ -6,7 +6,7 @@ using Tuna.Statistics.Distributions;
 namespace Tuna.Tests.Statistics;
 
 // 多変量分布・行列値の分布に共通の規約（IMultivariateContinuousDistribution・IMultivariateDiscreteDistribution・IMatrixContinuousDistribution の説明）。
-// 評価点の NaN・±∞・台の外の扱い、形状の検証、複数の点・標本の版が1点・1標本の版の繰り返しと一致すること、
+// 評価点の NaN・±∞・台の外の扱い、形状の検証、複数の点・標本を受け取るオーバーロードが1点・1標本のオーバーロードの繰り返しと一致すること、
 // ストライドのあるビューを受け付けること、パラメータを複製して持つことを、すべての分布で確かめる。
 public class MultivariateContractTests
 {
@@ -69,7 +69,7 @@ public class MultivariateContractTests
 
     private static bool IsSymmetricValued(IMatrixContinuousDistribution d) => d is not MatrixNormalDistribution;
 
-    /// <summary>転置を新しい行列に書く（その <c>.T</c> は元と同じ値で、行のストライドが1でないビューになる）</summary>
+    /// <summary>転置を新しい行列に書き込む（その <c>.T</c> は元と同じ値で、行のストライドが1でないビューになる）</summary>
     internal static Matrix<double> Transposed(Matrix<double> x)
     {
         var result = new Matrix<double>(x.Columns, x.Rows);
@@ -297,7 +297,7 @@ public class MultivariateContractTests
         Assert.Equal(double.NegativeInfinity, d.LogPmf(points.Column(10)));
         if (HasFixedTotal(d))
         {
-            // 成分の和が試行回数と違う点（long の最大値を並べても溢れずに台の外と判定する）
+            // 成分の和が試行回数と違う点（long の最大値を並べてもオーバーフローせずに台の外と判定する）
             Assert.Equal(double.NegativeInfinity, d.LogPmf(points.Column(9)));
             long[] shifted = d.Sample(new Pcg64DxsmRandom(3, 4)).ToArray();
             shifted[0]++;

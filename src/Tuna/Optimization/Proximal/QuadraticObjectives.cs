@@ -3,8 +3,8 @@ using Tuna.LinearAlgebra;
 namespace Tuna.Optimization.Proximal;
 
 /// <summary>
-/// Represents the least-squares objective <c>f(x) = ½‖Ax − b‖²</c>, usable as both a differentiable objective (for <see cref="Fista"/>) and a proximal operator (for <see cref="Admm"/>).
-/// <para>最小二乗目的関数 <c>f(x) = ½‖Ax − b‖²</c> を表します。微分可能な目的関数（<see cref="Fista"/> の滑らかな項）としても、近接写像（<see cref="Admm"/> の項）としても利用できます。</para>
+/// Represents the least-squares objective <c>f(x) = ½‖Ax − b‖²</c>, usable as both a differentiable objective (such as for <see cref="Fista"/> or <see cref="Gradient.Lbfgs"/>) and a proximal operator (such as for <see cref="Admm"/>).
+/// <para>最小二乗目的関数 <c>f(x) = ½‖Ax − b‖²</c> を表します。微分可能な目的関数（<see cref="Fista"/> などの滑らかな項）としても、近接写像（<see cref="Admm"/> などの近接項）としても利用できます。</para>
 /// </summary>
 /// <remarks>
 /// <para>Copies <c>A</c> and <c>b</c> on construction. The proximal operator caches the Gram matrix and Cholesky factorization (applying the Woodbury identity when <c>m &lt; n</c>) and only re-factors when the step parameter changes. Instances are not thread-safe and must not be called concurrently.</para>
@@ -187,7 +187,7 @@ public sealed class QuadraticObjective : IDifferentiableObjectiveFunction, IProx
     /// <param name="q">The linear coefficient vector <c>q</c> of length <c>n</c> (finite). / 1次の係数ベクトル <c>q</c>（長さ <c>n</c>、有限値）。</param>
     /// <param name="constant">The constant term <c>c</c> (finite; default is 0). / 定数項 <c>c</c>（有限値、既定値は 0）。</param>
     /// <exception cref="ArgumentNullException"><paramref name="p"/> is <see langword="null"/>. / <paramref name="p"/> が <see langword="null"/> の場合。</exception>
-    /// <exception cref="ArgumentException">The dimensions are empty, non-square, or mismatched, or any value is non-finite. / 次元が空・非正方・不一致、または有限でない値を含む場合。</exception>
+    /// <exception cref="ArgumentException">The dimensions are empty, non-square, or mismatched, or any value is non-finite. / 次元が空の場合、正方でない場合、一致しない場合、または有限でない値を含む場合。</exception>
     public QuadraticObjective(Matrix<double> p, ReadOnlyVectorSpan<double> q, double constant = 0)
     {
         this.p = QuadraticChecks.Symmetrized(p, nameof(p));
@@ -329,7 +329,7 @@ internal static class QuadraticChecks
         return result;
     }
 
-    // (G + ρI) のコレスキー分解を destination に作る
+    // (G + ρI) のコレスキー分解を計算して destination に格納する
     public static CholeskyDecomposition FactorShifted(Matrix<double> g, double rho, Matrix<double> destination)
     {
         g.AsSpan().CopyTo(destination.AsSpan());

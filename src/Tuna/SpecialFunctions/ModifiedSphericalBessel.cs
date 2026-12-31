@@ -57,7 +57,7 @@ public static partial class XMath
             }
             else if (a <= 1)
             {
-                // 小さい x では I_(n+1/2) がアンダーフローし、非正規数の x では √(π/(2x)) がオーバーフローしても、iₙ は範囲内のことがある
+                // 小さい x では I_(n+1/2) がアンダーフローし、非正規化数の x では √(π/(2x)) がオーバーフローしても、iₙ は範囲内のことがある
                 value = ModifiedSphericalBesselISeries(n, a);
             }
             else

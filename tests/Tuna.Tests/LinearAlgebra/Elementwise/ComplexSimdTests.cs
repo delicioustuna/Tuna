@@ -6,8 +6,8 @@ namespace Tuna.Tests.LinearAlgebra;
 using Tuna.LinearAlgebra;
 
 /// <summary>
-/// 複素数の要素演算の SIMD 版（DenseElementwise.Complex.cs）が、System.Numerics.Complex の演算子とビット単位で一致すること。
-/// 対象は XMath から Complex で使える要素演算のうち SIMD 版のあるもの（符号反転・絶対値・2乗・逆数・スカラーとの加減乗除・要素ごとの加減乗除）。
+/// 複素数の要素演算の SIMD 実装（DenseElementwise.Complex.cs）が、System.Numerics.Complex の演算子とビット単位で一致すること。
+/// 対象は XMath から Complex で使える要素演算のうち SIMD 実装のあるもの（符号反転・絶対値・2乗・逆数・スカラーとの加減乗除・要素ごとの加減乗除）。
 /// NaN の成分は、NaN であることだけを確かめる（符号・内容は比べない）。スカラーの Complex の演算子でも NaN の符号・内容は JIT しだいで変わるため:
 /// 可換な演算の順序の入れ替え（途中で NaN が2つ出会うとき。0·∞ は新たな NaN を生む）に加え、除算の <c>-xr + xi·t</c> を JIT が <c>xi·t - xr</c> に
 /// 書き換えると NaN の符号の反転が消える（ReadyToRun の事前コンパイルと JIT の段で値が違うことを確かめた）。0 の符号・∞・有限の値はビット単位で比べる。
@@ -24,7 +24,7 @@ public class ComplexSimdTests
     private static readonly double QuietNaN = BitConverter.Int64BitsToDouble(0x7FF8_0000_0000_0042);
     private static readonly double NegativeNaN = BitConverter.Int64BitsToDouble(unchecked((long)0xFFF8_0000_0000_1234));
 
-    /// <summary>成分の特別な値（±0・±∞・NaN・非正規化数・溢れの近く）と乱数を組み合わせた値。|re| = |im| の組（Smith の方法の分岐の境目）も入れる</summary>
+    /// <summary>成分の特別な値（±0・±∞・NaN・非正規化数・オーバーフローの近く）と乱数を組み合わせた値。|re| = |im| の組（Smith の方法の分岐の境目）も入れる</summary>
     private static Complex[] Pool()
     {
         double[] parts = [0, -0.0, 1, -2.5, 3, double.Epsilon, -1e-310, 1e300, -1e308, double.MaxValue, double.PositiveInfinity, double.NegativeInfinity, QuietNaN, NegativeNaN];

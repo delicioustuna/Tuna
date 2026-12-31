@@ -27,7 +27,7 @@ public class ExponentialIntegralTests
     [InlineData(10, 1.0000000000000002, 0.03639399403141639)]
     // 極小の有限値。
     [InlineData(1, 700.0, 1.406518766234033e-307)]
-    // subnormalの尾部。
+    // 非正規化数になる尾部。
     [InlineData(1, 730.0, 1.2623e-320)]
     public void ExpIntegralE_MatchesReference(int n, double x, double expected)
     {
@@ -35,7 +35,7 @@ public class ExponentialIntegralTests
     }
 
     // x > 1 の連分数（打ち切りの段数を先に決めて末尾から評価）を ULP 単位で検証する。x = 1 の直後、大きい n を含む。
-    // 参照値は mpmath 1.4.1（120 桁・160 桁で binary64 丸め一致、tools/SpecialFunctionReferences/generate_tight_tolerance_references.py）。
+    // 参照値は mpmath 1.4.1（120 桁・160 桁で binary64 丸め一致）。
     // e⁻ˣ を使うため許容誤差は 4 ULP（Math.Exp の実装差を考慮）。
     [Trait("Category", "AuditRegression")]
     [Theory]
@@ -78,7 +78,7 @@ public class ExponentialIntegralTests
     [InlineData(50.00000000000001, 1.0585636897131764e+20)]
     // 指数分割の切替。
     [InlineData(700.0, 1.4509787360525608e+301)]
-    // exp(x)単体が溢れてもEiは有限。
+    // exp(x)単体がオーバーフローしてもEiは有限。
     [InlineData(710.0, 3.1509156882062014e+305)]
     public void ExpIntegralEi_MatchesReference(double x, double expected)
     {
@@ -220,7 +220,7 @@ public class ExponentialIntegralTests
     [InlineData(9.103249182419019e+113, 3.482539186011758e+111)]
     [InlineData(5.979852073913731e-126, -2.0667651501714276e-128)]
     [InlineData(4.917577864698098e-28, -7.700033026471436e-30)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(1.0731768523654114e+187, 2.4977833421434652e+184)]
     public void LogIntegral_ExploredRelativeValues(double x, double expected)
     {

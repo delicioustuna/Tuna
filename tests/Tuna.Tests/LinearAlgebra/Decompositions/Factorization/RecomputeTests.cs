@@ -130,7 +130,7 @@ public class RecomputeTests
         Assert.True(cholesky.IsPositiveDefinite);
     }
 
-    /// <summary>LU を分解し直した結果は新しく分解した結果とビット単位で同じで、取得済みの L・U は前のまま</summary>
+    /// <summary>LU を再計算（Recompute）した結果は新しく分解した結果とビット単位で同じで、取得済みの L・U は前のまま</summary>
     [Theory]
     [MemberData(nameof(RecomputeSizes))]
     public void LuRecomputeMatchesFreshDecomposition(int n)
@@ -161,7 +161,7 @@ public class RecomputeTests
         Assert.Equal(Random(n, n, 4000 + n).ToArray(), second.ToArray());
     }
 
-    /// <summary>LU は特異でも分解し直し、IsSingular を新しい分解に合わせる。ビューと、overwriteInput で渡した領域そのものも受ける</summary>
+    /// <summary>LU は特異でも再分解し、IsSingular を新しい分解に合わせる。ビューと、overwriteInput で渡した領域そのものも受ける</summary>
     [Fact]
     public void LuRecomputeTracksSingularityAndAcceptsViews()
     {
@@ -197,7 +197,7 @@ public class RecomputeTests
 
     public static TheoryData<int, int> TransposedShapes => new() { { 1, 1 }, { 17, 3 }, { 65, 130 }, { 300, 7 }, { 300, 200 } };
 
-    /// <summary>転置の求解 <c>AᵀX = B</c> の残差は小さく、その場で解いても同じ</summary>
+    /// <summary>転置の求解 <c>AᵀX = B</c> の残差は小さく、インプレースで解いても同じ</summary>
     [Theory]
     [MemberData(nameof(TransposedShapes))]
     public void LuSolveTransposedHasSmallResiduals(int n, int nrhs)
@@ -243,7 +243,7 @@ public class RecomputeTests
     }
 
     /// <summary>
-    /// overwriteInput で分解した LU では、渡した行列が因子の領域になる。そこを出力先にする求解・転置の求解・逆行列は書く前に例外にし、因子を変えない。
+    /// overwriteInput で分解した LU では、渡した行列が因子の領域になる。そこを出力先にする求解・転置の求解・逆行列は書き込む前に例外にし、因子を変えない。
     /// 右辺が因子の領域にあっても、出力先が別なら解ける
     /// </summary>
     [Theory]

@@ -1,8 +1,8 @@
 namespace Tuna.Statistics.Distributions;
 
 /// <summary>
-/// Indicates that a differentiable distribution parameter is outside its domain.
-/// <para>自動微分に対応する分布のパラメータが定義域外であることを示す例外です。</para>
+/// Indicates that a distribution parameter is outside its valid domain.
+/// <para>分布を定義するパラメータが定義域外であることを示す例外です。</para>
 /// </summary>
 public sealed class DistributionParameterOutOfRangeException : ArgumentOutOfRangeException
 {

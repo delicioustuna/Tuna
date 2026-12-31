@@ -65,7 +65,7 @@ public sealed class WaveletDecomposition2D
 
     /// <summary>
     /// Gets the boundary extension mode used for the decomposition.
-    /// <para>分解に使用した境界拡張方式を取得します。</para>
+    /// <para>分解に使用した境界拡張モードを取得します。</para>
     /// </summary>
     public WaveletBoundary Boundary { get; }
 

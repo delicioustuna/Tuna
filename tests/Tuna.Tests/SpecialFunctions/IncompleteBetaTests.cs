@@ -49,7 +49,7 @@ public class IncompleteBetaTests
     [InlineData(9.999999999999998, 12.0, 0.45, 0.48831354307835306)]
     // 切替点。
     [InlineData(10.0, 12.0, 0.45, 0.4883135430783529)]
-    // Betaはunderflowしても正則化値は1/2。
+    // Betaはアンダーフローしても正則化値は1/2。
     [InlineData(1000.0, 1000.0, 0.5, 0.5)]
     // 大パラメータの遷移領域。
     [InlineData(100.0, 200.0, 0.3, 0.10884306564490975)]
@@ -111,7 +111,7 @@ public class IncompleteBetaTests
     [InlineData(9.999999999999998, 12.0, 0.45, 0.5116864569216469)]
     // 切替点。
     [InlineData(10.0, 12.0, 0.45, 0.5116864569216472)]
-    // Betaはunderflowしても正則化値は1/2。
+    // Betaはアンダーフローしても正則化値は1/2。
     [InlineData(1000.0, 1000.0, 0.5, 0.5)]
     // 大パラメータの遷移領域。
     [InlineData(100.0, 200.0, 0.3, 0.8911569343550902)]
@@ -319,7 +319,7 @@ public class IncompleteBetaTests
 
     private const double RelativeTolerance = 2e-12;
 
-    // R06: I_(1/2)(a,a)=1/2。補関数も個別に検査する。https://dlmf.nist.gov/8.17
+    // I_(1/2)(a,a)=1/2。補関数も個別に検査する。https://dlmf.nist.gov/8.17
     [Trait("Category", "ReviewRegression")]
     [Theory]
     [InlineData(2.0, false)]
@@ -335,7 +335,7 @@ public class IncompleteBetaTests
         SpecialFunctionAssert.Close(0.5, value);
     }
 
-    // R07: I_x(1/2,1)=sqrt(x)なので逆関数はp^2。丸め後の0も検査する。
+    // I_x(1/2,1)=sqrt(x)なので逆関数はp^2。丸め後の0も検査する。
     [Trait("Category", "ReviewRegression")]
     [Theory]
     [InlineData(1e-150)]
@@ -371,7 +371,7 @@ public class IncompleteBetaTests
         SpecialFunctionAssert.Close(expected, actual, RelativeTolerance);
     }
 
-    // A1: 丸めた中心を引く前に、入力xと厳密なa/(a+b)の差を保持する必要がある。
+    // 丸めた中心を引く前に、入力xと厳密なa/(a+b)の差を保持する必要がある。
     // 最大値の0は、整数パラメータの二項確率のChernoff上界からも確認。
     [Trait("Category", "AuditRegression")]
     [Theory]
@@ -387,7 +387,7 @@ public class IncompleteBetaTests
             RelativeTolerance);
     }
 
-    // A2: I_x(a,1)=x^a、I_x(1,b)=1-(1-x)^b。真の小さい方は0へ丸められる。
+    // I_x(a,1)=x^a、I_x(1,b)=1-(1-x)^b。真の小さい方は0へ丸められる。
     [Trait("Category", "AuditRegression")]
     [Theory]
     [InlineData(1e308, 1, 0)]
@@ -599,7 +599,7 @@ public class IncompleteBetaTests
     [InlineData(2, 100000000000000000000.0, 1e-300, 1.4142135623730951e-170)]
     // 条件数の大きい逆関数と通常域の回帰点
     [InlineData(0.5, 7, 0.7, 0.07641840544305054)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(0.01, 50, 0.3, 5.8930766585448114e-55)]
     [InlineData(10, 200, 1e-300, 2.2147557388903529e-32)]
     [InlineData(12.5, 40, 1e-300, 1.2011833015673963e-25)]
@@ -623,7 +623,7 @@ public class IncompleteBetaTests
     {
         SpecialFunctionAssert.Close(expected, XMath.Special.InverseRegularizedIncompleteBetaComplement(a, b, q), relativeTolerance: 2e-12);
     }
-    // 正則化した値が非正規数または 0 でも、非正則化した積分は通常の有限値となる。
+    // 正則化した値が非正規化数または 0 でも、非正則化した積分は通常の有限値となる。
     [Trait("Category", "AuditRegression")]
     [Trait("Category", "CoreAuditIdentities20261102")]
     [Theory]
@@ -644,7 +644,7 @@ public class IncompleteBetaTests
         SpecialFunctionAssert.Close(expected, XMath.Special.IncompleteBeta(a, b, x), relativeTolerance: 2e-12);
     }
 
-    // 正則化値が非正規数・0 に丸まっても、B(a, b) を掛けた値は通常の数になる（参照は mpmath 120桁、同じ binary64 入力）
+    // 正則化値が非正規化数・0 に丸まっても、B(a, b) を掛けた値は通常の数になる（参照は mpmath 120桁、同じ binary64 入力）
     [Theory]
     [InlineData(1000.0, 5e-324, 0.5, 1.8646662852252765e-304)]
     [InlineData(975.0, 5e-324, 0.5, 6.417048396036065e-297)]
@@ -657,7 +657,7 @@ public class IncompleteBetaTests
             relativeTolerance: 2e-12, absoluteTolerance: 2 * double.Epsilon);
     }
 
-    // 非正規数も相対2e-12と絶対2*double.Epsilonの大きい方を許容する。
+    // 非正規化数も相対2e-12と絶対2*double.Epsilonの大きい方を許容する。
     // 参照はmpmath 140桁、同じbinary64入力。一律の絶対2 ulpや正しい丸めは要求しない。
     [Theory]
     [InlineData(975.0, 0.5, 0.48539901939551267, 1.263201808253116e-309)]
@@ -671,7 +671,7 @@ public class IncompleteBetaTests
     [InlineData(300.00000000000006, 301.0, 0.10704695542972707, 5.00000000000007e-309)]
     [InlineData(299.99999999999994, 301.0, 0.10704695542972698, 5.000000000000143e-309)]
     [InlineData(300.00000000000006, 300.0, 0.10700129376955331, 5.000000000000084e-309)]
-    // 完全ベータ関数の値が非正規数になる中心・端点。参照は120/200桁で丸めが一致し、x=1と0.5は有理数からも確認。
+    // 完全ベータ関数の値が非正規化数になる中心・端点。参照は120/200桁で丸めが一致し、x=1と0.5は有理数からも確認。
     [InlineData(510.0, 510.0, 0.5, 6.98716044090679e-309)]
     [InlineData(509.0, 509.0, 0.49, 1.4644215179530206e-308)]
     [InlineData(510.0, 510.0, 1.0, 1.3974320881813577e-308)]

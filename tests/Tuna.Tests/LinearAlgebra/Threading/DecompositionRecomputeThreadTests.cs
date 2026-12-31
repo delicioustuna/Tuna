@@ -3,14 +3,14 @@ using static Tuna.Tests.LinearAlgebra.LinearAlgebraTestUtilities;
 
 namespace Tuna.Tests.LinearAlgebra;
 
-/// <summary>分解し直した結果と LU の転置の求解は、並列数によらず同じビットになる</summary>
+/// <summary>再分解した結果と LU の転置の求解は、並列数によらず同じビットになる</summary>
 [Trait("LinearAlgebra", "Parallelism")]
 [Collection(nameof(ParallelismCollection))]
 public class DecompositionRecomputeThreadTests
 {
     /// <summary>
     /// 300 次・1100 次の LU は再帰の右側で行の交換・三角方程式・行列積を並列にし、257 列の右辺は列の範囲ごとに並列に解く。
-    /// Cholesky の分解し直しも右視的ブロック版の並列経路を通る
+    /// Cholesky の再計算（Recompute）も right-looking ブロック実装の並列経路を通る
     /// </summary>
     [Theory]
     [InlineData(300)]
@@ -54,7 +54,7 @@ public class DecompositionRecomputeThreadTests
     }
 
     /// <summary>
-    /// QR は 300 次でパネルの分解と更新を重ねる並列版と、Q を作るブロックの並列版を通る。
+    /// QR は 300 次でパネルの分解と更新を重ねる並列実装と、Q を作るブロックの並列実装を通る。
     /// 対称固有値分解と特異値分解は列の分担を固定した縮約と並列の分割統治法を通り、700 次では列区間が 12 個になる。
     /// 特異値分解の縦長（先に QR 分解）と横長（転置して解く）も含める
     /// </summary>

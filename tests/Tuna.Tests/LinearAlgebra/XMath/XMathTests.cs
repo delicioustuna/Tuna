@@ -291,7 +291,7 @@ public class XMathTests
                 && m.GetGenericArguments().Length == 1 && m.GetParameters().Select(p => p.ParameterType).SequenceEqual([view]));
         }
 
-        // [InferenceOverloads] の基本形 Add(ReadOnlyVectorSpan<T>, ReadOnlyVectorSpan<T>) から、書き込み可能なビュー版とコンテナー版ができている
+        // [InferenceOverloads] の基本形 Add(ReadOnlyVectorSpan<T>, ReadOnlyVectorSpan<T>) から、書き込み可能なビューを受け取るオーバーロードとコンテナを受け取るオーバーロードが生成されている
         var adds = typeof(XMath).GetMethods().Where(m => m.Name == "Add" && m.GetParameters().Length == 2)
             .Select(m => m.GetParameters()[0].ParameterType.GetGenericTypeDefinition()).ToHashSet();
         Assert.Superset(new HashSet<Type> { typeof(ReadOnlyVectorSpan<>), typeof(VectorSpan<>), typeof(DoubleVector).GetGenericTypeDefinition(),
@@ -320,7 +320,7 @@ public class XMathTests
     {
         var a = Sequence(3, 3);
         var x = new DoubleVector([1, 2, 3]);
-        // コンテナー・書き込み可能ビュー・読み取り専用ビューの組み合わせが、型引数を書かずに解決できること
+        // コンテナ・書き込み可能ビュー・読み取り専用ビューの組み合わせが、型引数を記述せずに解決できること
         Assert.Equal(18, Sum(a.Row(2)));
         Assert.Equal(Sum(a.Diagonal()), Sum((ReadOnlyVectorSpan<double>)a.Diagonal()));
         Assert.Equal(Multiply(a, x).ToArray(), Multiply(a, a.Column(0)).ToArray());
@@ -349,7 +349,36 @@ public class XMathTests
 
         Assert.Throws<ArgumentException>(() => { Multiply(a, Sequence(4, 4), a[.., ..]); });
         var square = Sequence(3, 3);
-        Assert.Throws<ArgumentException>(() => { XMath.Transpose(square, square); });
+        var sqSelf = Assert.Throws<ArgumentException>(() => { XMath.Transpose(square, square); });
+        Assert.Contains("The destination must not overlap the inputs.", sqSelf.Message);
+        var sqT = Assert.Throws<ArgumentException>(() => { XMath.Transpose(square, square.T); });
+        Assert.Contains("The destination must not overlap the inputs.", sqT.Message);
+
+        var rect = Sequence(2, 3);
+        var rectSelf = Assert.Throws<ArgumentException>(() => { XMath.Transpose(rect, rect); });
+        Assert.Contains("The destination must not overlap the inputs.", rectSelf.Message);
+        var rectT = Assert.Throws<ArgumentException>(() => { XMath.Transpose(rect, rect.T); });
+        Assert.Contains("The destination must not overlap the inputs.", rectT.Message);
+
+        // Broadcast axis (stride 0) with disjoint elements inside the same backing array must not scan repeated indices before reporting shape mismatch.
+        var broadcastData = new double[32];
+        var broadcastShapeErr = Assert.Throws<ArgumentException>(() =>
+        {
+            var broadcastInput = new ReadOnlyMatrixSpan<double>(broadcastData, [5_000_000, 16], [0, 2]);
+            var disjointDst = new MatrixSpan<double>(broadcastData.AsSpan(1, 1), 1, 1);
+            XMath.Transpose(broadcastInput, disjointDst);
+        });
+        Assert.Contains("Destination shape must agree", broadcastShapeErr.Message);
+        Assert.Contains("16x5000000", broadcastShapeErr.Message);
+
+        var broadcastOverlapErr = Assert.Throws<ArgumentException>(() =>
+        {
+            var broadcastInput = new ReadOnlyMatrixSpan<double>(broadcastData, [5_000_000, 16], [0, 2]);
+            var overlappingBroadcastDst = new MatrixSpan<double>(broadcastData.AsSpan(2, 1), 1, 1);
+            XMath.Transpose(broadcastInput, overlappingBroadcastDst);
+        });
+        Assert.Contains("The destination must not overlap the inputs.", broadcastOverlapErr.Message);
+
         Assert.Throws<ArgumentException>(() => { square += square.T; });
     }
 
@@ -357,9 +386,67 @@ public class XMathTests
     public void InvalidShapesAndViewsAreRejected()
     {
         var a = Sequence(2, 3);
-        Assert.Throws<ArgumentException>(() => { Add(a, Sequence(3, 2)); });
-        Assert.Throws<ArgumentException>(() => { Multiply(a, a); });
-        Assert.Throws<ArgumentException>(() => { Multiply(a, Sequence(3, 3), new Matrix<double>(3, 3)); });
+        var addErr = Assert.Throws<ArgumentException>(() => { Add(a, Sequence(3, 2)); });
+        Assert.Contains("2x3", addErr.Message);
+        Assert.Contains("3x2", addErr.Message);
+
+        var mulErr = Assert.Throws<ArgumentException>(() => { Multiply(a, a); });
+        Assert.Contains("2x3", mulErr.Message);
+
+        var destErr = Assert.Throws<ArgumentException>(() => { Multiply(a, Sequence(3, 3), new Matrix<double>(3, 3)); });
+        Assert.Contains("2x3", destErr.Message);
+        Assert.Contains("3x3", destErr.Message);
+
+        var v6 = new DoubleVector(6);
+        var v3 = new DoubleVector(3);
+        var vecAddErr = Assert.Throws<ArgumentException>(() => _ = v6 + v3);
+        Assert.Contains("Vector lengths must agree", vecAddErr.Message);
+        Assert.Contains("6", vecAddErr.Message);
+        Assert.Contains("3", vecAddErr.Message);
+        Assert.DoesNotContain("Matrix", vecAddErr.Message);
+
+        var vecDestErr = Assert.Throws<ArgumentException>(() => { Add(v6, v6, v3); });
+        Assert.Contains("Destination length must agree", vecDestErr.Message);
+        Assert.Contains("6", vecDestErr.Message);
+        Assert.Contains("3", vecDestErr.Message);
+
+        var softmaxErr = Assert.Throws<ArgumentException>(() => { XMath.Softmax(v6, v3); });
+        Assert.Contains("Destination length must agree", softmaxErr.Message);
+        Assert.Contains("6", softmaxErr.Message);
+        Assert.Contains("3", softmaxErr.Message);
+
+        var id6 = Matrix<double>.Identity(6);
+        var lu = id6.Lu();
+        var qr = id6.Qr();
+        var svd = id6.Svd();
+        var chol = id6.Cholesky();
+        Action[] vectorLengthMismatches =
+        [
+            () => v6.AsVectorSpan().CopyTo(v3),
+            () => ((ReadOnlyVectorSpan<double>)v6).CopyTo(v3),
+            () => XMath.Solve(id6, v6, v3),
+            () => XMath.SolveLowerTriangular(id6, v6, v3),
+            () => XMath.SolveUpperTriangular(id6, v6, v3),
+            () => lu.Solve(v6, v3),
+            () => lu.SolveTransposed(v6, v3),
+            () => qr.Solve(v6, v3),
+            () => svd.Solve(v6, v3),
+            () => chol.Solve(v6, v3),
+        ];
+        foreach (var call in vectorLengthMismatches)
+        {
+            var err = Assert.Throws<ArgumentException>(call);
+            Assert.Contains("Destination length must agree (expected 6, got 3).", err.Message);
+            Assert.DoesNotContain("6x1", err.Message);
+            Assert.DoesNotContain("3x1", err.Message);
+        }
+
+        var complexVec = new Vector<Complex>(4);
+        var realErr = Assert.Throws<ArgumentException>(() => { XMath.Real(complexVec, v3); });
+        Assert.Contains("Destination length must agree", realErr.Message);
+        Assert.Contains("4", realErr.Message);
+        Assert.Contains("3", realErr.Message);
+
         Assert.Throws<ArgumentException>(() => { _ = new MatrixSpan<double>(new double[6], [2, 3], [0, 2]); });
         Assert.Throws<ArgumentException>(() => { _ = new MatrixSpan<double>(new double[5], [2, 3], [1, 2]); });
         Assert.Throws<ArgumentOutOfRangeException>(() => { _ = a.T[3, 0]; });
@@ -406,8 +493,8 @@ public class XMathTests
     [Fact]
     public void CoreExposesInternalsOnlyToTests()
     {
-        // 内部を公開する先は公開テストの Tuna.Differentiation.Tests だけ。開発用のビルドでだけ、Tuna を内部まで使う
-        // 非公開のアセンブリ Tuna.NeuralNetwork が加わる（公開ビルドでは加わらないので、ここでは両方の状態を許す）
+        // 公開ビルドでは Tuna.Differentiation.Tests だけに内部メンバーを公開する。
+        // 開発用ビルドでは公開先が一つ増えるため、どちらの構成も許容する。
         string[] friends = typeof(XMath).Assembly.GetCustomAttributes(typeof(System.Runtime.CompilerServices.InternalsVisibleToAttribute), inherit: false)
             .Cast<System.Runtime.CompilerServices.InternalsVisibleToAttribute>()
             .Select(a => a.AssemblyName.Split(',')[0].Trim())

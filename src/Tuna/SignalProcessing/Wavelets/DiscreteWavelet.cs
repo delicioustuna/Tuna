@@ -173,7 +173,7 @@ public sealed class DiscreteWavelet
 
     /// <summary>
     /// Looks up a built-in discrete wavelet by name (case-insensitive, ignoring surrounding whitespace).
-    /// <para>名前から組み込みの離散ウェーブレットを取得します（前後の空白および大文字・小文字を区別しません）。</para>
+    /// <para>名前から組み込みの離散ウェーブレットを取得します（前後の空白は無視し、大文字・小文字は区別しません）。</para>
     /// </summary>
     /// <param name="name">The wavelet name, such as <c>haar</c>, <c>db1</c>–<c>db20</c>, <c>sym2</c>–<c>sym20</c>, <c>coif1</c>–<c>coif5</c>, <c>biorNr.Nd</c>, or <c>rbioNr.Nd</c>. / ウェーブレット名（<c>haar</c>、<c>db1</c>〜<c>db20</c>、<c>sym2</c>〜<c>sym20</c>、<c>coif1</c>〜<c>coif5</c>、<c>biorNr.Nd</c>、<c>rbioNr.Nd</c>）。</param>
     /// <returns>The matching <see cref="DiscreteWavelet"/> instance. / 名前に対応する <see cref="DiscreteWavelet"/>。</returns>

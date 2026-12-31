@@ -264,10 +264,7 @@ public sealed class BatchCholeskyDecomposition
             throw new ArgumentException("The right-hand side must have as many columns as the number of matrices.", nameof(b));
         }
 
-        if (destination.Rows != b.Rows || destination.Columns != b.Columns)
-        {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
-        }
+        StridedKernels.RequireDestinationShape(destination, b.Rows, b.Columns);
 
         Solve(b.Unsqueeze(1), destination.Unsqueeze(1));
         return destination;
@@ -309,7 +306,7 @@ public sealed class BatchCholeskyDecomposition
 
         if (destination.Rows != b.Rows || destination.Columns != b.Columns || destination.MatrixCount != b.MatrixCount)
         {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
+            throw new ArgumentException($"Destination shape must agree (expected {b.Rows}x{b.Columns}x{b.MatrixCount}, got {destination.Rows}x{destination.Columns}x{destination.MatrixCount}).", nameof(destination));
         }
 
         StridedKernels.RequireDisjoint(L.AsTensorSpan().AsReadOnly(), destination);
@@ -409,10 +406,7 @@ public sealed class BatchCholeskyDecomposition
     {
         RequireQuadraticFormVectors(x);
         int n = Order;
-        if (destination.Rows != x.Columns || destination.Columns != BatchCount)
-        {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
-        }
+        StridedKernels.RequireDestinationShape(destination, x.Columns, BatchCount);
 
         var output = destination.Unsqueeze(2);
         StridedKernels.RequireDisjoint(L.AsTensorSpan().AsReadOnly(), output);
@@ -489,7 +483,7 @@ public sealed class BatchCholeskyDecomposition
         int n = Order;
         if (destination.Rows != n || destination.Columns != n || destination.MatrixCount != BatchCount)
         {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
+            throw new ArgumentException($"Destination shape must agree (expected {n}x{n}x{BatchCount}, got {destination.Rows}x{destination.Columns}x{destination.MatrixCount}).", nameof(destination));
         }
 
         StridedKernels.RequireDisjoint(L.AsTensorSpan().AsReadOnly(), destination);
@@ -543,10 +537,10 @@ public sealed class BatchCholeskyDecomposition
 
         if (destination.Rows != a.Rows || destination.Columns != a.Columns || destination.MatrixCount != a.MatrixCount)
         {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
+            throw new ArgumentException($"Destination shape must agree (expected {a.Rows}x{a.Columns}x{a.MatrixCount}, got {destination.Rows}x{destination.Columns}x{destination.MatrixCount}).", nameof(destination));
         }
 
-        // 出力先が入力と完全に同じ要素なら写さない（部分的な重なりは例外）
+        // 出力先が入力と完全に同じ要素ならコピーしない（部分的な重なりは例外）
         StridedKernels.CopyInput(a, destination.AsTensorSpan());
 
         int n = a.Rows;

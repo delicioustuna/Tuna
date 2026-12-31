@@ -8,7 +8,7 @@ public readonly partial struct LogisticDistribution
 {
     /// <summary>
     /// Records the sum of logistic log densities with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、ロジスティック分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、ロジスティック分布の対数密度の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="location">Location. / 位置パラメータ。</param>
     /// <param name="scale">Scale. / 尺度パラメータ。</param>
@@ -177,10 +177,10 @@ public readonly partial struct LogisticDistribution
             location, scale, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? location, double? scale, double? unusedThird) =>
-        _ = new LogisticDistribution(location ?? 0, scale ?? 1, forDifferentiation: true);
+        _ = new LogisticDistribution(location ?? 0, scale ?? 1);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(double observation, double location, double scale, double _, LikelihoodGradients gradients) =>
-        PointwiseLogLikelihood.Density(new LogisticDistribution(location, scale, forDifferentiation: true), observation, gradients, Gradient);
+        PointwiseLogLikelihood.Density(new LogisticDistribution(location, scale), observation, gradients, Gradient);
 
     private static LikelihoodEvaluation EvaluateTailPoint(double observation, double location, double scale, double third,
         LikelihoodGradients gradients, LogProbability kind) =>
@@ -188,7 +188,7 @@ public readonly partial struct LogisticDistribution
 
     private static LikelihoodEvaluation TailPoint(double observation, double location, double scale, double _, LikelihoodGradients gradients,
         LogProbability kind) =>
-        PointwiseLogLikelihood.Tail(new LogisticDistribution(location, scale, forDifferentiation: true), observation, gradients, kind, Gradient);
+        PointwiseLogLikelihood.Tail(new LogisticDistribution(location, scale), observation, gradients, kind, Gradient);
 
     /// <summary>
     /// Records the logistic log density and its derivatives.
@@ -201,7 +201,7 @@ public readonly partial struct LogisticDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode location, ScalarNode scale, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new LogisticDistribution(location.Value, scale.Value, forDifferentiation: true), location, scale, x, LogProbability.Density, Gradient);
+        ScalarDistributionLogProbability.Record(new LogisticDistribution(location.Value, scale.Value), location, scale, x, LogProbability.Density, Gradient);
 
     /// <summary>
     /// Records the logistic log cumulative probability and its derivatives.
@@ -214,7 +214,7 @@ public readonly partial struct LogisticDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogCdf(ScalarNode location, ScalarNode scale, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new LogisticDistribution(location.Value, scale.Value, forDifferentiation: true), location, scale, x, LogProbability.LowerTail, Gradient);
+        ScalarDistributionLogProbability.Record(new LogisticDistribution(location.Value, scale.Value), location, scale, x, LogProbability.LowerTail, Gradient);
 
     /// <summary>
     /// Records the logistic log survival probability and its derivatives.
@@ -227,11 +227,11 @@ public readonly partial struct LogisticDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogSf(ScalarNode location, ScalarNode scale, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new LogisticDistribution(location.Value, scale.Value, forDifferentiation: true), location, scale, x, LogProbability.UpperTail, Gradient);
+        ScalarDistributionLogProbability.Record(new LogisticDistribution(location.Value, scale.Value), location, scale, x, LogProbability.UpperTail, Gradient);
 
     /// <summary>
     /// Records the logistic log likelihood of independent observations as a single operation.
-    /// <para>ロジスティック分布の対数尤度を 1 回の演算として記録します。</para>
+    /// <para>ロジスティック分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="location">The finite location. / 有限の位置。</param>
     /// <param name="scale">The positive finite scale. / 正で有限の尺度。</param>
@@ -240,7 +240,7 @@ public readonly partial struct LogisticDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode location, ScalarNode scale, ReadOnlyVectorSpan<double> observations) =>
-        ScalarDistributionLogProbability.RecordSum(new LogisticDistribution(location.Value, scale.Value, forDifferentiation: true), location, scale, observations, Gradient);
+        ScalarDistributionLogProbability.RecordSum(new LogisticDistribution(location.Value, scale.Value), location, scale, observations, Gradient);
 
     private static (double, double, double) Gradient(LogisticDistribution d, double x, double value, LogProbability kind)
     {

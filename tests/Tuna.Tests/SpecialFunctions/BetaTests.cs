@@ -19,7 +19,7 @@ public class BetaTests
     [InlineData(9.999999999999998, 12.0, 2.835142154027607e-07)]
     // 双方Stirling展開の境界。
     [InlineData(10.0, 12.0, 2.835142154027603e-07)]
-    // 直接 Gamma の積は溢れるが Beta は有限。
+    // 直接 Gamma の積はオーバーフローするが Beta は有限。
     [InlineData(170.0, 170.0, 1.21479019883015e-103)]
     // 大きく異なるパラメータで対数差の桁落ちを確認。
     [InlineData(10000000000.0, 0.5, 1.7724538509276716e-05)]
@@ -44,7 +44,7 @@ public class BetaTests
     [InlineData(9.999999999999998, 12.0, -15.076003572521552)]
     // 双方Stirling展開の境界。
     [InlineData(10.0, 12.0, -15.076003572521552)]
-    // 直接 Gamma の積は溢れるが Beta は有限。
+    // 直接 Gamma の積はオーバーフローするが Beta は有限。
     [InlineData(170.0, 170.0, -236.97169319236434)]
     // 大きく異なるパラメータで対数差の桁落ちを確認。
     [InlineData(10000000000.0, 0.5, -10.940560522033028)]
@@ -54,7 +54,7 @@ public class BetaTests
     [InlineData(-1.5, 0.25, 0.7816377788375822)]
     // 極めて小さいが非零の有限値。
     [InlineData(500.0, 500.0, -694.9887224857134)]
-    // Beta が underflow するが LogBeta は有限。
+    // Beta がアンダーフローするが LogBeta は有限。
     [InlineData(1000.0, 1000.0, -1388.4826016359023)]
     public void LogBeta_MatchesReference(double a, double b, double expected)
     {
@@ -126,7 +126,7 @@ public class BetaTests
         SpecialFunctionAssert.Close(XMath.Special.LogBeta(a, b), XMath.Special.LogBeta(b, a));
     }
 
-    // R01: B(a,1)=1/a。a+1 が a に丸められる場合も成立する。
+    // B(a,1)=1/a。a+1 が a に丸められる場合も成立する。
     // https://dlmf.nist.gov/5.12
     [Trait("Category", "ReviewRegression")]
     [Theory]
@@ -146,7 +146,7 @@ public class BetaTests
         SpecialFunctionAssert.Close((1 / a) / (a + 1), XMath.Special.Beta(a, 2));
     }
 
-    // R02: log B(a,a)=-2a log 2+O(log a)。補正は binary64 の1 ulpより小さい。
+    // log B(a,a)=-2a log 2+O(log a)。補正は binary64 の1 ulpより小さい。
     // https://dlmf.nist.gov/5.11; https://dlmf.nist.gov/5.12
     [Trait("Category", "ReviewRegression")]
     [Fact]
@@ -164,7 +164,7 @@ public class BetaTests
     [InlineData(0.2762424649805344, 0.000121900421621928, 8206.656217893795)]
     [InlineData(0.15206769102040615, 24.335836573676676, 3.783550480086214)]
     [InlineData(4611.511768958046, 2.396482848707028e-7, 4172772.780292099)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(8.064290160283274, 0.04503086337367807, 19.781822634244346)]
     [InlineData(0.000019016849498304964, 2068.3469631335747, 52576.734969675555)]
     [InlineData(4.057476424837525e-8, 1521.8649461568698, 24645853.101011463)]
@@ -257,8 +257,7 @@ public class BetaTests
         SpecialFunctionAssert.WithinUlps(-Math.Log(double.Epsilon), XMath.Special.LogBeta(-double.Epsilon, 1), 8);
     }
 
-    // 多変数のベータ関数。参照値は mpmath 1.4.1 で Σ ln Γ(αᵢ) - ln Γ(Σ αᵢ) を 100 桁と 140 桁で求めて丸めが一致した値
-    // （tools/DistributionReferences/generate_multivariate_references.py --special）。許容誤差は 64ε(1 + κ)。
+    // 多変数のベータ関数。参照値は mpmath 1.4.1 で Σ ln Γ(αᵢ) - ln Γ(Σ αᵢ) を 100 桁と 140 桁で求めて丸めが一致した値。許容誤差は 64ε(1 + κ)。
     // κ は各成分についての相対条件数と、実装が足す連鎖の項 ln B(Sₖ₋₁, α₍ₖ₎) の大きさ Σ|項|/|ln B(α)| の和。
     // https://dlmf.nist.gov/5.12
     [Theory]
@@ -302,7 +301,7 @@ public class BetaTests
     }
 
     [Theory]
-    // 空、0以下・NaN の成分は NaN。1成分は0。+∞ の成分、和が溢れる場合は -∞。
+    // 空、0以下・NaN の成分は NaN。1成分は0。+∞ の成分、和がオーバーフローする場合は -∞。
     [InlineData(new double[] { }, double.NaN)]
     [InlineData(new double[] { 2.0, 0.0 }, double.NaN)]
     [InlineData(new double[] { 2.0, -0.5 }, double.NaN)]

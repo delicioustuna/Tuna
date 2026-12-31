@@ -8,7 +8,7 @@ internal static partial class DenseReductions
 {
     // ---------- 項と演算 ----------
 
-    // 総和の index 番目の項（ベクトル版は index からの連続要素を返す）。
+    // 総和の index 番目の項（Invoke128・Invoke256・Invoke512 は index からの連続要素を返す）。
     private interface ITerm<T> where T : unmanaged
     {
         T Invoke(nint index);

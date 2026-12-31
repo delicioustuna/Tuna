@@ -39,7 +39,7 @@ public class QrDecompositionTests
         Check(new Matrix<double>(50, 40));
     }
 
-    /// <summary>極端に大きい・小さい値でもオーバーフロー・アンダーフローしない</summary>
+    /// <summary>極端に大きい値や小さい値でもオーバーフロー・アンダーフローしない</summary>
     [Theory]
     [InlineData(1e300)]
     [InlineData(1e-300)]

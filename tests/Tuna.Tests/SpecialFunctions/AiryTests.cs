@@ -53,7 +53,7 @@ public class AiryTests
     [InlineData(100.0, 2.6344821520881846e-291)]
     // 非常に小さい Ai と大きい Bi が共に有限な領域。DLMF 9.7。
     [InlineData(103.0, 1.9562320229339223e-304)]
-    // Ai は subnormal、Bi は有限。指数因子の分離と underflow を確認。DLMF 9.7。
+    // Ai は非正規化数、Bi は有限。指数因子の分離とアンダーフローを確認。DLMF 9.7。
     [InlineData(104.0, 7.448752158292227e-309)]
     public void AiryAi_MatchesReference(double x, double expected)
     {
@@ -232,7 +232,7 @@ public class AiryTests
         Assert.True(double.IsNaN(XMath.Special.AiryBiPrime(double.NaN)));
     }
 
-    // R10: Bi と Bi' は正の大引数で正に発散する。https://dlmf.nist.gov/9.7
+    // Bi と Bi' は正の大引数で正に発散する。https://dlmf.nist.gov/9.7
     [Trait("Category", "ReviewRegression")]
     [Theory]
     [InlineData(false)]
@@ -283,7 +283,7 @@ public class AiryTests
     [InlineData(45.462180646962594, -1.3031555900370317e-89)]
     [InlineData(-78.14045522731223, 1.4422517075395713)]
     [InlineData(80.57835412585729, -3.2050779886692836e-210)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(-54.00996651486022, -0.09275104688301052)]
     public void AiryAiPrime_ExploredRelativeValues(double x, double expected)
     {

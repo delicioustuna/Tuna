@@ -69,7 +69,7 @@ internal static partial class DenseElementwise
     }
 
     // ---------- float スカラーおよび各 SIMD 幅の共通演算 ----------
-    // 比較は全ビット 1（真）または 0（偽）のマスクを返す。
+    // 比較は全ビット 1（true）または 0（false）のマスクを返す。
     private interface ISingleLanes<TSelf> where TSelf : struct, ISingleLanes<TSelf>
     {
         static abstract TSelf Create(float value);

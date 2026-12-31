@@ -67,7 +67,7 @@ public class StochasticGradientTests
     {
         const double eta = 0.001, b1 = 0.9, b2 = 0.999, eps = 1e-8;
 
-        // 1回目は m̂ = g、v̂ = g² なので、歩幅はほぼ η·sign(g)
+        // 1回目は m̂ = g、v̂ = g² なので、ステップ幅はほぼ η·sign(g)
         var adam = new Adam(1);
         Assert.Equal(1 - eta * 0.5 / (0.5 + eps), Run(adam, [1.0], [0.5])[0], 1e-15);
 
@@ -85,13 +85,13 @@ public class StochasticGradientTests
         double nadamHat = b1 * (1 - b1) / (1 - b1 * b1) + 1;
         Assert.Equal(-0.002 * nadamHat / (1 + eps), Run(new NAdam(1), [0.0], [1.0])[0], 1e-15);
 
-        // AdaMax: 1回目の歩幅は η（m / u = 1 − β₁ を 1 − β₁ で割る）。勾配 0 の成分は動かない
+        // AdaMax: 1回目のステップ幅は η（m / u = 1 − β₁ を 1 − β₁ で割る）。勾配 0 の成分は動かない
         var adamax = Run(new AdaMax(2), [0.0, 0.0], [-3.0, 0.0]);
         Assert.Equal(0.002, adamax[0], 1e-15);
         Assert.Equal(0.0, adamax[1]);
     }
 
-    // ---------- 重み減衰・切り詰め・予定 ----------
+    // ---------- 重み減衰・勾配クリッピング・学習率スケジュール ----------
 
     [Fact]
     public void WeightDecayIsCoupledOrDecoupled()
@@ -100,7 +100,7 @@ public class StochasticGradientTests
         Assert.Equal(0.99, Run(new StochasticGradientDescent(1, new() { LearningRate = 0.1, WeightDecay = 0.1 }), [1.0], [0.0])[0], 1e-15);
         Assert.Equal(0.99, Run(new StochasticGradientDescent(1, new() { LearningRate = 0.1, WeightDecay = 0.1, DecoupledWeightDecay = true }), [1.0], [0.0])[0], 1e-15);
 
-        // Adam: 勾配に足した λx は正規化されて歩幅 ≈ η。切り離せば (1 − ηλ)x だけ
+        // Adam: 勾配に足した λx は正規化されてステップ幅 ≈ η。切り離せば (1 − ηλ)x だけ
         var coupled = Run(new Adam(1, new() { WeightDecay = 0.1 }), [1.0], [0.0]);
         Assert.Equal(1 - 0.001 * 0.1 / (0.1 + 1e-8), coupled[0], 1e-15);
         var decoupled = Run(new Adam(1, new() { WeightDecay = 0.1, DecoupledWeightDecay = true }), [1.0], [0.0]);
@@ -118,7 +118,7 @@ public class StochasticGradientTests
         // 上限以下の勾配はそのまま
         Assert.Equal(-0.5, Run(new StochasticGradientDescent(1, new() { LearningRate = 1, GradientClipNorm = 1 }), [0.0], [0.5])[0]);
 
-        // 減衰の項は切り詰めの後に足す: g = 10 → 1、+ λx = 0.5
+        // 減衰の項は勾配クリッピングの後に足す: g = 10 → 1、+ λx = 0.5
         var withDecay = new StochasticGradientDescent(1, new() { LearningRate = 0.1, GradientClipNorm = 1, WeightDecay = 0.5 });
         Assert.Equal(1 - 0.1 * 1.5, Run(withDecay, [1.0], [10.0])[0], 1e-15);
     }
@@ -149,8 +149,8 @@ public class StochasticGradientTests
     [InlineData(3e10, 4e10, 1e-300)]
     public void GradientClippingToATinyNormKeepsTheClippedGradient(double a, double b, double clip)
     {
-        // 倍率 clip/‖g‖ は double で表せない（2e-451）か非正規化数（2e-311）だが、切り詰めた勾配 (±0.6, 0.8)·clip は表せる。
-        // 以前は [3e150, 4e150] で更新が [0, 0]、[3e10, 4e10] で相対誤差が 1e-13 程度になった
+        // 倍率 clip/‖g‖ は double で表せない（2e-451）か非正規化数（2e-311）だが、クリッピングした勾配 (±0.6, 0.8)·clip は表せる。
+        // 倍率を先に求めると [3e150, 4e150] で更新が [0, 0]、[3e10, 4e10] で相対誤差が 1e-13 程度になる
         var solver = new StochasticGradientDescent(2, new StochasticGradientDescentOptions { LearningRate = 1, GradientClipNorm = clip });
         double[] x = [0, 0];
         solver.Step(x, new double[] { a, b });
@@ -163,7 +163,7 @@ public class StochasticGradientTests
     [Fact]
     public void GradientClippingOfManyHugeComponentsDoesNotOverflow()
     {
-        // ‖g‖ = 1e308·√16 は double であふれるが、切り詰めた結果は表現できる
+        // ‖g‖ = 1e308·√16 は double ではオーバーフローするが、クリッピングした結果は表現できる
         const int n = 16;
         var solver = new Adam(n, new AdamOptions { LearningRate = 1, GradientClipNorm = 2 });
         var gradient = Enumerable.Repeat(1e308, n).ToArray();
@@ -312,7 +312,7 @@ public class StochasticGradientTests
 
     // ---------- 収束 ----------
 
-    // 次元と学習率スケジュールから最適化器を生成する
+    // 次元と学習率スケジュールからオプティマイザを生成する
     private static IEnumerable<Func<int, ILearningRateSchedule?, StochasticGradientOptimizer>> Optimizers()
     {
         yield return (n, s) => new StochasticGradientDescent(n, new() { LearningRate = 0.02, Schedule = s });
@@ -388,7 +388,7 @@ public class StochasticGradientTests
     [MemberData(nameof(OptimizerIndices))]
     public void MinimizesADeterministicQuadratic(int index)
     {
-        // f = Σ aᵢ(xᵢ − cᵢ)² + (x₀ − x₁)²、余弦の予定で 3000 回
+        // f = Σ aᵢ(xᵢ − cᵢ)² + (x₀ − x₁)²、コサインアニーリングスケジュールで 3000 回
         double[] a = [1.0, 4.0, 0.5, 2.0], c = [1.0, -1.0, 2.0, 0.5];
         var optimizer = Optimizers().ElementAt(index)(4, new CosineAnnealingSchedule(3000));
         var result = optimizer.Minimize(

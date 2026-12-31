@@ -476,7 +476,7 @@ public static partial class XMath
             return (current.Hi + current.Lo) / (atUpper.Hi + atUpper.Lo);
         }
 
-        // HypergeometricUMillerLowerRatio の倍精度版（誤差見積もり用）
+        // HypergeometricUMillerLowerRatio の倍精度実装（誤差見積もり用）
         private static double HypergeometricUMillerLowerRatioDouble(bool aAboveBase, double upper, int steps, double b, double x,
             double current, double next, out long exponent)
         {
@@ -1021,7 +1021,7 @@ public static partial class XMath
         private static double ConfluentExpRatio(double u) => u == 0 ? 1 : Expm1(u) / u;
 
         // 積分表示 U(a, b, x) = 1/Γ(a) ∫₀^∞ e^(-xt) t^(a-1) (1+t)^(b-a-1) dt（a₀ ≥ 1, x > 0）を
-        // 二重指数型公式 t = exp((π/2) sinh u) の台形則で評価し、U(a₀, b, x)（戻り値）と U(a₀+1, b, x)（next）を同時に求める
+        // 二重指数関数型公式 t = exp((π/2) sinh u) の台形則で評価し、U(a₀, b, x)（戻り値）と U(a₀+1, b, x)（next）を同時に求める
         private static double HypergeometricUQuadrature(double a0, double b, double x, out double next, out long exponent)
         {
             var nodes = HypergeometricUQuadratureNodes.Instance;

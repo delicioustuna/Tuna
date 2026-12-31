@@ -44,6 +44,7 @@ public sealed partial class SingularValueDecomposition
     {
         var (u, v, rank) = RequireFactors(tolerance);
         RequireRightHandSideRows(b.Length, u.Rows);
+        StridedKernels.RequireDestinationLength(destination, v.Rows);
         SolveCore(u, v, rank, b.AsMatrix(), destination.AsMatrix());
         return destination;
     }
@@ -132,7 +133,7 @@ public sealed partial class SingularValueDecomposition
         }
 
         double cutoff = tolerance * Values[0];
-        // カットオフが非正規数になるときは、丸めの前に縮尺を変えて比較する。
+        // カットオフが非正規化数になるときは、丸めの前にスケーリングしてから比較する。
         int shift = double.IsSubnormal(cutoff) ? 54 : 0;
         if (shift != 0)
         {
@@ -188,10 +189,7 @@ public sealed partial class SingularValueDecomposition
 
     private void RequireDestination(Matrix<double> u, Matrix<double> v, int columns, MatrixSpan<double> destination)
     {
-        if (destination.Rows != v.Rows || destination.Columns != columns)
-        {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
-        }
+        StridedKernels.RequireDestinationShape(destination, v.Rows, columns);
 
         StridedKernels.RequireDisjoint<double>(u, destination);
         StridedKernels.RequireDisjoint<double>(v, destination);
@@ -318,7 +316,7 @@ public sealed partial class SingularValueDecomposition
         }
     }
 
-    // 積の指数に合わせて部分和を縮尺し、最後に仮数と指数を返す。
+    // 積の指数に合わせて部分和をスケーリングし、最後に仮数と指数を返す。
     private static (double Mantissa, int Exponent) ScaledDot(ReadOnlyVectorSpan<double> x, ReadOnlyVectorSpan<double> y,
         ReadOnlySpan<int> yExponents = default)
     {

@@ -8,7 +8,7 @@ public sealed partial class CategoricalDistribution
 {
     /// <summary>
     /// Records the sum of categorical log masses with shared or per-observation weights as a single operation.
-    /// <para>共通または観測ごとのカテゴリ重みを用いて、カテゴリカル分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのカテゴリ重みを用いて、カテゴリカル分布の対数確率質量の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="weights">A shared weight vector or a matrix with one weight column per observation. / 共通の重みベクトル、または観測ごとの重みを列に並べた行列。</param>
     /// <param name="observations">The observed category indices. / 観測されたカテゴリのインデックス。</param>
@@ -183,11 +183,11 @@ public sealed partial class CategoricalDistribution
 
     /// <summary>
     /// Records the categorical log mass and its weight derivatives.
-    /// <para>カテゴリカル分布の対数質量と重みに関する微分を記録します。</para>
+    /// <para>カテゴリカル分布の対数確率質量と重みに関する微分を記録します。</para>
     /// </summary>
     /// <param name="weights">Nonnegative finite weights with a finite positive sum. / 総和が正で有限の、非負かつ有限の重み。</param>
     /// <param name="k">The integer category. / 整数のカテゴリ。</param>
-    /// <returns>The log mass node. / 対数質量を表すノード。</returns>
+    /// <returns>The log mass node. / 対数確率質量を表すノード。</returns>
     /// <exception cref="ArgumentException">No category weights are supplied. / カテゴリの重みが空の場合。</exception>
     /// <exception cref="DistributionParameterOutOfRangeException">A weight or their sum is outside its domain. / 重みまたは総和が定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
@@ -219,7 +219,7 @@ public sealed partial class CategoricalDistribution
 
     /// <summary>
     /// Records the categorical log likelihood of independent observations as a single operation.
-    /// <para>カテゴリカル分布の独立な観測値の対数尤度を 1 回の演算として記録します。</para>
+    /// <para>カテゴリカル分布に従う独立な観測値に従う独立な観測値の対数尤度を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="weights">Nonnegative finite weights with a finite positive sum. / 総和が正で有限の、非負かつ有限の重み。</param>
     /// <param name="observations">The observations, summed in input order. / 入力順に集計する観測値。</param>
@@ -433,11 +433,11 @@ public sealed partial class CategoricalDistribution
         for (int i = 0; i < weights.Length; i++)
         {
             double value = weights[i];
-            DistributionArgument.NonNegativeFinite(value, nameof(weights), forDifferentiation: true);
+            DistributionArgument.NonNegativeFinite(value, nameof(weights));
             total += value;
         }
 
-        DistributionArgument.PositiveFinite(total, nameof(weights), forDifferentiation: true);
+        DistributionArgument.PositiveFinite(total, nameof(weights));
         return total;
     }
 

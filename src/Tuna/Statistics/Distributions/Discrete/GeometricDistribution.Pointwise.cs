@@ -86,7 +86,7 @@ public readonly partial struct GeometricDistribution : IPointwiseDistribution<lo
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogPmf(long)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogPmfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations) =>
         PointwiseEvaluation.Evaluate<GeometricDistribution, PointwiseFamily, long, double, double, double>(
@@ -94,7 +94,7 @@ public readonly partial struct GeometricDistribution : IPointwiseDistribution<lo
 
     /// <summary>
     /// Evaluates the geometric log probability mass for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いて幾何分布の観測ごとの対数確率質量を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、幾何分布の観測ごとの対数確率質量を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="probability">Success probability. / 成功確率。</param>
     /// <param name="observations">The integer observations. / 整数の観測値。</param>
@@ -104,7 +104,7 @@ public readonly partial struct GeometricDistribution : IPointwiseDistribution<lo
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogPmf(long)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は <see cref="double"/> 型のパラメータベクトルと完全に同一の領域（インプレース）を指定できます。それ以外の形で入力と重なる場合は例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="destination"/> has a different length from the observations, or <paramref name="destination"/> overlaps an input other than as an exact alias of a parameter vector. / パラメータベクトルまたは <paramref name="destination"/> の長さが観測数と一致しない場合、または <paramref name="destination"/> がパラメータベクトルとの完全一致以外の形で入力と重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogPmfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination) =>
         PointwiseEvaluation.Evaluate<GeometricDistribution, PointwiseFamily, long, double, double, double>(
@@ -122,7 +122,7 @@ public readonly partial struct GeometricDistribution : IPointwiseDistribution<lo
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogCdf(long)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogCdfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations) =>
         PointwiseEvaluation.Evaluate<GeometricDistribution, PointwiseFamily, long, double, double, double>(
@@ -130,7 +130,7 @@ public readonly partial struct GeometricDistribution : IPointwiseDistribution<lo
 
     /// <summary>
     /// Evaluates the geometric log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いて幾何分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、幾何分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="probability">Success probability. / 成功確率。</param>
     /// <param name="observations">The integer observations. / 整数の観測値。</param>
@@ -140,7 +140,7 @@ public readonly partial struct GeometricDistribution : IPointwiseDistribution<lo
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogCdf(long)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は <see cref="double"/> 型のパラメータベクトルと完全に同一の領域（インプレース）を指定できます。それ以外の形で入力と重なる場合は例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="destination"/> has a different length from the observations, or <paramref name="destination"/> overlaps an input other than as an exact alias of a parameter vector. / パラメータベクトルまたは <paramref name="destination"/> の長さが観測数と一致しない場合、または <paramref name="destination"/> がパラメータベクトルとの完全一致以外の形で入力と重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogCdfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination) =>
         PointwiseEvaluation.Evaluate<GeometricDistribution, PointwiseFamily, long, double, double, double>(
@@ -158,7 +158,7 @@ public readonly partial struct GeometricDistribution : IPointwiseDistribution<lo
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogSf(long)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogSfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations) =>
         PointwiseEvaluation.Evaluate<GeometricDistribution, PointwiseFamily, long, double, double, double>(
@@ -166,7 +166,7 @@ public readonly partial struct GeometricDistribution : IPointwiseDistribution<lo
 
     /// <summary>
     /// Evaluates the geometric log survival probability for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いて幾何分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、幾何分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="probability">Success probability. / 成功確率。</param>
     /// <param name="observations">The integer observations. / 整数の観測値。</param>
@@ -176,7 +176,7 @@ public readonly partial struct GeometricDistribution : IPointwiseDistribution<lo
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogSf(long)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は <see cref="double"/> 型のパラメータベクトルと完全に同一の領域（インプレース）を指定できます。それ以外の形で入力と重なる場合は例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="destination"/> has a different length from the observations, or <paramref name="destination"/> overlaps an input other than as an exact alias of a parameter vector. / パラメータベクトルまたは <paramref name="destination"/> の長さが観測数と一致しない場合、または <paramref name="destination"/> がパラメータベクトルとの完全一致以外の形で入力と重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogSfPointwise(ScalarSet<double> probability, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination) =>
         PointwiseEvaluation.Evaluate<GeometricDistribution, PointwiseFamily, long, double, double, double>(

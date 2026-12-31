@@ -13,7 +13,7 @@ namespace Tuna.Integration;
 /// </summary>
 /// <remarks>
 /// <para>The number of points per replicate doubles from <see cref="InitialPoints"/> until the standard error is at most <c>max(AbsoluteTolerance, RelativeTolerance * |value|)</c> or the next doubling would exceed <see cref="MaxEvaluations"/>. Set <see cref="MaxEvaluations"/> to <c>Replicates * InitialPoints</c> to stop after the initial sample size.</para>
-/// <para>各複製の点数を <see cref="InitialPoints"/> から2倍ずつ増やし、標準誤差が <c>max(AbsoluteTolerance, RelativeTolerance * |value|)</c> 以下になるか、次の段階の評価回数が <see cref="MaxEvaluations"/> を超えると終了します。初期点数のみで打ち切るには <see cref="MaxEvaluations"/> に <c>Replicates * InitialPoints</c> を設定してください。</para>
+/// <para>各レプリカの点数を <see cref="InitialPoints"/> から 2 倍ずつ増やし、標準誤差が <c>max(AbsoluteTolerance, RelativeTolerance * |value|)</c> 以下になるか、次の段階の評価回数が <see cref="MaxEvaluations"/> を超えると終了します。初期点数のみで打ち切るには <see cref="MaxEvaluations"/> に <c>Replicates * InitialPoints</c> を設定してください。</para>
 /// </remarks>
 public sealed class QuasiMonteCarloOptions
 {
@@ -26,36 +26,36 @@ public sealed class QuasiMonteCarloOptions
     }
 
     /// <summary>
-    /// Gets the number of independently randomized Sobol' sequences.
-    /// <para>独立に乱択化する Sobol' 列の複製数を取得します。</para>
+    /// Gets or sets the number of independently randomized Sobol' sequences.
+    /// <para>独立に乱択化する Sobol' 列のレプリカ数を取得または設定します。</para>
     /// </summary>
     /// <value>An integer greater than or equal to 2. The default is 16. / 2 以上の整数。既定値は 16 です。</value>
     public int Replicates { get; init; } = 16;
 
     /// <summary>
-    /// Gets the initial number of points evaluated per replicate.
-    /// <para>各複製で最初に評価する点数を取得します。</para>
+    /// Gets or sets the initial number of points evaluated per replicate.
+    /// <para>各レプリカで最初に評価する点数を取得または設定します。</para>
     /// </summary>
     /// <value>A positive power of two. The default is 1,024. / 正の 2 のべき乗。既定値は 1,024 です。</value>
     public int InitialPoints { get; init; } = 1024;
 
     /// <summary>
-    /// Gets the absolute tolerance for the standard error.
-    /// <para>標準誤差の絶対許容誤差を取得します。</para>
+    /// Gets or sets the absolute tolerance for the standard error.
+    /// <para>標準誤差の絶対許容誤差を取得または設定します。</para>
     /// </summary>
     /// <value>A finite, non-negative value. The default is 0. / 0 以上の有限値。既定値は 0 です。</value>
     public double AbsoluteTolerance { get; init; }
 
     /// <summary>
-    /// Gets the relative tolerance for the standard error.
-    /// <para>標準誤差の相対許容誤差を取得します。</para>
+    /// Gets or sets the relative tolerance for the standard error.
+    /// <para>標準誤差の相対許容誤差を取得または設定します。</para>
     /// </summary>
     /// <value>A finite, non-negative value. The default is 1e-4. / 0 以上の有限値。既定値は 1e-4 です。</value>
     public double RelativeTolerance { get; init; } = 1e-4;
 
     /// <summary>
-    /// Gets the maximum total number of integrand evaluations.
-    /// <para>被積分関数の総評価回数の上限を取得します。</para>
+    /// Gets or sets the maximum total number of integrand evaluations.
+    /// <para>被積分関数の総評価回数の上限を取得または設定します。</para>
     /// </summary>
     /// <value>A value greater than or equal to <c>Replicates * InitialPoints</c>. The default is <c>2^24</c>. / <c>Replicates * InitialPoints</c> 以上の値。既定値は <c>2^24</c> です。</value>
     public long MaxEvaluations { get; init; } = 1L << 24;
@@ -110,25 +110,25 @@ public readonly struct QuasiMonteCarloResult : IEquatable<QuasiMonteCarloResult>
 
     /// <summary>
     /// Gets the estimated integral value (mean of replicate estimates).
-    /// <para>積分の推定値（各複製の推定値の平均）を取得します。</para>
+    /// <para>積分の推定値（各レプリカの推定値の平均）を取得します。</para>
     /// </summary>
     public double Value { get; }
 
     /// <summary>
     /// Gets the standard error of the estimate (sample standard deviation across replicates divided by the square root of <see cref="Replicates"/>).
-    /// <para>推定値の標準誤差（複製間の標本標準偏差を <see cref="Replicates"/> の平方根で割った値）を取得します。</para>
+    /// <para>推定値の標準誤差（レプリカ間の標本標準偏差を <see cref="Replicates"/> の平方根で割った値）を取得します。</para>
     /// </summary>
     public double StandardError { get; }
 
     /// <summary>
     /// Gets the number of independent replicates.
-    /// <para>独立な複製数を取得します。</para>
+    /// <para>独立なレプリカ数を取得します。</para>
     /// </summary>
     public int Replicates { get; }
 
     /// <summary>
     /// Gets the number of points used per replicate (or the target stage count when <see cref="Termination"/> is <see cref="IntegrationTermination.NonFiniteValue"/>).
-    /// <para>各複製で使用した点数（<see cref="Termination"/> が <see cref="IntegrationTermination.NonFiniteValue"/> の場合は評価していた段階の点数）を取得します。</para>
+    /// <para>各レプリカで使用した点数（<see cref="Termination"/> が <see cref="IntegrationTermination.NonFiniteValue"/> の場合は評価していた段階の点数）を取得します。</para>
     /// </summary>
     public long PointsPerReplicate { get; }
 
@@ -267,7 +267,7 @@ public static class QuasiMonteCarlo
         long evaluations = 0;
         while (true)
         {
-            // 各複製について [used, next) の標本点を評価して累積する
+            // 各レプリカについて [used, next) の標本点を評価して累積する
             for (int r = 0; r < replicates; r++)
             {
                 for (long start = used; start < next; start += points.Columns)

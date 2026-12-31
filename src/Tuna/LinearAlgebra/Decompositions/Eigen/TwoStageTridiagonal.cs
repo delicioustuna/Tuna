@@ -34,9 +34,7 @@ internal static class TwoStageTridiagonal
         }
     }
 
-    /// <summary>
-    /// 第1段：下三角を帯幅 <paramref name="b"/> の帯行列に縮約する（帯の外に反射、<paramref name="tau"/> は長さ <c>n - b</c>）
-    /// </summary>
+    // 第1段：下三角を帯幅 b の帯行列に縮約する（帯の外に反射、tau は長さ n - b）
     internal static void ReduceToBand(int n, int b, Span<double> a, int lda, Span<double> tau)
     {
         if (n <= b + 1)
@@ -101,9 +99,7 @@ internal static class TwoStageTridiagonal
 
     // 出力の行ブロックごとに、その左の行ブロック・対角ブロック・下の列ブロックの寄与を行列積で求める。
     // A は下三角で与えた m × m 対称行列、Y・X は m × k。
-    /// <summary>
-    /// <c>X = A·Y</c>
-    /// </summary>
+    // X = A·Y
     private static unsafe void SymmetricMultiply(int m, int k, ReadOnlySpan<double> a, int lda, ReadOnlySpan<double> y, int ldy, Span<double> x, int ldx)
     {
         int blocks = (m + Width - 1) / Width;
@@ -174,9 +170,7 @@ internal static class TwoStageTridiagonal
 
     // [V W]·[W V]ᵀ を列ブロックごとに1回の行列積で引く（対角ブロック内の上三角も書き換わる）。
     // C は m × m、V・W は m × k。
-    /// <summary>
-    /// <c>C ← C - WVᵀ - VWᵀ</c> の下三角
-    /// </summary>
+    // C ← C - WVᵀ - VWᵀ の下三角
     private static unsafe void SymmetricRank2kUpdate(
         int m, int k, ReadOnlySpan<double> v, int ldv, ReadOnlySpan<double> w, int ldw, Span<double> c, int ldc, Span<double> work)
     {
@@ -206,10 +200,8 @@ internal static class TwoStageTridiagonal
         }
     }
 
-    // LAPACK dsb2st_kernels の下三角版と同じ手順
-    /// <summary>
-    /// 第2段：帯幅 <paramref name="b"/> の下三角帯行列 <paramref name="ab"/>（要素 <c>(r, c)</c> は <c>ab[r - c + c·(2b+1)]</c>、 <c>r - c ≤ 2b</c> まで使える）をバルジ追跡で三重対角化する
-    /// </summary>
+    // LAPACK dsb2st_kernels の下三角（UPLO = 'L'）の場合と同じ手順
+    // 第2段：帯幅 b の下三角帯行列 ab（要素 (r, c) は ab[r - c + c·(2b+1)]、r - c ≤ 2b まで使える）をバルジ追跡で三重対角化する
     internal static unsafe void BandToTridiagonal(int n, int b, Span<double> ab, Span<double> d, Span<double> e, BandReflectors? reflectors)
     {
         int ld = 2 * b;
@@ -230,9 +222,7 @@ internal static class TwoStageTridiagonal
     }
 
     // 帯行列の要素 (r, c) は ab[r + c·ld]（ld = 2b）。
-    /// <summary>
-    /// スイープ <paramref name="s"/>：列 s の帯の中の要素を消し、できたバルジを対角に沿って送る
-    /// </summary>
+    // スイープ s：列 s の帯の中の要素を消し、できたバルジを対角に沿って送る
     private static void Sweep(int n, int b, int s, Span<double> ab, int ld, Span<double> work, BandReflectors? reflectors, int[]? progress)
     {
         var v = work[..b];
@@ -295,9 +285,7 @@ internal static class TwoStageTridiagonal
     }
 
     // H = I - τvvᵀ、A は下三角で与えた m × m 対称行列、LAPACK dlarfy
-    /// <summary>
-    /// <c>A ← HAH</c>
-    /// </summary>
+    // A ← HAH
     private static void ApplyTwoSided(int m, ReadOnlySpan<double> v, double tau, Span<double> a, int lda, Span<double> work)
     {
         if (tau == 0 || m <= 0)
@@ -316,9 +304,7 @@ internal static class TwoStageTridiagonal
         }
     }
 
-    /// <summary>
-    /// 第1段の反射の積 <c>Q₁</c> を <c>C</c>（<c>n × columns</c>）に左から掛ける
-    /// </summary>
+    // 第1段の反射の積 Q₁ を C（n × columns）に左から掛ける
     internal static void ApplyQ1(int n, int b, int columns, ReadOnlySpan<double> a, int lda, ReadOnlySpan<double> tau, Span<double> c, int ldc)
     {
         if (n > b + 1)

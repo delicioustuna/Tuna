@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace Tuna.Differentiation;
@@ -47,8 +48,8 @@ public readonly struct ScalarNode
     }
 
     /// <summary>
-    /// Gets a value indicating whether this node depends on any differentiable leaf.
-    /// <para>このノードが微分対象の葉に依存しているかどうかを示す値を取得します。</para>
+    /// Gets a value indicating whether this node depends on any differentiable leaf or <see cref="Parameter{T}"/>.
+    /// <para>このノードが微分対象の葉または <see cref="Parameter{T}"/> に依存しているかどうかを示す値を取得します。</para>
     /// </summary>
     /// <exception cref="InvalidOperationException">Thrown if the node was created before <see cref="Tuna.Differentiation.Tape.Reset"/>. / <see cref="Tuna.Differentiation.Tape.Reset"/> より前に作成したノードの場合。</exception>
     public bool RequiresGradient
@@ -59,6 +60,26 @@ public readonly struct ScalarNode
             Validate();
             return Tape is not null;
         }
+    }
+
+    /// <summary>
+    /// Returns a string representation containing the scalar value and whether gradients are tracked (or whether the node is stale after <see cref="Tuna.Differentiation.Tape.Reset"/>).
+    /// <para>スカラー値と勾配追跡の有無（または <see cref="Tuna.Differentiation.Tape.Reset"/> 後の無効状態）を含む文字列表現を返します。</para>
+    /// </summary>
+    /// <returns>A formatted summary string of the scalar node. / スカラーノードの状態と値を表す文字列。</returns>
+    public override string ToString()
+    {
+        if (Tape is null)
+        {
+            return string.Create(CultureInfo.InvariantCulture, $"ScalarNode({value}, RequiresGradient = false)");
+        }
+
+        if (Generation != Tape.Generation)
+        {
+            return string.Create(CultureInfo.InvariantCulture, $"ScalarNode({value}, stale)");
+        }
+
+        return string.Create(CultureInfo.InvariantCulture, $"ScalarNode({value}, RequiresGradient = true)");
     }
 
     /// <summary>

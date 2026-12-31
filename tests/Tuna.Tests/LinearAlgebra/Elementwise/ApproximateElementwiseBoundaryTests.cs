@@ -38,7 +38,6 @@ public class ApproximateElementwiseBoundaryTests
     };
 
     // Independent values from the defining real functions; no Tuna function supplies the expected value.
-    // Regenerate only when needed: tools/SpecialFunctionReferences/generate_approximate_boundary_references.py.
     [Theory]
     // mpmath 1.3.0; exact binary32 inputs; 120/200-digit rounding agrees.
     [InlineData("Exp", -103.972084f, 7.006443546669571e-46, 1.07)]
@@ -233,7 +232,7 @@ public class ApproximateElementwiseBoundaryTests
         CheckOverloads<Half>(name, approximate, expected);
     }
 
-    // 現行の近似版と末尾のビットが異なる固定点。falseのAPIが既定の値を保つことを各版で確認する。
+    // approximate: true の近似と末尾のビットが異なる固定点。approximate: false の API が既定の値を保つことを各オーバーロードで確認する。
     [Theory]
     [InlineData("Exp", -4.9994998f, 0.00674131839f)]
     [InlineData("Tanh", 0.873041391f, 0.702916086f)]

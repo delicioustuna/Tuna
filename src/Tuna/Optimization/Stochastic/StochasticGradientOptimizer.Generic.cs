@@ -5,7 +5,7 @@ namespace Tuna.Optimization.Stochastic;
 
 /// <summary>
 /// Updates a fixed set of learnable parameters using their accumulated gradients.
-/// <para>逆伝播で加算された勾配を使用して、初期化時に指定した学習パラメーターを更新します。</para>
+/// <para>蓄積された勾配を使用して、初期化時に指定した学習パラメーターを更新します。</para>
 /// </summary>
 /// <typeparam name="T">The parameter and optimizer state element type (<see langword="float"/> or <see langword="double"/>). / パラメーターとオプティマイザーの状態の要素型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
 /// <remarks>
@@ -25,7 +25,7 @@ public abstract class StochasticGradientOptimizer<T> where T : unmanaged, IFloat
         ArgumentNullException.ThrowIfNull(parameters);
         if (typeof(T) != typeof(float) && typeof(T) != typeof(double))
         {
-            throw new NotSupportedException("Parameter optimizers support float and double.");
+            throw new NotSupportedException($"Parameter optimizers support float and double, not {typeof(T).Name}.");
         }
 
         StochasticGradientOptimizer.ValidateOptions(options);
@@ -95,7 +95,7 @@ public abstract class StochasticGradientOptimizer<T> where T : unmanaged, IFloat
 
     /// <summary>
     /// Updates all bound parameter values in place using their accumulated gradients.
-    /// <para>加算された勾配に基づき、パラメーターの値をまとめてインプレースで更新します。</para>
+    /// <para>蓄積された勾配に基づき、パラメーターの値をまとめてインプレースで更新します。</para>
     /// </summary>
     /// <remarks>
     /// <para>When clipping is enabled, a single Euclidean norm across the full set determines the scale before any weight decay. Gradient buffers are preserved for explicit clearing with <see cref="ParameterSet{T}.ZeroGradients"/>.</para>

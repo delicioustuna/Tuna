@@ -11,7 +11,7 @@ namespace Tuna.Tests.Differentiation;
 /// </summary>
 public class ArrayActivationTests(ITestOutputHelper output)
 {
-    // 近似版は名前の末尾に Approximate を付ける。LeakyRelu・Elu の引数は Parameter で渡す。
+    // 近似式を使う演算は名前の末尾に Approximate を付ける。LeakyRelu・Elu の引数は Parameter で渡す。
     internal static readonly string[] Names = ["Relu", "LeakyRelu", "Elu", "Selu", "Gelu", "GeluApproximate", "Silu", "SiluApproximate"];
 
     private const ulong UlpTolerance = 4;
@@ -162,7 +162,7 @@ public class ArrayActivationTests(ITestOutputHelper output)
     [MemberData(nameof(Cases))]
     public void SingleLocalDerivativesMatchDoubleAtTheSameInputs(string name)
     {
-        // float に丸めた入力で double の勾配（参照表で検査済みの式）を求め、float に丸めたものと比べる。近似版も正確な版の局所微分の式を使う。
+        // float に丸めた入力で double の勾配（参照表で検査済みの式）を求め、float に丸めたものと比べる。近似式を使う演算も、定義どおりの演算の局所微分の式を使う。
         double parameter = DefaultParameter(name);
         double[] inputs = Inputs(32).Concat(SingleTails()).Select(v => (double)(float)v).Distinct().ToArray();
         string exactName = name.Replace("Approximate", "", StringComparison.Ordinal);

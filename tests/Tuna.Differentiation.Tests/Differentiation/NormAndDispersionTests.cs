@@ -392,7 +392,7 @@ public class NormAndDispersionTests
         };
     }
 
-    // トラック 2-A で追加した演算をすべて通すモデル。行・列・対角成分（ビューとコピー）、要素、テンソルの要素演算、
+    // 次の演算をすべて通すモデル。行・列・対角成分（ビューとコピー）、要素、テンソルの要素演算、
     // 行列全体・列・行ごとの縮約、ノルム・分散・標準偏差と、ParameterSet<T> のフラットなベクトルとの往復を含める。
     private sealed class AllocationModel
     {

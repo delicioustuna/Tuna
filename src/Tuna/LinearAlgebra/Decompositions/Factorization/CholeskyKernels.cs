@@ -4,25 +4,17 @@ using System.Runtime.Intrinsics;
 namespace Tuna.LinearAlgebra;
 
 // LAPACK dpotrf 相当、下三角・ブロック化
-/// <summary>
-/// コレスキー分解の計算本体
-/// </summary>
+// コレスキー分解の計算本体
 internal static class CholeskyKernels
 {
-    /// <summary>
-    /// これ以下の次数は非ブロック版で分解する
-    /// </summary>
+    // これ以下の次数は非ブロック処理で分解する
     internal const int LeafSize = 32;
 
     // A₁₁ = L₁₁L₁₁ᵀ、L₂₁ = A₂₁L₁₁⁻ᵀ、A₂₂ ← A₂₂ - L₂₁L₂₁ᵀ のブロック化。
-    // 128次以上は右視的ブロック版、それより小さい行列とパネル内部は再帰版を使う。逐次と並列で分け方を変えない
+    // 128次以上は right-looking ブロック実装、それより小さい行列とパネル内部は再帰実装を使う。逐次と並列で分割を変えない
     // 上三角部分は作業領域として書き換わる。
-    /// <summary>
-    /// 下三角部分を <c>L</c> で上書きする
-    /// </summary>
-    /// <returns>
-    /// 成功なら0、正定値でなければ失敗した列番号 + 1。
-    /// </returns>
+    // 下三角部分を L で上書きする
+    // 成功なら0、正定値でなければ失敗した列番号 + 1。
     internal static int Factor(int n, Span<double> a, int lda)
     {
         if (n <= LeafSize)
@@ -50,23 +42,17 @@ internal static class CholeskyKernels
         return 2 * sum;
     }
 
-    /// <summary>
-    /// これ以上の次数で右視的ブロック版を使う（逐次も同じ手順）
-    /// </summary>
+    // これ以上の次数で right-looking ブロック実装を使う（逐次も同じ手順）
     private const int BlockedMinimum = 128;
 
-    // パネルの分解（三角方程式を含む）は1つの作業が逐次に行うので、n が小さいうちは細くして 待ち時間を減らし、大きくなったら行列積の内側の次元を確保するために広げる（4 コアでの計測で決めた）。
-    /// <summary>
-    /// 分解のパネル幅
-    /// </summary>
+    // パネルの分解（三角方程式を含む）は1つのタスクが逐次に行うので、n が小さいうちは細くして待ち時間を減らし、大きくなったら行列積の内側の次元を確保するために広げる。
+    // 分解のパネル幅
     private static int BlockWidth(int n) => n < 900 ? 32 : 64;
 
-    // 再帰版は大きな行列積で効率がよいが、並列にすると行列積ごとに同期が要り、データが毎回別のコアへ移る。
-    // この版では列区間とパネルの幅を次数だけで決め、逐次でも同じ順序で各要素を計算する
+    // 再帰実装は大きな行列積で効率がよいが、並列にすると行列積ごとに同期が必要になり、データが毎回別のコアへ移る。
+    // この実装では列区間とパネルの幅を次数だけで決め、逐次でも同じ順序で各要素を計算する。
     // 固定した列区間の更新と次のパネルの分解を重ねる（先読み）。
-    /// <summary>
-    /// 右視的ブロック版
-    /// </summary>
+    // right-looking ブロック実装
     private static unsafe int FactorBlocked(int threads, int n, Span<double> a, int lda)
     {
         int nb = BlockWidth(n);
@@ -102,9 +88,7 @@ internal static class CholeskyKernels
         return 0;
     }
 
-    /// <summary>
-    /// 次のパネルを先読みし、残りの固定幅の列区間を更新する
-    /// </summary>
+    // 次のパネルを先読みし、残りの固定幅の列区間を更新する
     private struct FactorWork(int n, int j, int jb, int next, int nextWidth, SharedSpan a, int lda) : IParallelWork
     {
         internal int Failed;
@@ -123,19 +107,13 @@ internal static class CholeskyKernels
         }
     }
 
-    /// <summary>
-    /// 列 <c>[c0, c1)</c> の下三角部分を、パネル <c>[j, j+jb)</c> の L で更新する（<c>A[c0:n, c0:c1] -= L[c0:n] L[c0:c1]ᵀ</c>）
-    /// </summary>
+    // 列 [c0, c1) の下三角部分を、パネル [j, j+jb) の L で更新する（A[c0:n, c0:c1] -= L[c0:n] L[c0:c1]ᵀ）
     private static void UpdateColumns(int n, int j, int jb, int c0, int c1, Span<double> a, int lda) =>
         Gemm.MultiplyLower(n - c0, c1 - c0, jb, -1.0, a[(c0 + j * lda)..], lda, a[(c0 + j * lda)..], lda, a[(c0 + c0 * lda)..], lda);
 
     // 対角ブロックの分解と、その下の三角方程式。
-    /// <summary>
-    /// 列 <c>[j, j+jb)</c> のパネルを分解する
-    /// </summary>
-    /// <returns>
-    /// 成功なら0、正定値でなければ失敗した列番号 + 1。
-    /// </returns>
+    // 列 [j, j+jb) のパネルを分解する
+    // 成功なら0、正定値でなければ失敗した列番号 + 1。
     private static int FactorPanel(int n, int j, int jb, Span<double> a, int lda)
     {
         var diag = a[(j + j * lda)..];
@@ -154,9 +132,7 @@ internal static class CholeskyKernels
         return 0;
     }
 
-    /// <summary>
-    /// 再帰的ブロック版（1スレッド、または並列版のパネル用）
-    /// </summary>
+    // 再帰ブロック実装（1スレッド、またはブロック実装のパネル用）
     private static int FactorRecursive(int n, Span<double> a, int lda)
     {
         if (n <= LeafSize)
@@ -182,9 +158,7 @@ internal static class CholeskyKernels
         return info == 0 ? 0 : n1 + info;
     }
 
-    /// <summary>
-    /// 非ブロック版（左視的・列指向。列 j を、それより左の列の 4 列ずつの積和で更新してから正規化する）
-    /// </summary>
+    // 非ブロック実装（left-looking・列指向。列 j を、それより左の列の 4 列ずつの積和で更新してから正規化する）
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal static unsafe int FactorUnblocked(int n, Span<double> a, int lda)
     {
@@ -233,9 +207,7 @@ internal static class CholeskyKernels
     }
 
     // L は k × k 下三角、B は m × k。
-    /// <summary>
-    /// <c>B ← B L⁻ᵀ</c>
-    /// </summary>
+    // B ← B L⁻ᵀ
     internal static unsafe void SolveTransposedRight(int m, int k, ReadOnlySpan<double> l, int ldl, Span<double> b, int ldb)
     {
         if (m <= SolveRows)
@@ -254,9 +226,7 @@ internal static class CholeskyKernels
         }
     }
 
-    /// <summary>
-    /// SIMD の端数の位置を並列数によらず固定する行数
-    /// </summary>
+    // SIMD の端数の位置を並列数によらず固定する行数
     private const int SolveRows = 128;
 
     private readonly struct SolveRightWork(int m, int k, SharedSpan l, int ldl, SharedSpan b, int ldb) : IParallelWork
@@ -268,9 +238,7 @@ internal static class CholeskyKernels
         }
     }
 
-    /// <summary>
-    /// 固定した行区間の三角方程式を、列方向に再帰分割して解く
-    /// </summary>
+    // 固定した行区間の三角方程式を、列方向に再帰分割して解く
     private static void SolveTransposedRightSequential(int m, int k, ReadOnlySpan<double> l, int ldl, Span<double> b, int ldb)
     {
         if (k > 16)
@@ -306,12 +274,8 @@ internal static class CholeskyKernels
 
     // 1つの行ブロックの k 列をレジスタ（またはスタック）に置いたまま前進代入するので、B の各要素は1回ずつ読み書きする。
     // 8 または 4 行。
-    /// <summary>
-    /// <see cref="SolveTransposedRight"/> の葉（<c>k ≤ 16</c>）を、行を SIMD の幅ずつまとめて解く
-    /// </summary>
-    /// <returns>
-    /// 解いた行数（先頭から。残りの行は呼び出し元が解く）。
-    /// </returns>
+    // SolveTransposedRight の葉（k ≤ 16）を、行を SIMD の幅ずつまとめて解く
+    // 解いた行数（先頭から。残りの行は呼び出し元が解く）。
     private static unsafe int SolveLeafVector(int m, int k, ReadOnlySpan<double> l, int ldl, Span<double> b, int ldb)
     {
         int width = Vector512.IsHardwareAccelerated ? 8 : Vector256.IsHardwareAccelerated ? 4 : 0;
@@ -383,16 +347,8 @@ internal static class CholeskyKernels
         return rows;
     }
 
-    /// <summary>
-    /// コレスキー因子 <c>L</c>（<c>n × n</c> 下三角）で <c>LLᵀX = B</c> を解き、<c>B</c>（<c>n × nrhs</c>、列優先）を解で上書きする
-    /// </summary>
-    /// <param name="n">行列の次数。</param>
-    /// <param name="l">下三角因子 L。</param>
-    /// <param name="ldl">下三角因子の列の間隔。</param>
-    /// <param name="nrhs">右辺の列数。</param>
-    /// <param name="b">右辺の値。</param>
-    /// <param name="ldb">右辺の列の間隔。</param>
-    /// <param name="vector">真なら各列を前進・後退代入（ベクトルの右辺の経路）で、偽なら再帰的な TRSM（行列の右辺の経路）で解く。</param>
+    // コレスキー因子 L（n × n 下三角）で LLᵀX = B を解き、B（n × nrhs、列優先）を解で上書きする
+    // vector が true なら各列を前進・後退代入（ベクトルの右辺の経路）で、false なら再帰的な TRSM（行列の右辺の経路）で解く。
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal static void Solve(int n, ReadOnlySpan<double> l, int ldl, int nrhs, Span<double> b, int ldb, bool vector)
     {
@@ -427,9 +383,7 @@ internal static class CholeskyKernels
         }
     }
 
-    /// <summary>
-    /// <paramref name="x"/> を <c>LLᵀx</c> で上書きする（<c>A = LLᵀ</c> の掛け算。<c>‖A‖₁</c> の推定に使う。<c>O(n²)</c>、逐次）
-    /// </summary>
+    // x を LLᵀx で上書きする（A = LLᵀ の掛け算。‖A‖₁ の推定に使う。O(n²)、逐次）
     internal static void MultiplyFactorProduct(int n, ReadOnlySpan<double> l, int ldl, Span<double> x)
     {
         double[] rented = WorkArrayPool<double>.Rent(n);
@@ -454,9 +408,7 @@ internal static class CholeskyKernels
     // 列 j と w に平面回転 (Lⱼ, w) ← (cLⱼ + sw, cw − sLⱼ)（r = hypot(lⱼⱼ, wⱼ)、c = lⱼⱼ/r、s = wⱼ/r）を掛けて
     // wⱼ を 0 にする。回転は直交なので [L, w][L, w]ᵀ は変わらず、新しい対角は r > 0。wⱼ = 0 の列は回転しない
     // w は作業領域として壊す。
-    /// <summary>
-    /// <c>LLᵀ + wwᵀ</c> の因子に <paramref name="l"/> をその場で書き換える
-    /// </summary>
+    // LLᵀ + wwᵀ の因子に l をインプレースで書き換える
     internal static void UpdateRankOne(int n, Span<double> l, int ldl, Span<double> w)
     {
         for (int j = 0; j < n; j++)
@@ -481,14 +433,9 @@ internal static class CholeskyKernels
     // 同じ回転を [0ᵀ; Lᵀ] の行（L の列）に下から掛けると、第1行が xᵀ、残りが新しい Lᵀ になる
     // （[0ᵀ; Lᵀ] の積 LLᵀ = xxᵀ + L'L'ᵀ。G. W. Stewart, "The effects of rounding error on an algorithm for downdating a Cholesky factorization",
     // IMA J. Appl. Math. 23 (1979) 203–213 の方法）。新しい対角は cⱼlⱼⱼ なので、書き換える前に正で有限かを確かめる
-    // 正定値でなければ何も書かずに偽を返す。
-    /// <summary>
-    /// <c>LLᵀ − xxᵀ</c> が正定値なら、その因子に <paramref name="l"/> をその場で書き換えて真を返す
-    /// </summary>
-    /// <param name="n">行列の次数。</param>
-    /// <param name="l">下三角因子 L。</param>
-    /// <param name="ldl">下三角因子の列の間隔。</param>
-    /// <param name="work">長さ <c>3n</c> の作業領域。先頭の <c>n</c> 個に <c>x</c> を入れて渡す。</param>
+    // 正定値でなければ何も書き換えずに false を返す。
+    // LLᵀ − xxᵀ が正定値なら、その因子に l をインプレースで書き換えて true を返す
+    // work は長さ 3n の作業領域で、先頭の n 個に x を入れて渡す。
     internal static bool TryDowndateRankOne(int n, Span<double> l, int ldl, Span<double> work)
     {
         var p = work[..n];
@@ -526,18 +473,14 @@ internal static class CholeskyKernels
         return true;
     }
 
-    /// <summary>
-    /// 逆行列を求めるときの列のブロック幅
-    /// </summary>
+    // 逆行列を求めるときの列のブロック幅
     private const int InverseBlock = 64;
 
     // M = L⁻¹ を c の下三角に列のブロックごとの三角方程式（右辺は単位行列の列、上の 0 の行は飛ばす）で求め、
-    // その場で MᵀM の下三角に置き換えてから（dlauum 相当）、上三角へ写す。n × n の作業領域は使わない。
+    // インプレースで MᵀM の下三角に置き換えてから（dlauum 相当）、上三角へコピーする。n × n の作業領域は使わない。
     // 分け方は次数だけで決まり、行列積と三角方程式の各列の結果は一緒に計算する列の数にもスレッド数にもよらないので、結果はスレッド数によらない。
     // LAPACK dpotri 相当
-    /// <summary>
-    /// コレスキー因子 <c>L</c> から <c>A⁻¹ = L⁻ᵀL⁻¹</c> を求め、<paramref name="c"/>（<c>n × n</c>、列優先）に対称行列として書く
-    /// </summary>
+    // コレスキー因子 L から A⁻¹ = L⁻ᵀL⁻¹ を求め、c（n × n、列優先）に対称行列として書き込む
     internal static void Inverse(int n, ReadOnlySpan<double> l, int ldl, Span<double> c, int ldc)
     {
         if (n == 0)
@@ -569,10 +512,8 @@ internal static class CholeskyKernels
         }
     }
 
-    // 対角ブロックの上側は 0 になる（上三角の部分で、最後に写すときに上書きされる）。
-    /// <summary>
-    /// <c>M[j:, J] = L[j:, j:]⁻¹ E</c> を <paramref name="c"/> の同じ位置に求める（<c>E</c> は単位行列の列 <c>J</c> のうち行 <c>j</c> 以降）
-    /// </summary>
+    // 対角ブロックの上側は 0 になる（上三角の部分で、最後にコピーするときに上書きされる）。
+    // M[j:, J] = L[j:, j:]⁻¹ E を c の同じ位置に求める（E は単位行列の列 J のうち行 j 以降）
     private static void InverseSolveBlock(int b, int n, ReadOnlySpan<double> l, int ldl, Span<double> c, int ldc)
     {
         int j = b * InverseBlock;
@@ -587,9 +528,7 @@ internal static class CholeskyKernels
         TriangularKernels.SolveLeft(lower: true, transposeA: false, unitDiagonal: false, n - j, jb, l[(j + j * ldl)..], ldl, c[(j + j * ldc)..], ldc);
     }
 
-    /// <summary>
-    /// 列のブロックを並列に解く（値型の作業で、呼び出しごとに捕捉やデリゲートを確保しない）
-    /// </summary>
+    // 列のブロックを並列に解く（値型ワークで、呼び出しごとにキャプチャやデリゲートを確保しない）
     private static unsafe void InverseSolveParallel(int blocks, int threads, int n, ReadOnlySpan<double> l, int ldl, Span<double> c, int ldc)
     {
         fixed (double* pl = l)
@@ -611,18 +550,16 @@ internal static class CholeskyKernels
 
     // 幅 InverseBlock の行のブロック I = [i, i + ib) ごとに、上から順に
     // (TᵀT)[I, :i+ib] = T[I, I]ᵀT[I, :i+ib] + T[i+ib:, I]ᵀT[i+ib:, :i+ib] で置き換える（下の行だけを読むので、上から順に置き換えられる）。
-    // 対角ブロック T[I, I] は上側を 0 にした写しを作り、対角ブロック自身と、その左の幅 InverseBlock の列の範囲ごとに、
-    // 写しとの行列積で置き換える。これらは互いに独立なので並列に計算する。作業領域は n によらず、写しと各範囲の元の値の分（それぞれ 32 KB 以下）だけ
+    // 対角ブロック T[I, I] は上側を 0 にしたコピーを作り、対角ブロック自身と、その左の幅 InverseBlock の列の範囲ごとに、
+    // コピーとの行列積で置き換える。これらは互いに独立なので並列に計算する。作業領域は n によらず、コピーと各範囲の元の値の分（それぞれ 32 KB 以下）だけ
     // LAPACK dlauum 'L' 相当
     // 上三角部分は作業領域として書き換わる。
-    /// <summary>
-    /// 下三角行列 <c>T</c>（下三角部分だけを読む）をその場で <c>TᵀT</c> の下三角に置き換える
-    /// </summary>
+    // 下三角行列 T（下三角部分だけを読む）をインプレースで TᵀT の下三角に置き換える
     private static unsafe void GramOfLower(int n, Span<double> a, int lda)
     {
         const int Nb = InverseBlock;
 
-        // 対角ブロック T[I, I] の写し（n によらず 32 KB）
+        // 対角ブロック T[I, I] のコピー（n によらず 32 KB）
         double[] rented = WorkArrayPool<double>.Rent(checked(Nb * Nb));
         try
         {
@@ -644,7 +581,7 @@ internal static class CholeskyKernels
                         a.Slice(i + k + (i + k) * lda, ib - k).CopyTo(d.Slice(k + k * ib, ib - k));
                     }
 
-                    // 作業がスレッド数の半分以下なら、作業を順に計算して各行列積の中で並列化する
+                    // タスク数がスレッド数の半分以下なら、タスクを順に計算して各行列積の中で並列化する
                     if (threads > 1 && 2 * tasks > threads)
                     {
                         GramOfLowerRowParallel(tasks, Math.Min(tasks, threads), n, i, ib, sa, lda, sd);
@@ -665,9 +602,7 @@ internal static class CholeskyKernels
         }
     }
 
-    /// <summary>
-    /// 行のブロックの作業を並列に計算する（値型の作業で、呼び出しごとに捕捉やデリゲートを確保しない）
-    /// </summary>
+    // 行のブロックのタスクを並列に計算する（値型ワークで、呼び出しごとにキャプチャやデリゲートを確保しない）
     private static void GramOfLowerRowParallel(int tasks, int threads, int n, int i, int ib, SharedSpan a, int lda, SharedSpan diagonal)
     {
         var work = new GramRowWork(n, i, ib, a, lda, diagonal);
@@ -683,10 +618,8 @@ internal static class CholeskyKernels
         }
     }
 
-    // 0 番は対角ブロック、それ以外は左の列の範囲 [(t - 1)·Nb, t·Nb)（diagonal は上側を 0 にした T[I, I] の写し、列の間隔 ib）。
-    /// <summary>
-    /// 行のブロック <c>I = [i, i + ib)</c> の作業 <paramref name="t"/> 番
-    /// </summary>
+    // 0 番は対角ブロック、それ以外は左の列の範囲 [(t - 1)·Nb, t·Nb)（diagonal は上側を 0 にした T[I, I] のコピー、列の間隔 ib）。
+    // 行のブロック I = [i, i + ib) のタスク t 番
     private static void GramOfLowerRowTask(int t, int n, int i, int ib, Span<double> a, int lda, ReadOnlySpan<double> diagonal)
     {
         int below = n - i - ib;
@@ -708,7 +641,7 @@ internal static class CholeskyKernels
         int w = Math.Min(InverseBlock, i - c0);
         var block = a[(i + c0 * lda)..];
 
-        // T[I, I]ᵀ との積は、元の値を小さい作業領域に写してから行列積で求める
+        // T[I, I]ᵀ との積は、元の値を小さい作業領域にコピーしてから行列積で求める
         double[] rented = WorkArrayPool<double>.Rent(checked(ib * w));
         try
         {
@@ -731,9 +664,7 @@ internal static class CholeskyKernels
     }
 
     // A は m × k、C は m × m。
-    /// <summary>
-    /// <c>C ← C - AAᵀ</c> の下三角部分
-    /// </summary>
+    // C ← C - AAᵀ の下三角部分
     internal static unsafe void UpdateTrailing(int m, int k, ReadOnlySpan<double> a, int lda, Span<double> c, int ldc)
     {
         int panels = (m + UpdateBlock - 1) / UpdateBlock;
@@ -747,9 +678,7 @@ internal static class CholeskyKernels
     }
 
     // 行列積の形を並列数によらず固定する。
-    /// <summary>
-    /// 下三角の更新の列幅
-    /// </summary>
+    // 下三角の更新の列幅
     private const int UpdateBlock = 128;
 
     private readonly struct UpdateWork(int m, int k, SharedSpan a, int lda, SharedSpan c, int ldc) : IParallelWork

@@ -180,42 +180,42 @@ public class ContinuousDistributionTests
         double[] notPositive = [0, -1, double.NaN, double.PositiveInfinity];
         foreach (double v in notFinite)
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new NormalDistribution(v, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new LogNormalDistribution(v, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new UniformDistribution(v, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new UniformDistribution(0, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new CauchyDistribution(v, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new LaplaceDistribution(v, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new LogisticDistribution(v, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new StudentTDistribution(3, v, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new GumbelDistribution(v, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new LocationScaleDistribution<NormalDistribution>(NormalDistribution.Standard, v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new NormalDistribution(v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new LogNormalDistribution(v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new UniformDistribution(v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new UniformDistribution(0, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new CauchyDistribution(v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new LaplaceDistribution(v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new LogisticDistribution(v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new StudentTDistribution(3, v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new GumbelDistribution(v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new LocationScaleDistribution<NormalDistribution>(NormalDistribution.Standard, v, 1));
         }
 
         foreach (double v in notPositive)
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new NormalDistribution(0, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new LogNormalDistribution(0, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new ExponentialDistribution(v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => ExponentialDistribution.FromScale(v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new CauchyDistribution(0, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new LaplaceDistribution(0, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new LogisticDistribution(0, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new GammaDistribution(v, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new GammaDistribution(1, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => GammaDistribution.FromShapeRate(1, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new ChiSquaredDistribution(v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new BetaDistribution(v, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new BetaDistribution(1, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new StudentTDistribution(3, 0, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new WeibullDistribution(v, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new WeibullDistribution(1, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new GumbelDistribution(0, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new InverseGammaDistribution(v, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new InverseGammaDistribution(1, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new FDistribution(v, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new FDistribution(1, v));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new LocationScaleDistribution<NormalDistribution>(NormalDistribution.Standard, 0, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new NormalDistribution(0, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new LogNormalDistribution(0, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new ExponentialDistribution(v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => ExponentialDistribution.FromScale(v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new CauchyDistribution(0, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new LaplaceDistribution(0, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new LogisticDistribution(0, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new GammaDistribution(v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new GammaDistribution(1, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => GammaDistribution.FromShapeRate(1, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new ChiSquaredDistribution(v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new BetaDistribution(v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new BetaDistribution(1, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new StudentTDistribution(3, 0, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new WeibullDistribution(v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new WeibullDistribution(1, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new GumbelDistribution(0, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new InverseGammaDistribution(v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new InverseGammaDistribution(1, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new FDistribution(v, 1));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new FDistribution(1, v));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new LocationScaleDistribution<NormalDistribution>(NormalDistribution.Standard, 0, v));
         }
 
         Assert.Throws<ArgumentNullException>(() => new LocationScaleDistribution<IContinuousDistribution>(null!, 0, 1));
@@ -223,25 +223,25 @@ public class ContinuousDistributionTests
         // 切断の区間は a < b で、元の分布の台と交わり、確率が 0 でない（ln Z が -∞ にならない）こと
         var normal = NormalDistribution.Standard;
         Assert.Throws<ArgumentNullException>(() => new TruncatedDistribution<IContinuousDistribution>(null!, 0, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new TruncatedDistribution<NormalDistribution>(normal, double.NaN, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new TruncatedDistribution<NormalDistribution>(normal, 0, double.NaN));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new TruncatedDistribution<NormalDistribution>(normal, 1, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new TruncatedDistribution<NormalDistribution>(normal, 2, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new TruncatedDistribution<NormalDistribution>(normal, double.PositiveInfinity, double.PositiveInfinity));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new TruncatedDistribution<GammaDistribution>(new GammaDistribution(2, 1), -2, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new TruncatedDistribution<UniformDistribution>(new UniformDistribution(0, 1), 1, 2));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new TruncatedDistribution<WeibullDistribution>(new WeibullDistribution(10, 1), 1e40, double.PositiveInfinity));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new TruncatedDistribution<NormalDistribution>(normal, double.NaN, 1));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new TruncatedDistribution<NormalDistribution>(normal, 0, double.NaN));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new TruncatedDistribution<NormalDistribution>(normal, 1, 1));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new TruncatedDistribution<NormalDistribution>(normal, 2, 1));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new TruncatedDistribution<NormalDistribution>(normal, double.PositiveInfinity, double.PositiveInfinity));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new TruncatedDistribution<GammaDistribution>(new GammaDistribution(2, 1), -2, 0));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new TruncatedDistribution<UniformDistribution>(new UniformDistribution(0, 1), 1, 2));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new TruncatedDistribution<WeibullDistribution>(new WeibullDistribution(10, 1), 1e40, double.PositiveInfinity));
         _ = new TruncatedDistribution<NormalDistribution>(normal, 1e10, double.PositiveInfinity);
 
         // t 分布の自由度だけは +∞ を許す
-        Assert.Throws<ArgumentOutOfRangeException>(() => new StudentTDistribution(0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new StudentTDistribution(double.NaN));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new StudentTDistribution(0));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new StudentTDistribution(double.NaN));
         _ = new StudentTDistribution(double.PositiveInfinity);
 
         // 一様分布は幅が正で有限
-        Assert.Throws<ArgumentOutOfRangeException>(() => new UniformDistribution(1, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new UniformDistribution(2, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new UniformDistribution(-double.MaxValue, double.MaxValue));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new UniformDistribution(1, 1));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new UniformDistribution(2, 1));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new UniformDistribution(-double.MaxValue, double.MaxValue));
     }
 
     [Fact]
@@ -365,7 +365,7 @@ public class ContinuousDistributionTests
     }
 
     /// <summary>
-    /// 小さい側の座標 z が正規化数未満の F 分布の裾は、自由度が極小でも先頭項 ln(a B(a, b)) を打ち消しなく求める。
+    /// 小さい側の座標 z が正規化数未満の F 分布の裾は、自由度が極小でも先頭項 ln(a B(a, b)) を桁落ちせずに求める。
     /// もう一方の自由度が大きく (d/2)z が小さくないときは、先頭項ではなく不完全ガンマ関数との関係から求める。
     /// 参照値は mpmath の betainc（十進 450 桁と 600 桁で一致）
     /// </summary>
@@ -801,7 +801,7 @@ public class ContinuousDistributionTests
 
     /// <summary>
     /// 途中の因子（Weibull の exp(-(x/λ)ᵏ)、対数正規分布と自由度 ∞ の t 分布の標準正規密度、ベータ分布の xᵃ(1 - x)ᵇ、指数分布の λx）が非正規化数になっても、
-    /// 尺度などで正規化数に戻した結果や対数の桁を失わない。いずれも CsCheck のプロパティテストで見つかった点で、
+    /// 尺度などで正規化数に戻した結果や対数の精度が落ちない。いずれも CsCheck のプロパティテストで見つかった点で、
     /// 参照値は mpmath 1.4.1（400 ビット）、許容誤差は条件数 κ から 64ε(1 + κ)
     /// </summary>
     public static TheoryData<string, double[], string, double, double, double> SubnormalIntermediateCases => new()
@@ -831,10 +831,10 @@ public class ContinuousDistributionTests
     }
 
     /// <summary>
-    /// 自由度や形状が大きい分布の遠い裾の分位点。x = ν/(ν + t²) や 1 - x が 1 に近いと補数の桁落ちで相対 1e-9〜1e-8 の誤差が出ていた。
-    /// F 分布で一方の自由度が非常に大きいと、ベータ分布の座標 s が 1 に近づき、1 - s を ln s から作る桁落ちで相対 1e-12〜3e-4 の誤差が出ていた。
-    /// ガンマ分布の逆関数は初期値が解から遠い上側の裾で反復の上限に達していた（χ² 分布の例）。指数分布・Weibull 分布の下側の裾では、
-    /// e^logP や標準化した分位点 w^(1/k) が非正規化数になると、尺度を掛けて正規化数に戻しても桁を失っていた。
+    /// 自由度や形状が大きい分布の遠い裾の分位点。x = ν/(ν + t²) や 1 - x が 1 に近いと補数をそのまま計算すると桁落ちで相対 1e-9〜1e-8 の誤差が出る。
+    /// F 分布で一方の自由度が非常に大きいと、ベータ分布の座標 s が 1 に近づき、1 - s を ln s から計算すると桁落ちで相対 1e-12〜3e-4 の誤差が出る。
+    /// χ² 分布の例では、上側の裾でガンマ分布の逆関数の初期値が解から遠い場合の収束を確認する。指数分布・Weibull 分布の下側の裾では、
+    /// e^logP や標準化した分位点 w^(1/k) が非正規化数になると、尺度を掛けて正規化数に戻しても精度が落ちる。
     /// 参照値は mpmath 1.4.1（400 ビット）、許容誤差は条件数 κ から 64ε(1 + κ)
     /// </summary>
     public static TheoryData<string, double[], string, double, double, double> FarTailQuantileCases => new()
@@ -868,7 +868,7 @@ public class ContinuousDistributionTests
 
     /// <summary>
     /// 一方の形状が非常に大きい分布の最頻値付近の密度。B(a, b) ≈ Γ(a) b⁻ᵃ を対数経由で求めると a ln b の丸め誤差が相対誤差として残り、
-    /// 条件数の小さい最頻値付近で 150ε〜370ε ずれていた。参照値は mpmath 1.4.1（200 ビット）、許容誤差は条件数 κ から 64ε(1 + κ)
+    /// 条件数の小さい最頻値付近で 150ε〜370ε ずれる。参照値は mpmath 1.4.1（200 ビット）、許容誤差は条件数 κ から 64ε(1 + κ)
     /// </summary>
     public static TheoryData<string, double[], double, double, double> HugeShapeDensityCases => new()
     {
@@ -885,7 +885,7 @@ public class ContinuousDistributionTests
     }
 
     /// <summary>
-    /// 位置 -1e308・尺度 1e308 では x - μ と μ + σz の途中だけが溢れる。標準化した値（z = 2）の分布と同じになる
+    /// 位置 -1e308・尺度 1e308 では x - μ と μ + σz の途中だけがオーバーフローする。標準化した値（z = 2）の分布と同じになる
     /// </summary>
     [Fact]
     public void ExtremeLocationAndScaleDoNotOverflowIntermediates()
@@ -925,7 +925,7 @@ public class ContinuousDistributionTests
     }
 
     /// <summary>
-    /// コーシー分布と自由度の小さい t 分布の裾の分位点は、標準化した値が溢れても尺度が小さければ有限。
+    /// コーシー分布と自由度の小さい t 分布の裾の分位点は、標準化した値がオーバーフローしても尺度が小さければ有限。
     /// 期待値は mpmath 1.4.1 で 120 桁で解いた値。対数確率からの逆関数と t 分布は条件数が 700 以上なので相対 1e-12、
     /// コーシー分布の線形の確率からの逆関数は条件数が 2〜5 なので相対 1e-14 で比べる
     /// </summary>
@@ -942,7 +942,7 @@ public class ContinuousDistributionTests
         Assert.Equal(double.NegativeInfinity, cauchy.InverseLogCdf(double.NegativeInfinity));
         Assert.Equal(double.NegativeInfinity, cauchy.InverseCdf(0));
 
-        // 尺度の積 3.4e308 は溢れるが、位置を足すと表現できる
+        // 尺度の積 3.4e308 はオーバーフローするが、位置を足すと表現できる
         Near(-1.7000020166548533e308, new CauchyDistribution(1.7e308, 1e-10).InverseCdf(9.362e-320), 1e-14);
         // 尺度も確率も最小の非正規化数なら -1/π
         Near(-1 / Math.PI, new CauchyDistribution(0, double.Epsilon).InverseCdf(double.Epsilon), 1e-14);
@@ -974,7 +974,7 @@ public class ContinuousDistributionTests
         Assert.Equal(1e-308, gamma.InverseSf(expected), 1e-308 * 1e-11);
         Assert.Equal(1e-308, gamma.InverseLogSf(Math.Log(expected)), 1e-308 * 1e-8);
 
-        // 分位点 x/θ が正規化数で小さい範囲（logQ ≈ -703）。y について線形に解くと 192·2⁻⁴⁰⁰ ≈ 7.4e-119 で止まっていた。
+        // 分位点 x/θ が正規化数で小さい範囲（logQ ≈ -703）。y について線形に解くと 192·2⁻⁴⁰⁰ ≈ 7.4e-119 で止まる。
         // 期待値は mpmath 1.4.1 で Q = k·E₁(y)（k が極小なので O(k) の項は相対 1e-300 以下）を 60 桁で解いた値。
         // 条件数は |logQ·(ln y + γ)| ≈ 3e5 なので、許容誤差を相対 1e-9 にする
         Assert.Equal(1e100, gamma.InverseLogSf(-703.0258440439491), 1e100 * 1e-9);

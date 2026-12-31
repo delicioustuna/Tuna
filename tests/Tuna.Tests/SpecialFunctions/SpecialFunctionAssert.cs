@@ -27,7 +27,7 @@ internal static class SpecialFunctionAssert
     }
 
     // 最大成分を基準に複素数全体を比較する。小さい成分に単独の相対精度を求めず、
-    // 有限な2成分の絶対値（Euclidean norm）が溢れる場合も許容誤差を有限に保つ。
+    // 有限な2成分の絶対値（Euclidean norm）がオーバーフローする場合も許容誤差を有限に保つ。
     internal static void ComplexClose(Complex expected, Complex actual,
         double relativeTolerance = 2e-12, double absoluteTolerance = 0)
     {

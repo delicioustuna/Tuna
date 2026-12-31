@@ -21,8 +21,8 @@ public sealed class GistOptions
     }
 
     /// <summary>
-    /// Gets the convergence tolerance on the stationarity residual at the new point <c>x⁺</c>.
-    /// <para>新しい点 <c>x⁺</c> における停留残差の収束許容誤差を取得します。</para>
+    /// Gets or sets the convergence tolerance on the stationarity residual at the new point <c>x⁺</c>.
+    /// <para>新しい点 <c>x⁺</c> における停留残差の収束許容誤差を取得または設定します。</para>
     /// </summary>
     /// <value>A non-negative finite number. The default is <c>1e-6</c>. / 0 以上の有限値。既定値は <c>1e-6</c>。</value>
     /// <remarks>
@@ -32,22 +32,22 @@ public sealed class GistOptions
     public double GradientTolerance { get; init; } = 1e-6;
 
     /// <summary>
-    /// Gets the maximum number of iterations.
-    /// <para>反復回数の上限を取得します。</para>
+    /// Gets or sets the maximum number of iterations.
+    /// <para>反復回数の上限を取得または設定します。</para>
     /// </summary>
     /// <value>An integer greater than or equal to 1. The default is 10000. / 1 以上の整数。既定値は 10000。</value>
     public int MaxIterations { get; init; } = 10000;
 
     /// <summary>
-    /// Gets the optional maximum number of evaluations of the smooth term.
-    /// <para>滑らかな項の評価回数の上限を取得します。</para>
+    /// Gets or sets the optional maximum number of evaluations of the smooth term.
+    /// <para>滑らかな項の評価回数の上限を取得または設定します。</para>
     /// </summary>
     /// <value>An integer greater than or equal to 1, or <see langword="null"/> (the default) for no limit. / 1 以上の整数、または無制限を表す <see langword="null"/>（既定値）。</value>
     public long? MaxEvaluations { get; init; }
 
     /// <summary>
-    /// Gets the optional step size of the first iteration.
-    /// <para>最初の反復のステップ幅を取得します。</para>
+    /// Gets or sets the optional step size of the first iteration.
+    /// <para>最初の反復のステップ幅を取得または設定します。</para>
     /// </summary>
     /// <value>A positive finite number, or <see langword="null"/> (the default) to estimate the inverse Lipschitz constant near the initial point. The value is clamped to [<see cref="MinStep"/>, <see cref="MaxStep"/>]. / 正の有限値、または初期点近傍で推定したリプシッツ定数の逆数を使用する <see langword="null"/>（既定値）。値は [<see cref="MinStep"/>, <see cref="MaxStep"/>] に制限されます。</value>
     /// <remarks>
@@ -57,36 +57,36 @@ public sealed class GistOptions
     public double? InitialStep { get; init; }
 
     /// <summary>
-    /// Gets the lower bound of the step size; the line search fails when backtracking would go below it.
-    /// <para>ステップ幅の下限を取得します。バックトラッキングでこれを下回る場合、直線探索は失敗します。</para>
+    /// Gets or sets the lower bound of the step size; the line search fails when backtracking would go below it.
+    /// <para>ステップ幅の下限を取得または設定します。バックトラッキングでこれを下回る場合、直線探索は失敗します。</para>
     /// </summary>
     /// <value>A positive finite number not greater than <see cref="MaxStep"/>. The default is <c>1e-30</c>. / <see cref="MaxStep"/> 以下の正の有限値。既定値は <c>1e-30</c>。</value>
     public double MinStep { get; init; } = 1e-30;
 
     /// <summary>
-    /// Gets the upper bound of the Barzilai–Borwein step size.
-    /// <para>Barzilai–Borwein ステップ幅の上限を取得します。</para>
+    /// Gets or sets the upper bound of the Barzilai–Borwein step size.
+    /// <para>Barzilai–Borwein ステップ幅の上限を取得または設定します。</para>
     /// </summary>
     /// <value>A positive finite number. The default is <c>1e30</c>. / 正の有限値。既定値は <c>1e30</c>。</value>
     public double MaxStep { get; init; } = 1e30;
 
     /// <summary>
-    /// Gets the multiplicative step-size shrinkage factor used during backtracking.
-    /// <para>バックトラッキング時にステップ幅へ掛ける縮小倍率を取得します。</para>
+    /// Gets or sets the multiplicative step-size shrinkage factor used during backtracking.
+    /// <para>バックトラッキング時にステップ幅へ掛ける縮小倍率を取得または設定します。</para>
     /// </summary>
     /// <value>A value strictly between 0 and 1. The default is 0.5. / 0 より大きく 1 未満の値。既定値は 0.5。</value>
     public double BacktrackingFactor { get; init; } = 0.5;
 
     /// <summary>
-    /// Gets the sufficient decrease parameter σ of the Armijo condition <c>F(x⁺) ≤ F_ref − σ‖x⁺ − x‖² / (2t)</c>.
-    /// <para>Armijo 条件 <c>F(x⁺) ≤ F_ref − σ‖x⁺ − x‖² / (2t)</c> の十分減少パラメータ σ を取得します。</para>
+    /// Gets or sets the sufficient decrease parameter σ of the Armijo condition <c>F(x⁺) ≤ F_ref − σ‖x⁺ − x‖² / (2t)</c>.
+    /// <para>Armijo 条件 <c>F(x⁺) ≤ F_ref − σ‖x⁺ − x‖² / (2t)</c> の十分減少パラメータ σ を取得または設定します。</para>
     /// </summary>
     /// <value>A value strictly between 0 and 1. The default is <c>1e-5</c>. / 0 より大きく 1 未満の値。既定値は <c>1e-5</c>。</value>
     public double SufficientDecrease { get; init; } = 1e-5;
 
     /// <summary>
-    /// Gets the number of recent composite objective values whose maximum is the reference value <c>F_ref</c> of the nonmonotone line search.
-    /// <para>非単調直線探索の参照値 <c>F_ref</c> として最大値を取る、直近の複合目的関数値の個数を取得します。</para>
+    /// Gets or sets the number of recent composite objective values whose maximum is the reference value <c>F_ref</c> of the nonmonotone line search.
+    /// <para>非単調直線探索の参照値 <c>F_ref</c> として最大値を取る、直近の複合目的関数値の個数を取得または設定します。</para>
     /// </summary>
     /// <value>An integer greater than or equal to 1; 1 gives a monotone line search. The default is 5. / 1 以上の整数。1 の場合は単調な直線探索になります。既定値は 5。</value>
     public int NonmonotoneMemory { get; init; } = 5;

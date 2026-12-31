@@ -88,7 +88,7 @@ public readonly struct IntegrationResult : IEquatable<IntegrationResult>
 
     /// <summary>
     /// Gets the estimated absolute error summed over all subregions; this is not a strict upper bound.
-    /// <para>絶対誤差の見積もり（全小区間の見積もりの和）を取得します。厳密な上界ではありません。</para>
+    /// <para>絶対誤差の見積もり（全小区間または小領域の見積もりの和）を取得します。厳密な上界ではありません。</para>
     /// </summary>
     public double ErrorEstimate { get; }
 

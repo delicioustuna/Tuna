@@ -25,7 +25,7 @@ internal static class Householder
         int rescaled = 0;
         if (Math.Abs(beta) < smallNum)
         {
-            // β が非正規数の範囲にあると 1/(α-β) が不正確になるので、拡大してから計算し直す
+            // β が非正規化数の範囲にあると 1/(α-β) が不正確になるので、拡大してから計算し直す
             double rsafmn = 1.0 / smallNum;
             do
             {
@@ -48,7 +48,7 @@ internal static class Householder
         }
         else
         {
-            // |α - β| = |α| + |β| は |β| の2倍まで大きくなり、オーバーフローするか逆数が非正規数になる。
+            // |α - β| = |α| + |β| は |β| の2倍まで大きくなり、オーバーフローするか逆数が非正規化数になる。
             // α/β ≤ 0 なので τ = 1 - α/β は桁落ちしない。v は4分の1にした差で割る（2の冪の倍率は丸め誤差を生まない）
             tau = 1 - alpha / beta;
             double quarterDifference = 0.25 * alpha - 0.25 * beta;

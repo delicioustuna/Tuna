@@ -135,7 +135,7 @@ public static partial class XMath
             return BesselY(nu, x) + StruveKQuadrature(nu, x);
         }
 
-        // 冪級数 (x/2)^(ν+1) Σ (±1)ᵏ (x/2)^(2k)/(Γ(k+3/2) Γ(k+ν+3/2))（modified が真なら全項正符号）。
+        // 冪級数 (x/2)^(ν+1) Σ (±1)ᵏ (x/2)^(2k)/(Γ(k+3/2) Γ(k+ν+3/2))（modified が true なら全項正符号）。
         // double-double で和を取り、絶対値和との比が 10¹³ 以下で収束した場合に true を返す
         private static bool StruveSeries(double nu, double x, bool modified, out double value)
         {

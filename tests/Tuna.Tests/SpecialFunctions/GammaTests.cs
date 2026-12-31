@@ -66,7 +66,7 @@ public class GammaTests
     [InlineData(10.0, 12.801827480081469)]
     // 対数は負の Γ の絶対値に対して定義。
     [InlineData(-3.5, -1.309006684993042)]
-    // Γ 自体は溢れるが対数は有限。
+    // Γ 自体はオーバーフローするが対数は有限。
     [InlineData(1e+100, 2.2925850929940456e+102)]
     public void LogGamma_MatchesReference(double x, double expected)
     {
@@ -87,7 +87,7 @@ public class GammaTests
     [InlineData(170.5, 1.797884546798036e-306)]
     // Γ が大きい領域の対数評価側。
     [InlineData(171.5, 1.054477740057499e-308)]
-    // Γ は溢れるが逆数は subnormal で有限。
+    // Γ はオーバーフローするが逆数は非正規化数で有限。
     [InlineData(180.0, 0.0)]
     public void ReciprocalGamma_MatchesReference(double x, double expected)
     {
@@ -96,7 +96,7 @@ public class GammaTests
 
     // https://dlmf.nist.gov/5.2; https://dlmf.nist.gov/5.5; https://dlmf.nist.gov/5.11
     [Theory]
-    // 双方の Γ が溢れても比は有限。
+    // 双方の Γ がオーバーフローしても比は有限。
     [InlineData(200.0, 199.0, 199.0)]
     // 近い大引数の対数差で桁落ちを避ける。
     [InlineData(10000000000.5, 10000000000.0, 99999.99999875)]
@@ -161,7 +161,7 @@ public class GammaTests
     [InlineData(0.0, double.PositiveInfinity)]
     // -0 の片側極。
     [InlineData(-0.0, double.NegativeInfinity)]
-    // 負の整数では二側の符号が異なる。
+    // 負の整数では両側の符号が異なる。
     [InlineData(-1.0, double.NaN)]
     // 階乗テーブル直後でオーバーフロー。
     [InlineData(172.0, double.PositiveInfinity)]
@@ -271,7 +271,7 @@ public class GammaTests
 
     // 極・端点・定義域外と NaN の規約。https://dlmf.nist.gov/5.2; https://dlmf.nist.gov/5.5; https://dlmf.nist.gov/5.11
     [Theory]
-    // 共に極: 残差の比 (-1)^(2-3) 3!/2!。
+    // 共に極: 留数の比 (-1)^(2-3) 3!/2!。
     [InlineData(-2.0, -3.0, -3.0)]
     // 分母だけ極なら0。
     [InlineData(1.0, -2.0, 0.0)]
@@ -342,7 +342,7 @@ public class GammaTests
         }
     }
 
-    // 負側で underflow しても Γ の区間の符号を失わない。https://dlmf.nist.gov/5.2
+    // 負側でアンダーフローしても Γ の区間の符号を失わない。https://dlmf.nist.gov/5.2
     [Fact]
     public void Gamma_NegativeUnderflowPreservesSign()
     {
@@ -350,7 +350,7 @@ public class GammaTests
         Assert.Equal(0L, BitConverter.DoubleToInt64Bits(XMath.Special.Gamma(-201.5)));
     }
 
-    // R03: Γ(x+1/2)/Γ(x)=sqrt(x)(1-1/(8x)+O(x^-2))。
+    // Γ(x+1/2)/Γ(x)=sqrt(x)(1-1/(8x)+O(x^-2))。
     // x=1e16 で補正は比較の許容誤差より十分小さい。https://dlmf.nist.gov/5.11
     [Trait("Category", "ReviewRegression")]
     [Fact]
@@ -369,7 +369,7 @@ public class GammaTests
         Assert.Equal(double.PositiveInfinity, value);
     }
 
-    // R04: 真の逆積は約1e-320で非零。積を先に作るとオーバーフローする。
+    // 真の逆積は約1e-320で非零。積を先に作るとオーバーフローする。
     [Trait("Category", "ReviewRegression")]
     [Theory]
     [InlineData(false)]
@@ -377,7 +377,7 @@ public class GammaTests
     public void ReciprocalGammaProducts_PreserveSubnormalResult(bool rising)
     {
         double value = rising ? XMath.Special.Pochhammer(1e16, -20) : XMath.Special.GammaRatio(1e16, 1e16 + 20);
-        // 1e-320 からの補正は最小subnormalの半分より小さく、期待値は同じ丸め値になる。
+        // 1e-320 からの補正は最小の非正規化数の半分より小さく、期待値は同じ丸め値になる。
         Assert.Equal(1e-320, value);
     }
 
@@ -475,7 +475,7 @@ public class GammaTests
     [InlineData(1.2592061358030995, 1.1055193646332853)]
     [InlineData(3.518198326901962e-9, 3.5181983340465757e-09)]
     [InlineData(-82.06834027183578, -4.358581255695908e+121)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(-63.06770706967952, 1.7646865181389668e+86)]
     [InlineData(-93.90155104762762, 6.732612483812107e+144)]
     public void ReciprocalGamma_ExploredRelativeValues(double x, double expected)

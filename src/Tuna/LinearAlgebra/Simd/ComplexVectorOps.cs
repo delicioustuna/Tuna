@@ -51,7 +51,7 @@ internal static class ComplexVectorOps
         ref double py = ref AsDoubles(y);
         int i = 0;
 
-        // p = Σ (xr·yr, xi·yi)、q = Σ (xr·yi, xi·yr) を要素ごとに貯める
+        // p = Σ (xr·yr, xi·yi)、q = Σ (xr·yi, xi·yr) を要素ごとに累積する
         double pEven = 0, pOdd = 0, qEven = 0, qOdd = 0;
         if (Vector512.IsHardwareAccelerated && len >= 8)
         {
@@ -499,7 +499,7 @@ internal static class ComplexVectorOps
         int i = 0;
         Complex r0 = default, r1 = default, r2 = default, r3 = default;
 
-        // p = (cr·xr, ci·xi)、q = (cr·xi, ci·xr) を貯め、最後に符号付きの和で実部・虚部にする:
+        // p = (cr·xr, ci·xi)、q = (cr·xi, ci·xr) を累積し、最後に符号付きの和で実部・虚部にする:
         // col·x = (Σ p·(+,-), Σ q)、conj(col)·x = (Σ p, Σ q·(+,-))
         if (Vector512.IsHardwareAccelerated && len >= 8)
         {

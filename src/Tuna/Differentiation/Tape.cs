@@ -190,7 +190,7 @@ public sealed partial class Tape
     /// </para>
     /// <para>
     /// 配列の葉は作成した位置に要素順（行列は列優先）で展開されます。
-    /// <see langword="float"/> の葉の勾配は <see langword="double"/> に拡張されます。
+    /// <see langword="float"/> の葉の勾配は <see langword="double"/> に拡大変換されます。
     /// </para>
     /// </remarks>
     /// <exception cref="ArgumentException">Thrown if the length of <paramref name="gradient"/> does not match the total number of leaf elements. / 出力先の長さが葉の総要素数と一致しない場合。</exception>

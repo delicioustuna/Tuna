@@ -61,7 +61,7 @@ public class CholeskyUpdateTests
         Assert.Equal(expected.AsSpan().ToArray(), destination.AsSpan().ToArray());
         Assert.Equal(n, returned.Rows);
 
-        // 転置ビュー（結果は対称なので直接書く）と、間隔のある部分行列（作業領域から写す）
+        // 転置ビュー（結果は対称なので直接書き込む）と、間隔のある部分行列（作業領域からコピーする）
         var transposed = new Matrix<double>(n, n);
         chol.Inverse(transposed.T);
         Assert.Equal(expected.AsSpan().ToArray(), transposed.AsSpan().ToArray());
@@ -152,7 +152,7 @@ public class CholeskyUpdateTests
         Assert.Equal(0, CholeskyDecomposition.FromFactor(new Matrix<double>(0, 0)).L.Rows);
     }
 
-    // ---- ランク1の更新・ダウンデート ----
+    // ---- ランク 1 更新・ダウンデート ----
 
     [Theory]
     [MemberData(nameof(UpdateSizes))]
@@ -171,7 +171,7 @@ public class CholeskyUpdateTests
 
         AssertRatio(Difference(updated, Reconstruct(chol)), Norm(updated), n, "A + xxᵀ - L'L'ᵀ");
 
-        // 因子は一意なので、分解し直した因子と丸め誤差の範囲で一致する
+        // 因子は一意なので、再分解した因子と丸め誤差の範囲で一致する
         AssertRatio(Difference(updated.Cholesky().L, chol.L), Norm(chol.L), n, "L' - chol(A + xxᵀ)");
     }
 
@@ -201,7 +201,7 @@ public class CholeskyUpdateTests
         Assert.False(chol.TryDowndate(x));
         Assert.Equal(before, chol.L.AsSpan().ToArray());
 
-        // 境界: A − xxᵀ が特異（x = L の第 0 列、‖L⁻¹x‖ = 1）でも偽
+        // 境界: A − xxᵀ が特異（x = L の第 0 列、‖L⁻¹x‖ = 1）でも false
         var column = chol.L.Column(0).ToVector();
         Assert.False(chol.TryDowndate(column));
         Assert.Equal(before, chol.L.AsSpan().ToArray());
@@ -221,7 +221,7 @@ public class CholeskyUpdateTests
         chol.Update(x);
         AssertRatio(Difference(a + Outer(x), Reconstruct(chol)), Norm(a), n, "sparse update");
 
-        // L 自身の列を渡してもよい（先に写す）
+        // L 自身の列を渡してもよい（先にコピーする）
         var expected = (a + Outer(x));
         var column = chol.L.Column(3).ToVector();
         chol.Update(chol.L.Column(3));
@@ -271,7 +271,7 @@ public class CholeskyUpdateTests
         {
             for (int i = j; i < n; i++)
             {
-                Assert.Equal(leading.L[i, j], extended.L[i, j]);  // 左上はそのまま写す
+                Assert.Equal(leading.L[i, j], extended.L[i, j]);  // 左上はそのままコピーする
             }
         }
     }

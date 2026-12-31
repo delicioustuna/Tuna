@@ -15,17 +15,19 @@ public readonly partial struct ChiSquaredDistribution : IContinuousDistribution
     /// Initializes a new instance of <see cref="ChiSquaredDistribution"/> with the specified degrees of freedom.
     /// <para>自由度を指定して <see cref="ChiSquaredDistribution"/> を初期化します。</para>
     /// </summary>
-    /// <param name="degreesOfFreedom">The degrees of freedom <c>ν</c> (positive and finite; need not be an integer). / 自由度 <c>ν</c>（正かつ有限。整数でなくてもよい）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="degreesOfFreedom"/> is not positive and finite. / <paramref name="degreesOfFreedom"/> が正の有限値でない場合。</exception>
+    /// <param name="degreesOfFreedom">The degrees of freedom <c>ν</c> (positive and finite, with <c>ν/2</c> representable as a positive value; need not be an integer). / 自由度 <c>ν</c>（正かつ有限で、<c>ν/2</c> が正の値として表現できること。整数でなくてもよい）。</param>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="degreesOfFreedom"/> is not positive and finite, or <c>degreesOfFreedom / 2</c> underflows to zero. / <paramref name="degreesOfFreedom"/> が正の有限値でない、または <c>degreesOfFreedom / 2</c> が 0 にアンダーフローする場合。</exception>
     public ChiSquaredDistribution(double degreesOfFreedom)
-        : this(degreesOfFreedom, forDifferentiation: false)
     {
-    }
+        DistributionArgument.PositiveFinite(degreesOfFreedom, nameof(degreesOfFreedom));
+        double half = 0.5 * degreesOfFreedom;
+        if (!(half > 0))
+        {
+            throw new DistributionParameterOutOfRangeException(
+                nameof(degreesOfFreedom), degreesOfFreedom, "Half of the degrees of freedom must be positive.");
+        }
 
-    private ChiSquaredDistribution(double degreesOfFreedom, bool forDifferentiation)
-    {
-        DistributionArgument.PositiveFinite(degreesOfFreedom, nameof(degreesOfFreedom), forDifferentiation);
-        _gamma = new GammaDistribution(0.5 * degreesOfFreedom, 2, forDifferentiation);
+        _gamma = new GammaDistribution(half, 2);
     }
 
     /// <summary>

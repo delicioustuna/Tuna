@@ -5,7 +5,7 @@ namespace Tuna.Statistics.Distributions;
 
 /// <summary>
 /// Represents the beta distribution on <c>[0, 1]</c> with shape parameters <c>α</c> and <c>β</c>.
-/// <para>形状パラメーター <c>α</c>、<c>β</c> を持つ <c>[0, 1]</c> 上のベータ分布を表します。</para>
+/// <para>形状パラメータ <c>α</c>、<c>β</c> を持つ <c>[0, 1]</c> 上のベータ分布を表します。</para>
 /// </summary>
 public readonly partial struct BetaDistribution : IContinuousDistribution
 {
@@ -14,33 +14,28 @@ public readonly partial struct BetaDistribution : IContinuousDistribution
 
     /// <summary>
     /// Initializes a new instance of <see cref="BetaDistribution"/> with the specified shape parameters.
-    /// <para>2 つの形状パラメーターを指定して <see cref="BetaDistribution"/> を初期化します。</para>
+    /// <para>2 つの形状パラメータを指定して <see cref="BetaDistribution"/> を初期化します。</para>
     /// </summary>
-    /// <param name="alpha">The first shape parameter <c>α</c> (positive and finite). / 第 1 形状パラメーター <c>α</c>（正かつ有限）。</param>
-    /// <param name="beta">The second shape parameter <c>β</c> (positive and finite). / 第 2 形状パラメーター <c>β</c>（正かつ有限）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="alpha"/> or <paramref name="beta"/> is not positive and finite. / <paramref name="alpha"/> または <paramref name="beta"/> が正の有限値でない場合。</exception>
+    /// <param name="alpha">The first shape parameter <c>α</c> (positive and finite). / 第 1 形状パラメータ <c>α</c>（正かつ有限）。</param>
+    /// <param name="beta">The second shape parameter <c>β</c> (positive and finite). / 第 2 形状パラメータ <c>β</c>（正かつ有限）。</param>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="alpha"/> or <paramref name="beta"/> is not positive and finite. / <paramref name="alpha"/> または <paramref name="beta"/> が正の有限値でない場合。</exception>
     public BetaDistribution(double alpha, double beta)
-        : this(alpha, beta, forDifferentiation: false)
     {
-    }
-
-    private BetaDistribution(double alpha, double beta, bool forDifferentiation)
-    {
-        DistributionArgument.PositiveFinite(alpha, nameof(alpha), forDifferentiation);
-        DistributionArgument.PositiveFinite(beta, nameof(beta), forDifferentiation);
+        DistributionArgument.PositiveFinite(alpha, nameof(alpha));
+        DistributionArgument.PositiveFinite(beta, nameof(beta));
         _alpha = alpha;
         _beta = beta;
     }
 
     /// <summary>
     /// Gets the first shape parameter <c>α</c>.
-    /// <para>第 1 形状パラメーター <c>α</c> を取得します。</para>
+    /// <para>第 1 形状パラメータ <c>α</c> を取得します。</para>
     /// </summary>
     public double Alpha => _alpha;
 
     /// <summary>
     /// Gets the second shape parameter <c>β</c>.
-    /// <para>第 2 形状パラメーター <c>β</c> を取得します。</para>
+    /// <para>第 2 形状パラメータ <c>β</c> を取得します。</para>
     /// </summary>
     public double Beta => _beta;
 

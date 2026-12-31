@@ -195,7 +195,7 @@ public class TensorElementwiseTests
             return;
         }
 
-        // 並べた行列の勾配は、写したテンソルを葉にしたときの勾配の行列方向の和（GetGradient はそれを並べたもの）。
+        // 並べた行列の勾配は、コピーしたテンソルを葉にしたときの勾配の行列方向の和（GetGradient はそれを並べたもの）。
         var materializedTape = new Tape();
         var (_, values) = Arrange<T>(materializedTape, input, 21);
         var leaf = materializedTape.Leaf(values);

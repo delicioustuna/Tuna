@@ -79,7 +79,7 @@ public static partial class XMath
 
                 if (!(next > lower && next < upper))
                 {
-                    // 区間の外に出たら、区間を対数尺度で二分する（解は何桁にもわたりうる）
+                    // 区間の外に出たら、区間を対数スケールで二分する（解は何桁にもわたりうる）
                     next = double.IsPositiveInfinity(upper) ? 2 * x
                         : lower > 0 ? Math.Sqrt(lower) * Math.Sqrt(upper)
                         : 0.125 * upper;

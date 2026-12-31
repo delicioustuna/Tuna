@@ -30,7 +30,7 @@ public static partial class XMath
     /// <exception cref="ArgumentException">The lengths differ, or <paramref name="destination"/> shares memory with <paramref name="x"/>. / 長さが一致しない場合、または <paramref name="destination"/> が <paramref name="x"/> と記憶域を共有する場合。</exception>
     public static VectorSpan<double> Real(ReadOnlyVectorSpan<Complex> x, VectorSpan<double> destination)
     {
-        StridedKernels.MapTo(x.AsMatrix(), destination.AsMatrix(), default(RealPartOperator));
+        StridedKernels.MapTo(x, destination, default(RealPartOperator));
         return destination;
     }
 
@@ -85,7 +85,7 @@ public static partial class XMath
     /// <exception cref="ArgumentException">The lengths differ, or <paramref name="destination"/> shares memory with <paramref name="x"/>. / 長さが一致しない場合、または <paramref name="destination"/> が <paramref name="x"/> と記憶域を共有する場合。</exception>
     public static VectorSpan<double> Imaginary(ReadOnlyVectorSpan<Complex> x, VectorSpan<double> destination)
     {
-        StridedKernels.MapTo(x.AsMatrix(), destination.AsMatrix(), default(ImaginaryPartOperator));
+        StridedKernels.MapTo(x, destination, default(ImaginaryPartOperator));
         return destination;
     }
 
@@ -144,7 +144,7 @@ public static partial class XMath
     /// <exception cref="ArgumentException">The lengths differ, or <paramref name="destination"/> shares memory with <paramref name="x"/>. / 長さが一致しない場合、または <paramref name="destination"/> が <paramref name="x"/> と記憶域を共有する場合。</exception>
     public static VectorSpan<double> Magnitude(ReadOnlyVectorSpan<Complex> x, VectorSpan<double> destination)
     {
-        StridedKernels.MapTo(x.AsMatrix(), destination.AsMatrix(), default(MagnitudeOperator));
+        StridedKernels.MapTo(x, destination, default(MagnitudeOperator));
         return destination;
     }
 
@@ -207,7 +207,7 @@ public static partial class XMath
     /// <exception cref="ArgumentException">The lengths differ, or <paramref name="destination"/> shares memory with <paramref name="x"/>. / 長さが一致しない場合、または <paramref name="destination"/> が <paramref name="x"/> と記憶域を共有する場合。</exception>
     public static VectorSpan<double> Phase(ReadOnlyVectorSpan<Complex> x, VectorSpan<double> destination)
     {
-        StridedKernels.MapTo(x.AsMatrix(), destination.AsMatrix(), default(PhaseOperator));
+        StridedKernels.MapTo(x, destination, default(PhaseOperator));
         return destination;
     }
 

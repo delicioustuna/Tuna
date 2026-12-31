@@ -288,7 +288,7 @@ public static partial class XMath
 
         /// <summary>
         /// Computes the elliptic nome <c>q(m) = exp(-π K(1 - m) / K(m))</c>.
-        /// <para>楕円関数のネーム <c>q(m) = exp(-π K(1 - m) / K(m))</c> を計算します。</para>
+        /// <para>楕円関数のノーム <c>q(m) = exp(-π K(1 - m) / K(m))</c> を計算します。</para>
         /// </summary>
         /// <param name="m">The parameter <c>m = k²</c> (<c>0 ≤ m ≤ 1</c>). / パラメータ <c>m = k²</c>（<c>0 ≤ m ≤ 1</c>）。</param>
         /// <returns>The value of <c>q(m)</c> (<c>0</c> at <c>0</c>, <c>1</c> at <c>1</c>), or <see cref="double.NaN"/> if out of domain. / <c>q(m)</c> の値（<c>0</c> で <c>0</c>、<c>1</c> で <c>1</c>）。定義域外では <see cref="double.NaN"/>。</returns>
@@ -328,9 +328,9 @@ public static partial class XMath
 
         /// <summary>
         /// Computes the elliptic parameter <c>m(q) = (θ₂(0, q) / θ₃(0, q))⁴</c> from the nome <paramref name="q"/>.
-        /// <para>ネーム <paramref name="q"/> から楕円パラメータ <c>m(q) = (θ₂(0, q) / θ₃(0, q))⁴</c> を逆算します。</para>
+        /// <para>ノーム <paramref name="q"/> から楕円パラメータ <c>m(q) = (θ₂(0, q) / θ₃(0, q))⁴</c> を逆算します。</para>
         /// </summary>
-        /// <param name="q">The elliptic nome (<c>0 ≤ q ≤ 1</c>). / ネーム（<c>0 ≤ q ≤ 1</c>）。</param>
+        /// <param name="q">The elliptic nome (<c>0 ≤ q ≤ 1</c>). / ノーム（<c>0 ≤ q ≤ 1</c>）。</param>
         /// <returns>The parameter <c>m(q)</c>, or <see cref="double.NaN"/> if out of domain. / パラメータ <c>m(q)</c>。定義域外では <see cref="double.NaN"/>。</returns>
         /// <seealso href="https://dlmf.nist.gov/20.9.E1"/>
         public static double EllipticNomeInverse(double q)

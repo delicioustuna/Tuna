@@ -242,7 +242,7 @@ public class ProximalOperatorTests
         for (int trial = 0; trial < 50; trial++)
         {
             // 平行移動した点が正確に表現できるように、成分は [−2, 2] の 1/8 の倍数、平行移動は 2⁴⁴〜2⁴⁹（ulp ≤ 1/8）にする。
-            // 以前は τ = m + (τ − m) が 1/8 単位に丸められ、この程度の大きさでも和が 1.5 からずれた
+            // τ = m + (τ − m) を 1/8 単位に丸めると、この程度の大きさでも和が 1.5 からずれる
             var v = Enumerable.Range(0, 5).Select(_ => random.Next(-16, 17) / 8.0).ToArray();
             double offset = (trial % 2 == 0 ? 1 : -1) * Math.ScaleB(1, 44 + trial % 6);
             constraint.Apply(v, 1, expected);
@@ -255,7 +255,7 @@ public class ProximalOperatorTests
             Assert.Equal(0.0, constraint.Evaluate(actual));
         }
 
-        // 平行移動の差がすべての成分の差より大きく、ほとんどの成分が −total 以下になる場合（z の計算があふれる場合を含む）
+        // 平行移動の差がすべての成分の差より大きく、ほとんどの成分が −total 以下になる場合（z の計算がオーバーフローする場合を含む）
         double[] extreme = new double[3];
         constraint.Apply(new double[] { -double.MaxValue, double.MaxValue, -1e300 }, 1, extreme);
         Assert.Equal(new double[] { 0.0, 1.5, 0.0 }, extreme);
@@ -291,7 +291,7 @@ public class ProximalOperatorTests
             var b = RandomVector(m, n);
             var f = new LeastSquaresObjective(a, b);
             var v = RandomVector(n, 99);
-            foreach (double t in new[] { 0.3, 2.0, 0.3 })   // 歩幅を戻しても分解を作り直して正しい
+            foreach (double t in new[] { 0.3, 2.0, 0.3 })   // ステップ幅を戻しても分解を再計算して正しい
             {
                 var x = new double[n];
                 f.Apply(v, t, x);
@@ -414,7 +414,7 @@ public class ProximalOperatorTests
         return a;
     }
 
-    // 並べ替えによる単体への射影のしきい値（Held, Wolfe &amp; Crowder 1974 の形）
+    // 並べ替えによる単体への射影のしきい値（Held, Wolfe & Crowder 1974 の形）
     private static double SortingThreshold(double[] v, double total)
     {
         var u = v.OrderByDescending(a => a).ToArray();

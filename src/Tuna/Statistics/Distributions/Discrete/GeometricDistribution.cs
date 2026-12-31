@@ -28,17 +28,12 @@ public readonly partial struct GeometricDistribution : IDiscreteDistribution
     /// <para>成功確率を指定して <see cref="GeometricDistribution"/> を初期化します。</para>
     /// </summary>
     /// <param name="probability">The per-trial success probability <c>p</c> in <c>(0, 1]</c>. / 各試行の成功確率 <c>p</c>（<c>0 &lt; p ≤ 1</c>）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="probability"/> is <see cref="double.NaN"/> or outside <c>(0, 1]</c>. / <paramref name="probability"/> が <see cref="double.NaN"/> または <c>(0, 1]</c> の範囲外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="probability"/> is <see cref="double.NaN"/> or outside <c>(0, 1]</c>. / <paramref name="probability"/> が <see cref="double.NaN"/> または <c>(0, 1]</c> の範囲外の場合。</exception>
     public GeometricDistribution(double probability)
-        : this(probability, forDifferentiation: false)
-    {
-    }
-
-    private GeometricDistribution(double probability, bool forDifferentiation)
     {
         if (!(probability > 0 && probability <= 1))
         {
-            throw DistributionArgument.ParameterOutOfRange(forDifferentiation, nameof(probability), probability, "The probability must be in (0, 1].");
+            throw new DistributionParameterOutOfRangeException(nameof(probability), probability, "The probability must be in (0, 1].");
         }
 
         _p = probability;

@@ -88,7 +88,7 @@ public readonly partial struct StudentTDistribution : IPointwiseDistribution<dou
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogPdf(double)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogPdfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations) =>
         PointwiseEvaluation.Evaluate<StudentTDistribution, PointwiseFamily, double, double, double, double>(
@@ -96,7 +96,7 @@ public readonly partial struct StudentTDistribution : IPointwiseDistribution<dou
 
     /// <summary>
     /// Evaluates the Student's t log density for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いてスチューデントの t 分布の観測ごとの対数密度を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、スチューデントの t 分布の観測ごとの対数密度を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="degreesOfFreedom">Degrees of freedom. / 自由度。</param>
     /// <param name="location">Location. / 位置パラメータ。</param>
@@ -108,7 +108,7 @@ public readonly partial struct StudentTDistribution : IPointwiseDistribution<dou
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogPdf(double)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は <paramref name="observations"/> またはパラメータベクトルと完全に同一の領域（インプレース）を指定できます。部分的な重なりは例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="destination"/> has a different length from the observations, or <paramref name="destination"/> partially overlaps an input. / パラメータベクトルまたは <paramref name="destination"/> の長さが観測数と一致しない場合、または <paramref name="destination"/> が入力と部分的に重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogPdfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination) =>
         PointwiseEvaluation.Evaluate<StudentTDistribution, PointwiseFamily, double, double, double, double>(
@@ -128,7 +128,7 @@ public readonly partial struct StudentTDistribution : IPointwiseDistribution<dou
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogCdf(double)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogCdfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations) =>
         PointwiseEvaluation.Evaluate<StudentTDistribution, PointwiseFamily, double, double, double, double>(
@@ -136,7 +136,7 @@ public readonly partial struct StudentTDistribution : IPointwiseDistribution<dou
 
     /// <summary>
     /// Evaluates the Student's t log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いてスチューデントの t 分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、スチューデントの t 分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="degreesOfFreedom">Degrees of freedom. / 自由度。</param>
     /// <param name="location">Location. / 位置パラメータ。</param>
@@ -148,7 +148,7 @@ public readonly partial struct StudentTDistribution : IPointwiseDistribution<dou
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogCdf(double)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は <paramref name="observations"/> またはパラメータベクトルと完全に同一の領域（インプレース）を指定できます。部分的な重なりは例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="destination"/> has a different length from the observations, or <paramref name="destination"/> partially overlaps an input. / パラメータベクトルまたは <paramref name="destination"/> の長さが観測数と一致しない場合、または <paramref name="destination"/> が入力と部分的に重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogCdfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination) =>
         PointwiseEvaluation.Evaluate<StudentTDistribution, PointwiseFamily, double, double, double, double>(
@@ -168,7 +168,7 @@ public readonly partial struct StudentTDistribution : IPointwiseDistribution<dou
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogSf(double)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter has a different length from the observations. / パラメータベクトルの長さが観測数と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogSfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations) =>
         PointwiseEvaluation.Evaluate<StudentTDistribution, PointwiseFamily, double, double, double, double>(
@@ -176,7 +176,7 @@ public readonly partial struct StudentTDistribution : IPointwiseDistribution<dou
 
     /// <summary>
     /// Evaluates the Student's t log survival probability for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いてスチューデントの t 分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、スチューデントの t 分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="degreesOfFreedom">Degrees of freedom. / 自由度。</param>
     /// <param name="location">Location. / 位置パラメータ。</param>
@@ -188,7 +188,7 @@ public readonly partial struct StudentTDistribution : IPointwiseDistribution<dou
     /// <para>各要素は、その観測のパラメータを持つ分布の <see cref="LogSf(double)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は <paramref name="observations"/> またはパラメータベクトルと完全に同一の領域（インプレース）を指定できます。部分的な重なりは例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="destination"/> has a different length from the observations, or <paramref name="destination"/> partially overlaps an input. / パラメータベクトルまたは <paramref name="destination"/> の長さが観測数と一致しない場合、または <paramref name="destination"/> が入力と部分的に重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogSfPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> observations, VectorSpan<double> destination) =>
         PointwiseEvaluation.Evaluate<StudentTDistribution, PointwiseFamily, double, double, double, double>(
@@ -209,7 +209,7 @@ public readonly partial struct StudentTDistribution : IPointwiseDistribution<dou
     /// <para>各要素は、その区間のパラメータを持つ分布の <see cref="LogIntervalProbability(double, double)"/> と一致します。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter or <paramref name="upperLimits"/> has a different length from <paramref name="lowerLimits"/>. / パラメータベクトルまたは <paramref name="upperLimits"/> の長さが <paramref name="lowerLimits"/> と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogIntervalProbabilityPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits) =>
         PointwiseEvaluation.EvaluateInterval<StudentTDistribution, PointwiseFamily, double, double, double>(
@@ -217,7 +217,7 @@ public readonly partial struct StudentTDistribution : IPointwiseDistribution<dou
 
     /// <summary>
     /// Evaluates the Student's t log interval probability <c>ln(F(u) - F(l))</c> for each interval with shared or per-interval parameters and writes the results to the destination.
-    /// <para>共通または区間ごとのパラメータを用いてスチューデントの t 分布の区間ごとの区間確率の対数 <c>ln(F(u) - F(l))</c> を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または区間ごとのパラメータを用いて、スチューデントの t 分布の区間ごとの区間確率の対数 <c>ln(F(u) - F(l))</c> を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="degreesOfFreedom">Degrees of freedom. / 自由度。</param>
     /// <param name="location">Location. / 位置パラメータ。</param>
@@ -230,7 +230,7 @@ public readonly partial struct StudentTDistribution : IPointwiseDistribution<dou
     /// <para>各要素は、その区間のパラメータを持つ分布の <see cref="LogIntervalProbability(double, double)"/> と一致します。書き込みの前にすべてのパラメータを検証します。<paramref name="destination"/> は端点のベクトルまたはパラメータベクトルと完全に同一の領域（インプレース）を指定できます。部分的な重なりは例外となります。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">A vector parameter, <paramref name="upperLimits"/>, or <paramref name="destination"/> has a different length from <paramref name="lowerLimits"/>, or <paramref name="destination"/> partially overlaps an input. / パラメータベクトル、<paramref name="upperLimits"/>、または <paramref name="destination"/> の長さが <paramref name="lowerLimits"/> と一致しない場合、または <paramref name="destination"/> が入力と部分的に重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its domain. / パラメータが定義域外の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogIntervalProbabilityPointwise(ScalarSet<double> degreesOfFreedom, ScalarSet<double> location, ScalarSet<double> scale, ReadOnlyVectorSpan<double> lowerLimits, ReadOnlyVectorSpan<double> upperLimits,
         VectorSpan<double> destination) =>

@@ -117,8 +117,8 @@ public static partial class XMath
             return ScorerIntegral(-x, oscillating: false);
         }
 
-        // c ≥ 0 に対し、oscillating が真なら Gi(c) = (1/π) ∫₀^∞ e^(-s³/3 - cs/2) sin(√3cs/2 + π/6) ds、
-        // 偽なら Hi(-c) = (1/π) ∫₀^∞ e^(-s³/3 - cs) ds を計算する。
+        // c ≥ 0 に対し、oscillating が true なら Gi(c) = (1/π) ∫₀^∞ e^(-s³/3 - cs/2) sin(√3cs/2 + π/6) ds、
+        // false なら Hi(-c) = (1/π) ∫₀^∞ e^(-s³/3 - cs) ds を計算する。
         // 指数部 s³/3 + bs が ScorerTruncationExponent に達する点 S で打ち切り、[0, S] を ScorerRule で積分する
         private static double ScorerIntegral(double c, bool oscillating)
         {

@@ -7,20 +7,20 @@ namespace Tuna.RandomSource;
 
 /// <summary>
 /// Represents a 4-word (128-bit) output block produced by Philox4x32-10.
-/// <para>Philox4x32-10 が生成する 4 語（128 ビット）の出力ブロックを表します。</para>
+/// <para>Philox4x32-10 が生成する 4 ワード（128 ビット）の出力ブロックを表します。</para>
 /// </summary>
-/// <param name="Word0">The first 32-bit output word (index 0). / 1 番目の 32 ビット出力語（インデックス 0）。</param>
-/// <param name="Word1">The second 32-bit output word (index 1). / 2 番目の 32 ビット出力語（インデックス 1）。</param>
-/// <param name="Word2">The third 32-bit output word (index 2). / 3 番目の 32 ビット出力語（インデックス 2）。</param>
-/// <param name="Word3">The fourth 32-bit output word (index 3). / 4 番目の 32 ビット出力語（インデックス 3）。</param>
+/// <param name="Word0">The first 32-bit output word (index 0). / 1 番目の 32 ビット出力ワード（インデックス 0）。</param>
+/// <param name="Word1">The second 32-bit output word (index 1). / 2 番目の 32 ビット出力ワード（インデックス 1）。</param>
+/// <param name="Word2">The third 32-bit output word (index 2). / 3 番目の 32 ビット出力ワード（インデックス 2）。</param>
+/// <param name="Word3">The fourth 32-bit output word (index 3). / 4 番目の 32 ビット出力ワード（インデックス 3）。</param>
 public readonly record struct Philox4x32Block(uint Word0, uint Word1, uint Word2, uint Word3)
 {
     /// <summary>
     /// Gets the 32-bit output word at the specified index within the block.
-    /// <para>ブロック内の指定したインデックスにある 32 ビット出力語を取得します。</para>
+    /// <para>ブロック内の指定したインデックスにある 32 ビット出力ワードを取得します。</para>
     /// </summary>
-    /// <param name="index">The zero-based word index (0 through 3). / 0 から始まる語インデックス（0 以上 3 以下）。</param>
-    /// <returns>The 32-bit output word at <paramref name="index"/>. / <paramref name="index"/> の位置にある 32 ビット出力語。</returns>
+    /// <param name="index">The zero-based word index (0 through 3). / 0 始まりのワードインデックス（0 以上 3 以下）。</param>
+    /// <returns>The 32-bit output word at <paramref name="index"/>. / <paramref name="index"/> の位置にある 32 ビット出力ワード。</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is less than 0 or greater than 3. / <paramref name="index"/> が 0 未満または 3 より大きい場合。</exception>
     public uint this[int index] => index switch
     {
@@ -39,7 +39,7 @@ public readonly record struct Philox4x32Block(uint Word0, uint Word1, uint Word2
 /// <param name="Seed">The 64-bit seed (Philox key). / 64 ビットのシード（Philox のキー）。</param>
 /// <param name="StreamId">The 64-bit stream identifier (upper 64 bits of the 128-bit counter). / 64 ビットのストリーム識別子（128 ビットカウンタの上位 64 ビット）。</param>
 /// <param name="BlockIndex">The zero-based 64-bit block index (lower 64 bits of the 128-bit counter). / 0 から始まる 64 ビットのブロック番号（128 ビットカウンタの下位 64 ビット）。</param>
-/// <param name="WordIndex">The next unread word index in the current block (0 through 4, where 4 indicates the current block is fully consumed). / 現在のブロック内で次に読み出す語の位置（0 以上 4 以下。4 は現在のブロックを消費済みであることを表します）。</param>
+/// <param name="WordIndex">The next unread word index in the current block (0 through 4, where 4 indicates the current block is fully consumed). / 現在のブロック内で次に読み出すワードの位置（0 以上 4 以下。4 は現在のブロックを消費済みであることを表します）。</param>
 /// <param name="Version">The state format version (currently <c>1</c>). / 状態フォーマットのバージョン（現在は <c>1</c>）。</param>
 public readonly record struct Philox4x32State(
     ulong Seed, ulong StreamId, ulong BlockIndex, int WordIndex, int Version = 1);
@@ -52,7 +52,7 @@ public readonly record struct Philox4x32State(
 /// <para>Implements the 10-round Philox4x32 algorithm (<see href="https://www.thesalmons.org/john/random123/papers/random123sc11.pdf">Salmon et al., 2011</see>). The 64-bit key is the seed, the upper 64 bits of the 128-bit counter hold the stream ID, and the lower 64 bits hold the block index.</para>
 /// <para>Each stream produces up to <c>2⁶⁴</c> blocks (four 32-bit words per block). Attempting to read past the end of a stream throws <see cref="InvalidOperationException"/>. Identical seeds, stream IDs, and call sequences always yield identical outputs. All public members are thread-safe via per-instance locking.</para>
 /// <para>10 ラウンドの Philox4x32 アルゴリズム（<see href="https://www.thesalmons.org/john/random123/papers/random123sc11.pdf">Salmon et al., 2011</see>）を実装します。64 ビットキーにシードを、128 ビットカウンタの上位 64 ビットにストリーム ID、下位 64 ビットにブロック番号を割り当てます。</para>
-/// <para>各ストリームは最大 <c>2⁶⁴</c> ブロック（1 ブロックあたり 32 ビット語 4 個）を生成でき、ストリーム末尾を超えて読み出そうとすると <see cref="InvalidOperationException"/> をスローします。同じシード・ストリーム ID・呼び出し列に対しては常に同一の出力を再現します。公開メンバーはすべてインスタンス単位のロックによりスレッドセーフです。</para>
+/// <para>各ストリームは最大 <c>2⁶⁴</c> ブロック（1 ブロックあたり 32 ビットワード 4 個）を生成でき、ストリーム末尾を超えて読み出そうとすると <see cref="InvalidOperationException"/> をスローします。同じシード・ストリーム ID・呼び出し列に対しては常に同一の出力を再現します。公開メンバーはすべてインスタンス単位のロックによりスレッドセーフです。</para>
 /// </remarks>
 public sealed class Philox4x32Random : RandomGenerator
 {
@@ -74,7 +74,7 @@ public sealed class Philox4x32Random : RandomGenerator
 
     /// <summary>
     /// Initializes a new instance of <see cref="Philox4x32Random"/> starting at block 0, word 0 for the specified seed and stream identifier.
-    /// <para>指定したシードとストリーム識別子で、ブロック 0・語 0 から開始する <see cref="Philox4x32Random"/> の新しいインスタンスを初期化します。</para>
+    /// <para>指定したシードとストリーム識別子で、ブロック 0・ワード 0 から開始する <see cref="Philox4x32Random"/> の新しいインスタンスを初期化します。</para>
     /// </summary>
     /// <param name="seed">The 64-bit seed value. / 64 ビットのシード値。</param>
     /// <param name="streamId">The 64-bit stream identifier. / 64 ビットのストリーム識別子。</param>
@@ -97,10 +97,10 @@ public sealed class Philox4x32Random : RandomGenerator
     /// <param name="seed">The 64-bit seed value (Philox key). / 64 ビットのシード値（Philox のキー）。</param>
     /// <param name="streamId">The 64-bit stream identifier. / 64 ビットのストリーム識別子。</param>
     /// <param name="blockIndex">The zero-based 64-bit block index. / 0 から始まる 64 ビットのブロック番号。</param>
-    /// <returns>The 4-word output block for the specified seed, stream, and block index. / 指定したシード、ストリーム、ブロック番号に対応する 4 語の出力ブロック。</returns>
+    /// <returns>The 4-word output block for the specified seed, stream, and block index. / 指定したシード、ストリーム、ブロック番号に対応する 4 ワードの出力ブロック。</returns>
     public static Philox4x32Block GenerateBlock(ulong seed, ulong streamId, ulong blockIndex)
     {
-        // Philox-4x32 のラウンド関数: 2 組の 32x32 ビット乗算と上位語の交換を行う（カウンタ・キーとも下位語から配置）。
+        // Philox-4x32 のラウンド関数: 2 組の 32x32 ビット乗算と上位ワードの交換を行う（カウンタ・キーとも下位ワードから配置）。
         unchecked
         {
             uint a = (uint)blockIndex, b = (uint)(blockIndex >> 32);
@@ -121,7 +121,7 @@ public sealed class Philox4x32Random : RandomGenerator
 
     /// <summary>
     /// Captures a consistent snapshot of the current generator state, including the unread word offset.
-    /// <para>未消費の語位置を含む現在の乱数生成器の状態を一貫したスナップショットとして取得します。</para>
+    /// <para>未消費のワード位置を含む現在の乱数生成器の状態を一貫したスナップショットとして取得します。</para>
     /// </summary>
     /// <returns>The current <see cref="Philox4x32State"/>. / 現在の <see cref="Philox4x32State"/>。</returns>
     public Philox4x32State GetState()
@@ -148,7 +148,7 @@ public sealed class Philox4x32Random : RandomGenerator
 
         if (state.WordIndex < 0 || state.WordIndex > 4)
         {
-            throw new ArgumentOutOfRangeException(nameof(state));
+            throw new ArgumentOutOfRangeException(nameof(state), state.WordIndex, $"The state word index must be between 0 and 4 (got {state.WordIndex}).");
         }
 
         lock (Sync)
@@ -163,16 +163,16 @@ public sealed class Philox4x32Random : RandomGenerator
 
     /// <summary>
     /// Moves the generator to the specified block and word position within the current seed and stream.
-    /// <para>現在のシードとストリームのまま、指定したブロック番号および語位置へ移動します。</para>
+    /// <para>現在のシードとストリームのまま、指定したブロック番号およびワード位置へ移動します。</para>
     /// </summary>
     /// <param name="blockIndex">The zero-based 64-bit block index. / 0 から始まる 64 ビットのブロック番号。</param>
-    /// <param name="wordIndex">The zero-based word index within the block (0 through 3). / ブロック内の 0 から始まる語位置（0 以上 3 以下）。</param>
+    /// <param name="wordIndex">The zero-based word index within the block (0 through 3). / ブロック内の 0 始まりのワード位置（0 以上 3 以下）。</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="wordIndex"/> is less than 0 or greater than 3. / <paramref name="wordIndex"/> が 0 未満または 3 より大きい場合。</exception>
     public void Seek(ulong blockIndex, int wordIndex = 0)
     {
         if (wordIndex < 0 || wordIndex >= 4)
         {
-            throw new ArgumentOutOfRangeException(nameof(wordIndex));
+            throw new ArgumentOutOfRangeException(nameof(wordIndex), wordIndex, $"The word index must be between 0 and 3 (got {wordIndex}).");
         }
 
         lock (Sync)
@@ -205,7 +205,7 @@ public sealed class Philox4x32Random : RandomGenerator
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private ulong TakeUInt64()
     {
-        // ストリーム末尾に 1 語しか残っていない場合、失敗した 64 ビット読み出しでその語を消費しない。
+        // ストリーム末尾に 1 ワードしか残っていない場合、失敗した 64 ビット読み出しでそのワードを消費しない。
         if (blockIndex == ulong.MaxValue && wordIndex >= 3)
         {
             throw new InvalidOperationException("Fewer than two words remain in the Philox stream.");
@@ -276,8 +276,8 @@ public sealed class Philox4x32Random : RandomGenerator
         }
     }
 
-    // wordIndex が 4（ブロック境界）または 3 のときに後続の語ペアをブロック単位で書き込む。
-    // 語数（要素数の 2 倍）が int に収まるよう MaxPairs ごとに分割し、末尾と枯渇の判定は呼び出し元の 1 要素経路へ委ねる。
+    // wordIndex が 4（ブロック境界）または 3 のときに後続のワードペアをブロック単位で書き込む。
+    // ワード数（要素数の 2 倍）が int に収まるよう MaxPairs ごとに分割し、末尾と枯渇の判定は呼び出し元の 1 要素経路へ委ねる。
     private int FillPairs(Span<ulong> destination)
     {
         int filled = 0;
@@ -295,7 +295,7 @@ public sealed class Philox4x32Random : RandomGenerator
         return filled;
     }
 
-    // 語数（要素数の 2 倍）が int に収まるための 1 回あたりの上限。
+    // ワード数（要素数の 2 倍）が int に収まるための 1 回あたりの上限。
     private const int MaxPairs = 1 << 28;
 
     private int FillPairsPiece(Span<ulong> destination)
@@ -313,7 +313,7 @@ public sealed class Philox4x32Random : RandomGenerator
             return 2 * blocks;
         }
 
-        // 語 3 から始まるペアは残余の語 3 と次ブロックの語 0 で構成し、最終ブロックの語 3 を次回の繰り越しとして残す。
+        // ワード 3 から始まるペアは残余のワード 3 と次ブロックのワード 0 で構成し、最終ブロックのワード 3 を次回の繰り越しとして残す。
         // 書き込み範囲直後の要素下位を一時的に上書きするため元の値を退避・復元し、枯渇例外時に未生成要素を変更しない。
         int count = AvailableBlocks((2 * destination.Length - 1) / 4);
         if (count == 0)
@@ -346,7 +346,7 @@ public sealed class Philox4x32Random : RandomGenerator
         wordIndex = 4;
     }
 
-    // 状態を持たずに、ブロック first から始まる words.Length / 4 個のブロックを GenerateBlock と同じ値で書き込む（端数の語は書き込まない）。
+    // 状態を持たずに、ブロック first から始まる words.Length / 4 個のブロックを GenerateBlock と同じ値で書き込む（端数のワードは書き込まない）。
     internal static void GenerateBlocks(ulong seed, ulong streamId, ulong first, Span<uint> words)
     {
         int count = words.Length / 4;

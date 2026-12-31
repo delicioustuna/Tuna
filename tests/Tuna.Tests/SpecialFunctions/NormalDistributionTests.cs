@@ -5,13 +5,12 @@ namespace Tuna.Tests;
 
 // mpmath 1.4.1による独立参照値。binary64入力を正確に変換し、
 // 90/160桁（正規分布は490/560桁）でbinary64への丸め一致を確認。
-// 生成式と選定理由: tools/SpecialFunctionReferences/generate_remaining_accuracy_references.py
 // 通常テストはC#の固定値と対象APIの直接呼び出しだけで完結する。
 [Trait("SpecialFunction", "NormalDistribution")]
 public class NormalDistributionTests
 {
 
-    // 中央・erfc切替の隣接値・正規化数と非正規数の裾。
+    // 中央・erfc切替の隣接値・正規化数と非正規化数の裾。
     [Trait("Category", "Accuracy")]
     [Theory]
     [InlineData(-40.0, 0.0, 0.0)]
@@ -53,7 +52,7 @@ public class NormalDistributionTests
         Assert.True(double.IsNaN(actual));
     }
 
-    // 中央・erfc切替の隣接値・正規化数と非正規数の裾。
+    // 中央・erfc切替の隣接値・正規化数と非正規化数の裾。
     [Trait("Category", "Accuracy")]
     [Theory]
     [InlineData(-40.0, 0.0)]
@@ -95,7 +94,7 @@ public class NormalDistributionTests
         Assert.True(double.IsNaN(actual));
     }
 
-    // 中央・erfc切替の隣接値・正規化数と非正規数の裾。
+    // 中央・erfc切替の隣接値・正規化数と非正規化数の裾。
     [Trait("Category", "Accuracy")]
     [Theory]
     [InlineData(-40.0, 1.0, 0.0)]
@@ -137,7 +136,7 @@ public class NormalDistributionTests
         Assert.True(double.IsNaN(actual));
     }
 
-    // 中央・erfc切替の隣接値・正規化数と非正規数の裾。
+    // 中央・erfc切替の隣接値・正規化数と非正規化数の裾。
     [Trait("Category", "Accuracy")]
     [Theory]
     [InlineData(-40.0, -800.9189385332047, 2e-12)]
@@ -179,7 +178,7 @@ public class NormalDistributionTests
         Assert.True(double.IsNaN(actual));
     }
 
-    // 中央・erfc切替の隣接値・正規化数と非正規数の裾。
+    // 中央・erfc切替の隣接値・正規化数と非正規化数の裾。
     [Trait("Category", "Accuracy")]
     [Theory]
     [InlineData(-40.0, -804.6084420137538, 2e-12)]
@@ -221,7 +220,7 @@ public class NormalDistributionTests
         Assert.True(double.IsNaN(actual));
     }
 
-    // 中央・erfc切替の隣接値・正規化数と非正規数の裾。
+    // 中央・erfc切替の隣接値・正規化数と非正規化数の裾。
     [Trait("Category", "Accuracy")]
     [Theory]
     [InlineData(-40.0, -0.0, 0.0)]
@@ -516,7 +515,7 @@ public class NormalDistributionTests
         SpecialFunctionAssert.WithinUlps(-expected, XMath.Special.InverseNormalSf(p), 3);
     }
 
-    // 1/4 < p < 3/4 は p を経由せず 1/2 - p = -expm1(ln p + ln 2)/2 から求める（経由すると p の丸め誤差が十数倍に拡大していた）
+    // 1/4 < p < 3/4 は p を経由せず 1/2 - p = -expm1(ln p + ln 2)/2 から求める（経由すると p の丸め誤差が十数倍に拡大する）
     [Trait("Category", "AuditRegression")]
     [Theory]
     [InlineData(-0.6456754017809202, 0.060969634087244866)]

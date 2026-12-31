@@ -97,9 +97,9 @@ public class LkjCorrelationTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new LkjCorrelationDistribution(1, 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => new LkjCorrelationDistribution(0, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new LkjCorrelationDistribution(3, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new LkjCorrelationDistribution(3, -1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new LkjCorrelationDistribution(3, double.NaN));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new LkjCorrelationDistribution(3, double.PositiveInfinity));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new LkjCorrelationDistribution(3, 0));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new LkjCorrelationDistribution(3, -1));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new LkjCorrelationDistribution(3, double.NaN));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new LkjCorrelationDistribution(3, double.PositiveInfinity));
     }
 }

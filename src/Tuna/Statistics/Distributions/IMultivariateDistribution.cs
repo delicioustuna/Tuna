@@ -13,7 +13,7 @@ namespace Tuna.Statistics.Distributions;
 /// Each column of a <c>Dimension × N</c> matrix represents a single evaluation point or sample. Batch evaluation and batch sampling produce the same results and consume random values in the same order as column-by-column single-point calls.
 /// </para>
 /// <para>
-/// 分布のパラメーターは構築時に検証され、配列などの入力値はコピーして保持されます。インスタンスは複数スレッドから安全に利用できます（乱数源 <see cref="IRandomSource"/> はスレッドごとに独立して使用してください）。
+/// 分布のパラメータは構築時に検証され、配列などの入力値はコピーして保持されます。インスタンスは複数スレッドから安全に利用できます（乱数源 <see cref="IRandomSource"/> はスレッドごとに独立して使用してください）。
 /// <c>Dimension × N</c> 行列の各列が 1 個の評価点または標本に対応します。一括評価および一括サンプリングは、列順に 1 点ずつ呼び出した場合と同じ結果と乱数消費順になります。
 /// </para>
 /// </remarks>
@@ -97,7 +97,7 @@ public interface IMultivariateContinuousDistribution
 /// Each column of a <c>Dimension × N</c> matrix represents a single evaluation point or sample. Batch evaluation and batch sampling produce the same results and consume random values in the same order as column-by-column single-point calls.
 /// </para>
 /// <para>
-/// 分布のパラメーターは構築時に検証され、配列などの入力値はコピーして保持されます。インスタンスは複数スレッドから安全に利用できます（乱数源 <see cref="IRandomSource"/> はスレッドごとに独立して使用してください）。
+/// 分布のパラメータは構築時に検証され、配列などの入力値はコピーして保持されます。インスタンスは複数スレッドから安全に利用できます（乱数源 <see cref="IRandomSource"/> はスレッドごとに独立して使用してください）。
 /// <c>Dimension × N</c> 行列の各列が 1 個の評価点または標本に対応します。一括評価および一括サンプリングは、列順に 1 点ずつ呼び出した場合と同じ結果と乱数消費順になります。
 /// </para>
 /// </remarks>

@@ -149,7 +149,7 @@ internal static partial class DenseElementwise
 
     // ---------- SIMD ----------
 
-    // double に拡張した float のレーンに対する表引きとビット操作。
+    // double に拡大変換した float のレーンに対する表引きとビット操作。
     private interface IWidenedLanes<TSelf> : ILanes<TSelf> where TSelf : struct, IWidenedLanes<TSelf>
     {
         static abstract TSelf Load(ref float source);

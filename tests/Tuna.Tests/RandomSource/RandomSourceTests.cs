@@ -16,7 +16,7 @@ public class RandomSourceTests
     {
         var scalar = Create(philox);
         var bulk = Create(philox);
-        // 奇数の位置からでも語の消費規約を維持する。
+        // 奇数の位置からでもワードの消費規約を維持する。
         Assert.Equal(scalar.NextUInt32(), bulk.NextUInt32());
         ulong[] words = new ulong[1031];
         bulk.Fill(words.AsSpan(0, 17));
@@ -123,7 +123,7 @@ public class RandomSourceTests
         Assert.Equal(Create(philox).NextUInt64(), source.NextUInt64());
     }
 
-    // DXSMは下位語を1に固定すると上位語から出力への全単射。
+    // DXSMは下位ワードを1に固定すると上位ワードから出力への全単射。
     // テスト入力はBigIntegerによる逆写像で構成し、変換の端点を確実に通す。
     private static Pcg64DxsmRandom WithFirstOutput(ulong output)
     {

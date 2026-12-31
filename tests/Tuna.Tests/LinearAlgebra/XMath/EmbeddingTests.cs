@@ -5,7 +5,7 @@ using Complex = System.Numerics.Complex;
 namespace Tuna.Tests.LinearAlgebra;
 
 /// <summary>
-/// <c>XMath.Embedding</c> が列 <c>i</c> に <c>table</c> の列 <c>indices[i]</c> をビット単位でそのまま写すこと。
+/// <c>XMath.Embedding</c> が列 <c>i</c> に <c>table</c> の列 <c>indices[i]</c> をビット単位でそのままコピーすること。
 /// 添字の重複・空・範囲外、転置や部分行列のビュー、出力先の形状と重なりの検査を確かめる。
 /// </summary>
 [Trait("LinearAlgebra", "XMath")]
@@ -19,7 +19,7 @@ public class EmbeddingTests
         {
             int[] indices = [.. Enumerable.Range(0, columns + 3).Select(_ => random.Next(columns))];
             double[] values = [.. Enumerable.Range(0, rows * columns).Select(_ => random.NextDouble() - 0.5)];
-            // NaN のペイロードや -0 もそのまま写す
+            // NaN のペイロードや -0 もそのままコピーする
             values[0] = BitConverter.Int64BitsToDouble(unchecked((long)0xFFF4_0000_0000_0001UL));
             values[^1] = -0.0;
             CheckBits(rows, columns, values, indices);

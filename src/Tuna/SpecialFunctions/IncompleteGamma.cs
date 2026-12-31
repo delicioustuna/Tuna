@@ -384,7 +384,7 @@ public static partial class XMath
             }
         }
 
-        // Temme の一様漸近展開で小さい方の裾を e^(-aη²/2) · factor に分離し factor を返す（upper = true で Q 側、対数版でも再利用）
+        // Temme の一様漸近展開で小さい方の裾を e^(-aη²/2) · factor に分離し factor を返す（upper = true で Q 側、対数を返す関数でも再利用）
         private static double TemmeGammaTailFactor(double a, double x, out double halfEta2, out bool upper)
         {
             // λ - 1 = (x - a)/a、η²/2 = λ - 1 - ln λ（η は λ - 1 と同符号）
@@ -445,7 +445,7 @@ public static partial class XMath
                 return direct;
             }
 
-            // Math.Sign は NaN で例外を送出するので、符号は CopySign で付ける（NaN はそのまま返る）
+            // Math.Sign は NaN で例外をスローするので、符号は CopySign で付ける（NaN はそのまま返る）
             return Math.CopySign(Exp(a * Log(x) - x + Log(Math.Abs(factor))), factor);
         }
 

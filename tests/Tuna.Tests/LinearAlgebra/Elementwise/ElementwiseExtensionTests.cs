@@ -212,7 +212,7 @@ public class ElementwiseExtensionTests
         Assert.Equal(new[] { e0 / sum, e1 / sum, 1 / sum }, Softmax(x).ToArray());
         Assert.Equal(1.0, Sum(Softmax(x)), 15);
 
-        // 最大値を引くので、大きな値・小さな値でも溢れずに同じ結果になる
+        // 最大値を引くので、大きな値・小さな値でもオーバーフローせずに同じ結果になる
         Assert.Equal(Softmax(x).ToArray(), Softmax(Add(x, 1000.0)).ToArray());
         Assert.Equal(new[] { 0.5, 0.5 }, Softmax(new DoubleVector([-1000, -1000])).ToArray());
         Assert.Equal(new[] { 0.0, 1.0 }, Softmax(new DoubleVector([-1e300, 1e300])).ToArray());
@@ -281,7 +281,7 @@ public class ElementwiseExtensionTests
         Assert.Equal(x.ToArray(), SoftThreshold(x, -0.0).ToArray());
         Assert.Equal(new double[7], SoftThreshold(x[..7], double.PositiveInfinity).ToArray());
 
-        // 整数でも桁あふれしない
+        // 整数でもオーバーフローしない
         Assert.Equal(new[] { -3, 0, 0, 0, 3 }, SoftThreshold(new[] { -5, -2, 0, 2, 5 }.ToVector(), 2).ToArray());
         Assert.Equal(new[] { int.MinValue + 1, int.MaxValue - 1 }, SoftThreshold(new[] { int.MinValue, int.MaxValue }.ToVector(), 1).ToArray());
         Assert.Equal(new[] { -1, 0 }, SoftThreshold(new[] { int.MinValue, int.MaxValue }.ToVector(), int.MaxValue).ToArray());
@@ -304,14 +304,14 @@ public class ElementwiseExtensionTests
         Assert.Throws<ArgumentOutOfRangeException>(() => { InPlace.SoftThreshold(a, -1e-300); });
     }
 
-    // 定義どおりに書いた参照（実装の分岐とは独立）。NaN はビットごとそのまま返す
+    // 定義どおりに記述した参照（実装の分岐とは独立）。NaN はビットごとそのまま返す
     private static double SoftReference(double x, double t) => double.IsNaN(x) ? x : x > t ? x - t : x < -t ? x + t : 0.0;
 
     private static float SoftReference(float x, float t) => float.IsNaN(x) ? x : x > t ? x - t : x < -t ? x + t : 0f;
 
     private static T SoftReference<T>(T x, T t) where T : System.Numerics.IBinaryInteger<T>
     {
-        // Int128 なら桁あふれしない
+        // Int128 ならオーバーフローしない
         Int128 a = Int128.CreateChecked(x), b = Int128.CreateChecked(t);
         return T.CreateChecked(a > b ? a - b : a < -b ? a + b : Int128.Zero);
     }
@@ -442,7 +442,7 @@ public class ElementwiseExtensionTests
             }
         }
 
-        // 列が連続した部分行列: 新しい行列、別の行列の部分への出力、その場更新
+        // 列が連続した部分行列: 新しい行列、別の行列の部分への出力、インプレース更新
         var sub = SoftThreshold(original[1..12, 2..9], t);
         for (int j = 0; j < 7; j++)
         {
@@ -460,7 +460,7 @@ public class ElementwiseExtensionTests
         InPlace.SoftThreshold(a[1..12, 2..9], t);
         AssertBlock(a, 1, 12, 2, 9);
 
-        // 行が連続した転置ビュー（全体と部分）のその場更新
+        // 行が連続した転置ビュー（全体と部分）のインプレース更新
         a = original.Clone();
         InPlace.SoftThreshold(a.T, t);
         AssertBlock(a, 0, 13, 0, 11);
@@ -503,7 +503,7 @@ public class ElementwiseExtensionTests
         Assert.Equal(Points.Select(v => Silu(v)).ToArray(), Silu(x).ToArray());
         Assert.Equal(Points.Select(v => Softplus(v)).ToArray(), Softplus(x).ToArray());
 
-        // 行列、転置ビュー、destination を受け取るオーバーロード、インプレース版、演算子
+        // 行列、転置ビュー、destination を受け取るオーバーロード、インプレース操作、演算子
         var a = Matrix<double>.FromColumnMajor(2, 3, [-2, -0.5, 0, 0.5, 1, 4]);
         Assert.Equal(new double[,] { { 0, 0, 1 }, { 0, 0.5, 4 } }, Relu(a).ToArray());
         Assert.Equal(Gelu(a).T.ToArray(), Gelu(a.T).ToArray());
@@ -527,7 +527,7 @@ public class ElementwiseExtensionTests
         Assert.Equal(new[] { 0, 0, 3 }, Relu(new[] { -2, 0, 3 }.ToVector()).ToArray());
         Assert.Equal(new[] { -4, 0, 3 }, LeakyRelu(new[] { -2, 0, 3 }.ToVector(), 2).ToArray());
         Assert.Equal((float)0.84134474606854294859, Gelu(new[] { 1f }.ToVector())[0]);
-        // float の tanh 近似は近似版のロジスティック関数で計算する（誤差は数 ulp）
+        // float の tanh 近似は近似式を使うロジスティック関数で計算する（誤差は数 ulp）
         Assert.Equal((float)0.84119199060827670478, Gelu(new[] { 1f }.ToVector(), true)[0], 6e-7f);
         Assert.Equal((float)1.928749847963917783e-22, Softplus(new[] { -50f }.ToVector())[0]);
     }

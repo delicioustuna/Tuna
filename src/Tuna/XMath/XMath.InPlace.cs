@@ -77,7 +77,7 @@ public static partial class XMath
 
         /// <summary>
         /// Applies elementwise soft thresholding to a vector in place (<c>x ← sign(x) · max(|x| - threshold, 0)</c>).
-        /// <para>ベクトルに対して要素ごとの軟判定しきい値をインプレースで適用します（<c>x ← sign(x) · max(|x| - threshold, 0)</c>）。</para>
+        /// <para>ベクトルに対して要素ごとの軟判定しきい値処理をインプレースで適用します（<c>x ← sign(x) · max(|x| - threshold, 0)</c>）。</para>
         /// </summary>
         /// <typeparam name="T">The element type. / 要素型。</typeparam>
         /// <param name="x">The vector to modify in place. / インプレースで更新するベクトル。</param>
@@ -89,7 +89,7 @@ public static partial class XMath
 
         /// <summary>
         /// Applies elementwise soft thresholding to a matrix in place (<c>x ← sign(x) · max(|x| - threshold, 0)</c>).
-        /// <para>行列に対して要素ごとの軟判定しきい値をインプレースで適用します（<c>x ← sign(x) · max(|x| - threshold, 0)</c>）。</para>
+        /// <para>行列に対して要素ごとの軟判定しきい値処理をインプレースで適用します（<c>x ← sign(x) · max(|x| - threshold, 0)</c>）。</para>
         /// </summary>
         /// <typeparam name="T">The element type. / 要素型。</typeparam>
         /// <param name="x">The matrix to modify in place. / インプレースで更新する行列。</param>

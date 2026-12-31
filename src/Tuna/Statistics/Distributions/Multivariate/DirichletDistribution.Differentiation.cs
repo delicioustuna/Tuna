@@ -44,7 +44,7 @@ public sealed partial class DirichletDistribution
             for (int i = n - 1; i >= 0; i--)
             {
                 double entry = alpha[i].Value;
-                DistributionArgument.PositiveFinite(entry, nameof(alpha), forDifferentiation: true);
+                DistributionArgument.PositiveFinite(entry, nameof(alpha));
                 a[i] = entry;
                 suffix[i] = suffix[i + 1] + entry;
                 exponents.AddDifference(entry, 1);

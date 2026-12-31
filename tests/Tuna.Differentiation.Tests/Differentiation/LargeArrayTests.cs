@@ -18,7 +18,7 @@ public unsafe class LargeArrayTests
     [InlineData(2147483591)] // Array.MaxLength
     public void SinglePrecisionPowDerivativesReachTheEnd(int length) => CheckPowDerivatives<float>(length);
 
-    /// <summary><see cref="SinglePrecisionPowDerivativesReachTheEnd"/> の double 版</summary>
+    /// <summary><see cref="SinglePrecisionPowDerivativesReachTheEnd"/> と同じことを double で確かめる</summary>
     [LargeMemoryTheory]
     [InlineData(2147483584)]
     [InlineData(2147483585)]

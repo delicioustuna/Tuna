@@ -3,15 +3,15 @@
   <PropertyGroup>
     <!--
       .editorconfig の書き方の規則（括弧の省略・埋め込み文・ブロック後の空行など）を、ビルドの警告として出す。
-      直すときは dotnet format style で src と tests を整形する（コマンドはリポジトリ直下の .editorconfig に書いた）。
+      修正するときは dotnet format style で src と tests を整形する（コマンドはリポジトリ直下の .editorconfig に記述した）。
     -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
 
     <!--
-      NuGet パッケージの共通メタデータ。VersionPrefix は次に公開する版で、バージョンを指定しないビルドとパックは X.Y.Z-dev になり、
-      公開済みの版と取り違えない。リリースでは -p:Version=X.Y.Z で上書きし、公開した後で VersionPrefix を次の版へ上げる。
+      NuGet パッケージの共通メタデータ。VersionPrefix は次に公開するバージョンで、バージョンを指定しないビルドとパックは X.Y.Z-dev になり、
+      公開済みのバージョンと取り違えない。リリースでは -p:Version=X.Y.Z で上書きし、公開した後で VersionPrefix を次のバージョンへ上げる。
     -->
-    <VersionPrefix>0.10.0</VersionPrefix>
+    <VersionPrefix>1.0.0</VersionPrefix>
     <VersionSuffix>dev</VersionSuffix>
     <Authors>delicioustuna</Authors>
     <Copyright>Copyright (c) 2026 delicioustuna</Copyright>
@@ -25,11 +25,11 @@
   </PropertyGroup>
 
   <!--
-    AssemblyVersion の方針。メジャー番号が 1 以上の版では Major.0.0.0 に固定し、マイナーとパッチの更新でアセンブリの参照先の版が変わらないようにする。
-    0.x の版はマイナーの更新でも破壊的変更があり得るので、SDK の既定どおり Major.Minor.Patch に合わせる。
+    AssemblyVersion の方針。メジャー番号が 1 以上のバージョンでは Major.0.0.0 に固定し、マイナーとパッチの更新でアセンブリの参照先のバージョンが変わらないようにする。
+    0.x のバージョンはマイナーの更新でも破壊的変更があり得るので、SDK の既定どおり Major.Minor.Patch に合わせる。
     SDK の GetAssemblyVersion が Version（-p:Version、なければ VersionPrefix と VersionSuffix）から AssemblyVersion を決め、
-    その値を FileVersion の既定にした直後に置き換えるので、FileVersion・InformationalVersion・PackageVersion には完全な版が残る。
-    Source Generator は実行時に参照されず固定する利点がないので、同じプロセスに読み込まれた別の版と区別できるよう完全な版のままにする。
+    その値を FileVersion の既定にした直後に置き換えるので、FileVersion・InformationalVersion・PackageVersion には完全なバージョンが残る。
+    Source Generator は実行時に参照されず固定する利点がないので、同じプロセスに読み込まれた別のバージョンと区別できるよう完全なバージョンのままにする。
   -->
   <Target Name="_TunaPinAssemblyVersion" AfterTargets="GetAssemblyVersion" Condition="'$(MSBuildProjectName)' != 'Tuna.Generators'">
     <PropertyGroup>
@@ -59,13 +59,122 @@
     <None Include="$(MSBuildThisFileDirectory)icon.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
-  <!-- リポジトリ直下の README.md を NuGet パッケージの README として同梱する -->
+  <!-- リポジトリ直下の README.md の相対リンクを GitHub の絶対 URL へ変換し、NuGet パッケージの README として同梱する -->
   <PropertyGroup Condition="Exists('$(MSBuildThisFileDirectory)..\README.md')">
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
-  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)..\README.md')">
-    <None Include="$(MSBuildThisFileDirectory)..\README.md" Pack="true" PackagePath="\" Visible="false" />
-  </ItemGroup>
+
+  <UsingTask TaskName="_TunaRewritePackageReadme"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <SourcePath ParameterType="System.String" Required="true" />
+      <OutputPath ParameterType="System.String" Required="true" />
+      <BaseUrl ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var lines = File.ReadAllLines(SourcePath, Encoding.UTF8);
+        var imageLinkPattern = new Regex(@"(?<prefix>!\[[^\]]*\]\()(?<open><?)(?<url>[^)>\s]+)(?<close>>?)(?<suffix>(?:\s+(?:""[^""]*""|'[^']*'|\([^)]*\)))?\))");
+        var inlineLinkPattern = new Regex(@"(?<prefix>(?<!!)\[(?:[^\[\]]|!\[[^\]]*\]\([^)]*\))*\]\()(?<open><?)(?<url>[^)>\s]+)(?<close>>?)(?<suffix>(?:\s+(?:""[^""]*""|'[^']*'|\([^)]*\)))?\))");
+        var refDefPattern = new Regex(@"^(?<prefix>\s{0,3}\[[^\]]+\]:\s*)(?<open><?)(?<url>[^>\s]+)(?<close>>?)(?<suffix>(?:\s+(?:""[^""]*""|'[^']*'|\([^)]*\)))?\s*)$");
+        var fencePattern = new Regex(@"^\s{0,3}(?<marker>`{3,}|~{3,})(?<rest>.*)$");
+        string trimmedBase = BaseUrl.TrimEnd('/');
+        char fenceChar = '\0';
+        int fenceLength = 0;
+
+        string RewriteUrl(Match m)
+        {
+            string url = m.Groups["url"].Value;
+            if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                || url.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase)
+                || url.StartsWith("#", StringComparison.Ordinal))
+            {
+                return m.Value;
+            }
+
+            string normalized = url.StartsWith("./", StringComparison.Ordinal) ? url.Substring(2) : url;
+            return m.Groups["prefix"].Value + m.Groups["open"].Value + trimmedBase + "/" + normalized + m.Groups["close"].Value + m.Groups["suffix"].Value;
+        }
+
+        var sb = new StringBuilder();
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string line = lines[i];
+            var fenceMatch = fencePattern.Match(line);
+            if (fenceChar == '\0')
+            {
+                if (fenceMatch.Success)
+                {
+                    string marker = fenceMatch.Groups["marker"].Value;
+                    string rest = fenceMatch.Groups["rest"].Value;
+                    if (marker[0] != '`' || rest.IndexOf('`') < 0)
+                    {
+                        fenceChar = marker[0];
+                        fenceLength = marker.Length;
+                    }
+                }
+                else
+                {
+                    var refMatch = refDefPattern.Match(line);
+                    if (refMatch.Success)
+                    {
+                        line = RewriteUrl(refMatch);
+                    }
+                    else
+                    {
+                        line = imageLinkPattern.Replace(line, RewriteUrl);
+                        line = inlineLinkPattern.Replace(line, RewriteUrl);
+                    }
+                }
+            }
+            else if (fenceMatch.Success)
+            {
+                string marker = fenceMatch.Groups["marker"].Value;
+                if (marker[0] == fenceChar && marker.Length >= fenceLength && string.IsNullOrWhiteSpace(fenceMatch.Groups["rest"].Value))
+                {
+                    fenceChar = '\0';
+                    fenceLength = 0;
+                }
+            }
+
+            sb.Append(line);
+            sb.Append('\n');
+        }
+
+        string dir = Path.GetDirectoryName(OutputPath);
+        if (!string.IsNullOrEmpty(dir))
+        {
+            Directory.CreateDirectory(dir);
+        }
+
+        File.WriteAllText(OutputPath, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="_TunaPreparePackageReadme"
+          BeforeTargets="_GetPackageFiles;GenerateNuspec"
+          Condition="'$(IsPackable)' != 'false' and Exists('$(MSBuildThisFileDirectory)..\README.md')">
+    <PropertyGroup>
+      <_TunaEffectivePackageVersion Condition="'$(PackageVersion)' != ''">$(PackageVersion)</_TunaEffectivePackageVersion>
+      <_TunaEffectivePackageVersion Condition="'$(_TunaEffectivePackageVersion)' == ''">$(Version)</_TunaEffectivePackageVersion>
+      <_TunaReadmeGitRef Condition="$(_TunaEffectivePackageVersion.Contains('-'))">main</_TunaReadmeGitRef>
+      <_TunaReadmeGitRef Condition="'$(_TunaReadmeGitRef)' == ''">v$(_TunaEffectivePackageVersion)</_TunaReadmeGitRef>
+      <_TunaPackageReadmePath>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)nuget-readme/README.md'))</_TunaPackageReadmePath>
+    </PropertyGroup>
+    <_TunaRewritePackageReadme SourcePath="$(MSBuildThisFileDirectory)..\README.md"
+                               OutputPath="$(_TunaPackageReadmePath)"
+                               BaseUrl="$(PackageProjectUrl)/blob/$(_TunaReadmeGitRef)" />
+    <ItemGroup>
+      <None Include="$(_TunaPackageReadmePath)" Pack="true" PackagePath="\" Visible="false" />
+    </ItemGroup>
+  </Target>
 
   <!-- NuGet 利用側の IntelliSense が参照する XML ドキュメントを DLL と一緒に出力する。 -->
   <PropertyGroup Condition="'$(MSBuildProjectName)' != 'Tuna.Generators'">

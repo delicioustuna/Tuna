@@ -129,7 +129,7 @@ public abstract class RandomGenerator : IRandomSource
         }
     }
 
-    // Lemire の乗算棄却法（https://arxiv.org/abs/1805.10941）。積の下位語が 2^w mod bound 未満の入力を棄却する。
+    // Lemire の乗算棄却法（https://arxiv.org/abs/1805.10941）。積の下位ワードが 2^w mod bound 未満の入力を棄却する。
     private uint BoundedUInt32(uint bound)
     {
         if (bound == 1)

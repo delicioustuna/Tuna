@@ -45,8 +45,7 @@ public class IncompleteGammaShapeDerivativeTests
         AssertDerivative(expectedQ, XMath.Special.LogRegularizedGammaQShapeDerivative(a, x));
     }
 
-    // mpmath 1.4.1 の参照値。通常域、分岐境界、非正規数と確率が 0 に丸まる裾を含む。
-    // tools/SpecialFunctionReferences/generate_incomplete_gamma_shape_derivatives.py で生成。
+    // mpmath 1.4.1 の参照値。通常域、分岐境界、非正規化数と確率が 0 に丸まる裾を含む。
     [Trait("Category", "Accuracy")]
     [Theory]
     [InlineData(0.1, 0.1, -1.959977067134353, 9.405619139746607)]

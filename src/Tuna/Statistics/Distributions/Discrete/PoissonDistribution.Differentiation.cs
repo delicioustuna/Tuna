@@ -7,7 +7,7 @@ public readonly partial struct PoissonDistribution
 {
     /// <summary>
     /// Records the sum of Poisson log masses with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、ポアソン分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、ポアソン分布の対数確率質量の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="rate">Rate. / 率。</param>
     /// <param name="observations">The integer observations. / 整数の観測値。</param>
@@ -97,29 +97,29 @@ public readonly partial struct PoissonDistribution
             rate, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? rate, double? unusedSecond, double? unusedThird) =>
-        _ = new PoissonDistribution(rate ?? 0, forDifferentiation: true);
+        _ = new PoissonDistribution(rate ?? 0);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(long observation, double rate, double _, double __, LikelihoodGradients gradients) =>
-        PointwiseLogLikelihood.Mass(new PoissonDistribution(rate, forDifferentiation: true), observation, gradients, Gradient);
+        PointwiseLogLikelihood.Mass(new PoissonDistribution(rate), observation, gradients, Gradient);
 
     private static LikelihoodEvaluation EvaluateTailPoint(long observation, double rate, double _, double __, LikelihoodGradients gradients,
         LogProbability kind) =>
-        PointwiseLogLikelihood.Mass(new PoissonDistribution(rate, forDifferentiation: true), observation, gradients, Gradient, kind);
+        PointwiseLogLikelihood.Mass(new PoissonDistribution(rate), observation, gradients, Gradient, kind);
 
     /// <summary>
-    /// Records the Poisson log mass and its derivatives.
-    /// <para>ポアソン分布の対数質量とその微分を記録します。</para>
+    /// Records the Poisson log mass and its derivative.
+    /// <para>ポアソン分布の対数確率質量とその微分を記録します。</para>
     /// </summary>
     /// <param name="rate">The rate in the distribution domain. / 分布の定義域内の率。</param>
     /// <param name="k">The integer observation. / 整数の観測値。</param>
-    /// <returns>The log mass node. / 対数質量を表すノード。</returns>
+    /// <returns>The log mass node. / 対数確率質量を表すノード。</returns>
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPmf(ScalarNode rate, long k) =>
-        ScalarDistributionLogProbability.RecordMass(new PoissonDistribution(rate.Value, forDifferentiation: true), rate, default, k, LogProbability.Density, Gradient);
+        ScalarDistributionLogProbability.RecordMass(new PoissonDistribution(rate.Value), rate, default, k, LogProbability.Density, Gradient);
 
     /// <summary>
-    /// Records the Poisson log cumulative probability and its derivatives.
+    /// Records the Poisson log cumulative probability and its derivative.
     /// <para>ポアソン分布の対数累積確率とその微分を記録します。</para>
     /// </summary>
     /// <param name="rate">The rate in the distribution domain. / 分布の定義域内の率。</param>
@@ -128,10 +128,10 @@ public readonly partial struct PoissonDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogCdf(ScalarNode rate, long k) =>
-        ScalarDistributionLogProbability.RecordMass(new PoissonDistribution(rate.Value, forDifferentiation: true), rate, default, k, LogProbability.LowerTail, Gradient);
+        ScalarDistributionLogProbability.RecordMass(new PoissonDistribution(rate.Value), rate, default, k, LogProbability.LowerTail, Gradient);
 
     /// <summary>
-    /// Records the Poisson log survival probability and its derivatives.
+    /// Records the Poisson log survival probability and its derivative.
     /// <para>ポアソン分布の対数生存確率とその微分を記録します。</para>
     /// </summary>
     /// <param name="rate">The rate in the distribution domain. / 分布の定義域内の率。</param>
@@ -140,11 +140,11 @@ public readonly partial struct PoissonDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogSf(ScalarNode rate, long k) =>
-        ScalarDistributionLogProbability.RecordMass(new PoissonDistribution(rate.Value, forDifferentiation: true), rate, default, k, LogProbability.UpperTail, Gradient);
+        ScalarDistributionLogProbability.RecordMass(new PoissonDistribution(rate.Value), rate, default, k, LogProbability.UpperTail, Gradient);
 
     /// <summary>
     /// Records the Poisson log likelihood of independent observations as a single operation.
-    /// <para>ポアソン分布の対数尤度を 1 回の演算として記録します。</para>
+    /// <para>ポアソン分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="rate">The rate in the distribution domain. / 分布の定義域内の率。</param>
     /// <param name="observations">The observations, summed in input order. / 入力順に集計する観測値。</param>
@@ -152,7 +152,7 @@ public readonly partial struct PoissonDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPmf(ScalarNode rate, ReadOnlyVectorSpan<long> observations) =>
-        ScalarDistributionLogProbability.RecordMassSum(new PoissonDistribution(rate.Value, forDifferentiation: true), rate, default, observations, Gradient);
+        ScalarDistributionLogProbability.RecordMassSum(new PoissonDistribution(rate.Value), rate, default, observations, Gradient);
 
     private static (double, double) Gradient(PoissonDistribution d, long k, double value, LogProbability kind)
     {

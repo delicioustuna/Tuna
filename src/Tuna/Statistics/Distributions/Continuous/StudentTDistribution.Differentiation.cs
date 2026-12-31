@@ -8,7 +8,7 @@ public readonly partial struct StudentTDistribution
 {
     /// <summary>
     /// Records the sum of Student's t log densities with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、スチューデントの t 分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、スチューデントの t 分布の対数密度の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="degreesOfFreedom">Degrees of freedom. / 自由度。</param>
     /// <param name="location">Location. / 位置パラメータ。</param>
@@ -189,11 +189,11 @@ public readonly partial struct StudentTDistribution
             degreesOfFreedom, location, scale, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? degreesOfFreedom, double? location, double? scale) =>
-        _ = new StudentTDistribution(degreesOfFreedom ?? 1, location ?? 0, scale ?? 1, forDifferentiation: true);
+        _ = new StudentTDistribution(degreesOfFreedom ?? 1, location ?? 0, scale ?? 1);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(double observation, double degreesOfFreedom, double location, double scale,
         LikelihoodGradients gradients) =>
-        new StudentTDistribution(degreesOfFreedom, location, scale, forDifferentiation: true).DensityPoint(observation,
+        new StudentTDistribution(degreesOfFreedom, location, scale).DensityPoint(observation,
             (gradients & LikelihoodGradients.First) != 0, (gradients & (LikelihoodGradients.Second | LikelihoodGradients.X)) != 0,
             (gradients & LikelihoodGradients.Third) != 0);
 
@@ -204,7 +204,7 @@ public readonly partial struct StudentTDistribution
     private static LikelihoodEvaluation TailPoint(double observation, double degreesOfFreedom, double location, double scale,
         LikelihoodGradients gradients, LogProbability kind)
     {
-        var distribution = new StudentTDistribution(degreesOfFreedom, location, scale, forDifferentiation: true);
+        var distribution = new StudentTDistribution(degreesOfFreedom, location, scale);
         bool upper = kind == LogProbability.UpperTail;
         double value = upper ? distribution.LogSf(observation) : distribution.LogCdf(observation);
         if (gradients == LikelihoodGradients.None)
@@ -301,7 +301,7 @@ public readonly partial struct StudentTDistribution
     /// <exception cref="InvalidOperationException">An input node is stale, the input nodes belong to different tapes, or the tape has already run backward. / 失効したノードがある場合、ノードのテープが異なる場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode degreesOfFreedom, ScalarNode location, ScalarNode scale, ScalarNode x)
     {
-        var distribution = new StudentTDistribution(degreesOfFreedom.Value, location.Value, scale.Value, forDifferentiation: true);
+        var distribution = new StudentTDistribution(degreesOfFreedom.Value, location.Value, scale.Value);
         double observation = x.Value;
         bool requiresNu = degreesOfFreedom.RequiresGradient;
         bool requiresLocation = location.RequiresGradient || x.RequiresGradient;
@@ -416,7 +416,7 @@ public readonly partial struct StudentTDistribution
     /// <exception cref="InvalidOperationException">An input node is stale, the input nodes belong to different tapes, or the tape has already run backward. / 失効したノードがある場合、ノードのテープが異なる場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode degreesOfFreedom, ScalarNode location, ScalarNode scale, ReadOnlyVectorSpan<double> observations)
     {
-        var distribution = new StudentTDistribution(degreesOfFreedom.Value, location.Value, scale.Value, forDifferentiation: true);
+        var distribution = new StudentTDistribution(degreesOfFreedom.Value, location.Value, scale.Value);
         bool requiresNu = degreesOfFreedom.RequiresGradient;
         bool requiresLocation = location.RequiresGradient;
         bool requiresScale = scale.RequiresGradient;

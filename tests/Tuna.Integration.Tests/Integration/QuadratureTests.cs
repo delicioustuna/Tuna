@@ -216,7 +216,7 @@ public class QuadratureTests
         var nan = Quadrature.Integrate(x => x > 0.9 ? double.NaN : x, 0, 1);
         Assert.Equal(IntegrationTermination.NonFiniteValue, nan.Termination);
 
-        // 発散する裾では変換後の値が溢れる
+        // 発散する裾では変換後の値がオーバーフローする
         var divergent = Quadrature.Integrate(_ => 1.0, 0, Inf);
         Assert.Equal(IntegrationTermination.NonFiniteValue, divergent.Termination);
     }

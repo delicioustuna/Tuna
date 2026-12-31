@@ -18,7 +18,7 @@ public class ParallelismTests
         Assert.Throws<ArgumentOutOfRangeException>(() => TunaSettings.MaxDegreeOfParallelism = 0);
     }
 
-    /// <summary>休止と再開、および参加人数の切り替えで作業を取りこぼさない。</summary>
+    /// <summary>休止と再開、および参加スレッド数の切り替えでタスクを取りこぼさない。</summary>
     [Fact]
     public async Task WorkersResumeAfterParkingAndChangingTeamSize()
     {
@@ -34,7 +34,7 @@ public class ParallelismTests
             TunaSettings.MaxDegreeOfParallelism = maxThreads;
             // 演算カーネルの閾値に依存せず、実際の並列実行器を負荷・休止させる。
             var type = typeof(Matrix<double>).Assembly.GetType("Tuna.LinearAlgebra.Parallelism")!;
-            // 同じ名前の、値型の作業を受け取る版と区別する
+            // 同じ名前で値型ワークを受け取るオーバーロードと区別する
             var method = type.GetMethods(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)
                 .Single(m => m.Name == "ForStatic" && !m.IsGenericMethod);
             var run = method.CreateDelegate<Action<int, Action<int>>>();
@@ -45,7 +45,7 @@ public class ParallelismTests
                 {
                     if (iteration % 8 == 0)
                     {
-                        Thread.Sleep(3); // 作業スレッドの2msスピン期間を超える
+                        Thread.Sleep(3); // ワーカースレッドの2msスピン期間を超える
                     }
 
                     int degree = iteration % 3 == 0 ? 2 : maxThreads;
@@ -153,7 +153,7 @@ public class ParallelismTests
         AssertClose(one.Values, many.Values, Norm(a), Math.Max(m, n));
     }
 
-    /// <summary>複数のスレッドから同時に分解しても正しい（作業スレッドを確保できなかった呼び出しは逐次に計算される）</summary>
+    /// <summary>複数のスレッドから同時に分解しても正しい（ワーカースレッドを確保できなかった呼び出しは逐次に計算される）</summary>
     [Fact]
     public void ConcurrentCallsAreCorrect()
     {
@@ -273,8 +273,8 @@ public class ParallelismTests
     }
 
     /// <summary>
-    /// 行数が数百万の積でも、行のパネルを分担する範囲の境界（パネルの数 × 範囲の番号 / 範囲の数）が溢れない。
-    /// float は 600万行、倍精度は 300万行で、AVX-512・AVX2 のどちらのパネルの高さでも積が int を超える（溢れて範囲外を読み書きし、異常終了していた）
+    /// 行数が数百万の積でも、行のパネルを分担する範囲の境界（パネルの数 × 範囲の番号 / 範囲の数）がオーバーフローしない。
+    /// float は 600万行、倍精度は 300万行で、AVX-512・AVX2 のどちらのパネルの高さでも積が int を超える（オーバーフローすると範囲外を読み書きして異常終了する）
     /// </summary>
     [Fact]
     public void TallProductsSplitRowsWithoutOverflow()

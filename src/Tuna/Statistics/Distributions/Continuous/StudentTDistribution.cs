@@ -34,19 +34,14 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
     /// <para>自由度・位置・尺度を指定して <see cref="StudentTDistribution"/> を初期化します。</para>
     /// </summary>
     /// <param name="degreesOfFreedom">The degrees of freedom <c>ν</c> (positive, or <see cref="double.PositiveInfinity"/> for the normal limit). / 自由度 <c>ν</c>（正、または正規極限として <see cref="double.PositiveInfinity"/>）。</param>
-    /// <param name="location">The location parameter <c>μ</c> (finite). / 位置パラメーター <c>μ</c>（有限）。</param>
-    /// <param name="scale">The scale parameter <c>σ</c> (positive and finite). / 尺度パラメーター <c>σ</c>（正かつ有限）。</param>
-    /// <exception cref="ArgumentOutOfRangeException">Any parameter is outside its valid domain. / いずれかのパラメーターが有効な範囲外の場合。</exception>
+    /// <param name="location">The location parameter <c>μ</c> (finite). / 位置パラメータ <c>μ</c>（有限）。</param>
+    /// <param name="scale">The scale parameter <c>σ</c> (positive and finite). / 尺度パラメータ <c>σ</c>（正かつ有限）。</param>
+    /// <exception cref="DistributionParameterOutOfRangeException">Any parameter is outside its valid domain. / いずれかのパラメータが有効な範囲外の場合。</exception>
     public StudentTDistribution(double degreesOfFreedom, double location = 0, double scale = 1)
-        : this(degreesOfFreedom, location, scale, forDifferentiation: false)
     {
-    }
-
-    private StudentTDistribution(double degreesOfFreedom, double location, double scale, bool forDifferentiation)
-    {
-        DistributionArgument.PositiveOrInfinity(degreesOfFreedom, nameof(degreesOfFreedom), forDifferentiation);
-        DistributionArgument.Finite(location, nameof(location), forDifferentiation);
-        DistributionArgument.PositiveFinite(scale, nameof(scale), forDifferentiation);
+        DistributionArgument.PositiveOrInfinity(degreesOfFreedom, nameof(degreesOfFreedom));
+        DistributionArgument.Finite(location, nameof(location));
+        DistributionArgument.PositiveFinite(scale, nameof(scale));
         _degreesOfFreedom = degreesOfFreedom;
         _location = location;
         _scale = scale;
@@ -60,13 +55,13 @@ public readonly partial struct StudentTDistribution : IContinuousDistribution
 
     /// <summary>
     /// Gets the location parameter <c>μ</c>.
-    /// <para>位置パラメーター <c>μ</c> を取得します。</para>
+    /// <para>位置パラメータ <c>μ</c> を取得します。</para>
     /// </summary>
     public double Location => _location;
 
     /// <summary>
     /// Gets the scale parameter <c>σ</c>.
-    /// <para>尺度パラメーター <c>σ</c> を取得します。</para>
+    /// <para>尺度パラメータ <c>σ</c> を取得します。</para>
     /// </summary>
     public double Scale => _scale;
 

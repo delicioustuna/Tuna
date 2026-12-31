@@ -7,7 +7,7 @@ namespace Tuna.Tests.Differentiation;
 
 /// <summary>
 /// ブロードキャストのノード（<see cref="VectorNode{T}.Broadcast(int)"/>・<see cref="VectorNode{T}.BroadcastRows(int)"/>）。
-/// 値はコアの同じビューに XMath を使った結果と同じビット。ベクトルの勾配は、ブロードキャストを写した行列を葉にして同じモデルを記録した勾配の
+/// 値はコアの同じビューに XMath を使った結果と同じビット。ベクトルの勾配は、ブロードキャストをコピーした行列を葉にして同じモデルを記録した勾配の
 /// 行ごとの和（各行がベクトルなら列ごとの和）と同じビットで、ほかの葉の勾配も同じビット。
 /// </summary>
 public class ArrayBroadcastTests
@@ -78,7 +78,7 @@ public class ArrayBroadcastTests
     [MemberData(nameof(ReductionCases))]
     public void ReductionGradientsAreSumsOfTheMaterializedGradients(string name)
     {
-        // 列・行ごとの縮約とソフトマックス。並べたビューの値は、写した行列の値と同じビット。
+        // 列・行ごとの縮約とソフトマックス。並べたビューの値は、コピーした行列の値と同じビット。
         ForEachShape<double>((-3, 3), (tape, b, _, _) => ArrayReductionTests.Loss(tape, name, b), sameLoss: true, name);
         ForEachShape<float>((-3, 3), (tape, b, _, _) => ArrayReductionTests.Loss(tape, name, b), sameLoss: true, name);
     }
@@ -300,8 +300,8 @@ public class ArrayBroadcastTests
         }
     }
 
-    // ブロードキャストのテープと、並べたものを写した行列を葉にしたテープで model を記録する。model は並べたノード b、葉の行列 x、葉のスカラー s を受け取る。
-    // v の勾配が写した行列の勾配の行（列）ごとの和と、x・s の勾配と、b のノードの勾配（GetGradient）が同じビットであることを確かめる。
+    // ブロードキャストのテープと、並べたものをコピーした行列を葉にしたテープで model を記録する。model は並べたノード b、葉の行列 x、葉のスカラー s を受け取る。
+    // v の勾配がコピーした行列の勾配の行（列）ごとの和と、x・s の勾配と、b のノードの勾配（GetGradient）が同じビットであることを確かめる。
     // sameLoss なら損失も同じビット（行列積の値は、ブロードキャストのビューではコアの素朴な経路を通るので近さだけ比べる）。
     private static void AssertMatchesMaterialized<T>(LinearAlgebra.Vector<T> v, int count, Arrangement arrangement, Matrix<T> x,
         Func<Tape, MatrixNode<T>, MatrixNode<T>, ScalarNode, ScalarNode> model, bool sameLoss, string context) where T : unmanaged, IFloatingPointIeee754<T>
@@ -315,7 +315,7 @@ public class ArrayBroadcastTests
         ScalarNode loss = model(tape, b, other, scalar);
         tape.Backward(loss);
 
-        // 1 本だけ並べたものはブロードキャストでない普通のビュー（行として並べたものはベクトルの転置）なので、写した列の転置と比べる。
+        // 1 本だけ並べたものはブロードキャストでない普通のビュー（行として並べたものはベクトルの転置）なので、コピーした列の転置と比べる。
         var reference = new Tape();
         bool single = count == 1 && !EachColumnIsTheVector(arrangement);
         var leafMatrix = reference.Leaf(single ? v.Broadcast(1) : ArrangeSpan<T>(v, count, arrangement));
@@ -342,7 +342,7 @@ public class ArrayBroadcastTests
         AssertSameBits<double>([reference.GetGradient(referenceScalar)], [tape.GetGradient(scalar)], $"{context} scalar");
         AssertSameBits<T>(ArrangeSpan<T>(expected, count, arrangement).ToMatrix().AsSpan(), tape.GetGradient(b).ToMatrix().AsSpan(), $"{context} broadcast node");
 
-        // Gradient(output, node, destination) も同じ形に並べたものを書く。
+        // Gradient(output, node, destination) も同じ形に並べたものを書き込む。
         var destination = new Matrix<T>(b.Rows, b.Columns);
         var again = new Tape();
         var againLeaf = again.Leaf(v);
@@ -423,7 +423,7 @@ public class ArrayBroadcastTests
                 AssertMatchesMaterialized(v, count, arrangement, right, (tape, b, x, _) => Reduce(tape, b * x), sameLoss: false, $"{context} B·X");
                 AssertMatchesMaterialized(v, count, arrangement, leftFactor, (tape, b, x, _) => Reduce(tape, x * b), sameLoss: false, $"{context} X·B");
 
-                // 行列ベクトル積。x の勾配は、閉包で取り出したノードで比べる。
+                // 行列ベクトル積。x の勾配は、クロージャーで取り出したノードで比べる。
                 var vector = ArrayProductTests.RandomVector<T>(random, columns);
                 var vectors = new List<(Tape Tape, VectorNode<T> Node)>();
                 AssertMatchesMaterialized(v, count, arrangement, leftFactor, (tape, b, _, _) =>

@@ -6,14 +6,9 @@ namespace Tuna.LinearAlgebra;
 
 internal static partial class HessenbergQr
 {
-    // LAPACK dlaqr5 の簡略版
-    // バルジは1つずつ追跡する
-    /// <summary>
-    /// 積極的早期収縮で得た固有値をシフトにして、二重シフトの掃引を繰り返す
-    /// </summary>
-    /// <returns>
-    /// 掃引したら真。使えるシフトがなければ偽。
-    /// </returns>
+    // LAPACK dlaqr5 の簡略実装（バルジを 1 つずつ追跡する経路を含む）
+    // 積極的早期デフレーション（AED）で得た固有値をシフトにして、二重シフトのスイープを繰り返す。
+    // スイープを実行した場合は true、使用できるシフトがない場合は false を返す。
     private static bool MultishiftSweeps(
         Span<double> h, int ld, int l, int n, ReadOnlySpan<double> shifts, int available, int wanted,
         int rowEnd, int colStart, Span<double> z, int low, int high, bool vectors)
@@ -104,15 +99,12 @@ internal static partial class HessenbergQr
         return true;
     }
 
-    // 窓の中の追跡は逐次的にしか進められないので、並列化するときは先読み（lookahead）を行う。
-    // 前の窓の U を窓の外へ適用する行列積のうち、次の窓に入る列だけを先に済ませ、
-    // 残り（さらに右の列・上の行・Z）は次の窓の追跡と同時に他のスレッドで計算する。
-    // 2つの処理が触る範囲は重ならない（窓は右下へ進むだけで、追跡は窓の中の行・列しか読み書きしない）
-    // LAPACK dlaqr5 の考え方
-    // 窓の中では変換をすぐに適用しながら直交行列 U に蓄積し、窓の外の行・列と Z には窓ごとに行列積でまとめて適用する。
-    /// <summary>
-    /// 複数のバルジを3行間隔で連ねて同時に追跡する掃引
-    /// </summary>
+    // ウィンドウ内の追跡は逐次的にしか進められないため、並列化時は先読み（lookahead）を行う。
+    // 直前のウィンドウの U をウィンドウ外へ適用する行列積のうち、次のウィンドウに入る列だけを先に計算し、
+    // 残り（さらに右の列・上の行・Z）は次のウィンドウの追跡と同時に別スレッドで計算する。
+    // 2 つの処理が参照・更新する範囲は重ならない（ウィンドウは右下へ進み、追跡はウィンドウ内の行・列のみを読み書きする）。
+    // LAPACK dlaqr5 と同様に、ウィンドウ内では変換を適用しながら直交行列 U に蓄積し、ウィンドウ外の行・列と Z には行列積でまとめて適用する。
+    // 複数のバルジを 3 行間隔で連ねて同時に追跡するマルチシフトスイープ。
     private static unsafe void ChainSweep(
         Span<double> h, int ld, int l, int n, ReadOnlySpan<double> sums, ReadOnlySpan<double> products,
         int rowEnd, int colStart, Span<double> z, int low, int high, bool vectors)
@@ -131,7 +123,7 @@ internal static partial class HessenbergQr
             pos[j] = l - 3 * j;
         }
 
-        // 既存の掃引の名残（副対角より2つ以上下）を消す
+        // 既存のスイープの残渣（副対角より 2 つ以上下）を消去する
         for (int i = l + 2; i <= n; i++)
         {
             h[i + (i - 2) * ld] = 0.0;
@@ -156,7 +148,7 @@ internal static partial class HessenbergQr
                 var pieces = new List<(int Kind, int Start, int Length)>();
                 while (pos[bulges - 1] <= n - 1)
                 {
-                    // この区間で各バルジが進む範囲から窓 [w0, w1] を決める
+                    // この区間で各バルジが進む範囲からウィンドウ [w0, w1] を決める
                     int trailing = Math.Max(pos[bulges - 1], l);
                     int w0 = Math.Max(l, trailing - 1);
                     int lead = Math.Min(pos[0] + stepsPerChunk - 1, n - 1);
@@ -178,7 +170,7 @@ internal static partial class HessenbergQr
                     }
                     else
                     {
-                        // 前の窓の U を、次の窓に入る列へ先に適用する
+                        // 前のウィンドウの U を、次のウィンドウに入る列へ先に適用する
                         var up = uBuffer.AsSpan((1 - cur) * maxWindow * maxWindow, pw * pw);
                         int entering = Math.Min(w1, rowEnd - 1);
                         if (entering > p1)
@@ -186,7 +178,7 @@ internal static partial class HessenbergQr
                             ApplyPiece(h, z, ld, up, pw, p0, p1, low, colStart, (0, p1 + 1, entering - p1));
                         }
 
-                        // 残りの窓の外への適用と、次の窓の追跡を同時に行う
+                        // 残りのウィンドウ外への適用と、次のウィンドウの追跡を同時に行う
                         MakePieces(pieces, pw, p0, Math.Max(p1, entering) + 1, rowEnd, colStart, low, zRows);
                         int prevOffset = (1 - cur) * maxWindow * maxWindow;
                         int q0 = p0, q1 = p1, qw = pw;
@@ -211,7 +203,7 @@ internal static partial class HessenbergQr
                     cur = 1 - cur;
                 }
 
-                // 最後の窓の U を窓の外へ適用する
+                // 最後のウィンドウの U をウィンドウ外へ適用する
                 if (p1 >= 0)
                 {
                     MakePieces(pieces, pw, p0, p1 + 1, rowEnd, colStart, low, zRows);
@@ -228,10 +220,8 @@ internal static partial class HessenbergQr
         }
     }
 
-    // 変換は窓の中の行・列にだけ適用し、U（w × w）に蓄積する。
-    /// <summary>
-    /// 窓 <c>[w0, w1]</c> の中で各バルジを <paramref name="steps"/> 段進める
-    /// </summary>
+    // 変換はウィンドウ内の行・列にだけ適用し、U（w × w）に蓄積する。
+    // ウィンドウ [w0, w1] の中で各バルジを steps 段進める
     private static void ChaseChunk(
         Span<double> h, int ld, int l, int n, int w0, int w1, int steps, int[] pos, bool[] dead,
         double[] sums, double[] products, Span<double> u, int[] uLo, int[] uHi, int rowEnd, int colStart)
@@ -309,7 +299,7 @@ internal static partial class HessenbergQr
                 p += s;
                 double xx = p / s, yy = q / s, zz = r / s, qq = q / p, rr = r / p;
 
-                // 行の変換（窓の中の列 k..w1）
+                // 行の変換（ウィンドウ内の列 k..w1）
                 int jEnd = Math.Min(w1, rowEnd - 1);
                 if (notlast)
                 {
@@ -335,7 +325,7 @@ internal static partial class HessenbergQr
                     }
                 }
 
-                // 列の変換（窓の中の行 rowTop..k+3）と U への蓄積
+                // 列の変換（ウィンドウ内の行 rowTop..k+3）と U への蓄積
                 int iEnd = Math.Min(n, k + 3);
                 ApplyColumns(h.Slice(rowTop + k * ld), ld, iEnd - rowTop + 1, notlast, xx, yy, zz, qq, rr);
 
@@ -361,9 +351,7 @@ internal static partial class HessenbergQr
     }
 
     // 断片は (種類, 開始, 長さ) で、種類 0 は右の列 [rightStart, rowEnd)、1 は上の行 [colStart, w0)、2 は Z の行。
-    /// <summary>
-    /// 窓 <c>[w0, w1]</c> の <c>U</c> を窓の外へ適用する処理を、ほぼ同じ演算量の断片に分ける
-    /// </summary>
+    // ウィンドウ [w0, w1] の U をウィンドウ外へ適用する処理を、ほぼ同じ演算量の断片に分ける
     private static void MakePieces(
         List<(int Kind, int Start, int Length)> pieces, int w, int w0, int rightStart, int rowEnd, int colStart, int low, int zRows)
     {
@@ -391,9 +379,7 @@ internal static partial class HessenbergQr
         Add(0, rightStart, Math.Max(right, 0));
     }
 
-    /// <summary>
-    /// <see cref="MakePieces"/> の断片を1つ適用する（右の列は <c>H ← UᵀH</c>、上の行と <c>Z</c> は <c>X ← XU</c>）
-    /// </summary>
+    // MakePieces の断片を1つ適用する（右の列は H ← UᵀH、上の行と Z は X ← XU）
     private static void ApplyPiece(
         Span<double> h, Span<double> z, int ld, ReadOnlySpan<double> u, int w, int w0, int w1, int low, int colStart,
         (int Kind, int Start, int Length) piece)
@@ -423,9 +409,7 @@ internal static partial class HessenbergQr
         WorkArrayPool<double>.Return(rented);
     }
 
-    /// <summary>
-    /// 連続した3列（または2列）に列の変換 <c>t = x·c₀ + y·c₁ + z·c₂, (c₀, c₁, c₂) -= t·(1, q, r)</c> を行う
-    /// </summary>
+    // 連続した3列（または2列）に列の変換 t = x·c₀ + y·c₁ + z·c₂, (c₀, c₁, c₂) -= t·(1, q, r) を行う
     private static void ApplyColumns(Span<double> c, int ld, int rows, bool three, double xx, double yy, double zz, double qq, double rr)
     {
         var c0 = c[..rows];
@@ -475,15 +459,11 @@ internal static partial class HessenbergQr
         }
     }
 
-    // 窓の外側への作用はまとめて遅延適用する。
-    /// <summary>
-    /// 一度に追跡するステップ数（窓の幅）
-    /// </summary>
+    // ウィンドウの外側への作用はまとめて遅延適用する。
+    // 一度に追跡するステップ数（ウィンドウ幅）
     private const int Window = 48;
 
-    /// <summary>
-    /// 1ステップの 3要素（最後は2要素）反射 <c>I - v·wᵀ</c> の係数
-    /// </summary>
+    // 1ステップの 3要素（最後は2要素）反射 I - v·wᵀ の係数
     private struct Reflector
     {
         public double X;
@@ -495,11 +475,9 @@ internal static partial class HessenbergQr
         public bool Three;
     }
 
-    // 窓（Window ステップ）ごとに対角付近だけを即時に更新し、窓より右の列・上の行・Z への作用は 窓の終わりにまとめて適用する。
-    // 適用はベクトル化した「3列のずらし窓」で行い、各要素を窓ごとに1回だけ読み書きする。
-    /// <summary>
-    /// 行 l:n、列 m:n に対する二重シフト QR ステップ（バルジの追跡）
-    /// </summary>
+    // ウィンドウ（Window ステップ）ごとに対角付近だけを即時に更新し、ウィンドウより右の列・上の行・Z への作用はウィンドウの終わりにまとめて適用する。
+    // 適用はベクトル化した「3列のスライディングウィンドウ」で行い、各要素をウィンドウごとに1回だけ読み書きする。
+    // 行 l:n、列 m:n に対する二重シフト QR ステップ（バルジの追跡）
     private static void Sweep(
         Span<double> h, int ld, int l, int m, int n, double p, double q, double r,
         int rowEnd, int colStart, Span<double> z, int low, int high, bool vectors)
@@ -566,7 +544,7 @@ internal static partial class HessenbergQr
                 st.R = rr;
                 st.Active = true;
 
-                // 窓の中の行の変換（列 k..hi）
+                // ウィンドウ内の行の変換（列 k..hi）
                 int jEnd = Math.Min(hi, rowEnd - 1);
                 if (notlast)
                 {
@@ -595,7 +573,7 @@ internal static partial class HessenbergQr
                     }
                 }
 
-                // 窓の中の列の変換（行 kStart..k+3）
+                // ウィンドウ内の列の変換（行 kStart..k+3）
                 int iStart = Math.Max(colStart, kStart);
                 int iEnd = Math.Min(n, k + 3);
                 int c0 = k * ld;
@@ -624,13 +602,13 @@ internal static partial class HessenbergQr
 
             var active = steps[..count];
 
-            // 窓より右の列への行の変換（行 kStart..hi を転置して列方向にベクトル化）
+            // ウィンドウより右の列への行の変換（行 kStart..hi を転置して列方向にベクトル化）
             if (rowEnd - 1 > hi)
             {
                 ApplyRowsDelayed(h, ld, kStart, hi, hi + 1, rowEnd - 1, active);
             }
 
-            // 窓より上の行への列の変換
+            // ウィンドウより上の行への列の変換
             if (kStart > colStart)
             {
                 ApplySequence(h[(colStart + kStart * ld)..], ld, kStart - colStart, hi - kStart + 1, active, rowRole: false);
@@ -644,9 +622,7 @@ internal static partial class HessenbergQr
         }
     }
 
-    /// <summary>
-    /// 行 <c>r0..r1</c>、列 <c>j0..j1</c> に行の変換列を適用する（16列ずつ転置してベクトル化）
-    /// </summary>
+    // 行 r0..r1、列 j0..j1 に行の変換列を適用する（16列ずつ転置してベクトル化）
     private static void ApplyRowsDelayed(Span<double> h, int ld, int r0, int r1, int j0, int j1, ReadOnlySpan<Reflector> steps)
     {
         const int Chunk = 16;
@@ -677,10 +653,8 @@ internal static partial class HessenbergQr
         }
     }
 
-    // 列の変換は p = x·c₀ + y·c₁ + z·c₂, (c₀, c₁, c₂) -= p·(1, q, r)、 行の変換（転置した領域）は p = c₀ + q·c₁ + r·c₂, (c₀, c₁, c₂) -= p·(x, y, z)。
-    /// <summary>
-    /// 連続した <paramref name="rows"/> 行を持つ列 <c>0..columns-1</c>（列の間隔 <paramref name="ld"/>）に、 ステップ <c>t</c> の反射を列 <c>t, t+1, t+2</c> へ順に作用させる
-    /// </summary>
+    // 列の変換は p = x·c₀ + y·c₁ + z·c₂, (c₀, c₁, c₂) -= p·(1, q, r)、行の変換（転置した領域）は p = c₀ + q·c₁ + r·c₂, (c₀, c₁, c₂) -= p·(x, y, z)。
+    // 連続した rows 行を持つ列 0..columns-1（列の間隔 ld）に、ステップ t の反射を列 t, t+1, t+2 へ順に作用させる
     private static void ApplySequence(Span<double> data, int ld, int rows, int columns, ReadOnlySpan<Reflector> steps, bool rowRole)
     {
         int count = steps.Length;

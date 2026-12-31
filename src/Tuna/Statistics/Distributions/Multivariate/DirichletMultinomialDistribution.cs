@@ -5,7 +5,7 @@ namespace Tuna.Statistics.Distributions;
 
 /// <summary>
 /// Represents the Dirichlet-multinomial compound distribution over non-negative integer vectors summing to <c>n</c>.
-/// <para>確率ベクトルがディリクレ分布に従う複合分布（ディリクレ多項分布）を表します。</para>
+/// <para>総和が <c>n</c> となる非負整数ベクトル上のディリクレ多項分布（確率ベクトルがディリクレ分布に従う複合分布）を表します。</para>
 /// </summary>
 /// <remarks>
 /// <para>
@@ -32,12 +32,13 @@ public sealed class DirichletMultinomialDistribution : IMultivariateDiscreteDist
 
     /// <summary>
     /// Initializes a new instance of <see cref="DirichletMultinomialDistribution"/> with the specified trial count and concentration parameters.
-    /// <para>試行回数と集中度パラメーターを指定して <see cref="DirichletMultinomialDistribution"/> を初期化します。</para>
+    /// <para>試行回数と集中度パラメータを指定して <see cref="DirichletMultinomialDistribution"/> を初期化します。</para>
     /// </summary>
     /// <param name="trials">The number of trials <c>n</c> (<c>0 ≤ n ≤ 2⁵³</c>). / 試行回数 <c>n</c>（<c>0 ≤ n ≤ 2⁵³</c>）。</param>
-    /// <param name="alpha">The positive finite concentration parameters <c>αᵢ</c> (at least 1 element, with a finite sum). / 各成分の集中度パラメーター <c>αᵢ</c>（1 個以上の正の有限値で、総和も有限）。</param>
+    /// <param name="alpha">The positive finite concentration parameters <c>αᵢ</c> (at least 1 element, with a finite sum). / 各成分の集中度パラメータ <c>αᵢ</c>（1 個以上の正の有限値で、総和も有限）。</param>
     /// <exception cref="ArgumentException"><paramref name="alpha"/> is empty. / <paramref name="alpha"/> が空の場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="trials"/> is outside <c>[0, MaxTrials]</c>, any element of <paramref name="alpha"/> is not positive and finite, or the sum of concentrations overflows. / <paramref name="trials"/> が <c>[0, MaxTrials]</c> の範囲外、正の有限値でない集中度がある場合、または総和が有限でない場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="trials"/> is outside <c>[0, MaxTrials]</c>. / <paramref name="trials"/> が <c>[0, MaxTrials]</c> の範囲外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">Any element of <paramref name="alpha"/> is not positive and finite, or the sum of concentrations overflows. / 正の有限値でない集中度がある場合、または総和が有限でない場合。</exception>
     public DirichletMultinomialDistribution(long trials, params ReadOnlySpan<double> alpha)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(trials);
@@ -59,7 +60,7 @@ public sealed class DirichletMultinomialDistribution : IMultivariateDiscreteDist
         _concentration = suffix[0];
         if (!double.IsFinite(_concentration))
         {
-            throw new ArgumentOutOfRangeException(nameof(alpha), _concentration, "The sum of the concentrations must be finite.");
+            throw new DistributionParameterOutOfRangeException(nameof(alpha), _concentration, "The sum of the concentrations must be finite.");
         }
     }
 
@@ -74,13 +75,13 @@ public sealed class DirichletMultinomialDistribution : IMultivariateDiscreteDist
 
     /// <summary>
     /// Gets a read-only span of the concentration parameters <c>α</c>.
-    /// <para>集中度パラメーター <c>α</c> の読み取り専用スパンを取得します。</para>
+    /// <para>集中度パラメータ <c>α</c> の読み取り専用スパンを取得します。</para>
     /// </summary>
     public ReadOnlySpan<double> Alpha => _alpha;
 
     /// <summary>
     /// Gets the sum of the concentration parameters <c>α₀ = Σᵢ αᵢ</c>.
-    /// <para>集中度パラメーターの総和 <c>α₀ = Σᵢ αᵢ</c> を取得します。</para>
+    /// <para>集中度パラメータの総和 <c>α₀ = Σᵢ αᵢ</c> を取得します。</para>
     /// </summary>
     public double Concentration => _concentration;
 

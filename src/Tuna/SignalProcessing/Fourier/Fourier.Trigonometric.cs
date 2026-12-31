@@ -372,6 +372,7 @@ public static partial class Fourier
     public static MatrixSpan<double> CosineColumns(
         ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization, MatrixSpan<double> destination)
     {
+        ValidateTrigonometricArguments(x, destination, type, normalization);
         TrigonometricRows(x.T, destination.T, sine: false, type, inverse: false, normalization);
         return destination;
     }
@@ -492,6 +493,7 @@ public static partial class Fourier
     public static MatrixSpan<double> InverseCosineColumns(
         ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization, MatrixSpan<double> destination)
     {
+        ValidateTrigonometricArguments(x, destination, type, normalization);
         TrigonometricRows(x.T, destination.T, sine: false, type, inverse: true, normalization);
         return destination;
     }
@@ -606,6 +608,7 @@ public static partial class Fourier
     public static MatrixSpan<double> SineColumns(
         ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization, MatrixSpan<double> destination)
     {
+        ValidateTrigonometricArguments(x, destination, type, normalization);
         TrigonometricRows(x.T, destination.T, sine: true, type, inverse: false, normalization);
         return destination;
     }
@@ -722,12 +725,13 @@ public static partial class Fourier
     public static MatrixSpan<double> InverseSineColumns(
         ReadOnlyMatrixSpan<double> x, int type, FourierNormalization normalization, MatrixSpan<double> destination)
     {
+        ValidateTrigonometricArguments(x, destination, type, normalization);
         TrigonometricRows(x.T, destination.T, sine: true, type, inverse: true, normalization);
         return destination;
     }
 
-    private static void TrigonometricRows(
-        ReadOnlyMatrixSpan<double> x, MatrixSpan<double> destination, bool sine, int type, bool inverse, FourierNormalization normalization)
+    private static void ValidateTrigonometricArguments(
+        ReadOnlyMatrixSpan<double> x, MatrixSpan<double> destination, int type, FourierNormalization normalization)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(type, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(type, 4);
@@ -741,6 +745,12 @@ public static partial class Fourier
             throw new ArgumentException(
                 $"The destination must be {x.Rows} x {x.Columns}, but it is {destination.Rows} x {destination.Columns}.", nameof(destination));
         }
+    }
+
+    private static void TrigonometricRows(
+        ReadOnlyMatrixSpan<double> x, MatrixSpan<double> destination, bool sine, int type, bool inverse, FourierNormalization normalization)
+    {
+        ValidateTrigonometricArguments(x, destination, type, normalization);
 
         var output = destination.AsReadOnly();
         if (StridedLayout.Overlaps(

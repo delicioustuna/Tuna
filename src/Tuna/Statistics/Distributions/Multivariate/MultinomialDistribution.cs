@@ -34,8 +34,9 @@ public sealed class MultinomialDistribution : IMultivariateDiscreteDistribution
     /// </summary>
     /// <param name="trials">The number of trials <c>n</c> (<c>0 ≤ n ≤ 2⁵³</c>). / 試行回数 <c>n</c>（<c>0 ≤ n ≤ 2⁵³</c>）。</param>
     /// <param name="probabilities">The non-negative finite outcome probabilities <c>pᵢ</c> (at least 1 element; sum within <c>16Kε</c> of 1, renormalized internally). / 各結果の確率 <c>pᵢ</c>（1 個以上の非負有限値。総和が 1 から <c>16Kε</c> 以内であり、内部で正規化されます）。</param>
-    /// <exception cref="ArgumentException"><paramref name="probabilities"/> is empty or its sum deviates from 1 beyond tolerance. / <paramref name="probabilities"/> が空、または総和が 1 から許容誤差を超えて外れている場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="trials"/> is outside <c>[0, MaxTrials]</c>, or any probability is negative or non-finite. / <paramref name="trials"/> が <c>[0, MaxTrials]</c> の範囲外、または負・非有限の確率が含まれる場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="probabilities"/> is empty. / <paramref name="probabilities"/> が空の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="trials"/> is outside <c>[0, MaxTrials]</c>. / <paramref name="trials"/> が <c>[0, MaxTrials]</c> の範囲外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">Any probability is negative or non-finite, or the sum of probabilities deviates from 1 beyond tolerance. / 負または非有限の確率が含まれる、あるいは確率の総和が 1 から許容誤差を超えて外れている場合。</exception>
     public MultinomialDistribution(long trials, params ReadOnlySpan<double> probabilities)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(trials);

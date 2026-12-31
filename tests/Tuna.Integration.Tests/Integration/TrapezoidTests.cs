@@ -57,7 +57,7 @@ public class TrapezoidTests
     [Fact]
     public void CumulativeInPlaceAndOnStridedViews()
     {
-        // 出力先が標本と同じ（その場）でも、ずれて重なっていても、別の出力先と同じ結果
+        // 出力先が標本と同じ（インプレース）でも、ずれて重なっていても、別の出力先と同じ結果
         double[] y = [1, 2, 3, 4, 5];
         var expected = Quadrature.CumulativeTrapezoid(y, 0.5).ToArray();
         var inPlace = (double[])y.Clone();
@@ -94,7 +94,7 @@ public class TrapezoidTests
         Assert.Equal(Inf, Quadrature.Trapezoid(new double[] { Inf, 1.0 }, new double[] { 0.0, 2.0 }));
         Assert.True(double.IsNaN(Quadrature.Trapezoid(new double[] { Inf, -Inf })));
         Assert.True(double.IsNaN(Quadrature.Trapezoid(new double[] { 1.0, double.NaN, 1.0 })));
-        // 有限の標本でも和が溢れたら ∞
+        // 有限の標本でも和がオーバーフローしたら ∞
         Assert.Equal(Inf, Quadrature.Trapezoid(new double[] { 1e308, 1e308, 1e308 }));
 
         Assert.Equal(new double[] { 0, Inf, Inf }, Quadrature.CumulativeTrapezoid(new double[] { 1.0, Inf, 1.0 }).ToArray());

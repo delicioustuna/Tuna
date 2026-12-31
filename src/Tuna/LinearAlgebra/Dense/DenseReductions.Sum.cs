@@ -73,7 +73,7 @@ internal static partial class DenseReductions
         {
             if (Vector512.IsHardwareAccelerated && Avx512F.IsSupported)
             {
-                // 2 組の 8 ブロックを交互に足して、加算の待ち時間を隠す
+                // 2 組の 8 ブロックを交互に足して、加算のレイテンシを隠す
                 for (; n - i >= 16 * Block; i += 16 * Block)
                 {
                     var first = Vector512<double>.Zero;

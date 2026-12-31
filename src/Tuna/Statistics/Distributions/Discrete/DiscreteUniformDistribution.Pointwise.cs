@@ -93,7 +93,7 @@ public readonly partial struct DiscreteUniformDistribution : IPointwiseDistribut
 
     /// <summary>
     /// Evaluates the discrete uniform log probability mass for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いて離散一様分布の観測ごとの対数確率質量を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、離散一様分布の観測ごとの対数確率質量を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="lower">Inclusive lower bound. / 下端（含む）。</param>
     /// <param name="upper">Inclusive upper bound. / 上端（含む）。</param>
@@ -129,7 +129,7 @@ public readonly partial struct DiscreteUniformDistribution : IPointwiseDistribut
 
     /// <summary>
     /// Evaluates the discrete uniform log cumulative probability for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いて離散一様分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、離散一様分布の観測ごとの対数累積確率を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="lower">Inclusive lower bound. / 下端（含む）。</param>
     /// <param name="upper">Inclusive upper bound. / 上端（含む）。</param>
@@ -165,7 +165,7 @@ public readonly partial struct DiscreteUniformDistribution : IPointwiseDistribut
 
     /// <summary>
     /// Evaluates the discrete uniform log survival probability for each observation with shared or per-observation parameters and writes the results to the destination.
-    /// <para>共通または観測ごとのパラメータを用いて離散一様分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、離散一様分布の観測ごとの対数生存確率を評価し、出力先へ書き込みます。</para>
     /// </summary>
     /// <param name="lower">Inclusive lower bound. / 下端（含む）。</param>
     /// <param name="upper">Inclusive upper bound. / 上端（含む）。</param>

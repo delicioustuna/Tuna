@@ -5,7 +5,7 @@ using Complex = System.Numerics.Complex;
 namespace Tuna.Tests.LinearAlgebra;
 
 /// <summary>
-/// <c>XMath.Gather</c> が <c>result[i] = x[indices[i]]</c> をビット単位でそのまま写すこと。
+/// <c>XMath.Gather</c> が <c>result[i] = x[indices[i]]</c> をビット単位でそのままコピーすること。
 /// 添字の検証は 8 要素（256 ビット幅）・4 要素（128 ビット幅）の SIMD 本体と端数のスカラー経路に分かれるため、
 /// 範囲外の添字をあらゆる位置に置いて、どの経路でも書き込み前に検出することを確かめる。
 /// 出力先は入力（値・添字）のどちらとも重なってはならない（完全一致も不可）。
@@ -26,7 +26,7 @@ public class GatherTests
         {
             int[] indices = RandomIndices(random, length + 3, length);
             double[] source = [.. Enumerable.Range(0, length).Select(_ => random.NextDouble() - 0.5)];
-            // NaN のペイロードや -0 もそのまま写す
+            // NaN のペイロードや -0 もそのままコピーする
             source[0] = BitConverter.Int64BitsToDouble(unchecked((long)0xFFF4_0000_0000_0001UL));
             if (length > 1)
             {
@@ -128,7 +128,7 @@ public class GatherTests
             new ReadOnlyVectorSpan<double>(storage, [4], [2]), [0, 1, 2], new VectorSpan<double>(storage.AsSpan(2), [3], [2])));
         Assert.Equal(before, storage);
 
-        // 同じ配列でも要素を共有しなければよい（偶数番目から読み、奇数番目へ書く）
+        // 同じ配列でも要素を共有しなければよい（偶数番目から読み、奇数番目へ書き込む）
         XMath.Gather(new ReadOnlyVectorSpan<double>(storage, [4], [2]), [3, 0, 1], new VectorSpan<double>(storage.AsSpan(1), [3], [2]));
         Assert.Equal([0.0, 6, 2, 0, 4, 2, 6, 7], storage);
     }

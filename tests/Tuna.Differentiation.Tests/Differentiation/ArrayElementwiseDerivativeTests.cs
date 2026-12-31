@@ -340,7 +340,7 @@ public class ArrayElementwiseDerivativeTests(ITestOutputHelper output)
             return;
         }
 
-        // 0 の符号は約束しない。
+        // 0 の符号は保証しない。
         if (exact || expected == 0 || double.IsInfinity(expected))
         {
             Assert.True(actual == expected, $"{context}: expected {expected:R}, actual {actual:R}");

@@ -1,24 +1,16 @@
 namespace Tuna.LinearAlgebra;
 
-/// <summary>
-/// 特異値分解の計算本体（<c>m ≥ n</c>）
-/// </summary>
+// 特異値分解の計算本体（m ≥ n）
 internal static class SvdKernels
 {
     // LAPACK dgesvd の mnthr と同じ 1.6
-    /// <summary>
-    /// 先にQR分解する縦横比の閾値
-    /// </summary>
+    // 先にQR分解する縦横比の閾値
     private const double QrCrossover = 1.6;
 
-    /// <summary>
-    /// 計算結果（<c>U</c> は <c>m × n</c>、<c>V</c> は <c>n × n</c>、列優先）
-    /// </summary>
+    // 計算結果（U は m × n、V は n × n、列優先）
     internal readonly record struct Result(double[] Values, double[]? UData, double[]? VData);
 
-    /// <summary>
-    /// <c>m × n</c>（<c>m ≥ n</c>）の <paramref name="a"/>（上書きされる）の特異値分解
-    /// </summary>
+    // m × n（m ≥ n）の a（上書きされる）の特異値分解
     internal static Result Compute(int m, int n, double[] a, bool vectors)
     {
         var values = new double[n];
@@ -34,10 +26,8 @@ internal static class SvdKernels
     }
 
     // 作業領域は配列プールから借りる（二段階の縮約を除く）。
-    /// <summary>
-    /// <c>m × n</c>（<c>m ≥ n &gt; 0</c>）の <paramref name="a"/>（上書きされる）の特異値分解を、0 で始める領域 <paramref name="values"/>（長さ n）・
-    /// <paramref name="u"/>（<c>m × n</c>）・<paramref name="v"/>（<c>n × n</c>）に書く
-    /// </summary>
+    // m × n（m ≥ n > 0）の a（上書きされる）の特異値分解を、0 で始める領域 values（長さ n）・
+    // u（m × n）・v（n × n）に書き込む
     internal static void Compute(int m, int n, Span<double> a, Span<double> values, Span<double> u, Span<double> v, bool vectors)
     {
         double scale = Scaling.ScaleGeneral(m, n, a, m);
@@ -105,9 +95,7 @@ internal static class SvdKernels
         }
     }
 
-    /// <summary>
-    /// 二段階の縮約（<see cref="TwoStageBidiagonal"/>）による分解
-    /// </summary>
+    // 二段階の縮約（TwoStageBidiagonal）による分解
     private static void ComputeTwoStage(int m, int n, Span<double> a, bool vectors, Span<double> values, Span<double> u, Span<double> v)
     {
         int b = TwoStageBidiagonal.Bandwidth;
@@ -179,9 +167,7 @@ internal static class SvdKernels
         }
     }
 
-    /// <summary>
-    /// 収束しなかった結果を NaN にする
-    /// </summary>
+    // 収束しなかった結果を NaN にする
     private static void Fail(Span<double> values, Span<double> u, Span<double> v)
     {
         values.Fill(double.NaN);

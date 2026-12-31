@@ -107,7 +107,7 @@ public class TrigonometricIntegralTests
     [InlineData(50.0, 5.292818448565845e+19)]
     // Ei表現へ切替直後。
     [InlineData(50.00000000000001, 5.292818448565882e+19)]
-    // 中間expが溢れる付近の有限値。
+    // 中間expがオーバーフローする付近の有限値。
     [InlineData(710.0, 1.5754578441031007e+305)]
     // 奇関数の負側。
     [InlineData(-1.0, -1.0572508753757286)]
@@ -155,7 +155,7 @@ public class TrigonometricIntegralTests
     [InlineData(50.0, 5.292818448565845e+19)]
     // Ei表現へ切替直後。
     [InlineData(50.00000000000001, 5.292818448565882e+19)]
-    // 中間expが溢れる付近の有限値。
+    // 中間expがオーバーフローする付近の有限値。
     [InlineData(710.0, 1.5754578441031007e+305)]
     public void CoshIntegral_MatchesReference(double x, double expected)
     {
@@ -198,7 +198,7 @@ public class TrigonometricIntegralTests
         SpecialFunctionAssert.Close(expected, XMath.Special.CosIntegral(x), 5e-13, 2e-14);
     }
 
-    // R11: Ei の正項級数を scale=10^80 のBigInteger固定小数点で2500項まで評価。
+    // Ei の正項級数を scale=10^80 のBigInteger固定小数点で2500項まで評価。
     // Ei(717)/2との差(E1/2、定数項)は結果の半ulpを大幅に下回る。
     // 正しく丸めた参照値は .tmp の ReviewProbe で生成。https://dlmf.nist.gov/6.6; https://dlmf.nist.gov/6.5
     [Trait("Category", "ReviewRegression")]
@@ -236,7 +236,7 @@ public class TrigonometricIntegralTests
     [InlineData(170.9896481846892, 0.005689984483352104)]
     [InlineData(0.03734165003956854, -2.7107788667998367)]
     [InlineData(2.087976013128887e-10, -21.71244008304961)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(3.5739818592496713, -0.05142864089688742)]
     [InlineData(37.62099816524341, -0.002772758953451138)]
     public void CosIntegral_ExploredRelativeValues(double x, double expected)

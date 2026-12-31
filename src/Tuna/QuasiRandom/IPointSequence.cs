@@ -4,7 +4,7 @@ namespace Tuna.QuasiRandom;
 
 /// <summary>
 /// Represents a deterministic low-discrepancy point sequence in the open unit hypercube <c>(0, 1)^d</c> with random-access indexing.
-/// <para>単位超立方体 <c>(0, 1)^d</c> 内の点をインデックスでランダムアクセスできる決定的な点列を表します。</para>
+/// <para>開単位超立方体 <c>(0, 1)^d</c> 内の点をインデックスでランダムアクセスできる決定的な低食い違い量点列を表します。</para>
 /// </summary>
 /// <remarks>
 /// <para>Points are written into matrices with one point per column (<see cref="Dimension"/> rows by point count columns), matching the convention used by <see cref="XMath"/> pairwise operations.</para>

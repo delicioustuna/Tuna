@@ -19,20 +19,15 @@ public readonly partial struct UniformDistribution : IContinuousDistribution
     /// </summary>
     /// <param name="lower">The lower bound <c>a</c> (finite). / 下端 <c>a</c>（有限）。</param>
     /// <param name="upper">The upper bound <c>b</c> (<c>a &lt; b</c> with finite width <c>b - a</c>). / 上端 <c>b</c>（<c>a &lt; b</c> かつ幅 <c>b - a</c> が有限）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="lower"/> or <paramref name="upper"/> is not finite, or <c>upper - lower</c> is not positive and finite. / <paramref name="lower"/> または <paramref name="upper"/> が有限でない、または <c>upper - lower</c> が正の有限値でない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="lower"/> or <paramref name="upper"/> is not finite, or <c>upper - lower</c> is not positive and finite. / <paramref name="lower"/> または <paramref name="upper"/> が有限でない、または <c>upper - lower</c> が正の有限値でない場合。</exception>
     public UniformDistribution(double lower, double upper)
-        : this(lower, upper, forDifferentiation: false)
     {
-    }
-
-    private UniformDistribution(double lower, double upper, bool forDifferentiation)
-    {
-        DistributionArgument.Finite(lower, nameof(lower), forDifferentiation);
-        DistributionArgument.Finite(upper, nameof(upper), forDifferentiation);
+        DistributionArgument.Finite(lower, nameof(lower));
+        DistributionArgument.Finite(upper, nameof(upper));
         double width = upper - lower;
         if (!(width > 0 && double.IsFinite(width)))
         {
-            throw DistributionArgument.ParameterOutOfRange(forDifferentiation, nameof(upper), upper, "The upper bound must exceed the lower bound by a finite width.");
+            throw new DistributionParameterOutOfRangeException(nameof(upper), upper, "The upper bound must exceed the lower bound by a finite width.");
         }
 
         _lower = lower;

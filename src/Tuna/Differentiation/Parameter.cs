@@ -11,12 +11,12 @@ namespace Tuna.Differentiation;
 /// <typeparam name="T">The floating-point element type (<see langword="float"/> or <see langword="double"/>). / 要素の浮動小数点数型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
 /// <remarks>
 /// <para>
-/// Attach a parameter to a recording via <see cref="Tape.UseVector{T}(Parameter{T})"/> or <see cref="Tape.UseMatrix{T}(Parameter{T})"/>.
+/// Attach a parameter to a recording via <see cref="Tape.UseVector{T}(Parameter{T})"/>, <see cref="Tape.UseMatrix{T}(Parameter{T})"/>, or <see cref="Tape.UseTensor{T}(Parameter{T})"/>.
 /// Backpropagation accumulates into <see cref="Gradient"/> without overwriting it; clear gradients explicitly with <see cref="ZeroGradient"/>.
 /// Values and gradients are stored flat in column-major order. Do not mutate <see cref="Value"/> between attaching the parameter and completing backpropagation, and do not backpropagate into the same parameter concurrently from multiple threads.
 /// </para>
 /// <para>
-/// 記録への参加には <see cref="Tape.UseVector{T}(Parameter{T})"/> または <see cref="Tape.UseMatrix{T}(Parameter{T})"/> を使用します。
+/// 記録への参加には <see cref="Tape.UseVector{T}(Parameter{T})"/>、<see cref="Tape.UseMatrix{T}(Parameter{T})"/>、または <see cref="Tape.UseTensor{T}(Parameter{T})"/> を使用します。
 /// 逆伝播は <see cref="Gradient"/> に加算し上書きしないため、リセットが必要な場合は <see cref="ZeroGradient"/> などを明示的に呼び出してください。
 /// 値と勾配は列優先でフラットに格納されます。記録に参加させてから逆伝播が完了するまで <see cref="Value"/> を変更しないでください。また、同一のパラメーターに対して複数スレッドから同時に逆伝播を実行しないでください。
 /// </para>
@@ -75,7 +75,7 @@ public sealed class Parameter<T> where T : unmanaged, IFloatingPointIeee754<T>
 
     /// <summary>
     /// Gets the rank of the parameter (1 for a vector, 2 for a matrix, 3 for a tensor).
-    /// <para>パラメーターの次元数（ベクトルは1、行列は2、テンソルは3）を取得します。</para>
+    /// <para>パラメーターの階数（ベクトルは 1、行列は 2、テンソルは 3）を取得します。</para>
     /// </summary>
     public int Rank { get; }
 
@@ -198,8 +198,10 @@ public sealed class ParameterSet<T> : IReadOnlyList<Parameter<T>> where T : unma
     /// <param name="parameters">The distinct parameters to include. / 含める重複しないパラメーターの列。</param>
     /// <exception cref="ArgumentNullException">Any element of <paramref name="parameters"/> is <see langword="null"/>. / <paramref name="parameters"/> に <see langword="null"/> が含まれる場合。</exception>
     /// <exception cref="ArgumentException">The same parameter instance appears more than once. / 同一のパラメーターインスタンスが重複して含まれる場合。</exception>
+    /// <exception cref="NotSupportedException"><typeparamref name="T"/> is neither <see langword="float"/> nor <see langword="double"/>. / 要素型が <see langword="float"/> でも <see langword="double"/> でもない場合。</exception>
     public ParameterSet(params ReadOnlySpan<Parameter<T>> parameters)
     {
+        TapeElementTypes.Require<T>();
         var copy = parameters.ToArray();
         long length = 0;
         for (int i = 0; i < copy.Length; i++)

@@ -35,8 +35,8 @@ public sealed class MatrixNormalDistribution : IMatrixContinuousDistribution
     /// <param name="mean">The finite <c>n × p</c> (<c>n, p ≥ 1</c>) mean matrix <c>M</c>. / 有限な <c>n × p</c>（<c>n, p ≥ 1</c>）の平均行列 <c>M</c>。</param>
     /// <param name="rowCovariance">The finite <c>n × n</c> symmetric positive definite row covariance matrix <c>U</c> (lower triangle used). / 有限な <c>n × n</c> 対称正定値の行共分散行列 <c>U</c>（下三角を使用）。</param>
     /// <param name="columnCovariance">The finite <c>p × p</c> symmetric positive definite column covariance matrix <c>V</c> (lower triangle used). / 有限な <c>p × p</c> 対称正定値の列共分散行列 <c>V</c>（下三角を使用）。</param>
-    /// <exception cref="ArgumentException"><paramref name="mean"/> is empty, or either covariance matrix has a mismatched shape, is asymmetric, or is not numerically positive definite. / <paramref name="mean"/> が空、または共分散行列の形状不一致・非対称・非正定値の場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">Any matrix contains non-finite entries. / いずれかの行列に非有限の要素が含まれる場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="mean"/> is empty, or either covariance matrix has a mismatched shape. / <paramref name="mean"/> が空、または共分散行列の形状が一致しない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">Any matrix contains non-finite entries, or either covariance matrix is asymmetric or not numerically positive definite. / いずれかの行列に非有限の要素が含まれる、または共分散行列が非対称もしくは数値的に正定値でない場合。</exception>
     public MatrixNormalDistribution(ReadOnlyMatrixSpan<double> mean, ReadOnlyMatrixSpan<double> rowCovariance, ReadOnlyMatrixSpan<double> columnCovariance)
     {
         int n = mean.Rows;

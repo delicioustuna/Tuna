@@ -5,7 +5,7 @@ namespace Tuna.Statistics.Distributions;
 
 /// <summary>
 /// Represents the exponential distribution parameterized by rate <c>λ</c> on <c>[0, ∞)</c>.
-/// <para>率パラメーター <c>λ</c> でパラメーター化された <c>[0, ∞)</c> 上の指数分布を表します。</para>
+/// <para>率パラメータ <c>λ</c> でパラメータ化された <c>[0, ∞)</c> 上の指数分布を表します。</para>
 /// </summary>
 public readonly partial struct ExponentialDistribution : IContinuousDistribution
 {
@@ -13,43 +13,44 @@ public readonly partial struct ExponentialDistribution : IContinuousDistribution
 
     /// <summary>
     /// Initializes a new instance of <see cref="ExponentialDistribution"/> with the specified rate parameter.
-    /// <para>率パラメーターを指定して <see cref="ExponentialDistribution"/> を初期化します。</para>
+    /// <para>率パラメータを指定して <see cref="ExponentialDistribution"/> を初期化します。</para>
     /// </summary>
-    /// <param name="rate">The rate parameter <c>λ</c> (positive and finite; the mean is <c>1/λ</c>). / 率パラメーター <c>λ</c>（正かつ有限。平均は <c>1/λ</c>）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rate"/> is not positive and finite. / <paramref name="rate"/> が正の有限値でない場合。</exception>
+    /// <param name="rate">The rate parameter <c>λ</c> (positive and finite; the mean is <c>1/λ</c>). / 率パラメータ <c>λ</c>（正かつ有限。平均は <c>1/λ</c>）。</param>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="rate"/> is not positive and finite. / <paramref name="rate"/> が正の有限値でない場合。</exception>
     public ExponentialDistribution(double rate)
-        : this(rate, forDifferentiation: false)
     {
-    }
-
-    private ExponentialDistribution(double rate, bool forDifferentiation)
-    {
-        DistributionArgument.PositiveFinite(rate, nameof(rate), forDifferentiation);
+        DistributionArgument.PositiveFinite(rate, nameof(rate));
         _rate = rate;
     }
 
     /// <summary>
     /// Creates an <see cref="ExponentialDistribution"/> from its scale (mean) parameter <c>θ = 1/λ</c>.
-    /// <para>尺度（平均）パラメーター <c>θ = 1/λ</c> を指定して <see cref="ExponentialDistribution"/> を生成します。</para>
+    /// <para>尺度（平均）パラメータ <c>θ = 1/λ</c> を指定して <see cref="ExponentialDistribution"/> を生成します。</para>
     /// </summary>
-    /// <param name="scale">The scale parameter <c>θ</c> (positive, with finite reciprocal). / 尺度パラメーター <c>θ</c>（正で、逆数が有限）。</param>
+    /// <param name="scale">The scale parameter <c>θ</c> (positive, with finite reciprocal). / 尺度パラメータ <c>θ</c>（正で、逆数が有限）。</param>
     /// <returns>An exponential distribution with rate <c>1 / scale</c>. / 率 <c>1 / scale</c> の指数分布。</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="scale"/> is not positive and finite, or <c>1 / scale</c> overflows. / <paramref name="scale"/> が正の有限値でない、または <c>1 / scale</c> がオーバーフローする場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="scale"/> is not positive and finite, or <c>1 / scale</c> overflows. / <paramref name="scale"/> が正の有限値でない、または <c>1 / scale</c> がオーバーフローする場合。</exception>
     public static ExponentialDistribution FromScale(double scale)
     {
         DistributionArgument.PositiveFinite(scale, nameof(scale));
-        return new ExponentialDistribution(1 / scale);
+        double rate = 1 / scale;
+        if (!(rate > 0) || !double.IsFinite(rate))
+        {
+            throw new DistributionParameterOutOfRangeException(nameof(scale), scale, "The reciprocal of the scale must be positive and finite.");
+        }
+
+        return new ExponentialDistribution(rate);
     }
 
     /// <summary>
     /// Gets the rate parameter <c>λ</c>.
-    /// <para>率パラメーター <c>λ</c> を取得します。</para>
+    /// <para>率パラメータ <c>λ</c> を取得します。</para>
     /// </summary>
     public double Rate => _rate;
 
     /// <summary>
     /// Gets the scale parameter <c>1/λ</c>.
-    /// <para>尺度パラメーター <c>1/λ</c> を取得します。</para>
+    /// <para>尺度パラメータ <c>1/λ</c> を取得します。</para>
     /// </summary>
     public double Scale => 1 / _rate;
 

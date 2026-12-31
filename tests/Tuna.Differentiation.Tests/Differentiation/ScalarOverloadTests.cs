@@ -7,7 +7,7 @@ using Tuna.LinearAlgebra;
 namespace Tuna.Tests.Differentiation;
 
 /// <summary>
-/// XMath の Exp・Sin・Cos・Tan・Atan のスカラーのオーバーロード。値がベクトル・行列・記録つきの版とビット単位で一致すること、
+/// XMath の Exp・Sin・Cos・Tan・Atan のスカラーのオーバーロード。値がベクトル・行列・記録つきのオーバーロードとビット単位で一致すること、
 /// 利用側のコードで double・float・int・ScalarNode を渡したときに解決されるメソッドと戻り値の型。
 /// </summary>
 public class ScalarOverloadTests

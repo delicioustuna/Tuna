@@ -194,7 +194,7 @@ internal static unsafe class ParallelLevel2<T>
     private const int MinColumnsPerPartial = 32;         // 部分和 1 本あたりの最小列数目安
     private const double ColumnSplitBytes = 256 * 1024;  // 列分割時の作業ベクトル（キャッシュ収容）上限
 
-    // 列分割版 y += α*A*x（分割 0 は y に直接加算し、他は作業ベクトルへ累積後に番号順で加算）。
+    // 列分割による y += α*A*x（分割 0 は y に直接加算し、他は作業ベクトルへ累積後に番号順で加算）。
     private static void MultiplyColumnSplit(int m, int n, int parts, T alpha, T* a, int lda, T* x, T* y)
     {
         T[] partial = WorkArrayPool<T>.Rent(checked((parts - 1) * m));

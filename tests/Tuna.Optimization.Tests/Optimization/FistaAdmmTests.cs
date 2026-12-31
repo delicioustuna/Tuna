@@ -10,6 +10,30 @@ namespace Tuna.Tests.Optimization;
 [Trait("Optimization", "Proximal")]
 public class FistaAdmmTests
 {
+    [Theory]
+    [InlineData(-1.0)]
+    [InlineData(double.NegativeInfinity)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NaN)]
+    public void RejectsInvalidStoppingTolerances(double tolerance)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(FistaOptions.GradientTolerance),
+            () => new Fista(new FistaOptions { GradientTolerance = tolerance }));
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(AdmmOptions.AbsoluteTolerance),
+            () => new Admm(new AdmmOptions { AbsoluteTolerance = tolerance }));
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(AdmmOptions.RelativeTolerance),
+            () => new Admm(new AdmmOptions { RelativeTolerance = tolerance }));
+    }
+
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(double.MaxValue)]
+    public void AcceptsFiniteStoppingToleranceBoundaries(double tolerance)
+    {
+        _ = new Fista(new FistaOptions { GradientTolerance = tolerance });
+        _ = new Admm(new AdmmOptions { AbsoluteTolerance = tolerance, RelativeTolerance = tolerance });
+    }
+
     // ---------- FISTA ----------
 
     [Fact]
@@ -80,7 +104,7 @@ public class FistaAdmmTests
     [Fact]
     public void AdaptiveRestartSpeedsUpAStronglyConvexProblem()
     {
-        // 強凸な問題では、運動量を捨てない FISTA は振動して遅くなる
+        // 強凸な問題では、モーメンタムをリセットしない FISTA は振動して遅くなる
         const int n = 50;
         var p = RandomPositiveDefinite(n, 0.05, 41);
         var q = RandomVector(n, 42);
@@ -112,7 +136,7 @@ public class FistaAdmmTests
         Assert.Equal(MinimizationTermination.NonFiniteValue, nonFinite.Termination);
         Assert.Equal(0, nonFinite.Iterations);
 
-        // 初期の歩幅を与えれば勾配の見積もりの評価がなくなる
+        // 初期のステップ幅を与えれば勾配の見積もりの評価がなくなる
         var given = new Fista(new FistaOptions { InitialStep = 0.01 }).Minimize(f, new L1Penalty(0.1), new double[5]);
         var estimated = new Fista().Minimize(f, new L1Penalty(0.1), new double[5]);
         Assert.True(given.Converged && estimated.Converged);

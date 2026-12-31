@@ -6,33 +6,23 @@ namespace Tuna.LinearAlgebra;
 // どちらも分解済みの係数での求解（O(n²)）を数回使うだけで、分解（O(n³)）をやり直さない。計算は逐次で、結果はスレッド数によらない。
 // 倍精度
 // LAPACK dgecon・dpocon と dlacn2 に相当
-/// <summary>
-/// 条件数の逆数の推定と反復改良（dgerfs・dporfs に相当）の計算本体
-/// </summary>
+// 条件数の逆数の推定と反復改良（dgerfs・dporfs に相当）の計算本体
 internal static class ConditionKernels
 {
     // LAPACK dgerfs の ITMAX と同じ
-    /// <summary>
-    /// 改良の既定の最大回数
-    /// </summary>
+    // 改良の既定の最大回数
     internal const int DefaultRefinementIterations = 5;
 
     // LAPACK dlacn2 の ITMAX と同じ
-    /// <summary>
-    /// 1-ノルムの推定の反復の最大回数
-    /// </summary>
+    // 1-ノルムの推定の反復の最大回数
     private const int MaxEstimateIterations = 5;
 
-    // transpose が真なら Bᵀ·x。
-    /// <summary>
-    /// <paramref name="x"/> を <c>B·x</c>で上書きする
-    /// </summary>
+    // transpose が true なら Bᵀ·x。
+    // x を B·x で上書きする
     internal delegate void Apply(Span<double> x, bool transpose);
 
     // NaN があれば NaN。
-    /// <summary>
-    /// 1-ノルム（列の絶対値の和の最大）<c>‖A‖₁</c>
-    /// </summary>
+    // 1-ノルム（列の絶対値の和の最大）‖A‖₁
     internal static double Norm1(int n, ReadOnlySpan<double> a, int lda)
     {
         double norm = 0;
@@ -51,9 +41,7 @@ internal static class ConditionKernels
     }
 
     // NaN があれば NaN。
-    /// <summary>
-    /// 下三角部分で与えた対称行列の 1-ノルム（上三角部分は読まない）
-    /// </summary>
+    // 下三角部分で与えた対称行列の 1-ノルム（上三角部分は読まない）
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal static double SymmetricNorm1(int n, ReadOnlySpan<double> a, int lda)
     {
@@ -89,9 +77,7 @@ internal static class ConditionKernels
     // ‖A⁻¹‖₁ は下からの推定なので、条件数の逆数は真の値以上になる（通常は 3 倍以内）。次数 0 なら 1、A が NaN を含めば NaN。
     // 推定の途中でオーバーフローした（数値的に特異な）場合と A が ±∞ を含む場合は 0。
     // LAPACK dgecon・dpocon
-    /// <summary>
-    /// <c>‖A‖₁</c> と <c>A⁻¹</c> の掛け算 <paramref name="applyInverse"/> から、1-ノルムの条件数の逆数 <c>1 / (‖A‖₁‖A⁻¹‖₁)</c> を推定する
-    /// </summary>
+    // ‖A‖₁ と A⁻¹ の掛け算 applyInverse から、1-ノルムの条件数の逆数 1 / (‖A‖₁‖A⁻¹‖₁) を推定する
     internal static double ReciprocalCondition(int n, double norm, Apply applyInverse)
     {
         if (n == 0)
@@ -115,7 +101,7 @@ internal static class ConditionKernels
             return 0;
         }
 
-        // 良条件でも ‖A‖₁ が最大の有限値に近いと ‖A⁻¹‖₁ は非正規数になり、その逆数だけがオーバーフローする。
+        // 良条件でも ‖A‖₁ が最大の有限値に近いと ‖A⁻¹‖₁ は非正規化数になり、その逆数だけがオーバーフローする。
         // その場合は積 ‖A‖₁‖A⁻¹‖₁（≳ 1）を先に作る（オーバーフローすれば条件数の逆数は 0 とみなせる）
         double reciprocal = 1 / inverseNorm;
         return double.IsFinite(reciprocal) ? reciprocal / norm : 1 / (norm * inverseNorm);
@@ -125,9 +111,7 @@ internal static class ConditionKernels
     // ACM Trans. Math. Softw. 14 (1988) 381–396。掛け算は高々 11 回。
     // Hager の方法を Higham が改良したもの
     // LAPACK dlacn2 と同じ手順
-    /// <summary>
-    /// <c>B·x</c> と <c>Bᵀ·x</c> だけから <c>‖B‖₁</c> を下から推定する
-    /// </summary>
+    // B·x と Bᵀ·x だけから ‖B‖₁ を下から推定する
     internal static double EstimateNorm1(int n, Apply apply)
     {
         var x = new double[n];
@@ -182,17 +166,9 @@ internal static class ConditionKernels
     // 残差 r = b - Ax を倍精度の約2倍の精度で計算し（Residual）、分解済みの係数で A·dx = r を解いて x += dx とする。
     // 補正 ‖dx‖∞ が ε‖x‖∞ 以下になるか、前回の半分以下に縮まらなくなるか（その補正は加えない）、maxIterations 回で終える。
     // LAPACK dgerfs・dporfs の手順
-    /// <summary>
-    /// 反復改良で <c>Ax = b</c> の解 <paramref name="x"/> を改良し（その場）、改良後の成分ごとの後退誤差 <c>maxᵢ |b - Ax|ᵢ / (|A||x| + |b|)ᵢ</c> を返す
-    /// </summary>
-    /// <param name="n">行列の次数。</param>
-    /// <param name="a">係数行列。</param>
-    /// <param name="lda">係数行列の列の間隔。</param>
-    /// <param name="symmetricLower">真なら <c>A</c> は下三角部分で与えた対称行列（上三角部分は読まない）。</param>
-    /// <param name="b">右辺の値。</param>
-    /// <param name="x">解の出力先。</param>
-    /// <param name="maxIterations">反復回数の上限。</param>
-    /// <param name="solve">分解済みの係数で <c>A·y = r</c> を解き、<c>r</c> を <c>y</c> で上書きする。</param>
+    // 反復改良で Ax = b の解 x を改良し（インプレース）、改良後の成分ごとの後退誤差 maxᵢ |b - Ax|ᵢ / (|A||x| + |b|)ᵢ を返す
+    // symmetricLower が true なら A は下三角部分で与えた対称行列（上三角部分は読まない）。
+    // solve は分解済みの係数で A·y = r を解き、r を y で上書きする。
     internal static double Refine(
         int n, ReadOnlySpan<double> a, int lda, bool symmetricLower, ReadOnlySpan<double> b, Span<double> x, int maxIterations, Apply solve)
     {
@@ -246,11 +222,9 @@ internal static class ConditionKernels
     // 各成分は倍精度の約2倍の精度で計算して丸めた値になる（Ogita・Rump・Oishi の Dot2。T. Ogita, S. M. Rump, S. Oishi,
     // "Accurate sum and dot product", SIAM J. Sci. Comput. 26 (2005) 1955–1988）。
     // 解がほぼ正しいとき残差は大きな打ち消しで求まるので、倍精度のままでは改良の効果が限られる。
-    // scale には |b| + |A||x| を書く（tail は作業領域）。
-    // 残差 r = b - Ax を、積と和の丸め誤差を誤差のない変換（TwoProduct・TwoSum）で拾って計算し、倍精度に丸めて r に書く
-    /// <summary>
-    /// 残差 <c>r = b - Ax</c> を出力先に書き込む
-    /// </summary>
+    // scale には |b| + |A||x| を書き込む（tail は作業領域）。
+    // 残差 r = b - Ax を、積と和の丸め誤差を誤差のない変換（TwoProduct・TwoSum）で拾って計算し、倍精度に丸めて r に書き込む
+    // 残差 r = b - Ax を出力先に書き込む
     private static void Residual(
         int n, ReadOnlySpan<double> a, int lda, bool symmetricLower, ReadOnlySpan<double> b, ReadOnlySpan<double> x, Span<double> r, Span<double> scale, Span<double> tail)
     {
@@ -290,9 +264,7 @@ internal static class ConditionKernels
     }
 
     // 分子と分母の各項を同じ2の冪 2⁻ˢ（2ˢ ≥ n + 1）で縮めて足し直すので、比は尺度によらない。
-    /// <summary>
-    /// 分母 <c>(|b| + |A||x|)ᵢ</c> の和だけがオーバーフローした行の後退誤差 <c>|rᵢ| / (|b| + |A||x|)ᵢ</c>
-    /// </summary>
+    // 分母 (|b| + |A||x|)ᵢ の和だけがオーバーフローした行の後退誤差 |rᵢ| / (|b| + |A||x|)ᵢ
     private static double ScaledRatio(
         int n, ReadOnlySpan<double> a, int lda, bool symmetricLower, ReadOnlySpan<double> b, ReadOnlySpan<double> x, int i, double residual)
     {
@@ -309,9 +281,7 @@ internal static class ConditionKernels
     }
 
     // sum の丸め誤差と積の丸め誤差を tail に足す。
-    /// <summary>
-    /// <c>sum + tail</c> から <c>a·x</c> を引く
-    /// </summary>
+    // sum + tail から a·x を引く
     private static void Subtract(ref double sum, ref double tail, double a, double x)
     {
         double p = a * x;
@@ -345,9 +315,7 @@ internal static class ConditionKernels
         return max;
     }
 
-    /// <summary>
-    /// 絶対値が最大の成分の番号（同じ値なら小さい番号。BLAS idamax）
-    /// </summary>
+    // 絶対値が最大の成分の番号（同じ値なら小さい番号。BLAS idamax）
     private static int ArgMaxAbs(ReadOnlySpan<double> x)
     {
         int index = 0;
@@ -364,9 +332,7 @@ internal static class ConditionKernels
         return index;
     }
 
-    /// <summary>
-    /// <paramref name="x"/> を符号のベクトル（0 以上なら 1、負なら -1）で置き換え、<paramref name="signs"/> に記録する
-    /// </summary>
+    // x を符号のベクトル（0 以上なら 1、負なら -1）で置き換え、signs に記録する
     private static void SetSigns(Span<double> x, Span<sbyte> signs)
     {
         for (int i = 0; i < x.Length; i++)

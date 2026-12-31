@@ -10,7 +10,7 @@ internal readonly record struct ScalarFunctionReferenceError(double Relative, ul
 internal static class ScalarFunctionReferenceAssert
 {
     private const ulong UlpTolerance = 4;
-    // 拡張精度の ψ の差が強く相殺する点だけの丸め幅。通常精度の絶対誤差の床は置かない。
+    // 拡張精度の ψ の差が強く相殺する点だけの丸め幅。通常精度の絶対誤差の下限は設けない。
     private const double ExtendedPrecisionScaledTolerance = 3.1554436208840472e-30; // 64 × 2⁻¹⁰⁴
     private const double ConditioningThreshold = 1e12;
 

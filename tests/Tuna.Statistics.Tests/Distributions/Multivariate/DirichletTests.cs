@@ -121,7 +121,7 @@ public class DirichletTests
     [Fact]
     public void ConcentrationsSoSmallThatEveryLogGammaOverflowsGiveAVertex()
     {
-        // α = 1e-310 では全成分の ln U / α が溢れて −∞ になる。極限の値（−ln U/α が最小の成分が 1、他は 0）を返し、NaN にしない
+        // α = 1e-310 では全成分の ln U / α がオーバーフローして −∞ になる。極限の値（−ln U/α が最小の成分が 1、他は 0）を返し、NaN にしない
         var d = new DirichletDistribution(1e-310, 1e-310, 1e-310);
         var single = d.Sample(new Pcg64DxsmRandom(17, 3));
         var samples = d.Sample(new Pcg64DxsmRandom(17, 3), 2000);
@@ -152,10 +152,10 @@ public class DirichletTests
     {
         Assert.Throws<ArgumentException>(() => new DirichletDistribution(1.0));
         Assert.Throws<ArgumentException>(() => new DirichletDistribution());
-        Assert.Throws<ArgumentOutOfRangeException>(() => new DirichletDistribution(1, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new DirichletDistribution(1, -1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new DirichletDistribution(1, double.NaN));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new DirichletDistribution(1, double.PositiveInfinity));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new DirichletDistribution(1e308, 1e308));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new DirichletDistribution(1, 0));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new DirichletDistribution(1, -1));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new DirichletDistribution(1, double.NaN));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new DirichletDistribution(1, double.PositiveInfinity));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new DirichletDistribution(1e308, 1e308));
     }
 }

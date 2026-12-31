@@ -127,7 +127,7 @@ public static partial class XMath
                 return true;
             }
 
-            // λ/2、x/2 は（非正規数を除いて）正確で、X - Y = (λ - x)/2 も丸め 1 回
+            // λ/2、x/2 は（非正規化数を除いて）正確で、X - Y = (λ - x)/2 も丸め 1 回
             MarcumCore(0.5 * k, 0.5 * lambda, 0.5 * x, 0.5 * (lambda - x), out p, out q);
             return true;
         }
@@ -326,7 +326,7 @@ public static partial class XMath
             return Math.Exp(-x + LogGammaPrefix(mu, y) - Math.Log(mu) + Math.Log(sum));
         }
 
-        // 小さい方の裾（isUpper が真なら Q、偽なら P）を最急降下路（極 u = 1 近傍のみシフト）上の台形則で求める
+        // 小さい方の裾（isUpper が true なら Q、false なら P）を最急降下路（極 u = 1 近傍のみシフト）上の台形則で求める
         private static double MarcumIntegral(double mu, double x, double y, double d0, double uMinus1, double phi0, out bool isUpper)
         {
             double u0 = 1 + uMinus1;

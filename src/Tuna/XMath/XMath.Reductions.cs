@@ -246,7 +246,7 @@ public static partial class XMath
     /// <returns>The arithmetic mean, or <c>NaN</c> for an empty floating-point vector. / 算術平均。浮動小数点型で空の場合は <c>NaN</c>。</returns>
     /// <remarks>
     /// <para>Propagates <c>NaN</c> values; to exclude <c>NaN</c>, use <see cref="Mean{T}(ReadOnlyVectorSpan{T}, bool)"/>. For <see cref="double"/> and <see cref="float"/>, finite inputs whose intermediate sum overflows still yield a finite mean when representable: the elements are summed again scaled by a power of two, so tiny elements near the subnormal range may then be rounded or become 0. Integer types use the division operator of <typeparamref name="T"/>.</para>
-    /// <para><c>NaN</c> は伝播します。<c>NaN</c> を除外する場合は <see cref="Mean{T}(ReadOnlyVectorSpan{T}, bool)"/> を使用してください。<see cref="double"/> および <see cref="float"/> では、途中の総和がオーバーフローしても有限な入力の平均が表現可能な限り有限値を返します。この場合は要素を 2 のべき乗で縮尺して足し直すため、非正規化数付近の微小な要素が丸められたり 0 になったりすることがあります。整数型では <typeparamref name="T"/> の除算を使用します。</para>
+    /// <para><c>NaN</c> は伝播します。<c>NaN</c> を除外する場合は <see cref="Mean{T}(ReadOnlyVectorSpan{T}, bool)"/> を使用してください。<see cref="double"/> および <see cref="float"/> では、途中の総和がオーバーフローしても有限な入力の平均が表現可能な限り有限値を返します。この場合は要素を 2 のべき乗でスケーリングして加算し直すため、非正規化数付近の微小な要素が丸められたり 0 になったりすることがあります。整数型では <typeparamref name="T"/> の除算を使用します。</para>
     /// </remarks>
     [InferenceOverloads]
     public static T Mean<T>(ReadOnlyVectorSpan<T> x)
@@ -345,8 +345,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Computes the variance <c>Σ(x[i] - mean)² / (n - correction)</c> of the elements in a vector.
-    /// <para>ベクトル要素の分散 <c>Σ(x[i] - mean)² / (n - correction)</c> を計算します。</para>
+    /// Computes the variance <c>Σ(x[i] - mean)² / (n - correction)</c> of the elements in a vector (<paramref name="correction"/>: 0 for population, 1 for unbiased sample).
+    /// <para>ベクトル要素の分散 <c>Σ(x[i] - mean)² / (n - correction)</c> を計算します（<paramref name="correction"/> は母分散 0、不偏分散 1）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point element type. / 浮動小数点要素型。</typeparam>
     /// <param name="x">The input vector. / 入力ベクトル。</param>
@@ -363,8 +363,8 @@ public static partial class XMath
         StridedKernels.Variance(x, correction);
 
     /// <summary>
-    /// Computes the variance of each column in a matrix.
-    /// <para>行列の各列の分散を計算します。</para>
+    /// Computes the variance of each column in a matrix (<paramref name="correction"/>: 0 for population, 1 for unbiased sample).
+    /// <para>行列の各列の分散を計算します（<paramref name="correction"/> は母分散 0、不偏分散 1）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point element type. / 浮動小数点要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -381,8 +381,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Computes the variance of each column in a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各列の分散を計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// Computes the variance of each column in a matrix (<paramref name="correction"/>: 0 for population, 1 for unbiased sample) and writes the result to <paramref name="destination"/>.
+    /// <para>行列の各列の分散（<paramref name="correction"/> は母分散 0、不偏分散 1）を計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point element type. / 浮動小数点要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -404,8 +404,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Computes the variance of each row in a matrix.
-    /// <para>行列の各行の分散を計算します。</para>
+    /// Computes the variance of each row in a matrix (<paramref name="correction"/>: 0 for population, 1 for unbiased sample).
+    /// <para>行列の各行の分散を計算します（<paramref name="correction"/> は母分散 0、不偏分散 1）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point element type. / 浮動小数点要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -422,8 +422,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Computes the variance of each row in a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各行の分散を計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// Computes the variance of each row in a matrix (<paramref name="correction"/>: 0 for population, 1 for unbiased sample) and writes the result to <paramref name="destination"/>.
+    /// <para>行列の各行の分散（<paramref name="correction"/> は母分散 0、不偏分散 1）を計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point element type. / 浮動小数点要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -445,8 +445,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Computes the standard deviation <c>√Variance(x, correction)</c> of the elements in a vector.
-    /// <para>ベクトル要素の標準偏差 <c>√Variance(x, correction)</c> を計算します。</para>
+    /// Computes the standard deviation <c>√Variance(x, correction)</c> of the elements in a vector (<paramref name="correction"/>: 0 for population, 1 for sample).
+    /// <para>ベクトル要素の標準偏差 <c>√Variance(x, correction)</c> を計算します（<paramref name="correction"/> は母標準偏差 0、標本標準偏差 1）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point element type. / 浮動小数点要素型。</typeparam>
     /// <param name="x">The input vector. / 入力ベクトル。</param>
@@ -463,8 +463,8 @@ public static partial class XMath
         StridedKernels.StandardDeviation(x, correction);
 
     /// <summary>
-    /// Computes the standard deviation of each column in a matrix.
-    /// <para>行列の各列の標準偏差を計算します。</para>
+    /// Computes the standard deviation of each column in a matrix (<paramref name="correction"/>: 0 for population, 1 for sample).
+    /// <para>行列の各列の標準偏差を計算します（<paramref name="correction"/> は母標準偏差 0、標本標準偏差 1）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point element type. / 浮動小数点要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -481,8 +481,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Computes the standard deviation of each column in a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各列の標準偏差を計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// Computes the standard deviation of each column in a matrix (<paramref name="correction"/>: 0 for population, 1 for sample) and writes the result to <paramref name="destination"/>.
+    /// <para>行列の各列の標準偏差（<paramref name="correction"/> は母標準偏差 0、標本標準偏差 1）を計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point element type. / 浮動小数点要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -504,8 +504,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Computes the standard deviation of each row in a matrix.
-    /// <para>行列の各行の標準偏差を計算します。</para>
+    /// Computes the standard deviation of each row in a matrix (<paramref name="correction"/>: 0 for population, 1 for sample).
+    /// <para>行列の各行の標準偏差を計算します（<paramref name="correction"/> は母標準偏差 0、標本標準偏差 1）。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point element type. / 浮動小数点要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -522,8 +522,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Computes the standard deviation of each row in a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各行の標準偏差を計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// Computes the standard deviation of each row in a matrix (<paramref name="correction"/>: 0 for population, 1 for sample) and writes the result to <paramref name="destination"/>.
+    /// <para>行列の各行の標準偏差（<paramref name="correction"/> は母標準偏差 0、標本標準偏差 1）を計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point element type. / 浮動小数点要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -1174,8 +1174,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Returns the zero-based index of the first element with the maximum value in a vector.
-    /// <para>ベクトル内で最大値を持つ最初の要素の 0 始まりのインデックスを返します。</para>
+    /// Returns the zero-based index of the first element with the maximum value in a vector (or of the first <c>NaN</c> if any element is <c>NaN</c>).
+    /// <para>ベクトル内で最大値を持つ最初の要素の 0 始まりのインデックスを返します（<c>NaN</c> を含む場合は最初の <c>NaN</c> のインデックス）。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The vector to search. / 検索対象のベクトル。</param>
@@ -1191,8 +1191,8 @@ public static partial class XMath
         StridedKernels.IndexOfMax(x);
 
     /// <summary>
-    /// Returns the zero-based row and column indices of the first element with the maximum value in a matrix.
-    /// <para>行列全体で最大値を持つ最初の要素の 0 始まりの行番号と列番号を返します。</para>
+    /// Returns the zero-based row and column indices of the first element with the maximum value in a matrix (or of the first <c>NaN</c> in column-major order if any element is <c>NaN</c>).
+    /// <para>行列全体で最大値を持つ最初の要素の 0 始まりの行番号と列番号を返します（<c>NaN</c> を含む場合は列優先順で最初の <c>NaN</c> の位置）。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The matrix to search. / 検索対象の行列。</param>
@@ -1208,8 +1208,8 @@ public static partial class XMath
         StridedKernels.IndexOfMax(x);
 
     /// <summary>
-    /// Returns the zero-based row index of the first maximum element in each column of a matrix.
-    /// <para>行列の各列について、最大値を持つ最初の要素の行インデックスを返します。</para>
+    /// Returns the zero-based row index of the first maximum element (or of the first <c>NaN</c>) in each column of a matrix.
+    /// <para>行列の各列について、最大値を持つ最初の要素（<c>NaN</c> を含む列は最初の <c>NaN</c>）の行インデックスを返します。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -1225,8 +1225,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Computes the zero-based row index of the first maximum element in each column of a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各列で最大値を持つ最初の要素の行インデックスを計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// Computes the zero-based row index of the first maximum element (or of the first <c>NaN</c>) in each column of a matrix and writes the result to <paramref name="destination"/>.
+    /// <para>行列の各列で最大値を持つ最初の要素（<c>NaN</c> を含む列は最初の <c>NaN</c>）の行インデックスを計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -1242,8 +1242,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Returns the zero-based column index of the first maximum element in each row of a matrix.
-    /// <para>行列の各行について、最大値を持つ最初の要素の列インデックスを返します。</para>
+    /// Returns the zero-based column index of the first maximum element (or of the first <c>NaN</c>) in each row of a matrix.
+    /// <para>行列の各行について、最大値を持つ最初の要素（<c>NaN</c> を含む行は最初の <c>NaN</c>）の列インデックスを返します。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -1259,8 +1259,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Computes the zero-based column index of the first maximum element in each row of a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各行で最大値を持つ最初の要素の列インデックスを計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// Computes the zero-based column index of the first maximum element (or of the first <c>NaN</c>) in each row of a matrix and writes the result to <paramref name="destination"/>.
+    /// <para>行列の各行で最大値を持つ最初の要素（<c>NaN</c> を含む行は最初の <c>NaN</c>）の列インデックスを計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -1276,8 +1276,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Returns the zero-based index of the first element with the minimum value in a vector.
-    /// <para>ベクトル内で最小値を持つ最初の要素の 0 始まりのインデックスを返します。</para>
+    /// Returns the zero-based index of the first element with the minimum value in a vector (or of the first <c>NaN</c> if any element is <c>NaN</c>).
+    /// <para>ベクトル内で最小値を持つ最初の要素の 0 始まりのインデックスを返します（<c>NaN</c> を含む場合は最初の <c>NaN</c> のインデックス）。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The vector to search. / 検索対象のベクトル。</param>
@@ -1293,8 +1293,8 @@ public static partial class XMath
         StridedKernels.IndexOfMin(x);
 
     /// <summary>
-    /// Returns the zero-based row and column indices of the first element with the minimum value in a matrix.
-    /// <para>行列全体で最小値を持つ最初の要素の 0 始まりの行番号と列番号を返します。</para>
+    /// Returns the zero-based row and column indices of the first element with the minimum value in a matrix (or of the first <c>NaN</c> in column-major order if any element is <c>NaN</c>).
+    /// <para>行列全体で最小値を持つ最初の要素の 0 始まりの行番号と列番号を返します（<c>NaN</c> を含む場合は列優先順で最初の <c>NaN</c> の位置）。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The matrix to search. / 検索対象の行列。</param>
@@ -1310,8 +1310,8 @@ public static partial class XMath
         StridedKernels.IndexOfMin(x);
 
     /// <summary>
-    /// Returns the zero-based row index of the first minimum element in each column of a matrix.
-    /// <para>行列の各列について、最小値を持つ最初の要素の行インデックスを返します。</para>
+    /// Returns the zero-based row index of the first minimum element (or of the first <c>NaN</c>) in each column of a matrix.
+    /// <para>行列の各列について、最小値を持つ最初の要素（<c>NaN</c> を含む列は最初の <c>NaN</c>）の行インデックスを返します。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -1327,8 +1327,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Computes the zero-based row index of the first minimum element in each column of a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各列で最小値を持つ最初の要素の行インデックスを計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// Computes the zero-based row index of the first minimum element (or of the first <c>NaN</c>) in each column of a matrix and writes the result to <paramref name="destination"/>.
+    /// <para>行列の各列で最小値を持つ最初の要素（<c>NaN</c> を含む列は最初の <c>NaN</c>）の行インデックスを計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -1344,8 +1344,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Returns the zero-based column index of the first minimum element in each row of a matrix.
-    /// <para>行列の各行について、最小値を持つ最初の要素の列インデックスを返します。</para>
+    /// Returns the zero-based column index of the first minimum element (or of the first <c>NaN</c>) in each row of a matrix.
+    /// <para>行列の各行について、最小値を持つ最初の要素（<c>NaN</c> を含む行は最初の <c>NaN</c>）の列インデックスを返します。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -1361,8 +1361,8 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Computes the zero-based column index of the first minimum element in each row of a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各行で最小値を持つ最初の要素の列インデックスを計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// Computes the zero-based column index of the first minimum element (or of the first <c>NaN</c>) in each row of a matrix and writes the result to <paramref name="destination"/>.
+    /// <para>行列の各行で最小値を持つ最初の要素（<c>NaN</c> を含む行は最初の <c>NaN</c>）の列インデックスを計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>

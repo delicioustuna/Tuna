@@ -3,9 +3,9 @@ using Tuna.Statistics.Distributions;
 
 namespace Tuna.Tests.Statistics;
 
-// mpmath の参照値との比較。参照値と許容誤差は tools/DistributionReferences/generate_distribution_references.py が
-// ContinuousReferences.Generated.cs に書き出す。許容誤差は C# の出力を見る前に、問題の条件数 κ から 64ε(1 + κ) と決めた
-// （実装の近似の限界で広げた箇所は生成スクリプトの known_limit に理由がある）。
+// 参照値と許容誤差は ContinuousReferences.Generated.cs を参照のこと。
+// 参照値にはmpmath の出力を用いる。
+// 許容誤差は、条件数 κ から 64ε(1 + κ) を基本としつつ、近似精度の限界でこの範囲に収まらない場合に限り広げる。
 public class ContinuousReferenceTests
 {
     public static TheoryData<int, string> Cases()

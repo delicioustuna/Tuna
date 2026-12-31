@@ -80,7 +80,7 @@ public sealed class FiniteDifferenceGradient : IDifferentiableObjectiveFunction
     /// </summary>
     /// <remarks>
     /// <para>A call in which the wrapped objective throws is also counted. Evaluation points rejected without calling the wrapped objective are not counted.</para>
-    /// <para>目的関数が例外を送出した呼び出しも数えます。目的関数を呼び出さずに拒否した評価点は数えません。</para>
+    /// <para>目的関数が例外をスローした呼び出しも数えます。目的関数を呼び出さずに拒否した評価点は数えません。</para>
     /// </remarks>
     public long FunctionEvaluations { get; private set; }
 

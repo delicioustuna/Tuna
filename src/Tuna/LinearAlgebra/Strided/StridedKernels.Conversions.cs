@@ -32,16 +32,22 @@ internal readonly struct PhaseOperator : IConvertingOperator<Complex, double>
 
 internal static partial class StridedKernels
 {
+    internal static void MapTo<TSource, TResult, TOperator>(ReadOnlyVectorSpan<TSource> x, VectorSpan<TResult> destination, TOperator op)
+        where TSource : unmanaged, INumberBase<TSource>
+        where TResult : unmanaged, INumberBase<TResult>
+        where TOperator : IConvertingOperator<TSource, TResult>
+    {
+        RequireDestinationLength(destination, x.Length);
+        MapTo(x.AsMatrix(), destination.AsMatrix(), op);
+    }
+
     // 要素型が異なる要素ごと演算（インプレース不可のため領域共有はすべて例外）。
     internal static void MapTo<TSource, TResult, TOperator>(ReadOnlyMatrixSpan<TSource> x, MatrixSpan<TResult> destination, TOperator op)
         where TSource : unmanaged, INumberBase<TSource>
         where TResult : unmanaged, INumberBase<TResult>
         where TOperator : IConvertingOperator<TSource, TResult>
     {
-        if (x.Rows != destination.Rows || x.Columns != destination.Columns)
-        {
-            throw new ArgumentException("Matrix dimensions must agree.");
-        }
+        RequireDestinationShape(destination, x.Rows, x.Columns);
 
         var output = destination.AsReadOnly();
         if (StridedLayout.OverlapsAcrossTypes(

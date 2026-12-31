@@ -7,7 +7,7 @@ public readonly partial struct NegativeBinomialDistribution
 {
     /// <summary>
     /// Records the sum of negative binomial log masses with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、負の二項分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、負の二項分布の対数確率質量の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="successes">Number of successes. / 成功回数。</param>
     /// <param name="probability">Success probability. / 成功確率。</param>
@@ -103,16 +103,16 @@ public readonly partial struct NegativeBinomialDistribution
             successes, probability, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? successes, double? probability, double? unusedThird) =>
-        _ = new NegativeBinomialDistribution(successes ?? 1, probability ?? 1, forDifferentiation: true);
+        _ = new NegativeBinomialDistribution(successes ?? 1, probability ?? 1);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(long observation, double successes, double probability, double _, LikelihoodGradients gradients) =>
-        new NegativeBinomialDistribution(successes, probability, forDifferentiation: true).MassPoint(observation,
+        new NegativeBinomialDistribution(successes, probability).MassPoint(observation,
             (gradients & LikelihoodGradients.First) != 0, (gradients & LikelihoodGradients.Second) != 0);
 
     private static LikelihoodEvaluation EvaluateTailPoint(long observation, double successes, double probability, double _, LikelihoodGradients gradients,
         LogProbability kind)
     {
-        var distribution = new NegativeBinomialDistribution(successes, probability, forDifferentiation: true);
+        var distribution = new NegativeBinomialDistribution(successes, probability);
         bool upper = kind == LogProbability.UpperTail;
         double value = upper ? distribution.LogSf(observation) : distribution.LogCdf(observation);
         if (gradients == LikelihoodGradients.None)
@@ -126,17 +126,17 @@ public readonly partial struct NegativeBinomialDistribution
 
     /// <summary>
     /// Records the negative binomial log mass and its derivatives.
-    /// <para>負の二項分布の対数質量とその微分を記録します。</para>
+    /// <para>負の二項分布の対数確率質量とその微分を記録します。</para>
     /// </summary>
     /// <param name="successes">The success count in the distribution domain. / 分布の定義域内の成功回数。</param>
     /// <param name="probability">The success probability. / 成功確率。</param>
     /// <param name="k">The integer observation. / 整数の観測値。</param>
-    /// <returns>The log mass node. / 対数質量を表すノード。</returns>
+    /// <returns>The log mass node. / 対数確率質量を表すノード。</returns>
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPmf(ScalarNode successes, ScalarNode probability, long k)
     {
-        var d = new NegativeBinomialDistribution(successes.Value, probability.Value, forDifferentiation: true);
+        var d = new NegativeBinomialDistribution(successes.Value, probability.Value);
         bool requiresShape = successes.RequiresGradient, requiresProbability = probability.RequiresGradient;
         var point = d.MassPoint(k, requiresShape, requiresProbability);
         return requiresShape || requiresProbability
@@ -178,7 +178,7 @@ public readonly partial struct NegativeBinomialDistribution
 
     private static ScalarNode RecordLogTail(ScalarNode successes, ScalarNode probability, long k, bool upper)
     {
-        var distribution = new NegativeBinomialDistribution(successes.Value, probability.Value, forDifferentiation: true);
+        var distribution = new NegativeBinomialDistribution(successes.Value, probability.Value);
         double value = upper ? distribution.LogSf(k) : distribution.LogCdf(k);
         if (!successes.RequiresGradient && !probability.RequiresGradient)
         {
@@ -191,7 +191,7 @@ public readonly partial struct NegativeBinomialDistribution
 
     /// <summary>
     /// Records the negative binomial log likelihood of independent observations as a single operation.
-    /// <para>負の二項分布の対数尤度を 1 回の演算として記録します。</para>
+    /// <para>負の二項分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="successes">The success count in the distribution domain. / 分布の定義域内の成功回数。</param>
     /// <param name="probability">The success probability. / 成功確率。</param>
@@ -201,7 +201,7 @@ public readonly partial struct NegativeBinomialDistribution
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPmf(ScalarNode successes, ScalarNode probability, ReadOnlyVectorSpan<long> observations)
     {
-        var d = new NegativeBinomialDistribution(successes.Value, probability.Value, forDifferentiation: true);
+        var d = new NegativeBinomialDistribution(successes.Value, probability.Value);
         bool differentiateShape = successes.RequiresGradient, differentiateProbability = probability.RequiresGradient;
         double logP = differentiateShape ? DistributionMath.Log(d._p) : 0;
         // 小さい観測値の出現回数を数え、同じ形状微分を繰り返し計算しない。

@@ -423,7 +423,7 @@ public class DiscreteWaveletTests
         Assert.Equal(back.AsSpan().ToArray(), returned.ToArray());
         Assert.Equal(0, output[0]);
 
-        // 出力先が係数と重なっていてもよい（その場で上書き）
+        // 出力先が係数と重なっていてもよい（インプレースで上書き）
         var coefficients = new Vector<double>(2 * length);
         a.AsSpan().CopyTo(coefficients.AsSpan()[..length]);
         d.AsSpan().CopyTo(coefficients.AsSpan()[length..]);

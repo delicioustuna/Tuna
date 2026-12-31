@@ -71,7 +71,7 @@ public static partial class Blas
 
     /// <summary>
     /// Finds the zero-based index of the first element with maximum absolute value (BLAS <c>isamax</c>).
-    /// <para>絶対値が最大となる最初の要素の 0 から始まるインデックスを返します（BLAS <c>isamax</c>）。</para>
+    /// <para>絶対値が最大となる最初の要素の 0 始まりのインデックスを返します（BLAS <c>isamax</c>）。</para>
     /// </summary>
     /// <param name="x">The vector to search. / 検索対象のベクトル。</param>
     /// <returns>The zero-based index of the first element with maximum magnitude, the index of the first <see cref="float.NaN"/> if any, or -1 if <paramref name="x"/> is empty. / 絶対値最大の最初の要素の 0 始まりインデックス。<see cref="float.NaN"/> を含む場合は最初の NaN のインデックス、空の場合は -1。</returns>
@@ -177,7 +177,7 @@ public static partial class Blas
 
     /// <summary>
     /// Finds the zero-based index of the first element with maximum absolute value (BLAS <c>idamax</c>).
-    /// <para>絶対値が最大となる最初の要素の 0 から始まるインデックスを返します（BLAS <c>idamax</c>）。</para>
+    /// <para>絶対値が最大となる最初の要素の 0 始まりのインデックスを返します（BLAS <c>idamax</c>）。</para>
     /// </summary>
     /// <param name="x">The vector to search. / 検索対象のベクトル。</param>
     /// <returns>The zero-based index of the first element with maximum magnitude, the index of the first <see cref="double.NaN"/> if any, or -1 if <paramref name="x"/> is empty. / 絶対値最大の最初の要素の 0 始まりインデックス。<see cref="double.NaN"/> を含む場合は最初の NaN のインデックス、空の場合は -1。</returns>
@@ -273,7 +273,7 @@ public static partial class Blas
 
     /// <summary>
     /// Scales a complex vector by a complex scalar in place: <c>x ← α·x</c> (BLAS <c>zscal</c>).
-    /// <para>複素ベクトルを複素スカラーでインプレースにスカラー倍します（<c>x ← α·x</c>、BLAS <c>zscal</c>）。</para>
+    /// <para>複素ベクトルを複素スカラーでインプレースでスカラー倍します（<c>x ← α·x</c>、BLAS <c>zscal</c>）。</para>
     /// </summary>
     /// <param name="alpha">The complex scalar multiplier α. / 複素スカラー係数 α。</param>
     /// <param name="x">The vector scaled in place. / インプレースでスケーリングされるベクトル。</param>
@@ -281,7 +281,7 @@ public static partial class Blas
 
     /// <summary>
     /// Scales a complex vector by a real scalar in place: <c>x ← α·x</c> (BLAS <c>zdscal</c>).
-    /// <para>複素ベクトルを実数スカラーでインプレースにスカラー倍します（<c>x ← α·x</c>、BLAS <c>zdscal</c>）。</para>
+    /// <para>複素ベクトルを実数スカラーでインプレースでスカラー倍します（<c>x ← α·x</c>、BLAS <c>zdscal</c>）。</para>
     /// </summary>
     /// <param name="alpha">The real scalar multiplier α. / 実数スカラー係数 α。</param>
     /// <param name="x">The vector scaled in place. / インプレースでスケーリングされるベクトル。</param>
@@ -305,7 +305,7 @@ public static partial class Blas
 
     /// <summary>
     /// Finds the zero-based index of the first element with maximum <c>|Re| + |Im|</c> value (BLAS <c>izamax</c>).
-    /// <para><c>|Re| + |Im|</c> が最大となる最初の要素の 0 から始まるインデックスを返します（BLAS <c>izamax</c>）。</para>
+    /// <para><c>|Re| + |Im|</c> が最大となる最初の要素の 0 始まりのインデックスを返します（BLAS <c>izamax</c>）。</para>
     /// </summary>
     /// <param name="x">The vector to search. / 検索対象のベクトル。</param>
     /// <returns>The zero-based index of the first element with maximum <c>|Re| + |Im|</c>, the index of the first element containing NaN if any, or -1 if <paramref name="x"/> is empty. / <c>|Re| + |Im|</c> が最大の最初の要素の 0 始まりインデックス。NaN を含む要素がある場合はその最初のインデックス、空の場合は -1。</returns>

@@ -350,7 +350,7 @@ public static partial class XMath
     }
 
     /// <summary>
-    /// Computes the log-logistic function <c>ln σ(x) = -ln(1 + e⁻ˣ)</c> without intermediate overflow.
+    /// Computes the log-logistic function <c>ln σ(x) = -ln(1 + e⁻ˣ)</c> without intermediate overflow or cancellation.
     /// <para>途中計算でのオーバーフローや桁落ちを回避して、ロジスティック関数の自然対数 <c>ln σ(x) = -ln(1 + e⁻ˣ)</c> を計算します。</para>
     /// </summary>
     /// <typeparam name="T">The floating-point type. / 浮動小数点型。</typeparam>

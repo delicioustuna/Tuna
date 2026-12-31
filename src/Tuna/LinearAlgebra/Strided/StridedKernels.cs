@@ -9,15 +9,27 @@ namespace Tuna.LinearAlgebra;
 // 要素演算は完全一致のインプレースのみ許容し、積と縮約は重なりをすべて拒否する。
 internal static partial class StridedKernels
 {
+    internal static void Copy<T>(ReadOnlyVectorSpan<T> source, VectorSpan<T> destination)
+        where T : unmanaged, INumberBase<T> =>
+        Map(source, destination, default(IdentityOperator<T>));
+
     internal static void Copy<T>(ReadOnlyMatrixSpan<T> source, MatrixSpan<T> destination)
         where T : unmanaged, INumberBase<T> =>
         Map(source, destination, default(IdentityOperator<T>));
+
+    internal static void Map<T, TOperator>(ReadOnlyVectorSpan<T> x, VectorSpan<T> destination, TOperator op)
+        where T : unmanaged, INumberBase<T>
+        where TOperator : IStatefulUnaryOperator<T>
+    {
+        RequireDestinationLength(destination, x.Length);
+        Map(x.AsMatrix(), destination.AsMatrix(), op);
+    }
 
     internal static void Map<T, TOperator>(ReadOnlyMatrixSpan<T> x, MatrixSpan<T> destination, TOperator op)
         where T : unmanaged, INumberBase<T>
         where TOperator : IStatefulUnaryOperator<T>
     {
-        RequireSameShape(x, destination);
+        RequireDestinationShape(destination, x.Rows, x.Columns);
         if (x.IsEmpty)
         {
             return;
@@ -158,12 +170,21 @@ internal static partial class StridedKernels
         return false;
     }
 
+    internal static void Zip<T, TOperator>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, VectorSpan<T> destination, TOperator op)
+        where T : unmanaged, INumberBase<T>
+        where TOperator : IStatefulBinaryOperator<T>
+    {
+        RequireSameLength(x, y);
+        RequireDestinationLength(destination, x.Length);
+        Zip(x.AsMatrix(), y.AsMatrix(), destination.AsMatrix(), op);
+    }
+
     internal static void Zip<T, TOperator>(ReadOnlyMatrixSpan<T> x, ReadOnlyMatrixSpan<T> y, MatrixSpan<T> destination, TOperator op)
         where T : unmanaged, INumberBase<T>
         where TOperator : IStatefulBinaryOperator<T>
     {
         RequireSameShape(x, y);
-        RequireSameShape(x, destination);
+        RequireDestinationShape(destination, x.Rows, x.Columns);
         if (x.IsEmpty)
         {
             return;
@@ -239,13 +260,23 @@ internal static partial class StridedKernels
         return false;
     }
 
+    internal static void Zip<T, TOperator>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, ReadOnlyVectorSpan<T> z, VectorSpan<T> destination, TOperator op)
+        where T : unmanaged, INumberBase<T>
+        where TOperator : IStatefulTernaryOperator<T>
+    {
+        RequireSameLength(x, y);
+        RequireSameLength(x, z);
+        RequireDestinationLength(destination, x.Length);
+        Zip(x.AsMatrix(), y.AsMatrix(), z.AsMatrix(), destination.AsMatrix(), op);
+    }
+
     internal static void Zip<T, TOperator>(ReadOnlyMatrixSpan<T> x, ReadOnlyMatrixSpan<T> y, ReadOnlyMatrixSpan<T> z, MatrixSpan<T> destination, TOperator op)
         where T : unmanaged, INumberBase<T>
         where TOperator : IStatefulTernaryOperator<T>
     {
         RequireSameShape(x, y);
         RequireSameShape(x, z);
-        RequireSameShape(x, destination);
+        RequireDestinationShape(destination, x.Rows, x.Columns);
         if (x.IsEmpty)
         {
             return;
@@ -273,12 +304,19 @@ internal static partial class StridedKernels
         }
     }
 
+    internal static void Scale<T>(ReadOnlyVectorSpan<T> x, T scalar, VectorSpan<T> destination)
+        where T : unmanaged, INumberBase<T>
+    {
+        RequireDestinationLength(destination, x.Length);
+        Scale(x.AsMatrix(), scalar, destination.AsMatrix());
+    }
+
     internal static void Scale<T>(ReadOnlyMatrixSpan<T> x, T scalar, MatrixSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
         if (x.TryGetContiguousSpan(out var xs) && destination.TryGetContiguousSpan(out var ds))
         {
-            RequireSameShape(x, destination);
+            RequireDestinationShape(destination, x.Rows, x.Columns);
             RequireElementwiseAlias(x, destination);
             DenseElementwise.Scale(xs, scalar, ds);
             return;
@@ -287,11 +325,18 @@ internal static partial class StridedKernels
         Map(x, destination, new ScaleOperator<T>(scalar));
     }
 
+    internal static void SoftThreshold<T>(ReadOnlyVectorSpan<T> x, T threshold, VectorSpan<T> destination)
+        where T : unmanaged, INumber<T>
+    {
+        RequireDestinationLength(destination, x.Length);
+        SoftThreshold(x.AsMatrix(), threshold, destination.AsMatrix());
+    }
+
     // 軟判定しきい値 sign(x) * max(|x| - threshold, 0)（threshold >= 0 前提。連続軸があればライン単位で SIMD を使用）。
     internal static void SoftThreshold<T>(ReadOnlyMatrixSpan<T> x, T threshold, MatrixSpan<T> destination)
         where T : unmanaged, INumber<T>
     {
-        RequireSameShape(x, destination);
+        RequireDestinationShape(destination, x.Rows, x.Columns);
         RequireElementwiseAlias(x, destination);
         if (x.TryGetContiguousSpan(out var xs) && destination.TryGetContiguousSpan(out var ds))
         {
@@ -324,13 +369,10 @@ internal static partial class StridedKernels
         int m = a.Rows, k = a.Columns, n = b.Columns;
         if (b.Rows != k)
         {
-            throw new ArgumentException("Inner dimensions must agree.");
+            throw new ArgumentException($"Inner dimensions must agree ({a.Rows}x{a.Columns} vs {b.Rows}x{b.Columns}).");
         }
 
-        if (c.Rows != m || c.Columns != n)
-        {
-            throw new ArgumentException("Destination shape must agree.", "destination");
-        }
+        RequireDestinationShape(c, m, n);
 
         RequireDisjoint(a, c);
         RequireDisjoint(b, c);
@@ -550,13 +592,10 @@ internal static partial class StridedKernels
     {
         if (a.Columns != x.Length)
         {
-            throw new ArgumentException("Inner dimensions must agree.");
+            throw new ArgumentException($"Inner dimensions must agree ({a.Rows}x{a.Columns} vs length {x.Length}).");
         }
 
-        if (y.Length != a.Rows)
-        {
-            throw new ArgumentException("Destination length must agree.", "destination");
-        }
+        RequireDestinationLength(y, a.Rows);
 
         var output = y.AsMatrix();
         RequireDisjoint(a, output);
@@ -619,11 +658,35 @@ internal static partial class StridedKernels
     private static ref T Element<T>(MatrixSpan<T> view, int row, int column) where T : unmanaged, INumberBase<T> =>
         ref Unsafe.AsRef(in view.AsReadOnly().ElementAt(row, column));
 
-    private static void RequireSameShape<T>(ReadOnlyMatrixSpan<T> x, ReadOnlyMatrixSpan<T> y) where T : unmanaged, INumberBase<T>
+    internal static void RequireSameLength<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y) where T : unmanaged, INumberBase<T>
+    {
+        if (x.Length != y.Length)
+        {
+            throw new ArgumentException($"Vector lengths must agree ({x.Length} vs {y.Length}).");
+        }
+    }
+
+    internal static void RequireDestinationLength<T>(VectorSpan<T> destination, int expectedLength) where T : unmanaged, INumberBase<T>
+    {
+        if (destination.Length != expectedLength)
+        {
+            throw new ArgumentException($"Destination length must agree (expected {expectedLength}, got {destination.Length}).", "destination");
+        }
+    }
+
+    internal static void RequireSameShape<T>(ReadOnlyMatrixSpan<T> x, ReadOnlyMatrixSpan<T> y) where T : unmanaged, INumberBase<T>
     {
         if (x.Rows != y.Rows || x.Columns != y.Columns)
         {
-            throw new ArgumentException("Matrix dimensions must agree.");
+            throw new ArgumentException($"Matrix dimensions must agree ({x.Rows}x{x.Columns} vs {y.Rows}x{y.Columns}).");
+        }
+    }
+
+    internal static void RequireDestinationShape<T>(MatrixSpan<T> destination, int expectedRows, int expectedColumns) where T : unmanaged, INumberBase<T>
+    {
+        if (destination.Rows != expectedRows || destination.Columns != expectedColumns)
+        {
+            throw new ArgumentException($"Destination shape must agree (expected {expectedRows}x{expectedColumns}, got {destination.Rows}x{destination.Columns}).", "destination");
         }
     }
 

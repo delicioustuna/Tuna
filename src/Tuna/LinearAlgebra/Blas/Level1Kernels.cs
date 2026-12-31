@@ -595,7 +595,7 @@ internal static class Level1Kernels
         }
 
         // 行を数百行ずつのタイルに分け、持ち越す列だけを作業領域（L1）に置く。
-        // 各列はタイルごとに連続領域として1回読み1回書く
+        // 各列はタイルごとに連続領域として1回読み出し1回書き込む
         const int Tile = 2048;
         Span<double> carry = stackalloc double[Math.Min(Tile, rows)];
 

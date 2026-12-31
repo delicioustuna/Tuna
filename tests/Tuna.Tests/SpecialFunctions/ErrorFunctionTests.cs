@@ -58,7 +58,7 @@ public class ErrorFunctionTests
     [InlineData(10.0, 2.088487583762545e-45)]
     // 通常数の小さい尾部。
     [InlineData(26.0, 5.663192408856143e-296)]
-    // subnormal の尾部を零へ早く丸めない。
+    // 非正規化数になる尾部を零へ早く丸めない。
     [InlineData(27.0, 5.23705e-319)]
     public void Erfc_MatchesReference(double x, double expected)
     {
@@ -87,7 +87,7 @@ public class ErrorFunctionTests
     [InlineData(5.0, 0.11070463773306863)]
     // 負側で指数増大しても有限な値。
     [InlineData(-26.6, 3.894337719605585e+307)]
-    // erfcはunderflowしてもスケーリング版は有限。
+    // erfc はアンダーフローしても、スケーリングした erfcx は有限。
     [InlineData(100.0, 0.005641613782989433)]
     // 漸近近似の境界。
     [InlineData(100000000.0, 5.641895835477562e-09)]
@@ -112,7 +112,7 @@ public class ErrorFunctionTests
     [InlineData(3.0, 1629.9946226015657)]
     // 指数増大する領域。
     [InlineData(10.0, 1.5243074227086696e+42)]
-    // exp(x²)単体は溢れるがerfiの最終結果は有限。
+    // exp(x²)単体はオーバーフローするがerfiの最終結果は有限。
     [InlineData(26.65, 5.912168581618709e+306)]
     public void Erfi_MatchesReference(double x, double expected)
     {
@@ -137,7 +137,7 @@ public class ErrorFunctionTests
     [InlineData(7.999999999999999, 0.0630001987075534)]
     // 漸近展開の開始。
     [InlineData(8.0, 0.06300019870755338)]
-    // 漸近項1/(2x)で2xだけが溢れる条件。次項は丸めに影響しない。
+    // 漸近項1/(2x)で2xだけがオーバーフローする条件。次項は丸めに影響しない。
     [InlineData(1e+308, 5e-309)]
     public void Dawson_MatchesReference(double x, double expected)
     {
@@ -179,13 +179,13 @@ public class ErrorFunctionTests
     [InlineData(0.9999999999999999, 9.839095376804142e-17)]
     // 零点q=1のすぐ右。
     [InlineData(1.0000000000000002, -1.9678190753608283e-16)]
-    // 旧実装の裾条件の境界。初期値の適用範囲外への外挿を再発させない。
+    // q = 1e-30 は裾の条件の境界。初期値の適用範囲の外へ外挿しないことを確かめる。
     [InlineData(1e-30, 8.148616223169865)]
-    // 旧裾条件の直内側も回帰確認。
+    // 裾の条件の境界のすぐ内側（1e-30 の直前の double）も確かめる。
     [InlineData(9.999999999999999e-31, 8.148616223169865)]
     // 1-qが1へ丸められる尾部。
     [InlineData(1e-300, 26.209469960516124)]
-    // 最小subnormalの確率でも有限な逆関数。
+    // 最小の非正規化数の確率でも有限な逆関数。
     [InlineData(5e-324, 27.21329321081295)]
     // 負の無限端点のすぐ内側。
     [InlineData(1.9999999999999998, -5.805018683193453)]
@@ -391,7 +391,7 @@ public class ErrorFunctionTests
         SpecialFunctionAssert.Close(expected, XMath.Special.InverseErfc(q), 2e-12, 0);
     }
 
-    // 中間exp(x²)が溢れる入力の両隣と、最終結果がまだ有限の両符号。
+    // 中間exp(x²)がオーバーフローする入力の両隣と、最終結果がまだ有限の両符号。
     // 参照値はerfiを160桁・220桁で計算。https://dlmf.nist.gov/7.2
     [Theory]
     [InlineData(26.649999999999995, 5.91216858161759e+306)]
@@ -421,7 +421,7 @@ public class ErrorFunctionTests
         Assert.Equal(expected, XMath.Special.Erfi(x));
     }
 
-    // 2*xのoverflow境界の両隣と最大有限値。次の漸近項は1ulp未満。
+    // 2*xのオーバーフロー境界の両隣と最大有限値。次の漸近項は1ulp未満。
     [Fact]
     public void Dawson_LargestFiniteInputsRemainNonzero()
     {
@@ -472,11 +472,11 @@ public class ErrorFunctionTests
     [InlineData(11.354661642076088, 5.0317097856115475e-58)]
     [InlineData(2.071486750312669, 0.0033948087875429497)]
     [InlineData(25.32559363502599, 6.269895468080859e-281)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(2.0021049998795775, 0.004634413682087666)]
     [InlineData(-24.419787139069545, 2.0)]
     [InlineData(-6.109768973550345, 2.0)]
-    // 非正規数になる出力
+    // 非正規化数になる出力
     [InlineData(26.5, 2.2109076642637343e-307)]
     public void Erfc_ExploredRelativeValues(double x, double expected)
     {
@@ -555,7 +555,7 @@ public class ErrorFunctionTests
 
     [Trait("Category", "Accuracy")]
     [Theory]
-    // 非正規数になる出力
+    // 非正規化数になる出力
     [InlineData(27, 5.23705e-319)]
     [InlineData(27.2, 1e-323)]
     public void Erfc_ExploredSubnormalValues(double x, double expected)
@@ -623,8 +623,7 @@ public class ErrorFunctionTests
     }
 
     // 区分多項式近似（原点付近と [1/4, 8) の各区間）と漸近展開（x ≥ 8、2²⁷ 以上は先頭項のみ）の境界、
-    // 極大点・変曲点の付近を ULP 単位で検証する。参照値は mpmath 1.4.1（120 桁・160 桁で binary64 丸め一致、
-    // tools/SpecialFunctionReferences/generate_tight_tolerance_references.py）。初等関数のライブラリ呼び出しを含まないため、許容誤差は 1 ULP。
+    // 極大点・変曲点の付近を ULP 単位で検証する。参照値は mpmath 1.4.1（120 桁・160 桁で binary64 丸め一致）。初等関数のライブラリ呼び出しを含まないため、許容誤差は 1 ULP。
     [Trait("Category", "AuditRegression")]
     [Theory]
     [InlineData(0.1, 0.09933599239785286)]
@@ -655,7 +654,7 @@ public class ErrorFunctionTests
         SpecialFunctionAssert.WithinUlps(expected, XMath.Special.Dawson(x), 1);
     }
 
-    // 2e^(x²) が溢れる直前の負の x で、e^(x²) の補正が ∞ - ∞ = NaN になっていた
+    // 2e^(x²) がオーバーフローする直前の負の x で、e^(x²) の補正が ∞ - ∞ = NaN になっていた
     [Trait("Category", "AuditRegression")]
     [Theory]
     [InlineData(-26.7)]

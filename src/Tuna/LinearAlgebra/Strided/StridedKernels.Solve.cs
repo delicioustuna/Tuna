@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace Tuna.LinearAlgebra;
 
 // 連立一次方程式（三角行列・LU 分解）をストライド付きビューで解く。
-// 係数と解は BLAS に渡せる配置（係数は列優先かその転置、解は列優先）ならそのまま、そうでなければ連続領域へ写して計算する。
+// 係数と解は BLAS に渡せる配置（係数は列優先かその転置、解は列優先）ならそのまま、そうでなければ連続領域へコピーして計算する。
 internal static partial class StridedKernels
 {
     // 三角連立方程式 AX = B を解く（lower で三角側を選択。vector が true なら TRSV 経路、false なら TRSM 経路）。
@@ -174,7 +174,7 @@ internal static partial class StridedKernels
             return;
         }
 
-        // 列優先で連続な入力は、要素ごとの写しを通さずにまとめて写す（Compute が配列を写すのと同じ速さにする）
+        // 列優先で連続な入力は、要素ごとのコピーを通さずにまとめてコピーする（Compute が配列をコピーするのと同じ速さにする）
         if (a.TryGetContiguousSpan(out var dense))
         {
             dense.CopyTo(storage);
@@ -347,7 +347,7 @@ internal static partial class StridedKernels
             return 0;
         }
 
-        // 係数は列優先の配置ならそのまま読み、そうでなければ写す
+        // 係数は列優先の配置ならそのまま読み、そうでなければコピーする
         ReadOnlySpan<double> coefficients;
         if (TryGetBlasLayout(a, out bool transpose, out int lda) && !transpose)
         {
@@ -390,6 +390,22 @@ internal static partial class StridedKernels
     internal static void CopyDense(ReadOnlyMatrixSpan<double> a, Span<double> destination) =>
         Copy(a, new MatrixSpan<double>(destination, a.Rows, a.Columns));
 
+    internal static void RequireSystemShape<T>(ReadOnlyMatrixSpan<T> a, ReadOnlyVectorSpan<T> b, VectorSpan<T> x)
+        where T : unmanaged, INumberBase<T>
+    {
+        if (a.Rows != a.Columns)
+        {
+            throw new ArgumentException("The coefficient matrix must be square.", nameof(a));
+        }
+
+        if (b.Length != a.Rows)
+        {
+            throw new ArgumentException("The right-hand side must have as many rows as the coefficient matrix.", nameof(b));
+        }
+
+        RequireDestinationLength(x, b.Length);
+    }
+
     private static void RequireSystemShape<T>(ReadOnlyMatrixSpan<T> a, ReadOnlyMatrixSpan<T> b, MatrixSpan<T> x)
         where T : unmanaged, INumberBase<T>
     {
@@ -403,10 +419,7 @@ internal static partial class StridedKernels
             throw new ArgumentException("The right-hand side must have as many rows as the coefficient matrix.", nameof(b));
         }
 
-        if (x.Rows != b.Rows || x.Columns != b.Columns)
-        {
-            throw new ArgumentException("Destination shape must agree.", "destination");
-        }
+        RequireDestinationShape(x, b.Rows, b.Columns);
     }
 
     // 右辺を出力先へコピーする（完全一致なら無処理、部分重複は例外）。

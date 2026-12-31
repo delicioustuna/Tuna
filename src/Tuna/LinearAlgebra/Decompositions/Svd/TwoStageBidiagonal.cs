@@ -52,9 +52,7 @@ internal static class TwoStageBidiagonal
         }
     }
 
-    /// <summary>
-    /// 第1段：<c>m × n</c> の <c>A</c> を上側の帯幅 <paramref name="b"/> の上三角帯行列に縮約する
-    /// </summary>
+    // 第1段：m × n の A を上側の帯幅 b の上三角帯行列に縮約する
     internal static void ReduceToBand(int m, int n, int b, Span<double> a, int lda, Span<double> tauq, Span<double> p, int ldp, Span<double> taup)
     {
         int rowsMax = Math.Max(n - b, 1);
@@ -104,7 +102,7 @@ internal static class TwoStageBidiagonal
                     Householder.FormT(rc, k2, v2, rc, taup[j..], t2, k2);
                 }
 
-                // 行ブロックは [Rᵀ 0]（Rᵀ は下三角）になる。帯の外の 0 はこの後読まないので書かない。
+                // 行ブロックは [Rᵀ 0]（Rᵀ は下三角）になる。帯の外の 0 はこの後読まないので書き込まない。
                 // 反射は（逆変換に使うなら）p の列 j.. に QR と同じ形で移す
                 for (int i = 0; i < Math.Min(rc, jb); i++)
                 {
@@ -138,9 +136,7 @@ internal static class TwoStageBidiagonal
     }
 
     // 帯行列の要素 (r, c) は band[r + c·ld]（-(2b-1) ≤ r - c ≤ b-1）。
-    /// <summary>
-    /// スイープ <paramref name="s"/>：行 s の帯の中の要素を消し、できたバルジを対角に沿って送る
-    /// </summary>
+    // スイープ s：行 s の帯の中の要素を消し、できたバルジを対角に沿って送る
     private static void Sweep(int n, int b, int s, Span<double> band, int ld, Span<double> work, BandReflectors? left, BandReflectors? right, int[]? progress)
     {
         var u = work[..b];
@@ -196,9 +192,7 @@ internal static class TwoStageBidiagonal
         }
     }
 
-    /// <summary>
-    /// 第1段の右の反射の積 <c>P₁</c> を <c>C</c>（<c>n × columns</c>）に左から掛ける
-    /// </summary>
+    // 第1段の右の反射の積 P₁ を C（n × columns）に左から掛ける
     internal static void ApplyP1(int n, int b, int columns, ReadOnlySpan<double> p, ReadOnlySpan<double> taup, Span<double> c, int ldc)
     {
         if (n > b + 1)

@@ -124,7 +124,7 @@ public class SymmetricEigenDecompositionTests
     }
 
     /// <summary>
-    /// 分割統治法の減次が多く起こる行列: ウィルキンソン行列 W⁺（固有値がほぼ対で重なる）、
+    /// 分割統治法のデフレーションが多く起こる行列: ウィルキンソン行列 W⁺（固有値がほぼ対で重なる）、
     /// 対角行列を弱く結合したもの（副対角が ε 程度）、副対角に0を含むもの
     /// </summary>
     [Theory]
@@ -181,7 +181,7 @@ public class SymmetricEigenDecompositionTests
         Assert.Equal(a.SymmetricEigen().Values, b.SymmetricEigen().Values);
     }
 
-    /// <summary>極端な縮尺では固有値が縮尺どおりに変わる（2の冪なら丸め誤差もない）</summary>
+    /// <summary>極端なスケールでは固有値がスケールどおりに変わる（2の冪なら丸め誤差もない）</summary>
     [Theory]
     [InlineData(-1000)]
     [InlineData(1000)]
@@ -199,8 +199,8 @@ public class SymmetricEigenDecompositionTests
     }
 
     /// <summary>
-    /// 固有ベクトルも求める分割統治法（n &gt; 25）でも、固有値は縮尺どおりに変わる。
-    /// 統合の減次の閾値が三重対角行列の大きさに依存しないよう、正規化してから解く（‖A‖ が 1 より小さいと固有値を失っていた）
+    /// 固有ベクトルも求める分割統治法（n &gt; 25）でも、固有値はスケールどおりに変わる。
+    /// 統合のデフレーションの閾値が三重対角行列の大きさに依存しないよう、正規化してから解く（正規化しないと、‖A‖ が 1 より小さいときに固有値が失われる）
     /// </summary>
     [Theory]
     [InlineData(-1000)]
@@ -212,7 +212,7 @@ public class SymmetricEigenDecompositionTests
     [InlineData(1000)]
     public void DivideAndConquerScalesExactlyWithPowersOfTwo(int exponent)
     {
-        // n = 200 は並列の経路（n > 100）も通る。2^-30（要素が 1e-9 程度）でも以前は相対 1e-10 の誤差があった
+        // n = 200 は並列の経路（n > 100）も通る。2^-30（要素が 1e-9 程度）でも、正規化しないと相対 1e-10 の誤差が出る
         int n = 200;
         var a = RandomSymmetric(n, 5);
         double s = Math.ScaleB(1.0, exponent);

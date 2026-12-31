@@ -122,9 +122,9 @@ public class SingleAndComplexProductTests
     }
 
     /// <summary>
-    /// 実部と虚部の寄与を別々に足すと打ち消す前に溢れる入力でも、複素数の積和を順に足すのと同じく有限になる。
+    /// 実部と虚部の寄与を別々に足すと打ち消す前にオーバーフローする入力でも、複素数の積和を順に足すのと同じく有限になる。
     /// <c>a_p = (s, σ_p s)</c>・<c>b_p = (s, σ_p s)</c>（<c>σ_p = (-1)^p</c>、<c>s² = 2^1020</c>）の積は <c>2σ_p s²·i</c> で、
-    /// 複素数の部分和は <c>2s²·i</c> と 0 を繰り返して結果は 0 だが、<c>Σ Re a·Re b = k·s²</c> は溢れる
+    /// 複素数の部分和は <c>2s²·i</c> と 0 を繰り返して結果は 0 だが、<c>Σ Re a·Re b = k·s²</c> はオーバーフローする
     /// </summary>
     [Fact]
     public void ComplexProductDoesNotOverflowBeforeCancellation()

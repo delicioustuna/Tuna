@@ -9,7 +9,7 @@ using DoubleVector = Tuna.LinearAlgebra.Vector<double>;
 
 namespace Tuna.Tests.LinearAlgebra;
 
-/// <summary>利用者が書くスカラー関数。属性を付けるだけで、ベクトル・行列版と演算子が生成される。</summary>
+/// <summary>利用者が記述するスカラー関数。属性を付けるだけで、ベクトル・行列向けのオーバーロードと演算子が生成される。</summary>
 public static partial class Activations
 {
     [ElementwiseOperation(Derivative = nameof(SoftplusDerivative))]
@@ -32,7 +32,7 @@ public static partial class Activations
     [ElementwiseOperation(Over = [nameof(a), nameof(b)], OperatorName = "Hypotenuse", OperatorContainer = "Operators")]
     public static double Hypot(double a, double b) => Math.Sqrt(a * a + b * b);
 
-    /// <summary>2入力で、追加の引数が入力の間にある（生成する版も引数の並びは元のまま）</summary>
+    /// <summary>2入力で、追加の引数が入力の間にある（生成するオーバーロードも引数の並びは元のまま）</summary>
     [ElementwiseOperation(Over = [nameof(x), nameof(y)])]
     public static double Affine(double x, double slope, double y) => slope * x + y;
 
@@ -82,7 +82,7 @@ public class GeneratedOperationsTests
         Assert.Equal(a.AsSpan().ToArray().Select(SoftplusOf).ToArray(), Activations.Softplus(a).AsSpan().ToArray());
         Assert.Equal(new[] { SoftplusOf(-1), SoftplusOf(2) }, Activations.Softplus(a.Diagonal()).ToArray());
 
-        Activations.InPlace.Softplus(x);                                     // その場更新
+        Activations.InPlace.Softplus(x);                                     // インプレース更新
         Assert.Equal(expected, x.ToArray());
 
         // 生成した演算子は XMath.Map にも渡せる
@@ -115,7 +115,7 @@ public class GeneratedOperationsTests
     public void DerivativeNodeOverloadsCompileAgainstTheTunaAssembly()
     {
         // 生成器は、Tuna アセンブリの Tuna.Differentiation.ScalarNode を見つけたときだけ自動微分のオーバーロードを生成する。
-        // 利用者のプロジェクトが Tuna だけを参照する構成で、Derivative と PartialDerivatives の両方からスカラー・ベクトル・行列のノード版が生成されることを固定する
+        // 利用者のプロジェクトが Tuna だけを参照する構成で、Derivative と PartialDerivatives の両方からスカラー・ベクトル・行列のノードを受け取るオーバーロードが生成されることを固定する
         const string source = """
             using Tuna;
             using Tuna.Differentiation;
@@ -162,10 +162,13 @@ public class GeneratedOperationsTests
         var functions = output.GetTypeByMetadataName("UserFunctions")!;
         foreach (string name in new[] { "Square", "Product" })
         {
-            var returnTypes = functions.GetMembers(name).OfType<IMethodSymbol>().Select(m => m.ReturnType.Name).ToArray();
-            Assert.Contains("ScalarNode", returnTypes);
-            Assert.Contains("VectorNode", returnTypes);
-            Assert.Contains("MatrixNode", returnTypes);
+            var methods = functions.GetMembers(name).OfType<IMethodSymbol>();
+            foreach (string kind in new[] { "Scalar", "Vector", "Matrix" })
+            {
+                var method = Assert.Single(methods, m => m.ReturnType.Name == kind + "Node");
+                string expected = name == "Square" ? $"a reverse-mode {kind.ToLowerInvariant()} node." : $"reverse-mode {kind.ToLowerInvariant()} nodes.";
+                Assert.Contains(expected, method.GetDocumentationCommentXml());
+            }
         }
     }
 
@@ -174,7 +177,7 @@ public class GeneratedOperationsTests
     {
         var x = new DoubleVector([1, 2, 3]);
         Assert.Equal(9.0, Activations.Square(3.0));
-        Assert.Equal(new double[] { 1, 4, 9 }, Activations.Square(x).ToArray());                       // コンテナー
+        Assert.Equal(new double[] { 1, 4, 9 }, Activations.Square(x).ToArray());                       // コンテナ
         var a = Matrix<double>.FromColumnMajor(2, 2, [1, 2, 3, 4]);
         Assert.Equal(new double[] { 1, 16 }, Activations.Square(a.Diagonal()).ToArray());             // 書き込み可能なビュー
         Assert.Equal(new float[] { 4, 9 }, Activations.Square(new float[] { 2, 3 }.ToVector()).ToArray());
@@ -227,7 +230,7 @@ public class GeneratedOperationsTests
         Assert.Equal(new double[] { 10, 22, 31 }, XMath.Zip(a, b, new Activations.AffineOperator(2.0)).ToArray());
 
         var w = new DoubleVector([0, 0.5, 1]);
-        Assert.Equal(new double[] { 6, 17, 30 }, Activations.Blend(a, b, w, 2.0).ToArray());                        // コンテナー
+        Assert.Equal(new double[] { 6, 17, 30 }, Activations.Blend(a, b, w, 2.0).ToArray());                        // コンテナ
         Assert.Equal(new double[] { 6, 17, 30 }, Activations.Blend(a.AsVectorSpan(), b, (ReadOnlyVectorSpan<double>)w, 2.0).ToArray());
         Assert.Equal(new double[] { 6, 17, 30 }, XMath.Zip(a, b, w, new Activations.BlendOperator<double>(2.0)).ToArray());
         Assert.Equal(new float[] { 2 }, Activations.Blend(new float[] { 1 }.ToVector(), new float[] { 3 }.ToVector(), new float[] { 0.5f }.ToVector(), 1f).ToArray());
@@ -236,7 +239,7 @@ public class GeneratedOperationsTests
         Assert.True(typeof(Activations.Operators.TwiceOperator).IsNestedAssembly);
         Assert.True(typeof(Activations.Operators.Hypotenuse).IsNestedPublic);
 
-        // 入力が複数だと書き換える先が決まらないので、InPlace 版は作らない
+        // 入力が複数だと書き換える先が決まらないので、InPlace オーバーロードは生成しない
         Assert.DoesNotContain(typeof(Activations.InPlace).GetMethods(), method => method.Name is "Hypot" or "Affine" or "Blend");
     }
 
@@ -292,7 +295,7 @@ public class GeneratedOperationsTests
     [Fact]
     public void InferenceOverloadsInExtensionBlocksExtendTheEntry()
     {
-        // 拡張（Tuna.SignalProcessing の畳み込みなど）が C# 14 の拡張ブロックで XMath に足す関数にも、型推論のためのオーバーロードを生成する
+        // 拡張（Tuna.SignalProcessing の畳み込みなど）が C# 14 の拡張ブロックで XMath に追加する関数にも、型推論のためのオーバーロードを生成する
         const string source = """
             using Tuna;
             using Tuna.LinearAlgebra;
@@ -335,7 +338,7 @@ public class GeneratedOperationsTests
     public void ExtensionBlocksWithTheSameReceiverNameGetDistinctFiles()
     {
         // 受け手の型名が同じで、型引数や名前空間だけが違う拡張ブロックも別のファイルに生成する。
-        // 同じファイル名だと AddSource が例外を投げ（CS8785）、同じコンパイルのほかのオーバーロードも生成されなくなる
+        // 同じファイル名だと AddSource が例外をスローし（CS8785）、同じコンパイルのほかのオーバーロードも生成されなくなる
         const string source = """
             using Tuna;
             using Tuna.LinearAlgebra;
@@ -594,7 +597,7 @@ public class GeneratedOperationsTests
         Assert.Equal(2, duplicates.Length);
         Assert.All(duplicates, d => Assert.Contains("GammaOperator", d.GetMessage()));
 
-        // 重複したものは生成せず、それ以外（名前を変えた版・Over・入れ子のクラス・Pairwise）の生成コードはコンパイルできる
+        // 重複したものは生成せず、それ以外（名前を変えたもの・Over・入れ子のクラス・Pairwise）の生成コードはコンパイルできる
         Assert.Empty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
         var overloads = output.GetTypeByMetadataName("Overloads")!;
         Assert.NotNull(overloads.GetTypeMembers("HalfGammaOperator").SingleOrDefault());
@@ -700,5 +703,210 @@ public class GeneratedOperationsTests
         var pow = several.GetMembers("Pow").OfType<IMethodSymbol>().Select(m => string.Join(",", m.Parameters.Select(p => p.Type.Name))).ToArray();
         Assert.Contains("ReadOnlyVectorSpan,Double", pow);
         Assert.Contains("ReadOnlyVectorSpan,ReadOnlyVectorSpan", pow);
+    }
+
+    [Fact]
+    public void GeneratedXmlEmitsSingleSummaryPerNestedClassAndSkipsNonPublicParents()
+    {
+        const string source = """
+            using Tuna;
+            using Tuna.LinearAlgebra;
+
+            public static partial class PublicOps
+            {
+                [ElementwiseOperation(OperatorContainer = "Operators")]
+                public static double Square(double x) => x * x;
+
+                [ElementwiseOperation(OperatorContainer = "Operators")]
+                public static double Cube(double x) => x * x * x;
+
+                [PairwiseOperation(OperatorContainer = "Operators")]
+                public static double DotPair(ReadOnlyVectorSpan<double> x, ReadOnlyVectorSpan<double> y) => XMath.Dot(x, y);
+            }
+
+            internal static partial class InternalOps
+            {
+                [ElementwiseOperation(OperatorContainer = "Operators")]
+                public static double Square(double x) => x * x;
+            }
+            """;
+
+        var (diagnostics, output) = RunGenerator(source);
+        Assert.Empty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
+        Assert.Empty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
+
+        using var dll = new MemoryStream();
+        using var xml = new MemoryStream();
+        var emit = output.Emit(dll, xmlDocumentationStream: xml);
+        Assert.True(emit.Success, string.Join('\n', emit.Diagnostics));
+
+        xml.Position = 0;
+        var doc = System.Xml.Linq.XDocument.Load(xml);
+        var members = doc.Root!.Element("members")!.Elements("member").ToArray();
+
+        // 非公開の親クラス（InternalOps）の生成メンバーには XML コメントを出さない
+        Assert.DoesNotContain(members, m => (m.Attribute("name")?.Value ?? "").Contains("InternalOps", StringComparison.Ordinal));
+
+        // InPlace / Operators の summary は各型につき 1 個のみ
+        var inPlace = members.Single(m => m.Attribute("name")?.Value == "T:PublicOps.InPlace");
+        Assert.Single(inPlace.Elements("summary"));
+
+        var operators = members.Single(m => m.Attribute("name")?.Value == "T:PublicOps.Operators");
+        Assert.Single(operators.Elements("summary"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GeneratedXmlIgnoresGenericSameNameNestedTypesAndPreservesHandwrittenArityZeroDocs(bool includeNonGenericHandwrittenDocs)
+    {
+        string handwrittenNonGeneric = includeNonGenericHandwrittenDocs
+            ? """
+                  /// <summary>Handwritten non-generic operators.</summary>
+                  public static partial class Operators { }
+
+                  /// <summary>Handwritten non-generic in-place operations.</summary>
+                  public static partial class InPlace { }
+              """
+            : "";
+
+        string source = $$"""
+            using Tuna;
+
+            /// <summary>Examples.</summary>
+            public static partial class Ops
+            {
+                /// <summary>Generic operators.</summary>
+                public static class Operators<T> { }
+
+                /// <summary>Generic in-place helper.</summary>
+                public static class InPlace<T> { }
+
+            {{handwrittenNonGeneric}}
+
+                /// <summary>Squares a value.</summary>
+                [ElementwiseOperation(OperatorContainer = "Operators")]
+                public static double Square(double x) => x * x;
+            }
+            """;
+
+        var parseOptions = new CSharpParseOptions(documentationMode: DocumentationMode.Diagnose);
+        var references = AppDomain.CurrentDomain.GetAssemblies()
+            .Where(a => !a.IsDynamic && a.Location.Length > 0)
+            .Select(a => a.Location)
+            .Append(typeof(ElementwiseOperationAttribute).Assembly.Location)
+            .Distinct()
+            .Select(location => MetadataReference.CreateFromFile(location));
+        var compilationOptions = new CSharpCompilationOptions(
+            OutputKind.DynamicallyLinkedLibrary,
+            specificDiagnosticOptions: [new KeyValuePair<string, ReportDiagnostic>("CS1591", ReportDiagnostic.Error)]);
+        var compilation = CSharpCompilation.Create("UserDocs", [CSharpSyntaxTree.ParseText(source, parseOptions)], references, compilationOptions);
+        CSharpGeneratorDriver.Create([new OperationsGenerator().AsSourceGenerator()], parseOptions: parseOptions)
+            .RunGeneratorsAndUpdateCompilation(compilation, out var output, out ImmutableArray<Diagnostic> diagnostics);
+
+        Assert.Empty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
+        Assert.Empty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
+
+        using var dll = new MemoryStream();
+        using var xml = new MemoryStream();
+        var emit = output.Emit(dll, xmlDocumentationStream: xml);
+        Assert.True(emit.Success, string.Join('\n', emit.Diagnostics));
+
+        xml.Position = 0;
+        var doc = System.Xml.Linq.XDocument.Load(xml);
+        var members = doc.Root!.Element("members")!.Elements("member").ToArray();
+
+        var operators = members.Single(m => m.Attribute("name")?.Value == "T:Ops.Operators");
+        var opSummary = Assert.Single(operators.Elements("summary"));
+        var inPlace = members.Single(m => m.Attribute("name")?.Value == "T:Ops.InPlace");
+        var inPlaceSummary = Assert.Single(inPlace.Elements("summary"));
+
+        if (includeNonGenericHandwrittenDocs)
+        {
+            Assert.Contains("Handwritten non-generic operators.", opSummary.Value);
+            Assert.Contains("Handwritten non-generic in-place operations.", inPlaceSummary.Value);
+        }
+        else
+        {
+            Assert.Contains("Generated operators", opSummary.Value);
+            Assert.Contains("in-place elementwise operations", inPlaceSummary.Value);
+        }
+    }
+
+    [Fact]
+    public void NonUnmanagedElementTypesReportTng001WithoutGeneratedCs8377()
+    {
+        const string source = """
+            using Tuna;
+
+            public struct ManagedStruct
+            {
+                public string Name;
+            }
+
+            public static partial class BadOps
+            {
+                [ElementwiseOperation]
+                public static string Echo(string x) => x;
+
+                [ElementwiseOperation]
+                public static ManagedStruct Copy(ManagedStruct x) => x;
+
+                [ElementwiseOperation]
+                public static double? NullableDouble(double? x) => x;
+
+                [ElementwiseOperation]
+                public static bool BoolOp(bool x) => x;
+
+                [ElementwiseOperation]
+                public static T Unconstrained<T>(T x) => x;
+
+                [ElementwiseOperation]
+                public static T StructOnly<T>(T x) where T : struct => x;
+
+                [ElementwiseOperation]
+                public static T UnmanagedOnly<T>(T x) where T : unmanaged => x;
+
+                [ElementwiseOperation(Over = ["x", "y"])]
+                public static T PairUnconstrained<T>(T x, T y) => x;
+            }
+            """;
+
+        var (diagnostics, output) = RunGenerator(source);
+        Assert.Equal(8, diagnostics.Length);
+        Assert.All(diagnostics, d =>
+        {
+            Assert.Equal("TNG001", d.Id);
+            Assert.Equal(DiagnosticSeverity.Error, d.Severity);
+            string message = d.GetMessage(System.Globalization.CultureInfo.InvariantCulture);
+            Assert.Contains("unmanaged", message);
+            Assert.Contains("INumberBase", message);
+            Assert.Contains(" / ", message);
+        });
+
+        // Type-parameter diagnostics must suggest the complete constraint that compiles cleanly.
+        var genericDiagnostics = diagnostics.Where(d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture).Contains("where T :")).ToArray();
+        Assert.Equal(4, genericDiagnostics.Length);
+        Assert.All(genericDiagnostics, d =>
+            Assert.Contains("where T : unmanaged, INumberBase<T>", d.GetMessage(System.Globalization.CultureInfo.InvariantCulture)));
+
+        // No generated code should be emitted for invalid targets, so CS8377 / CS0314 must not flood compilation diagnostics.
+        Assert.Empty(output.GetDiagnostics().Where(d => d.Id is "CS8377" or "CS0314"));
+        Assert.Empty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
+
+        // Following the suggested constraint compiles with zero diagnostics.
+        const string fixedSource = """
+            using System.Numerics;
+            using Tuna;
+
+            public static partial class GoodOps
+            {
+                [ElementwiseOperation]
+                public static T Echo<T>(T x) where T : unmanaged, INumberBase<T> => x;
+            }
+            """;
+        var (fixedDiagnostics, fixedOutput) = RunGenerator(fixedSource);
+        Assert.Empty(fixedDiagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
+        Assert.Empty(fixedOutput.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
     }
 }

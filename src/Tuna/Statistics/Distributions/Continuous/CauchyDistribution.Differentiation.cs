@@ -8,7 +8,7 @@ public readonly partial struct CauchyDistribution
 {
     /// <summary>
     /// Records the sum of Cauchy log densities with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、コーシー分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、コーシー分布の対数密度の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="location">Location. / 位置パラメータ。</param>
     /// <param name="scale">Scale. / 尺度パラメータ。</param>
@@ -177,10 +177,10 @@ public readonly partial struct CauchyDistribution
             location, scale, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? location, double? scale, double? unusedThird) =>
-        _ = new CauchyDistribution(location ?? 0, scale ?? 1, forDifferentiation: true);
+        _ = new CauchyDistribution(location ?? 0, scale ?? 1);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(double observation, double location, double scale, double _, LikelihoodGradients gradients) =>
-        new CauchyDistribution(location, scale, forDifferentiation: true).DensityPoint(observation,
+        new CauchyDistribution(location, scale).DensityPoint(observation,
             (gradients & (LikelihoodGradients.First | LikelihoodGradients.X)) != 0, (gradients & LikelihoodGradients.Second) != 0);
 
     private static LikelihoodEvaluation EvaluateTailPoint(double observation, double location, double scale, double third,
@@ -190,7 +190,7 @@ public readonly partial struct CauchyDistribution
     private static LikelihoodEvaluation TailPoint(double observation, double location, double scale, double _,
         LikelihoodGradients gradients, LogProbability kind)
     {
-        var distribution = new CauchyDistribution(location, scale, forDifferentiation: true);
+        var distribution = new CauchyDistribution(location, scale);
         bool upper = kind == LogProbability.UpperTail;
         double value = upper ? distribution.LogSf(observation) : distribution.LogCdf(observation);
         if (gradients == LikelihoodGradients.None)
@@ -214,7 +214,7 @@ public readonly partial struct CauchyDistribution
     /// <exception cref="InvalidOperationException">An input node is stale, the input nodes belong to different tapes, or the tape has already run backward. / 失効したノードがある場合、ノードのテープが異なる場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode location, ScalarNode scale, ScalarNode x)
     {
-        var distribution = new CauchyDistribution(location.Value, scale.Value, forDifferentiation: true);
+        var distribution = new CauchyDistribution(location.Value, scale.Value);
         double observation = x.Value;
         bool requiresLocation = location.RequiresGradient || x.RequiresGradient;
         bool requiresScale = scale.RequiresGradient;
@@ -319,7 +319,7 @@ public readonly partial struct CauchyDistribution
     /// <exception cref="InvalidOperationException">An input node is stale, the input nodes belong to different tapes, or the tape has already run backward. / 失効したノードがある場合、ノードのテープが異なる場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode location, ScalarNode scale, ReadOnlyVectorSpan<double> observations)
     {
-        var distribution = new CauchyDistribution(location.Value, scale.Value, forDifferentiation: true);
+        var distribution = new CauchyDistribution(location.Value, scale.Value);
         var gradient = new StudentTLogPdfGradient(1, distribution._location, distribution._scale);
         bool requiresLocation = location.RequiresGradient;
         bool requiresScale = scale.RequiresGradient;

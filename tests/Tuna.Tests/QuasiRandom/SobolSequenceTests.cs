@@ -225,7 +225,7 @@ public class SobolSequenceTests
                 }
             }
 
-            // ストライドのあるビュー（大きな行列の一部）にも書ける
+            // ストライドのあるビュー（大きな行列の一部）にも書き込める
             var larger = new Matrix<double>(sobol.Dimension + 3, 20);
             sobol.GetPoints(500, larger[1..(sobol.Dimension + 1), 2..12]);
             for (int i = 0; i < 10; i++)
@@ -261,7 +261,7 @@ public class SobolSequenceTests
         Assert.Equal(reference.NextUInt64(), random.NextUInt64());
     }
 
-    // スクランブルした点列も、同じ乱数源からは OS・CPU・ライブラリの版によらず同じ列になる
+    // スクランブルした点列も、同じ乱数源からは OS・CPU・ライブラリのバージョンによらず同じ列になる
     [Fact]
     public void ScrambledPointsMatchTheFixedReference()
     {

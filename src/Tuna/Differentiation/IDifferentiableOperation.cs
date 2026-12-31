@@ -38,7 +38,7 @@ public interface IDifferentiableOperation<T> where T : unmanaged, IFloatingPoint
 
 /// <summary>
 /// Provides values, gradients, and tape-owned storage during a user operation callback.
-/// <para>利用者定義演算のコールバック中に、値、勾配、およびテープ所有の保存領域を提供します。</para>
+/// <para>ユーザー定義演算のコールバック中に、値、勾配、およびテープ所有の保存領域を提供します。</para>
 /// </summary>
 /// <typeparam name="T">The element type, either float or double. / 要素型。float または double。</typeparam>
 public readonly ref struct DifferentiableOperationContext<T> where T : unmanaged, IFloatingPointIeee754<T>

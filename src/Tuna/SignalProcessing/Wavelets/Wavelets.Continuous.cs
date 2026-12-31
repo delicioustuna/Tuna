@@ -10,8 +10,8 @@ using Tuna.LinearAlgebra;
 public static partial class Wavelets
 {
     /// <summary>
-    /// Computes the continuous wavelet transform (CWT) of a signal at the specified scales using zero padding.
-    /// <para>ゼロパディングを用いて、指定したスケールにおける入力信号の連続ウェーブレット変換（CWT）を計算します。</para>
+    /// Computes the continuous wavelet transform (CWT) of a signal at the specified scales using zero padding, returning a <c>scales.Length × x.Length</c> complex matrix (rows = scales, columns = time).
+    /// <para>ゼロパディングを用いて、指定したスケールにおける入力信号の連続ウェーブレット変換（CWT）を計算し、形状 <c>scales.Length × x.Length</c>（行 = スケール、列 = 時刻）の複素行列を返します。</para>
     /// </summary>
     /// <param name="x">The input signal of length at least 1. / 長さ 1 以上の入力信号。</param>
     /// <param name="scales">The positive finite scales corresponding to each output row. / 各出力行に対応する正の有限スケール。</param>
@@ -36,8 +36,8 @@ public static partial class Wavelets
         Continuous(x, scales, wavelet, sampleSpacing, WaveletPadding.Zero);
 
     /// <summary>
-    /// Computes the continuous wavelet transform (CWT) of a signal at the specified scales and padding mode.
-    /// <para>指定したスケールとパディング方式で、入力信号の連続ウェーブレット変換（CWT）を計算します。</para>
+    /// Computes the continuous wavelet transform (CWT) of a signal at the specified scales and padding mode, returning a <c>scales.Length × x.Length</c> complex matrix (rows = scales, columns = time).
+    /// <para>指定したスケールとパディング方式で入力信号の連続ウェーブレット変換（CWT）を計算し、形状 <c>scales.Length × x.Length</c>（行 = スケール、列 = 時刻）の複素行列を返します。</para>
     /// </summary>
     /// <param name="x">The input signal of length at least 1. / 長さ 1 以上の入力信号。</param>
     /// <param name="scales">The positive finite scales corresponding to each output row. / 各出力行に対応する正の有限スケール。</param>
@@ -59,8 +59,8 @@ public static partial class Wavelets
     }
 
     /// <summary>
-    /// Computes the continuous wavelet transform (CWT) of a signal and writes the complex coefficients into <paramref name="destination"/>.
-    /// <para>連続ウェーブレット変換（CWT）を計算し、複素係数を <paramref name="destination"/> へ書き込みます。</para>
+    /// Computes the continuous wavelet transform (CWT) of a signal and writes the <c>scales.Length × x.Length</c> complex coefficients (rows = scales, columns = time) into <paramref name="destination"/>.
+    /// <para>連続ウェーブレット変換（CWT）を計算し、形状 <c>scales.Length × x.Length</c>（行 = スケール、列 = 時刻）の複素係数を <paramref name="destination"/> へ書き込みます。</para>
     /// </summary>
     /// <param name="x">The input signal of length at least 1. / 長さ 1 以上の入力信号。</param>
     /// <param name="scales">The positive finite scales corresponding to each output row. / 各出力行に対応する正の有限スケール。</param>
@@ -148,7 +148,7 @@ public static partial class Wavelets
     /// </summary>
     /// <param name="coefficients">The <c>scales.Length x n</c> complex CWT coefficient matrix. / <c>scales.Length x n</c> の複素 CWT 係数行列。</param>
     /// <param name="scales">At least two positive, finite, strictly increasing scales matching those used in the forward transform. / 順変換と同じ 2 つ以上の狭義単調増加な正の有限スケール。</param>
-    /// <param name="wavelet">The mother wavelet used in the forward transform (must have a non-zero summed real response; odd-order DOG wavelets cannot be inverted). / 順変換に使用したマザーウェーブレット（実部応答の和が 0 になる奇数次 DOG などは使用できません）。</param>
+    /// <param name="wavelet">The mother wavelet used in the forward transform (must have a non-zero summed real response; odd-order DOG wavelets cannot be inverted). / 順変換に使用したマザーウェーブレット（実部応答の和が 0 になる奇数階 DOG などは使用できません）。</param>
     /// <param name="sampleSpacing">The positive finite sample spacing delta-t used in the forward transform. / 順変換に使用した正の有限の標本間隔 δt。</param>
     /// <returns>A newly allocated vector containing the reconstructed signal, with length equal to the column count of <paramref name="coefficients"/>. / 係数行列の列数と同じ長さの再構成信号を格納した新しいベクトル。</returns>
     /// <remarks>

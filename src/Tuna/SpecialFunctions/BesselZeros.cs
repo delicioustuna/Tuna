@@ -23,7 +23,7 @@ public static partial class XMath
         /// </summary>
         /// <param name="nu">The non-negative order <c>ν</c> (<c>ν ≥ 0</c>). / 非負の次数 <c>ν</c>（<c>ν ≥ 0</c>）。</param>
         /// <param name="k">The 1-based zero index ordered by proximity to the origin (<c>k ≥ 1</c>). / 原点に近い順の 1 始まり零点番号（<c>k ≥ 1</c>）。</param>
-        /// <returns>The positive zero <c>j_ν,ₖ</c> (for example, <c>j₀,₁ ≈ 2.40483</c>), or <see cref="double.NaN"/> if <paramref name="nu"/> is negative, non-finite, or <paramref name="k"/> is less than or equal to 0. / 正零点 <c>j_ν,ₖ</c>（例: <c>j₀,₁ ≈ 2.40483</c>）。<paramref name="nu"/> が負・非有限、または <paramref name="k"/> が 0 以下の場合は <see cref="double.NaN"/>。</returns>
+        /// <returns>The positive zero <c>j_ν,ₖ</c> (for example, <c>j₀,₁ ≈ 2.40483</c>), or <see cref="double.NaN"/> if <paramref name="nu"/> is negative, non-finite, or <paramref name="k"/> is less than or equal to 0. / 正零点 <c>j_ν,ₖ</c>（例: <c>j₀,₁ ≈ 2.40483</c>）。<paramref name="nu"/> が負または有限でない場合、あるいは <paramref name="k"/> が 0 以下の場合は <see cref="double.NaN"/>。</returns>
         /// <seealso href="https://dlmf.nist.gov/10.21"/>
         public static double BesselJZero(double nu, int k) => BesselZero(nu, k, BesselZeroKind.J);
 
@@ -33,7 +33,7 @@ public static partial class XMath
         /// </summary>
         /// <param name="nu">The non-negative order <c>ν</c> (<c>ν ≥ 0</c>). / 非負の次数 <c>ν</c>（<c>ν ≥ 0</c>）。</param>
         /// <param name="k">The 1-based zero index ordered by proximity to the origin (<c>k ≥ 1</c>). / 原点に近い順の 1 始まり零点番号（<c>k ≥ 1</c>）。</param>
-        /// <returns>The positive zero <c>y_ν,ₖ</c> (for example, <c>y₀,₁ ≈ 0.89358</c>), or <see cref="double.NaN"/> if <paramref name="nu"/> is negative, non-finite, or <paramref name="k"/> is less than or equal to 0. / 正零点 <c>y_ν,ₖ</c>（例: <c>y₀,₁ ≈ 0.89358</c>）。<paramref name="nu"/> が負・非有限、または <paramref name="k"/> が 0 以下の場合は <see cref="double.NaN"/>。</returns>
+        /// <returns>The positive zero <c>y_ν,ₖ</c> (for example, <c>y₀,₁ ≈ 0.89358</c>), or <see cref="double.NaN"/> if <paramref name="nu"/> is negative, non-finite, or <paramref name="k"/> is less than or equal to 0. / 正零点 <c>y_ν,ₖ</c>（例: <c>y₀,₁ ≈ 0.89358</c>）。<paramref name="nu"/> が負または有限でない場合、あるいは <paramref name="k"/> が 0 以下の場合は <see cref="double.NaN"/>。</returns>
         /// <seealso href="https://dlmf.nist.gov/10.21"/>
         public static double BesselYZero(double nu, int k) => BesselZero(nu, k, BesselZeroKind.Y);
 
@@ -43,7 +43,7 @@ public static partial class XMath
         /// </summary>
         /// <param name="nu">The non-negative order <c>ν</c> (<c>ν ≥ 0</c>). / 非負の次数 <c>ν</c>（<c>ν ≥ 0</c>）。</param>
         /// <param name="k">The 1-based zero index ordered by proximity to the origin (<c>k ≥ 1</c>). / 原点に近い順の 1 始まり零点番号（<c>k ≥ 1</c>）。</param>
-        /// <returns>The zero <c>j'_ν,ₖ</c>, or <see cref="double.NaN"/> if <paramref name="nu"/> is negative, non-finite, or <paramref name="k"/> is less than or equal to 0. / 零点 <c>j'_ν,ₖ</c>。<paramref name="nu"/> が負・非有限、または <paramref name="k"/> が 0 以下の場合は <see cref="double.NaN"/>。</returns>
+        /// <returns>The zero <c>j'_ν,ₖ</c>, or <see cref="double.NaN"/> if <paramref name="nu"/> is negative, non-finite, or <paramref name="k"/> is less than or equal to 0. / 零点 <c>j'_ν,ₖ</c>。<paramref name="nu"/> が負または有限でない場合、あるいは <paramref name="k"/> が 0 以下の場合は <see cref="double.NaN"/>。</returns>
         /// <remarks>
         /// <para>Following the DLMF convention, <c>j'₀,₁ = 0</c> and <c>j'₀,ₖ = j₁,ₖ₋₁</c> for <c>k ≥ 2</c>; for <c>ν &gt; 0</c>, <c>j'_ν,₁ ≥ ν</c>.</para>
         /// <para>DLMF の定義に従い、<c>j'₀,₁ = 0</c>、<c>k ≥ 2</c> で <c>j'₀,ₖ = j₁,ₖ₋₁</c> とします。<c>ν &gt; 0</c> では <c>j'_ν,₁ ≥ ν</c> です。</para>
@@ -57,7 +57,7 @@ public static partial class XMath
         /// </summary>
         /// <param name="nu">The non-negative order <c>ν</c> (<c>ν ≥ 0</c>). / 非負の次数 <c>ν</c>（<c>ν ≥ 0</c>）。</param>
         /// <param name="k">The 1-based zero index ordered by proximity to the origin (<c>k ≥ 1</c>). / 原点に近い順の 1 始まり零点番号（<c>k ≥ 1</c>）。</param>
-        /// <returns>The positive zero <c>y'_ν,ₖ</c> (for example, <c>y'₀,₁ ≈ 2.19714</c>), or <see cref="double.NaN"/> if <paramref name="nu"/> is negative, non-finite, or <paramref name="k"/> is less than or equal to 0. / 正零点 <c>y'_ν,ₖ</c>（例: <c>y'₀,₁ ≈ 2.19714</c>）。<paramref name="nu"/> が負・非有限、または <paramref name="k"/> が 0 以下の場合は <see cref="double.NaN"/>。</returns>
+        /// <returns>The positive zero <c>y'_ν,ₖ</c> (for example, <c>y'₀,₁ ≈ 2.19714</c>), or <see cref="double.NaN"/> if <paramref name="nu"/> is negative, non-finite, or <paramref name="k"/> is less than or equal to 0. / 正零点 <c>y'_ν,ₖ</c>（例: <c>y'₀,₁ ≈ 2.19714</c>）。<paramref name="nu"/> が負または有限でない場合、あるいは <paramref name="k"/> が 0 以下の場合は <see cref="double.NaN"/>。</returns>
         /// <seealso href="https://dlmf.nist.gov/10.21"/>
         public static double BesselYPrimeZero(double nu, int k) => BesselZero(nu, k, BesselZeroKind.YPrime);
 

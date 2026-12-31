@@ -342,7 +342,7 @@ public class LbfgsTests
     [MemberData(nameof(LineSearchFunctions))]
     public void FirstStepSatisfiesStrongWolfeOnTestFunctions(int function, double scale)
     {
-        // φ(scale·x) を x ∈ ℝ の関数とみなし、0 から始める（最初の反復の歩幅の初期値は 1/|d| なので、最初の試行点は φ の歩幅 scale）
+        // φ(scale·x) を x ∈ ℝ の関数とみなし、0 から始める（最初の反復のステップ幅の初期値は 1/|d| なので、最初の試行点は φ のステップ幅 scale）
         const double mu = 1e-3, eta = 0.1;
         Func<double, (double, double)> phi = function switch
         {
@@ -350,7 +350,7 @@ public class LbfgsTests
             2 => a => (Math.Pow(a + 0.004, 5) - 2 * Math.Pow(a + 0.004, 4), 5 * Math.Pow(a + 0.004, 4) - 8 * Math.Pow(a + 0.004, 3)),
             _ => Oscillating,
         };
-        double stretch = scale;   // x の空間の最初の試行点は |x| = 1 なので、φ の歩幅では scale
+        double stretch = scale;   // x の空間の最初の試行点は |x| = 1 なので、φ のステップ幅では scale
         var solver = new Lbfgs(1, new LbfgsOptions
         {
             SufficientDecrease = mu,
@@ -396,5 +396,21 @@ public class LbfgsTests
 
         double w = l * Math.PI / 2;
         return (phi0 + 2 * (1 - beta) / (l * Math.PI) * Math.Sin(w * a), dphi0 + (1 - beta) * Math.Cos(w * a));
+    }
+
+    [Theory]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    [InlineData(double.NaN)]
+    [InlineData(-1e-6)]
+    public void RejectsNonFiniteOrNegativeTolerances(double badTolerance)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Lbfgs(1, new LbfgsOptions { GradientTolerance = badTolerance }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Lbfgs(1, new LbfgsOptions { FunctionTolerance = badTolerance }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Lbfgs(1, new LbfgsOptions { StepTolerance = badTolerance }));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LbfgsB([-1.0], [1.0], new LbfgsOptions { GradientTolerance = badTolerance }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LbfgsB([-1.0], [1.0], new LbfgsOptions { FunctionTolerance = badTolerance }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LbfgsB([-1.0], [1.0], new LbfgsOptions { StepTolerance = badTolerance }));
     }
 }

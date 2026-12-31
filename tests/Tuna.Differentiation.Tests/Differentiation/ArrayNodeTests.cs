@@ -519,4 +519,59 @@ public class ArrayNodeTests
         Assert.Throws<InvalidOperationException>(() => tensor.AsVectorSpan());
         Assert.Throws<InvalidOperationException>(() => tensor.AsMatrixSpan());
     }
+
+    [Fact]
+    public void EmptyParameterSetRejectsUnsupportedElementTypes()
+    {
+#pragma warning disable TNG005
+        var error = Assert.Throws<NotSupportedException>(() => new ParameterSet<Half>());
+        Assert.Contains("Half", error.Message);
+        var spanError = Assert.Throws<NotSupportedException>(() => new ParameterSet<Half>(ReadOnlySpan<Parameter<Half>>.Empty));
+        Assert.Contains("Half", spanError.Message);
+#pragma warning restore TNG005
+    }
+
+    [Fact]
+    public void NodesFormatValuesAndHandleUninitializedAndStaleStatesSafely()
+    {
+        ScalarNode constant = 3.5;
+        Assert.Equal("ScalarNode(3.5, RequiresGradient = false)", constant.ToString());
+        Assert.Equal("ScalarNode(0, RequiresGradient = false)", default(ScalarNode).ToString());
+        Assert.Equal("VectorNode<Double> (uninitialized)", default(VectorNode<double>).ToString());
+        Assert.Equal("MatrixNode<Single> (uninitialized)", default(MatrixNode<float>).ToString());
+        Assert.Equal("TensorNode<Double> (uninitialized)", default(TensorNode<double>).ToString());
+
+        var tape = new Tape();
+        var s = tape.Leaf(2.25);
+        Assert.Equal("ScalarNode(2.25, RequiresGradient = true)", s.ToString());
+
+        var vecData = new Vector<double>([1, 2, 3]);
+        var vec = tape.Leaf(vecData);
+        Assert.Equal(vecData.ToString().Replace("Vector<Double>", "VectorNode<Double>", StringComparison.Ordinal), vec.ToString());
+
+        var longVecData = new Vector<double>([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+        var longVec = tape.Leaf(longVecData);
+        Assert.Contains("...", longVec.ToString());
+        Assert.Equal(longVecData.ToString().Replace("Vector<Double>", "VectorNode<Double>", StringComparison.Ordinal), longVec.ToString());
+
+        var emptyVec = tape.Leaf(new Vector<double>(0));
+        Assert.Equal("VectorNode<Double> [0]", emptyVec.ToString());
+
+        var matData = Matrix<float>.FromColumnMajor(2, 3, [1f, 4f, 2f, 5f, 3f, 6f]);
+        var mat = tape.Leaf(matData);
+        Assert.Equal(matData.ToString().Replace("Matrix<Single>", "MatrixNode<Single>", StringComparison.Ordinal), mat.ToString());
+
+        var tensorData = new Tensor<double>(2, 2, 4);
+        tensorData[0, 0, 0] = 1.5;
+        tensorData[1, 1, 2] = -2.5;
+        var tensor = tape.Leaf(tensorData);
+        Assert.Equal(tensorData.ToString().Replace("Tensor<Double>", "TensorNode<Double>", StringComparison.Ordinal), tensor.ToString());
+        Assert.Contains("...", tensor.ToString());
+
+        tape.Reset();
+        Assert.Equal("ScalarNode(2.25, stale)", s.ToString());
+        Assert.Equal("VectorNode<Double> [3] (stale)", vec.ToString());
+        Assert.Equal("MatrixNode<Single> 2x3 (stale)", mat.ToString());
+        Assert.Equal("TensorNode<Double> [2, 2, 4] (stale)", tensor.ToString());
+    }
 }

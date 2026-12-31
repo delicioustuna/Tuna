@@ -194,7 +194,7 @@ internal static class LinearAlgebraTestUtilities
 
     /// <summary>
     /// LAPACK 式の判定比 <c>residual / (scale·dim·ε)</c>（<c>scale = 0</c> なら 1 とみなす）。
-    /// 非正規数の行列では表現できる精度そのものが落ちるので、分母は非正規数の刻み <c>dim·2⁻¹⁰⁷⁴</c> を下限とする
+    /// 非正規化数の行列では表現できる精度そのものが落ちるので、分母は非正規化数の刻み <c>dim·2⁻¹⁰⁷⁴</c> を下限とする
     /// </summary>
     internal static double Ratio(double residual, double scale, int dimension)
     {

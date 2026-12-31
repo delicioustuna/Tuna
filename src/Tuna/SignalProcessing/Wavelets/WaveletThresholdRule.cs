@@ -2,7 +2,7 @@ namespace Tuna.SignalProcessing;
 
 /// <summary>
 /// Specifies the threshold selection rule used for wavelet denoising.
-/// <para>ウェーブレットノイズ除去におけるしきい値決定規則を指定します。</para>
+/// <para>ウェーブレットノイズ除去におけるしきい値ルールを指定します。</para>
 /// </summary>
 public enum WaveletThresholdRule
 {

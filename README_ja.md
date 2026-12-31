@@ -63,7 +63,7 @@ double logDet = chol.LogDeterminant;
 // ゼロコピーの転置・スライス・ブロードキャスト
 Matrix<double> C = A.T * A[0..3, 0..2];
 Vector<double> rowMeans = XMath.RowMeans(A);
-XMath.Subtract(A, rowMeans.Broadcast(A.Columns), A); // 列ごとに中心化（インプレース）
+XMath.Subtract(A, rowMeans.Broadcast(A.Columns), A); // 各行の平均を全列から引いて中心化（処理後の行平均は約 0）
 ```
 
 ### アロケーション制御（`XMath`）

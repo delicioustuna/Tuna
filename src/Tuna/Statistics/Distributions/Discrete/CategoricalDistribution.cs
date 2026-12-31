@@ -31,7 +31,7 @@ public sealed partial class CategoricalDistribution : IDiscreteDistribution
     /// </summary>
     /// <param name="weights">The non-negative finite weights for each category (at least one element, with a positive finite sum). / 各カテゴリの重み（1 個以上の非負有限値で、総和が正かつ有限）。</param>
     /// <exception cref="ArgumentException"><paramref name="weights"/> is empty. / <paramref name="weights"/> が空の場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">Any weight is negative or non-finite, or the sum of weights is zero or non-finite. / いずれかの重みが負または非有限、あるいは総和が 0 または非有限の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">Any weight is negative or non-finite, or the sum of weights is zero or non-finite. / いずれかの重みが負または非有限、あるいは総和が 0 または非有限の場合。</exception>
     public CategoricalDistribution(params ReadOnlySpan<double> weights)
     {
         if (weights.IsEmpty)
@@ -44,7 +44,7 @@ public sealed partial class CategoricalDistribution : IDiscreteDistribution
         {
             if (!(weight >= 0 && weight < double.PositiveInfinity))
             {
-                throw new ArgumentOutOfRangeException(nameof(weights), weight, "Each weight must be non-negative and finite.");
+                throw new DistributionParameterOutOfRangeException(nameof(weights), weight, "Each weight must be non-negative and finite.");
             }
 
             total += weight;
@@ -52,7 +52,7 @@ public sealed partial class CategoricalDistribution : IDiscreteDistribution
 
         if (!(total > 0 && total < double.PositiveInfinity))
         {
-            throw new ArgumentOutOfRangeException(nameof(weights), total, "The total weight must be positive and finite.");
+            throw new DistributionParameterOutOfRangeException(nameof(weights), total, "The total weight must be positive and finite.");
         }
 
         _probabilities = new double[weights.Length];
@@ -70,12 +70,12 @@ public sealed partial class CategoricalDistribution : IDiscreteDistribution
 
     /// <summary>
     /// Creates a <see cref="CategoricalDistribution"/> from log-weights without intermediate overflow or underflow.
-    /// <para>重みの自然対数から <see cref="CategoricalDistribution"/> を生成します（対数が極端に大きい場合や小さい場合でもオーバーフローしません）。</para>
+    /// <para>重みの自然対数から <see cref="CategoricalDistribution"/> を生成します（対数が極端に大きい場合や小さい場合でも中間のオーバーフローやアンダーフローを起こしません）。</para>
     /// </summary>
     /// <param name="logWeights">The log-weights for each category (<see cref="double.NegativeInfinity"/> denotes weight 0; at least one element must be finite). / 各カテゴリの対数重み（<see cref="double.NegativeInfinity"/> は重み 0、少なくとも 1 個は有限）。</param>
     /// <returns>A categorical distribution with probabilities computed via log-sum-exp normalization. / 正規化された確率を持つカテゴリカル分布。</returns>
     /// <exception cref="ArgumentException"><paramref name="logWeights"/> is empty. / <paramref name="logWeights"/> が空の場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">Any element is <see cref="double.NaN"/> or <see cref="double.PositiveInfinity"/>, or all elements are <see cref="double.NegativeInfinity"/>. / いずれかの要素が <see cref="double.NaN"/> または <see cref="double.PositiveInfinity"/>、あるいはすべて <see cref="double.NegativeInfinity"/> の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">Any element is <see cref="double.NaN"/> or <see cref="double.PositiveInfinity"/>, or all elements are <see cref="double.NegativeInfinity"/>. / いずれかの要素が <see cref="double.NaN"/> または <see cref="double.PositiveInfinity"/>、あるいはすべて <see cref="double.NegativeInfinity"/> の場合。</exception>
     public static CategoricalDistribution FromLogWeights(ReadOnlySpan<double> logWeights)
     {
         if (logWeights.IsEmpty)
@@ -88,7 +88,7 @@ public sealed partial class CategoricalDistribution : IDiscreteDistribution
         {
             if (double.IsNaN(logWeight) || double.IsPositiveInfinity(logWeight))
             {
-                throw new ArgumentOutOfRangeException(nameof(logWeights), logWeight, "Each log weight must be finite or negative infinity.");
+                throw new DistributionParameterOutOfRangeException(nameof(logWeights), logWeight, "Each log weight must be finite or negative infinity.");
             }
 
             max = Math.Max(max, logWeight);
@@ -96,7 +96,7 @@ public sealed partial class CategoricalDistribution : IDiscreteDistribution
 
         if (double.IsNegativeInfinity(max))
         {
-            throw new ArgumentOutOfRangeException(nameof(logWeights), max, "At least one log weight must be finite.");
+            throw new DistributionParameterOutOfRangeException(nameof(logWeights), max, "At least one log weight must be finite.");
         }
 
         var weights = new double[logWeights.Length];

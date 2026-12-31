@@ -106,6 +106,10 @@ public static partial class XMath
         return true;
     }
 
+    /// <summary>
+    /// Provides operators for elementwise operations and pairwise column comparisons.
+    /// <para>要素別演算と列ペア演算に使用する演算子を提供します。</para>
+    /// </summary>
     public static partial class Operators
     {
         /// <summary>

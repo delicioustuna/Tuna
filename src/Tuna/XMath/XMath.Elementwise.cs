@@ -37,7 +37,7 @@ public static partial class XMath
     public static VectorSpan<T> Add<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, VectorSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
-        StridedKernels.Zip(x.AsMatrix(), y.AsMatrix(), destination.AsMatrix(), default(AddOperator<T>));
+        StridedKernels.Zip(x, y, destination, default(AddOperator<T>));
         return destination;
     }
 
@@ -106,7 +106,7 @@ public static partial class XMath
     public static VectorSpan<T> Subtract<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, VectorSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
-        StridedKernels.Zip(x.AsMatrix(), y.AsMatrix(), destination.AsMatrix(), default(SubtractOperator<T>));
+        StridedKernels.Zip(x, y, destination, default(SubtractOperator<T>));
         return destination;
     }
 
@@ -175,7 +175,7 @@ public static partial class XMath
     public static VectorSpan<T> Hadamard<T>(ReadOnlyVectorSpan<T> x, ReadOnlyVectorSpan<T> y, VectorSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
-        StridedKernels.Zip(x.AsMatrix(), y.AsMatrix(), destination.AsMatrix(), default(MultiplyOperator<T>));
+        StridedKernels.Zip(x, y, destination, default(MultiplyOperator<T>));
         return destination;
     }
 
@@ -242,7 +242,7 @@ public static partial class XMath
     public static VectorSpan<T> Negate<T>(ReadOnlyVectorSpan<T> x, VectorSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
-        StridedKernels.Map(x.AsMatrix(), destination.AsMatrix(), default(NegateOperator<T>));
+        StridedKernels.Map(x, destination, default(NegateOperator<T>));
         return destination;
     }
 
@@ -307,7 +307,7 @@ public static partial class XMath
     public static VectorSpan<T> Exp<T>(ReadOnlyVectorSpan<T> x, VectorSpan<T> destination)
         where T : unmanaged, INumberBase<T>, IExponentialFunctions<T>
     {
-        StridedKernels.Map(x.AsMatrix(), destination.AsMatrix(), default(ExpOperator<T>));
+        StridedKernels.Map(x, destination, default(ExpOperator<T>));
         return destination;
     }
 
@@ -372,7 +372,7 @@ public static partial class XMath
     public static VectorSpan<T> Add<T>(ReadOnlyVectorSpan<T> x, T scalar, VectorSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
-        StridedKernels.Map(x.AsMatrix(), destination.AsMatrix(), new AddScalarOperator<T>(scalar));
+        StridedKernels.Map(x, destination, new AddScalarOperator<T>(scalar));
         return destination;
     }
 
@@ -437,7 +437,7 @@ public static partial class XMath
     public static VectorSpan<T> Subtract<T>(ReadOnlyVectorSpan<T> x, T scalar, VectorSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
-        StridedKernels.Map(x.AsMatrix(), destination.AsMatrix(), new SubtractScalarOperator<T>(scalar));
+        StridedKernels.Map(x, destination, new SubtractScalarOperator<T>(scalar));
         return destination;
     }
 
@@ -476,7 +476,7 @@ public static partial class XMath
 
     /// <summary>
     /// Applies elementwise soft thresholding <c>sign(x) · max(|x| - threshold, 0)</c> to a vector.
-    /// <para>ベクトルに対して要素ごとの軟判定しきい値 <c>sign(x) · max(|x| - threshold, 0)</c> を適用します。</para>
+    /// <para>ベクトルに対して要素ごとの軟判定しきい値処理 <c>sign(x) · max(|x| - threshold, 0)</c> を適用します。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input vector. / 入力ベクトル。</param>
@@ -497,7 +497,7 @@ public static partial class XMath
 
     /// <summary>
     /// Applies elementwise soft thresholding to a vector and writes the result to <paramref name="destination"/>.
-    /// <para>ベクトルに対して要素ごとの軟判定しきい値を適用し、<paramref name="destination"/> に書き込みます。</para>
+    /// <para>ベクトルに対して要素ごとの軟判定しきい値処理を適用し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input vector. / 入力ベクトル。</param>
@@ -508,13 +508,13 @@ public static partial class XMath
     public static VectorSpan<T> SoftThreshold<T>(ReadOnlyVectorSpan<T> x, T threshold, VectorSpan<T> destination)
         where T : unmanaged, INumber<T>
     {
-        StridedKernels.SoftThreshold(x.AsMatrix(), RequireThreshold(threshold), destination.AsMatrix());
+        StridedKernels.SoftThreshold(x, RequireThreshold(threshold), destination);
         return destination;
     }
 
     /// <summary>
     /// Applies elementwise soft thresholding <c>sign(x) · max(|x| - threshold, 0)</c> to a matrix.
-    /// <para>行列に対して要素ごとの軟判定しきい値 <c>sign(x) · max(|x| - threshold, 0)</c> を適用します。</para>
+    /// <para>行列に対して要素ごとの軟判定しきい値処理 <c>sign(x) · max(|x| - threshold, 0)</c> を適用します。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -532,7 +532,7 @@ public static partial class XMath
 
     /// <summary>
     /// Applies elementwise soft thresholding to a matrix and writes the result to <paramref name="destination"/>.
-    /// <para>行列に対して要素ごとの軟判定しきい値を適用し、<paramref name="destination"/> に書き込みます。</para>
+    /// <para>行列に対して要素ごとの軟判定しきい値処理を適用し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <typeparam name="T">The element type. / 要素型。</typeparam>
     /// <param name="x">The input matrix. / 入力行列。</param>
@@ -547,7 +547,7 @@ public static partial class XMath
         return destination;
     }
 
-    // -0 は許容し、NaN は比較が偽になるため例外とする。
+    // -0 は許容し、NaN は比較が false になるため例外とする。
     private static T RequireThreshold<T>(T threshold) where T : INumber<T> =>
         threshold >= T.Zero ? threshold
         : throw new ArgumentOutOfRangeException(nameof(threshold), threshold, "The threshold must be zero or positive.");
@@ -580,7 +580,7 @@ public static partial class XMath
     public static VectorSpan<T> Multiply<T>(ReadOnlyVectorSpan<T> x, T scalar, VectorSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
-        StridedKernels.Scale(x.AsMatrix(), scalar, destination.AsMatrix());
+        StridedKernels.Scale(x, scalar, destination);
         return destination;
     }
 

@@ -8,7 +8,7 @@ public readonly partial struct BetaDistribution
 {
     /// <summary>
     /// Records the sum of beta log densities with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、ベータ分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、ベータ分布の対数密度の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="alpha">First shape. / 第 1 形状パラメータ。</param>
     /// <param name="beta">Second shape. / 第 2 形状パラメータ。</param>
@@ -177,11 +177,11 @@ public readonly partial struct BetaDistribution
             alpha, beta, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? alpha, double? beta, double? unusedThird) =>
-        _ = new BetaDistribution(alpha ?? 1, beta ?? 1, forDifferentiation: true);
+        _ = new BetaDistribution(alpha ?? 1, beta ?? 1);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(double observation, double alpha, double beta, double _, LikelihoodGradients gradients)
     {
-        var distribution = new BetaDistribution(alpha, beta, forDifferentiation: true);
+        var distribution = new BetaDistribution(alpha, beta);
         double value = distribution.LogPdf(observation);
         if (gradients == LikelihoodGradients.None)
         {
@@ -196,7 +196,7 @@ public readonly partial struct BetaDistribution
     private static LikelihoodEvaluation EvaluateTailPoint(double observation, double alpha, double beta, double _,
         LikelihoodGradients gradients, LogProbability kind)
     {
-        var distribution = new BetaDistribution(alpha, beta, forDifferentiation: true);
+        var distribution = new BetaDistribution(alpha, beta);
         bool upper = kind == LogProbability.UpperTail;
         double value = upper ? distribution.LogSf(observation) : distribution.LogCdf(observation);
         if (gradients == LikelihoodGradients.None)
@@ -222,7 +222,7 @@ public readonly partial struct BetaDistribution
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode alpha, ScalarNode beta, ScalarNode x)
     {
-        var distribution = new BetaDistribution(alpha.Value, beta.Value, forDifferentiation: true);
+        var distribution = new BetaDistribution(alpha.Value, beta.Value);
         double value = distribution.LogPdf(x.Value);
         if (!alpha.RequiresGradient && !beta.RequiresGradient && !x.RequiresGradient)
         {
@@ -245,7 +245,7 @@ public readonly partial struct BetaDistribution
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode alpha, ScalarNode beta, ReadOnlyVectorSpan<double> observations)
     {
-        var distribution = new BetaDistribution(alpha.Value, beta.Value, forDifferentiation: true);
+        var distribution = new BetaDistribution(alpha.Value, beta.Value);
         bool requiresAlpha = alpha.RequiresGradient, requiresBeta = beta.RequiresGradient;
         double alphaNormalization = requiresAlpha && observations.Length != 0
             ? XMath.Special.LogBetaDerivative(distribution._alpha, distribution._beta) : 0;

@@ -33,8 +33,8 @@ public sealed partial class MultivariateNormalDistribution : IMultivariateContin
     /// </summary>
     /// <param name="mean">The finite mean vector <c>μ</c> (length at least 1). / 長さ 1 以上の有限な平均ベクトル <c>μ</c>。</param>
     /// <param name="covariance">The finite <c>d × d</c> symmetric positive definite covariance matrix <c>Σ</c> (lower triangle used). / 有限な <c>d × d</c> 対称正定値共分散行列 <c>Σ</c>（下三角を使用）。</param>
-    /// <exception cref="ArgumentException"><paramref name="mean"/> is empty, or <paramref name="covariance"/> has a mismatched shape, is asymmetric, or is not numerically positive definite. / <paramref name="mean"/> が空、または <paramref name="covariance"/> の形状不一致・非対称・非正定値の場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="mean"/> or <paramref name="covariance"/> contains non-finite entries. / <paramref name="mean"/> または <paramref name="covariance"/> に非有限の要素が含まれる場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="mean"/> is empty, or <paramref name="covariance"/> has a mismatched shape. / <paramref name="mean"/> が空、または <paramref name="covariance"/> の形状が一致しない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="mean"/> or <paramref name="covariance"/> contains non-finite entries, or <paramref name="covariance"/> is asymmetric or not numerically positive definite. / <paramref name="mean"/> または <paramref name="covariance"/> に非有限の要素が含まれる、あるいは <paramref name="covariance"/> が非対称または数値的に正定値でない場合。</exception>
     public MultivariateNormalDistribution(ReadOnlyVectorSpan<double> mean, ReadOnlyMatrixSpan<double> covariance)
     {
         _mean = MultivariateMath.FiniteVector(mean, nameof(mean));
@@ -60,7 +60,7 @@ public sealed partial class MultivariateNormalDistribution : IMultivariateContin
     /// <param name="lowerFactor">The lower-triangular Cholesky factor <c>L</c> with positive diagonal entries; the strictly upper triangle is ignored. / 対角成分が正の下三角コレスキー因子 <c>L</c>（狭義上三角は無視されます）。</param>
     /// <returns>A multivariate normal distribution with covariance <c>LLᵀ</c>. / 共分散行列 <c>LLᵀ</c> を持つ多変量正規分布。</returns>
     /// <exception cref="ArgumentException"><paramref name="mean"/> is empty, or <paramref name="lowerFactor"/> has a mismatched shape. / <paramref name="mean"/> が空、または <paramref name="lowerFactor"/> の形状が一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="mean"/> or the lower triangle of <paramref name="lowerFactor"/> contains non-finite entries, a diagonal entry is non-positive, or <c>LLᵀ</c> overflows. / <paramref name="mean"/> または <paramref name="lowerFactor"/> の下三角に非有限の要素がある、対角成分が正でない、または <c>LLᵀ</c> がオーバーフローする場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="mean"/> or the lower triangle of <paramref name="lowerFactor"/> contains non-finite entries, a diagonal entry is non-positive, or <c>LLᵀ</c> overflows. / <paramref name="mean"/> または <paramref name="lowerFactor"/> の下三角に非有限の要素がある、対角成分が正でない、または <c>LLᵀ</c> がオーバーフローする場合。</exception>
     public static MultivariateNormalDistribution FromCholeskyFactor(ReadOnlyVectorSpan<double> mean, ReadOnlyMatrixSpan<double> lowerFactor)
     {
         var m = MultivariateMath.FiniteVector(mean, nameof(mean));
@@ -161,7 +161,7 @@ public sealed partial class MultivariateNormalDistribution : IMultivariateContin
     /// </para>
     /// </remarks>
     /// <exception cref="ArgumentException">The length of <paramref name="lower"/> or <paramref name="upper"/> does not equal <see cref="Dimension"/>. / <paramref name="lower"/> または <paramref name="upper"/> の長さが <see cref="Dimension"/> と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="options"/> specifies negative/non-finite tolerances or a maximum evaluation count smaller than the initial rule size. / <paramref name="options"/> の許容誤差が負・非有限、または最大評価回数が初期点数未満の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="options"/> specifies negative/non-finite tolerances or a maximum evaluation count smaller than the initial rule size. / <paramref name="options"/> の許容誤差が負または非有限の場合、あるいは最大評価回数が初期点数未満の場合。</exception>
     public IntegrationResult Probability(ReadOnlyVectorSpan<double> lower, ReadOnlyVectorSpan<double> upper, IntegrationOptions? options = null)
     {
         RequireLength(lower.Length, nameof(lower));
@@ -177,7 +177,7 @@ public sealed partial class MultivariateNormalDistribution : IMultivariateContin
     /// <param name="options">Optional integration tolerances and evaluation limit (<see langword="null"/> uses defaults). / 許容誤差および評価回数上限（<see langword="null"/> の場合は既定値）。</param>
     /// <returns>An <see cref="IntegrationResult"/> containing <c>P(X ≤ upper)</c>, error estimate (standard error for quasi-Monte Carlo), evaluation count, and status. Returns <see cref="double.NaN"/> if any bound is <see cref="double.NaN"/>. / 確率 <c>P(X ≤ upper)</c>、誤差推定値（準モンテカルロ積分時は標準誤差）、評価回数、終了理由を格納した <see cref="IntegrationResult"/>。端に <see cref="double.NaN"/> を含む場合は <see cref="double.NaN"/>。</returns>
     /// <exception cref="ArgumentException">The length of <paramref name="upper"/> does not equal <see cref="Dimension"/>. / <paramref name="upper"/> の長さが <see cref="Dimension"/> と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="options"/> specifies negative/non-finite tolerances or a maximum evaluation count smaller than the initial rule size. / <paramref name="options"/> の許容誤差が負・非有限、または最大評価回数が初期点数未満の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="options"/> specifies negative/non-finite tolerances or a maximum evaluation count smaller than the initial rule size. / <paramref name="options"/> の許容誤差が負または非有限の場合、あるいは最大評価回数が初期点数未満の場合。</exception>
     public IntegrationResult Cdf(ReadOnlyVectorSpan<double> upper, IntegrationOptions? options = null)
     {
         RequireLength(upper.Length, nameof(upper));

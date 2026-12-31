@@ -142,15 +142,15 @@ public class DiscreteDistributionTests
     {
         foreach (double p in new[] { -0.1, 1.1, double.NaN, double.PositiveInfinity })
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new BernoulliDistribution(p));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new BinomialDistribution(10, p));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new GeometricDistribution(p));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new NegativeBinomialDistribution(2, p));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new BernoulliDistribution(p));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new BinomialDistribution(10, p));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new GeometricDistribution(p));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeBinomialDistribution(2, p));
         }
 
         // 幾何・負の二項は成功確率 0 を許さない（台が空になる）
-        Assert.Throws<ArgumentOutOfRangeException>(() => new GeometricDistribution(0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NegativeBinomialDistribution(2, 0));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new GeometricDistribution(0));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeBinomialDistribution(2, 0));
 
         Assert.Throws<ArgumentOutOfRangeException>(() => new BinomialDistribution(-1, 0.5));
         Assert.Throws<ArgumentOutOfRangeException>(() => new BinomialDistribution(BinomialDistribution.MaxTrials + 1, 0.5));
@@ -158,28 +158,28 @@ public class DiscreteDistributionTests
 
         foreach (double rate in new[] { -1, double.NaN, double.PositiveInfinity, PoissonDistribution.MaxRate * 1.0000001 })
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new PoissonDistribution(rate));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new PoissonDistribution(rate));
         }
 
         foreach (double r in new[] { 0, -1, double.NaN, double.PositiveInfinity, NegativeBinomialDistribution.MaxSuccesses * 2 })
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new NegativeBinomialDistribution(r, 0.5));
+            Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeBinomialDistribution(r, 0.5));
         }
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => NegativeBinomialDistribution.FromMean(-1, 2));
-        Assert.Throws<ArgumentOutOfRangeException>(() => NegativeBinomialDistribution.FromMean(1, 0));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => NegativeBinomialDistribution.FromMean(-1, 2));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => NegativeBinomialDistribution.FromMean(1, 0));
         Assert.Throws<ArgumentOutOfRangeException>(() => new DiscreteUniformDistribution(1, 0));
 
         Assert.Throws<ArgumentException>(() => new CategoricalDistribution(ReadOnlySpan<double>.Empty));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CategoricalDistribution(1, -0.5));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CategoricalDistribution(1, double.NaN));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CategoricalDistribution(1, double.PositiveInfinity));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CategoricalDistribution(0, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CategoricalDistribution(double.MaxValue, double.MaxValue));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new CategoricalDistribution(1, -0.5));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new CategoricalDistribution(1, double.NaN));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new CategoricalDistribution(1, double.PositiveInfinity));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new CategoricalDistribution(0, 0));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new CategoricalDistribution(double.MaxValue, double.MaxValue));
         Assert.Throws<ArgumentException>(() => CategoricalDistribution.FromLogWeights(ReadOnlySpan<double>.Empty));
-        Assert.Throws<ArgumentOutOfRangeException>(() => CategoricalDistribution.FromLogWeights([0, double.NaN]));
-        Assert.Throws<ArgumentOutOfRangeException>(() => CategoricalDistribution.FromLogWeights([0, double.PositiveInfinity]));
-        Assert.Throws<ArgumentOutOfRangeException>(() => CategoricalDistribution.FromLogWeights([double.NegativeInfinity]));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => CategoricalDistribution.FromLogWeights([0, double.NaN]));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => CategoricalDistribution.FromLogWeights([0, double.PositiveInfinity]));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => CategoricalDistribution.FromLogWeights([double.NegativeInfinity]));
     }
 
     [Fact]
@@ -260,7 +260,7 @@ public class DiscreteDistributionTests
         Assert.Equal(2, d.Median);
         Assert.Equal(1.5, d.Mean);
 
-        // 対数の重みは最大値を引いてから戻すので、exp が溢れる大きさでもよい
+        // 対数の重みは最大値を引いてから戻すので、exp がオーバーフローする大きさでもよい
         // （1000 + ln 2 の丸め誤差 ulp(1000)/2 ≈ 6e-14 がそのまま確率の相対誤差になる）
         var fromLog = CategoricalDistribution.FromLogWeights([1000 + Math.Log(2), double.NegativeInfinity, 1000 + Math.Log(6)]);
         Assert.Equal(0.25, fromLog.Probabilities[0], 1e-13);
@@ -316,12 +316,32 @@ public class DiscreteDistributionTests
         var zero = NegativeBinomialDistribution.FromMean(0, 3);
         Assert.Equal(1.0, zero.Probability);
         Assert.Equal(1.0, zero.Pmf(0));
+
+        var maxZero = NegativeBinomialDistribution.FromMean(0, NegativeBinomialDistribution.MaxSuccesses);
+        Assert.Equal(1.0, maxZero.Probability);
+        Assert.Equal(0.0, maxZero.Mean);
+        Assert.Equal(1.0, maxZero.Pmf(0));
+
+        var half = NegativeBinomialDistribution.FromMean(0.5, NegativeBinomialDistribution.MaxSuccesses);
+        Assert.True(half.Probability < 1.0);
+        Assert.Equal(0.5, half.Mean, 1e-12);
+        Assert.Equal(Math.Exp(-0.5), half.Pmf(0), 1e-12);
+        Assert.Equal(0.5 * Math.Exp(-0.5), half.Pmf(1), 1e-12);
+
+        var threeHalves = NegativeBinomialDistribution.FromMean(1.5, NegativeBinomialDistribution.MaxSuccesses);
+        Assert.Equal(1.5, threeHalves.Mean, 1e-12);
+        Assert.Equal(Math.Exp(-1.5), threeHalves.Pmf(0), 1e-12);
+        Assert.Equal(1.5 * Math.Exp(-1.5), threeHalves.Pmf(1), 1e-12);
+
+        var underflow = Assert.Throws<DistributionParameterOutOfRangeException>(() => NegativeBinomialDistribution.FromMean(1e200, 1e-200));
+        Assert.Equal("mean", underflow.ParamName);
+        Assert.Equal(1e200, underflow.ActualValue);
     }
 
     [Fact]
     public void NegativeBinomialSamplesSaturateWhenTheMixingRateOverflows()
     {
-        // p = 1e-320 ではガンマ・ポアソン混合の平均 G(1 - p)/p が +∞ に溢れる。正規近似の ∞ + √∞·z が NaN になって 0 を返さず、long.MaxValue で飽和する
+        // p = 1e-320 ではガンマ・ポアソン混合の平均 G(1 - p)/p が +∞ にオーバーフローする。正規近似の ∞ + √∞·z が NaN になって 0 を返さず、long.MaxValue で飽和する
         var d = new NegativeBinomialDistribution(1e15, 1e-320);
         long[] samples = new long[64];
         d.Sample(new Pcg64DxsmRandom(1, 2), samples);
@@ -401,7 +421,7 @@ public class DiscreteDistributionTests
     [InlineData(1e6, 1e-160, 376.7403083579007)]
     public async Task NegativeBinomialEntropyForExtremeParameters(double r, double p, double expected)
     {
-        // q/p が溢れる p、積分の端の t が 0・+∞ になる p・r、確率の和の項がアンダーフローする r、分散が溢れる正規分布に近い場合（r = 10⁶）。
+        // q/p がオーバーフローする p、積分の端の t が 0・+∞ になる p・r、確率の和の項がアンダーフローする r、分散がオーバーフローする正規分布に近い場合（r = 10⁶）。
         // 期待値は入力の double の値から、積分表示を mpmath の数値積分で求めた値（中程度のパラメータで直接の和と 10⁻³⁸ まで一致）。
         // 結果が非正規化数のときは、その間隔の数個分まで許す。計算が終わらない退行は 30 秒で TimeoutException にする
         var d = new NegativeBinomialDistribution(r, p);
@@ -412,7 +432,7 @@ public class DiscreteDistributionTests
     [Fact]
     public void GeometricEntropyStaysFiniteWhenTheOddsOverflow()
     {
-        // (1 - p)/p が溢れる p でも、エントロピー (-(1 - p) ln(1 - p) - p ln p)/p ≈ 1 - ln p は表せる（期待値は mpmath で求めた値）
+        // (1 - p)/p がオーバーフローする p でも、エントロピー (-(1 - p) ln(1 - p) - p ln p)/p ≈ 1 - ln p は表せる（期待値は mpmath で求めた値）
         DistributionAssert.Close(714.8013788281542, new GeometricDistribution(1e-310).Entropy, 1e-15, "Entropy");
     }
 

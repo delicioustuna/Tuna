@@ -31,7 +31,7 @@ public class MatrixGenerationTests
         public double Invoke(int row, int column) => c[Math.Abs(row - column)];
     }
 
-    /// <summary>帯 <c>−lower ≤ j − i ≤ upper</c> の外を呼んだら投げ、要素ごとの呼び出し回数を数える</summary>
+    /// <summary>帯 <c>−lower ≤ j − i ≤ upper</c> の外を呼んだら例外をスローし、要素ごとの呼び出し回数を数える</summary>
     internal readonly struct BandChecked(int rows, int lower, int upper, int[] calls) : IStatefulIndexOperator<double>
     {
         public double Invoke(int row, int column)
@@ -124,7 +124,7 @@ public class MatrixGenerationTests
             }
         }
 
-        // 範囲の外は書かない
+        // 範囲の外には書き込まない
         Assert.True(double.IsNaN(destination[0, 0]));
         Assert.True(double.IsNaN(destination[rows + 1, columns]));
 
@@ -155,7 +155,7 @@ public class MatrixGenerationTests
             }
         }
 
-        // 帯幅を指定しない版は全体（下三角を求めて写す）
+        // 帯幅を指定しないオーバーロードは全体（下三角を求めてコピーする）
         var full = Filled(n, n);
         XMath.GenerateSymmetric(new BandChecked(n, n, 0, new int[n * n]), full);
         Assert.Equal(full.ToArray(), Matrix<double>.GenerateSymmetric(n, new BandChecked(n, n, 0, new int[n * n])).ToArray());
@@ -361,7 +361,7 @@ public class MatrixGenerationTests
         Assert.Equal(0, default(XMath.Operators.ScaledSquaredDistance<double>).Dimension);
     }
 
-    /// <summary>1/ℓ が溢れる・非正規化数になる尺度でも、同じ点は 0、尺度1つ分の差は 1（割って求める）</summary>
+    /// <summary>1/ℓ がオーバーフローするか非正規化数になる尺度でも、同じ点は 0、尺度1つ分の差は 1（割って求める）</summary>
     [Fact]
     public void ScaledSquaredDistanceDividesWhenTheInverseScaleIsNotNormal()
     {
@@ -384,7 +384,7 @@ public class MatrixGenerationTests
             Assert.Equal(T.One, d[2, 0]);
         }
 
-        Check((Half)Math.ScaleB(1, -20));      // 1/ℓ が溢れる
+        Check((Half)Math.ScaleB(1, -20));      // 1/ℓ がオーバーフローする
         Check((Half)32768);                    // 1/ℓ が非正規化数
         Check(MathF.ScaleB(1, -130));
         Check(MathF.ScaleB(1, 127));
@@ -393,7 +393,7 @@ public class MatrixGenerationTests
     }
 
     // x=ℓ, y=-ℓ なら、正規化した差は常に2、二乗距離は厳密に4。
-    // binary16/32/64の2冪尺度。中間のx-yだけが溢れる点と通常尺度を分けて検査する。
+    // binary16/32/64の2冪尺度。中間のx-yだけがオーバーフローする点と通常尺度を分けて検査する。
     [Trait("Category", "AuditRegression")]
     [Trait("Category", "CoreAuditIdentities20261102")]
     [Theory]

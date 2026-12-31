@@ -7,7 +7,7 @@ namespace Tuna.Tests.Differentiation;
 
 /// <summary>
 /// 損失 SoftmaxCrossEntropy（ラベル・目標の分布、行列とベクトル）と LogisticCrossEntropy（ベクトルと行列）。
-/// 値は XML コメントに書いたコアの関数の組み合わせと同じビット、勾配は文書の式を XMath で求めたものと同じビット。
+/// 値は XML ドキュメントに記述したコアの関数の組み合わせと同じビット、勾配は文書の式を XMath で求めたものと同じビット。
 /// 特別な値・裾・空・例外、中心差分、float と double の一致、多項・2値のロジスティック回帰の解析的な勾配。
 /// </summary>
 public class ArrayLossTests
@@ -82,7 +82,7 @@ public class ArrayLossTests
     [Fact]
     public void VectorVersionsEqualSingleColumnMatrices()
     {
-        // ベクトルの SoftmaxCrossEntropy は1列の行列の版と同じ値と勾配。
+        // ベクトルの SoftmaxCrossEntropy は1列の行列を受け取るオーバーロードと同じ値と勾配。
         var data = Uniform<double>(new Random(92), 7, 1, -3, 3).AsMatrixSpan().Column(0).ToVector();
         var soft = Uniform<double>(new Random(93), 7, 1, 0, 1).AsMatrixSpan().Column(0).ToVector();
         soft[2] = 0;
@@ -108,7 +108,7 @@ public class ArrayLossTests
     [Fact]
     public void OneHotTargetsMatchLabelsBitForBit()
     {
-        // one-hot の目標の分布は、ラベルの版と値も勾配も同じビット。
+        // one-hot の目標の分布は、ラベルを受け取るオーバーロードと値も勾配も同じビット。
         var data = Uniform<double>(new Random(94), 6, 40, -5, 5);
         int[] labels = RandomLabels(new Random(95), 6, 40);
         var oneHot = new Matrix<double>(6, 40);
@@ -374,7 +374,7 @@ public class ArrayLossTests
     [Fact]
     public void SpecialValuesGiveTheSameBitsInEveryLane()
     {
-        // 損失の要素ごとのループは、SIMD のループと端数のスカラーのループに同じ式を書いている。
+        // 損失の要素ごとのループは、SIMD のループと端数のスカラーのループに同じ式を記述している。
         // 特別な値（±∞・±0・NaN・裾）を各レーンと端数に置いた長い配列の結果を、1要素ずつ（スカラーのループだけを通る）求めたものと比べる。
         Run<double>();
         Run<float>();
@@ -503,7 +503,7 @@ public class ArrayLossTests
     [Fact]
     public void EmptyInputsGivePositiveZero()
     {
-        // 標本・クラス・要素のない損失は +0。勾配は空のまま例外を投げない。
+        // 標本・クラス・要素のない損失は +0。勾配は空のまま例外をスローしない。
         var tape = new Tape();
         var wide = tape.Leaf(new Matrix<double>(3, 0));
         var none = tape.Leaf(new Matrix<double>(0, 4));
@@ -623,7 +623,7 @@ public class ArrayLossTests
     public void MultinomialLogisticRegressionMatchesTheAnalyticGradient()
     {
         // K 種類・D 次元・N 件。スコア Z = W·X + b·1ᵀ（列が標本）、損失 E = −Σ ln softmax(Z)[t]。解析的な勾配は (P − T)·Xᵀ と (P − T)·1。
-        // ラベルの版、one-hot の目標の版、標本を行に置いたスコアの転置のビュー（(Xᵀ·Wᵀ + 1·bᵀ).T）で書く。
+        // ラベルを受け取るオーバーロード、one-hot の目標を受け取るオーバーロード、標本を行に置いたスコアの転置のビュー（(Xᵀ·Wᵀ + 1·bᵀ).T）で記述する。
         const int classes = 4, features = 3, samples = 50;
         var random = new Random(101);
         var weight = Uniform<double>(random, classes, features, -1, 1);
@@ -690,7 +690,7 @@ public class ArrayLossTests
     [Fact]
     public void LogisticRegressionMatchesTheAnalyticGradient()
     {
-        // η = Xᵀw、y は 0・1 と確率。値は Σ softplus(η) − yᵀη、勾配は X(σ(η) − y)。行列の版は2つの出力を独立に並べる。
+        // η = Xᵀw、y は 0・1 と確率。値は Σ softplus(η) − yᵀη、勾配は X(σ(η) − y)。行列を受け取るオーバーロードは2つの出力を独立に並べる。
         const int features = 4, samples = 60;
         var random = new Random(102);
         var data = Uniform<double>(random, features, samples, -2, 2);
@@ -723,7 +723,7 @@ public class ArrayLossTests
             }
         }
 
-        // ベクトルの版（出力ごと）。
+        // ベクトルを受け取るオーバーロード（出力ごと）。
         for (int o = 0; o < 2; o++)
         {
             var tape = new Tape();
@@ -738,7 +738,7 @@ public class ArrayLossTests
             }
         }
 
-        // 行列の版（出力が行、標本が列）。
+        // 行列を受け取るオーバーロード（出力が行、標本が列）。
         var matrixTape = new Tape();
         var m = matrixTape.Leaf(weights);
         var matrixLoss = XMath.LogisticCrossEntropy(m.T * matrixTape.Constant(data), matrixTape.Constant(targets));
@@ -960,7 +960,7 @@ public class ArrayLossTests
             AssertSameBits<T>(expected.AsSpan(), tape.GetGradient(targetLeaf).ToMatrix().AsSpan(), $"{context} dy");
         }
 
-        // ベクトルの版（葉と部分ベクトル）。
+        // ベクトルを受け取るオーバーロード（葉と部分ベクトル）。
         var data = Uniform<T>(new Random(162), 23, 1, -6, 6).AsMatrixSpan().Column(0).ToVector();
         var labels = BinaryTargets<T>(new Random(163), 23, 1).AsMatrixSpan().Column(0).ToVector();
         for (int placement = 0; placement < 2; placement++)

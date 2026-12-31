@@ -108,7 +108,7 @@ public class CombinatoricsTests
     [Theory]
     // 整数で厳密な組合せ。
     [InlineData(5.0, 2.0, 10.0)]
-    // 階乗の積が溢れても二項係数は有限。
+    // 階乗の積がオーバーフローしても二項係数は有限。
     [InlineData(170.0, 85.0, 9.144841845131556e+49)]
     // 階乗テーブルの外側。
     [InlineData(171.0, 85.0, 1.8183348319970882e+50)]
@@ -125,7 +125,7 @@ public class CombinatoricsTests
         double actual = XMath.Special.Binomial(n, k);
         if (n == Math.Truncate(n) && k == Math.Truncate(k) && Math.Abs(expected) <= 9007199254740992.0)
         {
-            // 計画書の「整数値は 2^53 まで厳密」を、相対許容誤差で隠さず確認する。
+            // 「整数値は 2^53 まで厳密」という仕様を、相対許容誤差で隠さず確認する。
             Assert.Equal(expected, actual);
         }
         else
@@ -138,7 +138,7 @@ public class CombinatoricsTests
     [Theory]
     // 整数で厳密な組合せ。
     [InlineData(5.0, 2.0, 2.302585092994046)]
-    // 階乗の積が溢れても二項係数は有限。
+    // 階乗の積がオーバーフローしても二項係数は有限。
     [InlineData(170.0, 85.0, 115.0398595442661)]
     // 階乗テーブルの外側。
     [InlineData(171.0, 85.0, 115.72717580451526)]
@@ -150,7 +150,7 @@ public class CombinatoricsTests
     [InlineData(-3.0, 3.0, 2.302585092994046)]
     // 実数次数のGamma定義。
     [InlineData(2.5, 1.25, 0.951230172562281)]
-    // 係数自体が溢れるが対数は有限。
+    // 係数自体がオーバーフローするが対数は有限。
     [InlineData(2000.0, 1000.0, 1382.2679935374802)]
     public void LogBinomial_MatchesReference(double n, double k, double expected)
     {
@@ -327,7 +327,7 @@ public class CombinatoricsTests
         }
     }
 
-    // 0の直前とintの端。負の添字を表へ渡したり、整数の符号反転で溢れない。
+    // 0の直前とintの端。負の添字を表へ渡したり、整数の符号反転でオーバーフローしない。
     [Fact]
     public void Combinatorics_IntegerIndexBoundaries()
     {
@@ -341,7 +341,7 @@ public class CombinatoricsTests
         Assert.Equal(0, XMath.Special.BernoulliNumber(int.MaxValue));
     }
 
-    // R05: 全段階をBigIntegerで計算。結果 <=2^53 は double に厳密に表現できる。
+    // 全段階をBigIntegerで計算。結果 <=2^53 は double に厳密に表現できる。
     [Trait("Category", "ReviewRegression")]
     [Theory]
     [InlineData(5, 2)]
@@ -450,7 +450,7 @@ public class CombinatoricsTests
     [InlineData(86, 1.1011910323627977e+62)]
     [InlineData(12, -0.2531135531135531)]
     [InlineData(130, 2.2301817894241627e+116)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(230, 4.068580607643398e+261)]
     public void BernoulliNumber_ExploredRelativeValues(int n, double expected)
     {

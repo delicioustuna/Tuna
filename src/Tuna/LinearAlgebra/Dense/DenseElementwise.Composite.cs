@@ -9,7 +9,7 @@ namespace Tuna.LinearAlgebra;
 // XMath / XMath.Special のスカラー定義と同じ四則演算順序を保ち、Math.Exp・Math.Log のみを自前実装に置き換える。
 internal static partial class DenseElementwise
 {
-    // float は原則 double に拡張して計算後に丸める（Approximate* の float のみ float のまま計算する）。
+    // float は原則 double に拡大変換して計算後に丸める（Approximate* の float のみ float のまま計算する）。
     private static bool TryMapTranscendental<T, TOperator>(ref T x, int xStride, ref T destination, int destinationStride, int length, int count, TOperator op)
         where T : unmanaged, IFloatingPointIeee754<T>
     {
@@ -110,7 +110,7 @@ internal static partial class DenseElementwise
         }
         else if (typeof(TOperator) == typeof(XMath.Operators.Elu<T>))
         {
-            // スカラー定義と同様に alpha を double に拡張して計算する
+            // スカラー定義と同様に alpha を double に拡大変換して計算する
             double alpha = double.CreateTruncating(Unsafe.As<TOperator, XMath.Operators.Elu<T>>(ref op).Alpha);
             MapWidened(ref x, xStride, ref destination, destinationStride, length, count, new EluKernel(alpha));
         }
@@ -170,7 +170,7 @@ internal static partial class DenseElementwise
         }
     }
 
-    // float 入力を double に拡張してカーネルを適用し、結果を float へ丸めるラッパー（ループへインライン展開する）。
+    // float 入力を double に拡大変換してカーネルを適用し、結果を float へ丸めるラッパー（ループへインライン展開する）。
     private readonly struct WidenedKernel<TKernel>(TKernel kernel) : IExactUnaryKernel<float> where TKernel : IExactUnaryKernel<double>
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -198,7 +198,7 @@ internal static partial class DenseElementwise
         }
     }
 
-    // WidenedKernel の二項演算版。
+    // WidenedKernel の二項演算向け実装。
     private readonly struct WidenedBinaryKernel<TKernel> : IExactBinaryKernel<float> where TKernel : struct, IExactBinaryKernel<double>
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -727,7 +727,7 @@ internal static partial class DenseElementwise
         }
     }
 
-    // XMath.Elu（alpha は double に拡張済みの値）
+    // XMath.Elu（alpha は double に拡大変換済みの値）
     private readonly struct EluKernel(double alpha) : IExactUnaryKernel<double>
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

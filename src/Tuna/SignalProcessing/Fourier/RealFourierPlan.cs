@@ -106,7 +106,7 @@ public sealed partial class RealFourierPlan
     }
 
     /// <summary>
-    /// Computes the one-sided forward real discrete Fourier transform independently for each row of a matrix using <see cref="FourierNormalization.Backward"/>.
+    /// Computes the one-sided forward real discrete Fourier transform independently for each row of a matrix using <see cref="FourierNormalization.Backward"/> and writes the result to <paramref name="destination"/>.
     /// <para>行列の各行ごとに実数 FFT の片側スペクトルを <see cref="FourierNormalization.Backward"/> で計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input real matrix with <see cref="Length"/> columns. / 列数が <see cref="Length"/> の入力実数行列。</param>
@@ -117,7 +117,7 @@ public sealed partial class RealFourierPlan
         ForwardRows(x, FourierNormalization.Backward, destination);
 
     /// <summary>
-    /// Computes the one-sided forward real discrete Fourier transform independently for each row of a matrix with the specified normalization.
+    /// Computes the one-sided forward real discrete Fourier transform independently for each row of a matrix with the specified normalization and writes the result to <paramref name="destination"/>.
     /// <para>指定した正規化方式で行列の各行ごとに実数 FFT の片側スペクトルを計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input real matrix with <see cref="Length"/> columns. / 列数が <see cref="Length"/> の入力実数行列。</param>
@@ -133,7 +133,7 @@ public sealed partial class RealFourierPlan
     }
 
     /// <summary>
-    /// Computes the one-sided forward real discrete Fourier transform independently for each column of a matrix using <see cref="FourierNormalization.Backward"/>.
+    /// Computes the one-sided forward real discrete Fourier transform independently for each column of a matrix using <see cref="FourierNormalization.Backward"/> and writes the result to <paramref name="destination"/>.
     /// <para>行列の各列ごとに実数 FFT の片側スペクトルを <see cref="FourierNormalization.Backward"/> で計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input real matrix with <see cref="Length"/> rows. / 行数が <see cref="Length"/> の入力実数行列。</param>
@@ -144,7 +144,7 @@ public sealed partial class RealFourierPlan
         ForwardColumns(x, FourierNormalization.Backward, destination);
 
     /// <summary>
-    /// Computes the one-sided forward real discrete Fourier transform independently for each column of a matrix with the specified normalization.
+    /// Computes the one-sided forward real discrete Fourier transform independently for each column of a matrix with the specified normalization and writes the result to <paramref name="destination"/>.
     /// <para>指定した正規化方式で行列の各列ごとに実数 FFT の片側スペクトルを計算し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input real matrix with <see cref="Length"/> rows. / 行数が <see cref="Length"/> の入力実数行列。</param>
@@ -155,13 +155,15 @@ public sealed partial class RealFourierPlan
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="normalization"/> is not a valid <see cref="FourierNormalization"/> value. / <paramref name="normalization"/> が無効な値の場合。</exception>
     public MatrixSpan<Complex> ForwardColumns(ReadOnlyMatrixSpan<double> x, FourierNormalization normalization, MatrixSpan<Complex> destination)
     {
-        FourierViews.RealForwardRows(this, x.T, destination.T, FourierScaling.Forward(normalization, Length));
+        double scale = FourierScaling.Forward(normalization, Length);
+        FourierViews.RequireShape(SpectrumLength, x.Columns, destination.Rows, destination.Columns);
+        FourierViews.RealForwardRows(this, x.T, destination.T, scale);
         return destination;
     }
 
     /// <summary>
     /// Reconstructs real rows from their one-sided spectra using <see cref="FourierNormalization.Backward"/> and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各行の片側スペクトルから実数列を <see cref="FourierNormalization.Backward"/> で逆変換し、<paramref name="destination"/> に書き込みます。</para>
+    /// <para>行列の各行の片側スペクトルから実数行を <see cref="FourierNormalization.Backward"/> で逆変換し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input spectrum matrix with <see cref="SpectrumLength"/> columns. / 列数が <see cref="SpectrumLength"/> の片側スペクトル行列。</param>
     /// <param name="destination">The non-overlapping destination matrix of shape <c>x.Rows × Length</c>. / 入力と重ならない <c>x.Rows × Length</c> の出力先。</param>
@@ -176,7 +178,7 @@ public sealed partial class RealFourierPlan
 
     /// <summary>
     /// Reconstructs real rows from their one-sided spectra with the specified normalization and writes the result to <paramref name="destination"/>.
-    /// <para>指定した正規化方式で行列の各行の片側スペクトルから実数列を逆変換し、<paramref name="destination"/> に書き込みます。</para>
+    /// <para>指定した正規化方式で行列の各行の片側スペクトルから実数行を逆変換し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input spectrum matrix with <see cref="SpectrumLength"/> columns. / 列数が <see cref="SpectrumLength"/> の片側スペクトル行列。</param>
     /// <param name="normalization">The scaling convention to apply. / 適用する正規化方式。</param>
@@ -225,7 +227,9 @@ public sealed partial class RealFourierPlan
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="normalization"/> is not a valid <see cref="FourierNormalization"/> value. / <paramref name="normalization"/> が無効な値の場合。</exception>
     public MatrixSpan<double> InverseColumns(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<double> destination)
     {
-        FourierViews.RealInverseRows(this, x.T, destination.T, FourierScaling.Inverse(normalization, Length));
+        double scale = FourierScaling.Inverse(normalization, Length);
+        FourierViews.RequireShape(Length, x.Columns, destination.Rows, destination.Columns);
+        FourierViews.RealInverseRows(this, x.T, destination.T, scale);
         return destination;
     }
 }

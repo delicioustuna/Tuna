@@ -18,16 +18,11 @@ public readonly partial struct LogNormalDistribution : IContinuousDistribution
     /// </summary>
     /// <param name="mu">The mean <c>μ</c> of <c>ln X</c> (finite). / <c>ln X</c> の平均 <c>μ</c>（有限）。</param>
     /// <param name="sigma">The standard deviation <c>σ</c> of <c>ln X</c> (positive and finite). / <c>ln X</c> の標準偏差 <c>σ</c>（正かつ有限）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="mu"/> is not finite, or <paramref name="sigma"/> is not positive and finite. / <paramref name="mu"/> が有限でない、または <paramref name="sigma"/> が正の有限値でない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="mu"/> is not finite, or <paramref name="sigma"/> is not positive and finite. / <paramref name="mu"/> が有限でない、または <paramref name="sigma"/> が正の有限値でない場合。</exception>
     public LogNormalDistribution(double mu, double sigma)
-        : this(mu, sigma, forDifferentiation: false)
     {
-    }
-
-    private LogNormalDistribution(double mu, double sigma, bool forDifferentiation)
-    {
-        DistributionArgument.Finite(mu, nameof(mu), forDifferentiation);
-        DistributionArgument.PositiveFinite(sigma, nameof(sigma), forDifferentiation);
+        DistributionArgument.Finite(mu, nameof(mu));
+        DistributionArgument.PositiveFinite(sigma, nameof(sigma));
         _mu = mu;
         _sigma = sigma;
     }

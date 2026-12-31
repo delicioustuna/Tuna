@@ -629,19 +629,19 @@ public partial class PointwiseEvaluationTests
     {
         double[] one = [0.5];
         long[] count = [1];
-        Assert.Throws<ArgumentOutOfRangeException>("standardDeviation", () => NormalDistribution.LogPdfPointwise(0, -1, Huge(one)));
-        Assert.Throws<ArgumentOutOfRangeException>("mean", () => NormalDistribution.LogPdfPointwise(Huge([double.NaN]), 1, Huge(one)));
+        Assert.Throws<DistributionParameterOutOfRangeException>("standardDeviation", () => NormalDistribution.LogPdfPointwise(0, -1, Huge(one)));
+        Assert.Throws<DistributionParameterOutOfRangeException>("mean", () => NormalDistribution.LogPdfPointwise(Huge([double.NaN]), 1, Huge(one)));
         Assert.Throws<ArgumentException>("standardDeviation", () => NormalDistribution.LogCdfPointwise(0, new Vector<double>(2), Huge(one)));
         Assert.Throws<ArgumentException>("upperLimits", () => NormalDistribution.LogIntervalProbabilityPointwise(0, 1, Huge(one), one));
         Assert.Throws<ArgumentException>("upperLimits", () => new NormalDistribution(0, 1).LogIntervalProbability(Huge(one), one));
-        Assert.Throws<ArgumentOutOfRangeException>("shape", () => GammaDistribution.LogIntervalProbabilityPointwise(-1, 1, Huge(one), Huge(one)));
+        Assert.Throws<DistributionParameterOutOfRangeException>("shape", () => GammaDistribution.LogIntervalProbabilityPointwise(-1, 1, Huge(one), Huge(one)));
         Assert.Throws<ArgumentException>("scale", () =>
             GammaDistribution.LogIntervalProbabilityPointwise(1, new Vector<double>(2), Huge(one), Huge(one)));
-        Assert.Throws<ArgumentOutOfRangeException>("rate", () => PoissonDistribution.LogPmfPointwise(-1, Huge(count)));
+        Assert.Throws<DistributionParameterOutOfRangeException>("rate", () => PoissonDistribution.LogPmfPointwise(-1, Huge(count)));
         Assert.Throws<ArgumentOutOfRangeException>("trials", () => BinomialDistribution.LogSfPointwise(Huge([-1L]), 0.5, Huge(count)));
         Assert.Throws<ArgumentException>("weights", () => CategoricalDistribution.LogPmfPointwise(new Matrix<double>(3, 2), Huge(count)));
         double[] negative = [1, -1];
-        Assert.Throws<ArgumentOutOfRangeException>("weights", () =>
+        Assert.Throws<DistributionParameterOutOfRangeException>("weights", () =>
             CategoricalDistribution.LogCdfPointwise(new ReadOnlyMatrixSpan<double>(negative, [2, HugeLength[0]], [1, 0]), Huge(count)));
     }
 
@@ -785,8 +785,8 @@ public partial class PointwiseEvaluationTests
         foreach (var weights in invalid)
         {
             var destination = Filled(2);
-            Assert.Throws<ArgumentOutOfRangeException>("weights", () => CategoricalDistribution.LogPmfPointwise(weights, k, destination));
-            Assert.Throws<ArgumentOutOfRangeException>("weights", () => CategoricalDistribution.LogCdfPointwise(weights, k));
+            Assert.Throws<DistributionParameterOutOfRangeException>("weights", () => CategoricalDistribution.LogPmfPointwise(weights, k, destination));
+            Assert.Throws<DistributionParameterOutOfRangeException>("weights", () => CategoricalDistribution.LogCdfPointwise(weights, k));
             Assert.All(destination.ToArray(), value => Assert.Equal(Sentinel, value));
         }
 
@@ -925,6 +925,9 @@ public partial class PointwiseEvaluationTests
     private static void ParametersAreValidatedBeforeWriting<TValue>(string name, Case<TValue> c)
         where TValue : unmanaged, INumberBase<TValue>
     {
+        Type expectedException = name == nameof(DiscreteUniformDistribution)
+            ? typeof(ArgumentOutOfRangeException)
+            : typeof(DistributionParameterOutOfRangeException);
         int count = c.Points[0].Length;
         int all = (1 << count) - 1;
         double[][] points = [.. c.Points.Select(p => (double[])p.Clone())];
@@ -935,7 +938,7 @@ public partial class PointwiseEvaluationTests
             for (int f = 0; f < 3; f++)
             {
                 var destination = Filled(c.X.Length);
-                Assert.Throws<ArgumentOutOfRangeException>(() => c.Static[f](arguments, c.X, destination));
+                Assert.Throws(expectedException, () => c.Static[f](arguments, c.X, destination));
                 Assert.All(destination.ToArray(), value => Assert.Equal(Sentinel, value));
             }
 
@@ -943,23 +946,23 @@ public partial class PointwiseEvaluationTests
             {
                 var destination = Filled(c.X.Length);
                 double[] limits = [.. c.X.Select(x => double.CreateTruncating(x))];
-                Assert.Throws<ArgumentOutOfRangeException>(() => interval.Into(arguments, limits, limits, destination));
+                Assert.Throws(expectedException, () => interval.Into(arguments, limits, limits, destination));
                 Assert.All(destination.ToArray(), value => Assert.Equal(Sentinel, value));
             }
         }
 
         double[][] invalidFirst = [points[^1], .. points[..^1]];
-        Assert.Throws<ArgumentOutOfRangeException>(() => c.StaticNew[0](new Arguments(invalidFirst, 0), c.X));
-        Assert.Throws<ArgumentOutOfRangeException>(() => c.StaticNew[0](new Arguments(invalidFirst, 0), default));
+        Assert.Throws(expectedException, () => c.StaticNew[0](new Arguments(invalidFirst, 0), c.X));
+        Assert.Throws(expectedException, () => c.StaticNew[0](new Arguments(invalidFirst, 0), default));
 
         // 点が 0 個でも、共通のパラメータは自動微分側と同じく検証する。
         var empty = new Arguments(invalidFirst, all & ~(1 << c.InvalidIndex), length: 0);
         if (c.ValidatesAlone)
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => c.StaticNew[1](empty, default));
+            Assert.Throws(expectedException, () => c.StaticNew[1](empty, default));
             if (c.Interval is { } interval)
             {
-                Assert.Throws<ArgumentOutOfRangeException>(() => interval.Allocate(empty, default, default));
+                Assert.Throws(expectedException, () => interval.Allocate(empty, default, default));
             }
         }
         else
@@ -968,7 +971,6 @@ public partial class PointwiseEvaluationTests
         }
 
         Assert.Empty(c.StaticNew[2](new Arguments(c.Points, all, length: 0), default).ToArray());
-        _ = name;
     }
 
     private static void LengthsMustMatch<TValue>(Case<TValue> c)

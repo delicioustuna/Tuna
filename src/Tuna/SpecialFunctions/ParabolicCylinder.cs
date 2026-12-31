@@ -170,7 +170,7 @@ public static partial class XMath
             return square <= 1 || Math.Abs(a) * square <= 2 || (a < 0 && square <= -2 * a);
         }
 
-        // c₀ u₁ + c₁ u₂ を返す（isV が真なら V、偽なら U の原点値・傾きを使用）。cancellation は打ち消しによる誤差の拡大率
+        // c₀ u₁ + c₁ u₂ を返す（isV が true なら V、false なら U の原点値・傾きを使用）。cancellation は打ち消しによる誤差の拡大率
         private static double ParabolicCylinderEvenOddCombination(double a, double x, bool isV, out long exponent, out double cancellation)
         {
             ParabolicCylinderEvenOdd(a, x, out double even, out long evenExponent, out double odd, out long oddExponent);
@@ -260,7 +260,7 @@ public static partial class XMath
             return Math.Pow(2, t - n) * factor;
         }
 
-        // 1/Γ(z) = mantissa · 2^exponent（z < 1/2 では相反公式 1/Γ(z) = Γ(1-z) sin(πz)/π を使用）
+        // 1/Γ(z) = mantissa · 2^exponent（z < 1/2 では反射公式 1/Γ(z) = Γ(1-z) sin(πz)/π を使用）
         private static double ParabolicCylinderReciprocalGamma(double z, double oneMinusZ, out long exponent)
         {
             if (z >= 0.5)

@@ -86,7 +86,7 @@ internal static class StockhamKernels
 
     private const double Sin144 = 0.5877852522924731291687059546390727685976;
 
-    // 蝶演算は SIMD 幅ごとに NoInlining メソッドへ分離し、JIT のインライン展開上限超過を防ぐ。
+    // バタフライ演算は SIMD 幅ごとに NoInlining メソッドへ分離し、JIT のインライン展開上限超過を防ぐ。
     internal static void Run<TD>(StockhamStage stage, ref Complex input, ref Complex output, nint stride, int part = 0, int parts = 1)
         where TD : IFourierDirection
     {

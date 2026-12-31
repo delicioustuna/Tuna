@@ -19,7 +19,7 @@ namespace Tuna.Statistics.Distributions;
 /// <see cref="DegreesOfFreedom"/> に <see cref="double.PositiveInfinity"/> を指定すると多変量正規分布 <c>N(μ, S)</c> として振る舞います（1 変量の <see cref="StudentTDistribution"/> と同じ振る舞い）。
 /// <see cref="Scale"/> は尺度行列 <c>S</c> であり共分散ではありません。<see cref="GetMean"/> は <c>ν &gt; 1</c> で <c>μ</c>（それ以外は全成分 <see cref="double.NaN"/>）、
 /// <see cref="GetCovariance"/> は <c>ν &gt; 2</c> で <c>ν/(ν - 2) · S</c>、<c>1 &lt; ν ≤ 2</c> で対角成分 <see cref="double.PositiveInfinity"/>・非対角成分 <see cref="double.NaN"/>、<c>ν ≤ 1</c> で全成分 <see cref="double.NaN"/> を返します。
-/// パラメーター検証および評価点の扱いは <see cref="MultivariateNormalDistribution"/> と同じであり、1 次元で <see cref="FromCholeskyFactor"/> を用いると <see cref="StudentTDistribution"/> と同一の標本を生成します。
+/// パラメータ検証および評価点の扱いは <see cref="MultivariateNormalDistribution"/> と同じであり、1 次元で <see cref="FromCholeskyFactor"/> を用いると <see cref="StudentTDistribution"/> と同一の標本を生成します。
 /// </para>
 /// </remarks>
 public sealed class MultivariateStudentTDistribution : IMultivariateContinuousDistribution
@@ -39,8 +39,8 @@ public sealed class MultivariateStudentTDistribution : IMultivariateContinuousDi
     /// <param name="degreesOfFreedom">The degrees of freedom <c>ν</c> (positive, or <see cref="double.PositiveInfinity"/> for the multivariate normal limit). / 自由度 <c>ν</c>（正、または多変量正規極限として <see cref="double.PositiveInfinity"/>）。</param>
     /// <param name="location">The finite location vector <c>μ</c> (length at least 1). / 長さ 1 以上の有限な位置ベクトル <c>μ</c>。</param>
     /// <param name="scale">The finite <c>d × d</c> symmetric positive definite scale matrix <c>S</c> (lower triangle used). / 有限な <c>d × d</c> 対称正定値の尺度行列 <c>S</c>（下三角を使用）。</param>
-    /// <exception cref="ArgumentException"><paramref name="location"/> is empty, or <paramref name="scale"/> has a mismatched shape, is asymmetric, or is not numerically positive definite. / <paramref name="location"/> が空、または <paramref name="scale"/> の形状不一致・非対称・非正定値の場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="degreesOfFreedom"/> is not positive, or <paramref name="location"/> or <paramref name="scale"/> contains non-finite entries. / <paramref name="degreesOfFreedom"/> が正でない、または <paramref name="location"/> もしくは <paramref name="scale"/> に非有限の要素が含まれる場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="location"/> is empty, or <paramref name="scale"/> has a mismatched shape. / <paramref name="location"/> が空、または <paramref name="scale"/> の形状が一致しない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="degreesOfFreedom"/> is not positive, <paramref name="location"/> or <paramref name="scale"/> contains non-finite entries, or <paramref name="scale"/> is asymmetric or not numerically positive definite. / <paramref name="degreesOfFreedom"/> が正でない、<paramref name="location"/> もしくは <paramref name="scale"/> に非有限の要素が含まれる、または <paramref name="scale"/> が非対称もしくは数値的に正定値でない場合。</exception>
     public MultivariateStudentTDistribution(double degreesOfFreedom, ReadOnlyVectorSpan<double> location, ReadOnlyMatrixSpan<double> scale)
     {
         DistributionArgument.PositiveOrInfinity(degreesOfFreedom, nameof(degreesOfFreedom));
@@ -70,7 +70,7 @@ public sealed class MultivariateStudentTDistribution : IMultivariateContinuousDi
     /// <param name="lowerFactor">The lower-triangular Cholesky factor <c>L</c> with positive diagonal entries; the strictly upper triangle is ignored. / 対角成分が正の下三角コレスキー因子 <c>L</c>（狭義上三角は無視されます）。</param>
     /// <returns>A multivariate Student's t-distribution with scale matrix <c>LLᵀ</c>. / 尺度行列 <c>LLᵀ</c> を持つ多変量 t 分布。</returns>
     /// <exception cref="ArgumentException"><paramref name="location"/> is empty, or <paramref name="lowerFactor"/> has a mismatched shape. / <paramref name="location"/> が空、または <paramref name="lowerFactor"/> の形状が一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="degreesOfFreedom"/> is not positive, <paramref name="location"/> or the lower triangle of <paramref name="lowerFactor"/> contains non-finite entries, a diagonal entry is non-positive, or <c>LLᵀ</c> overflows. / <paramref name="degreesOfFreedom"/> が正でない、<paramref name="location"/> または <paramref name="lowerFactor"/> の下三角に非有限の要素がある、対角成分が正でない、または <c>LLᵀ</c> がオーバーフローする場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="degreesOfFreedom"/> is not positive, <paramref name="location"/> or the lower triangle of <paramref name="lowerFactor"/> contains non-finite entries, a diagonal entry is non-positive, or <c>LLᵀ</c> overflows. / <paramref name="degreesOfFreedom"/> が正でない、<paramref name="location"/> または <paramref name="lowerFactor"/> の下三角に非有限の要素がある、対角成分が正でない、または <c>LLᵀ</c> がオーバーフローする場合。</exception>
     public static MultivariateStudentTDistribution FromCholeskyFactor(
         double degreesOfFreedom, ReadOnlyVectorSpan<double> location, ReadOnlyMatrixSpan<double> lowerFactor)
     {
@@ -267,7 +267,7 @@ public sealed class MultivariateStudentTDistribution : IMultivariateContinuousDi
     /// </para>
     /// </remarks>
     /// <exception cref="ArgumentException">The length of <paramref name="lower"/> or <paramref name="upper"/> does not equal <see cref="Dimension"/>. / <paramref name="lower"/> または <paramref name="upper"/> の長さが <see cref="Dimension"/> と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="options"/> specifies negative/non-finite tolerances or a maximum evaluation count smaller than the initial rule size. / <paramref name="options"/> の許容誤差が負・非有限、または最大評価回数が初期点数未満の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="options"/> specifies negative/non-finite tolerances or a maximum evaluation count smaller than the initial rule size. / <paramref name="options"/> の許容誤差が負または非有限の場合、あるいは最大評価回数が初期点数未満の場合。</exception>
     public IntegrationResult Probability(ReadOnlyVectorSpan<double> lower, ReadOnlyVectorSpan<double> upper, IntegrationOptions? options = null)
     {
         RequireLength(lower.Length, nameof(lower));
@@ -283,7 +283,7 @@ public sealed class MultivariateStudentTDistribution : IMultivariateContinuousDi
     /// <param name="options">Optional integration tolerances and evaluation limit (<see langword="null"/> uses defaults). / 許容誤差および評価回数上限（<see langword="null"/> の場合は既定値）。</param>
     /// <returns>An <see cref="IntegrationResult"/> containing <c>P(X ≤ upper)</c>, error estimate (standard error for quasi-Monte Carlo), evaluation count, and status. Returns <see cref="double.NaN"/> if any bound is <see cref="double.NaN"/>. / 確率 <c>P(X ≤ upper)</c>、誤差推定値（準モンテカルロ積分時は標準誤差）、評価回数、終了理由を格納した <see cref="IntegrationResult"/>。端に <see cref="double.NaN"/> を含む場合は <see cref="double.NaN"/>。</returns>
     /// <exception cref="ArgumentException">The length of <paramref name="upper"/> does not equal <see cref="Dimension"/>. / <paramref name="upper"/> の長さが <see cref="Dimension"/> と一致しない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="options"/> specifies negative/non-finite tolerances or a maximum evaluation count smaller than the initial rule size. / <paramref name="options"/> の許容誤差が負・非有限、または最大評価回数が初期点数未満の場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="options"/> specifies negative/non-finite tolerances or a maximum evaluation count smaller than the initial rule size. / <paramref name="options"/> の許容誤差が負または非有限の場合、あるいは最大評価回数が初期点数未満の場合。</exception>
     public IntegrationResult Cdf(ReadOnlyVectorSpan<double> upper, IntegrationOptions? options = null)
     {
         RequireLength(upper.Length, nameof(upper));

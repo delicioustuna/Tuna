@@ -222,7 +222,7 @@ internal sealed unsafe class ColumnTeam
             return;
         }
 
-        // 呼び出し元（0 番）は先頭から担当するので y に直接書く。他は作業ベクトルの担当列より下だけを書く
+        // 呼び出し元（0 番）は先頭から担当するので y に直接書き込む。他は作業ベクトルの担当列より下だけに書き込む
         var dest = new Span<double>(t == 0 ? y : Partial(t), len);
         double* origin = a + c0 + (nint)c0 * lda;
         MatrixVector.SymmetricMultiplySequential(

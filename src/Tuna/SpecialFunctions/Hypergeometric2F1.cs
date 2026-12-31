@@ -462,7 +462,7 @@ public static partial class XMath
         }
 
         // Q(x, ε) = (Γ(x)/Γ(x+ε) - 1)/ε（|ε| ≤ 1/2、ε = 0 では極限 -ψ(x)）を桁落ちなく計算する。
-        // x ≥ 10 はスターリング展開の差分、x < -20 は反転公式、それ以外は x + N ≥ 10 へのシフト積を用いる
+        // x ≥ 10 はスターリング展開の差分、x < -20 は反射公式、それ以外は x + N ≥ 10 へのシフト積を用いる
         private static double Hypergeometric2F1GammaQuotient(double x, double eps)
         {
             if (x >= 10)

@@ -436,7 +436,7 @@ public class LbfgsBTests
         return sum;
     }
 
-    // 歩幅 1/L の射影勾配法（遅いが単純で、L-BFGS-B と独立な参照解）
+    // ステップ幅 1/L の射影勾配法（遅いが単純で、L-BFGS-B と独立な参照解）
     private static double[] ProjectedGradientReference(Quadratic f, double[] lower, double[] upper, double lipschitz, int iterations)
     {
         int n = lower.Length;

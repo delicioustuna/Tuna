@@ -61,25 +61,25 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
     /// <param name="lower">The lower bound <c>a</c> (<see cref="double.NegativeInfinity"/> for no lower truncation). / 下限 <c>a</c>（<see cref="double.NegativeInfinity"/> の場合は下側を切断しない）。</param>
     /// <param name="upper">The upper bound <c>b</c> with <c>a &lt; b</c> (<see cref="double.PositiveInfinity"/> for no upper truncation). / 上限 <c>b</c>（<c>a &lt; b</c>。<see cref="double.PositiveInfinity"/> の場合は上側を切断しない）。</param>
     /// <exception cref="ArgumentNullException"><paramref name="distribution"/> is <see langword="null"/>. / <paramref name="distribution"/> が <see langword="null"/> の場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The interval is empty or contains <see cref="double.NaN"/>, does not intersect the base support, or has zero probability. / 区間が空または <see cref="double.NaN"/> を含む、元の分布の台と交わらない、または区間確率が 0 の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">The interval is empty or contains <see cref="double.NaN"/>, does not intersect the base support, or has zero probability. / 区間が空または <see cref="double.NaN"/> を含む、元の分布の台と交わらない、または区間確率が 0 の場合。</exception>
     public TruncatedDistribution(TDistribution distribution, double lower, double upper)
     {
         ArgumentNullException.ThrowIfNull(distribution);
         if (double.IsNaN(lower))
         {
-            throw new ArgumentOutOfRangeException(nameof(lower), lower, "The bound must not be NaN.");
+            throw new DistributionParameterOutOfRangeException(nameof(lower), lower, "The bound must not be NaN.");
         }
 
         if (!(lower < upper))
         {
-            throw new ArgumentOutOfRangeException(nameof(upper), upper, "The upper bound must be greater than the lower bound.");
+            throw new DistributionParameterOutOfRangeException(nameof(upper), upper, "The upper bound must be greater than the lower bound.");
         }
 
         double lo = Math.Max(lower, distribution.SupportMinimum);
         double hi = Math.Min(upper, distribution.SupportMaximum);
         if (!(lo < hi))
         {
-            throw new ArgumentOutOfRangeException(nameof(lower), lower, "The interval must intersect the support of the distribution.");
+            throw new DistributionParameterOutOfRangeException(nameof(lower), lower, "The interval must intersect the support of the distribution.");
         }
 
         _distribution = distribution;
@@ -113,7 +113,7 @@ public readonly struct TruncatedDistribution<TDistribution> : IContinuousDistrib
             lo, hi, out double logMass);
         if (!(logMass > double.NegativeInfinity))
         {
-            throw new ArgumentOutOfRangeException(nameof(lower), lower, "The probability of the interval must be positive.");
+            throw new DistributionParameterOutOfRangeException(nameof(lower), lower, "The probability of the interval must be positive.");
         }
 
         _mass = mass;

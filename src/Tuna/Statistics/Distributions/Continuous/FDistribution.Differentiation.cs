@@ -8,7 +8,7 @@ public readonly partial struct FDistribution
 {
     /// <summary>
     /// Records the sum of F distribution log densities with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、F 分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、F 分布の対数密度の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="numeratorDegreesOfFreedom">Numerator degrees of freedom. / 分子の自由度。</param>
     /// <param name="denominatorDegreesOfFreedom">Denominator degrees of freedom. / 分母の自由度。</param>
@@ -179,12 +179,12 @@ public readonly partial struct FDistribution
             numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? numeratorDegreesOfFreedom, double? denominatorDegreesOfFreedom, double? unusedThird) =>
-        _ = new FDistribution(numeratorDegreesOfFreedom ?? 1, denominatorDegreesOfFreedom ?? 1, forDifferentiation: true);
+        _ = new FDistribution(numeratorDegreesOfFreedom ?? 1, denominatorDegreesOfFreedom ?? 1);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(double observation, double numeratorDegreesOfFreedom, double denominatorDegreesOfFreedom,
         double _, LikelihoodGradients gradients)
     {
-        var distribution = new FDistribution(numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, forDifferentiation: true);
+        var distribution = new FDistribution(numeratorDegreesOfFreedom, denominatorDegreesOfFreedom);
         double value = distribution.LogPdf(observation);
         if (gradients == LikelihoodGradients.None)
         {
@@ -199,7 +199,7 @@ public readonly partial struct FDistribution
     private static LikelihoodEvaluation EvaluateTailPoint(double observation, double numeratorDegreesOfFreedom, double denominatorDegreesOfFreedom, double _, LikelihoodGradients gradients,
         LogProbability kind)
     {
-        var distribution = new FDistribution(numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, forDifferentiation: true);
+        var distribution = new FDistribution(numeratorDegreesOfFreedom, denominatorDegreesOfFreedom);
         bool upper = kind == LogProbability.UpperTail;
         double value = upper ? distribution.LogSf(observation) : distribution.LogCdf(observation);
         if (gradients == LikelihoodGradients.None)
@@ -224,7 +224,7 @@ public readonly partial struct FDistribution
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ScalarNode x)
     {
-        var d = new FDistribution(numeratorDegreesOfFreedom.Value, denominatorDegreesOfFreedom.Value, forDifferentiation: true);
+        var d = new FDistribution(numeratorDegreesOfFreedom.Value, denominatorDegreesOfFreedom.Value);
         double value = d.LogPdf(x.Value);
         if (!numeratorDegreesOfFreedom.RequiresGradient && !denominatorDegreesOfFreedom.RequiresGradient && !x.RequiresGradient)
         {
@@ -264,7 +264,7 @@ public readonly partial struct FDistribution
 
     /// <summary>
     /// Records the F log likelihood of independent observations as a single operation.
-    /// <para>F 分布の対数尤度を 1 回の演算として記録します。</para>
+    /// <para>F 分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="numeratorDegreesOfFreedom">The positive finite numerator degrees of freedom. / 正で有限の分子の自由度。</param>
     /// <param name="denominatorDegreesOfFreedom">The positive finite denominator degrees of freedom. / 正で有限の分母の自由度。</param>
@@ -274,7 +274,7 @@ public readonly partial struct FDistribution
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode numeratorDegreesOfFreedom, ScalarNode denominatorDegreesOfFreedom, ReadOnlyVectorSpan<double> observations)
     {
-        var d = new FDistribution(numeratorDegreesOfFreedom.Value, denominatorDegreesOfFreedom.Value, forDifferentiation: true);
+        var d = new FDistribution(numeratorDegreesOfFreedom.Value, denominatorDegreesOfFreedom.Value);
         bool requiresGradient = numeratorDegreesOfFreedom.RequiresGradient || denominatorDegreesOfFreedom.RequiresGradient;
         double? dA = numeratorDegreesOfFreedom.RequiresGradient && !observations.IsEmpty
             ? XMath.Special.LogBetaDerivative(d.A, d.B) : null;

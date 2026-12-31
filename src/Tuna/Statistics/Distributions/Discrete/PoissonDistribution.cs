@@ -26,30 +26,24 @@ public readonly partial struct PoissonDistribution : IDiscreteDistribution
 
     /// <summary>
     /// Initializes a new instance of <see cref="PoissonDistribution"/> with the specified rate.
-    /// <para>平均（率）パラメーターを指定して <see cref="PoissonDistribution"/> を初期化します。</para>
+    /// <para>平均（率）パラメータを指定して <see cref="PoissonDistribution"/> を初期化します。</para>
     /// </summary>
     /// <param name="rate">The rate (mean) <c>λ</c> (<c>0 ≤ λ ≤ 10¹⁸</c>; 0 yields a degenerate distribution at 0). / 平均 <c>λ</c>（<c>0 ≤ λ ≤ 10¹⁸</c>。0 は常に 0 をとる退化分布）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rate"/> is <see cref="double.NaN"/> or outside <c>[0, MaxRate]</c>. / <paramref name="rate"/> が <see cref="double.NaN"/> または <c>[0, MaxRate]</c> の範囲外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="rate"/> is <see cref="double.NaN"/> or outside <c>[0, MaxRate]</c>. / <paramref name="rate"/> が <see cref="double.NaN"/> または <c>[0, MaxRate]</c> の範囲外の場合。</exception>
     public PoissonDistribution(double rate)
-        : this(rate, forDifferentiation: false)
     {
-    }
-
-    private PoissonDistribution(double rate, bool forDifferentiation)
-    {
-        DistributionArgument.NonNegativeFinite(rate, nameof(rate), forDifferentiation);
-        if (forDifferentiation && rate > MaxRate)
+        DistributionArgument.NonNegativeFinite(rate, nameof(rate));
+        if (rate > MaxRate)
         {
             throw new DistributionParameterOutOfRangeException(nameof(rate), rate, "The rate must not exceed MaxRate.");
         }
 
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(rate, MaxRate);
         _rate = rate;
     }
 
     /// <summary>
     /// Gets the rate (mean) parameter <c>λ</c>.
-    /// <para>平均（率）パラメーター <c>λ</c> を取得します。</para>
+    /// <para>平均（率）パラメータ <c>λ</c> を取得します。</para>
     /// </summary>
     public double Rate => _rate;
 

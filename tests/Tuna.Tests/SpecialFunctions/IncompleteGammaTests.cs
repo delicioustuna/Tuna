@@ -177,7 +177,7 @@ public class IncompleteGammaTests
     [InlineData(2.5, 3.5, 1.0360343155785856)]
     // Γ(a) は巨大でも下側積分は有限。
     [InlineData(171.5, 1.0, 0.0021575768996978696)]
-    // Γ(a) が溢れても下側積分は有限。
+    // Γ(a) がオーバーフローしても下側積分は有限。
     [InlineData(200.0, 1.0, 0.0018485939631227091)]
     public void LowerIncompleteGamma_MatchesReference(double a, double x, double expected)
     {
@@ -198,7 +198,7 @@ public class IncompleteGammaTests
     [InlineData(-0.9999999999999999, 0.25, 2.070920497841881)]
     // 負整数aの直左。極同士の差の桁落ちを検出。
     [InlineData(-1.0000000000000002, 0.25, 2.0709204978418816)]
-    // Γ(a) は溢れるが上側尾部は有限。
+    // Γ(a) はオーバーフローするが上側尾部は有限。
     [InlineData(200.0, 1000.0, 6.335068535476873e+162)]
     public void UpperIncompleteGamma_MatchesReference(double a, double x, double expected)
     {
@@ -402,7 +402,7 @@ public class IncompleteGammaTests
         SpecialFunctionAssert.Close(expected, XMath.Special.UpperIncompleteGamma(a, x), 2e-12, 0);
     }
 
-    // 定義域端点の直外。負の最小非正規数を0と同一扱いにしない。
+    // 定義域端点の直外。負の最小非正規化数を0と同一扱いにしない。
     [Fact]
     public void IncompleteGamma_ImmediatelyOutsideDomainIsNaN()
     {
@@ -419,7 +419,7 @@ public class IncompleteGammaTests
 
     private const double RelativeTolerance = 2e-12;
 
-    // R08: DLMF 8.12.15,17: P(a,a)=1/2+(1/3+1/(540a)+O(a^-2))/sqrt(2πa)。
+    // DLMF 8.12.15,17: P(a,a)=1/2+(1/3+1/(540a)+O(a^-2))/sqrt(2πa)。
     // a>=1e12で省略項は許容誤差より十分小さい。https://dlmf.nist.gov/8.12
     [Trait("Category", "ReviewRegression")]
     [Theory]
@@ -511,7 +511,7 @@ public class IncompleteGammaTests
     [Theory]
     // 固定seed探索: 入力と出力の大小を代表する点
     [InlineData(0.0009468820043832526, 4.050867474936521e-7, 0.9866977727332953)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(296.4174406665836, 69.89982153197833, 7.514392439506457e-90)]
     [InlineData(0.000004894502833172574, 2.0618465058862404e-9, 0.9999049412707719)]
     [InlineData(0.000004726450390207151, 4.4037435890894605e-8, 0.9999226734687724)]
@@ -762,7 +762,7 @@ public class IncompleteGammaTests
                 absoluteTolerance: Math.Abs(expected) < 2.2250738585072014e-308 ? 2 * double.Epsilon : 0);
         }
     }
-    // 正則化した値が非正規数または 0 でも、非正則化した積分は通常の有限値となる。
+    // 正則化した値が非正規化数または 0 でも、非正則化した積分は通常の有限値となる。
     [Trait("Category", "AuditRegression")]
     [Trait("Category", "CoreAuditIdentities20261102")]
     [Theory]

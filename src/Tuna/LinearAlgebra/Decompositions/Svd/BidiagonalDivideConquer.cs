@@ -22,7 +22,7 @@ internal static class BidiagonalDivideConquer
             e[..(n - 1)].CopyTo(ee);
 
             // LAPACK dbdsdc と同じく最大絶対値を [1, 2) に正規化して解く。
-            // 小さい行列では永年方程式の dⱼ² - σ² などの途中の積がアンダーフローし、特異値と減次の判定を損なう
+            // 小さい行列では永年方程式の dⱼ² - σ² などの途中の積がアンダーフローし、特異値とデフレーション判定を損なう
             double scale = Scaling.UnitFactor(d[..n], ee.AsSpan(0, n - 1));
             if (scale != 1)
             {
@@ -61,9 +61,7 @@ internal static class BidiagonalDivideConquer
     }
 
     // 最上段の統合だけは単独で実行し、その中の永年方程式と行列積を並列化する。
-    /// <summary>
-    /// 再帰の上の数段を幅優先に展開し、同じ深さの部分問題（とその統合）を別々のスレッドで解く
-    /// </summary>
+    // 再帰の上の数段を幅優先に展開し、同じ深さの部分問題（とその統合）を別々のスレッドで解く
     private static unsafe bool SolveParallel(int n, Span<double> d, Span<double> e, Span<double> u, int ldu, Span<double> v, int ldv, int threads)
     {
         int depth = 1;
@@ -167,9 +165,7 @@ internal static class BidiagonalDivideConquer
         }
     }
 
-    /// <summary>
-    /// 並列区間に渡す、固定済みの二重対角行列と特異ベクトルの領域
-    /// </summary>
+    // 並列区間に渡す、固定済みの二重対角行列と特異ベクトルの領域
     private readonly unsafe struct NodeSystem(double* d, int dLength, double* e, int eLength, double* u, int uLength, int ldu, double* v, int vLength, int ldv)
     {
         internal Span<double> D => new(d, dLength);
@@ -185,9 +181,7 @@ internal static class BidiagonalDivideConquer
         internal int Ldv => ldv;
     }
 
-    /// <summary>
-    /// <paramref name="nodes"/> の i 番目の部分問題（lo, n, sqre）を解く作業
-    /// </summary>
+    // nodes の i 番目の部分問題（lo, n, sqre）を解くタスク
     private readonly unsafe struct SolveNodesWork(NodeSystem system, int* nodes, int* failed) : IParallelWork
     {
         public void Invoke(int i)
@@ -199,9 +193,7 @@ internal static class BidiagonalDivideConquer
         }
     }
 
-    /// <summary>
-    /// <paramref name="nodes"/> の i 番目の部分問題を、解いた2つの子から統合する作業
-    /// </summary>
+    // nodes の i 番目の部分問題を、解いた2つの子から統合するタスク
     private readonly unsafe struct MergeNodesWork(NodeSystem system, int* nodes) : IParallelWork
     {
         public void Invoke(int i)
@@ -216,11 +208,9 @@ internal static class BidiagonalDivideConquer
         }
     }
 
-    // 特異値（昇順）を d[lo..] に、 左特異ベクトルを U の対角ブロック（n × n）、右特異ベクトルを V の対角ブロック（(n+sqre)²）に書く。
+    // 特異値（昇順）を d[lo..] に、左特異ベクトルを U の対角ブロック（n × n）、右特異ベクトルを V の対角ブロック（(n+sqre)²）に書き込む。
     // sqre = 1 のとき V の最後の列は零特異値に対応する（B の零空間）。
-    /// <summary>
-    /// 行 <c>[lo, lo+n)</c>、列 <c>[lo, lo+n+sqre)</c> の部分問題を解く
-    /// </summary>
+    // 行 [lo, lo+n)、列 [lo, lo+n+sqre) の部分問題を解く
     private static bool SolveNode(int lo, int n, int sqre, Span<double> d, Span<double> e, Span<double> u, int ldu, Span<double> v, int ldv)
     {
         if (n <= LeafSize)
@@ -244,9 +234,7 @@ internal static class BidiagonalDivideConquer
 
     // LAPACK dlasdq
     // 列が1つ多い場合は回転で正方の上二重対角に直す。
-    /// <summary>
-    /// 小さい部分問題を QR 法で解く
-    /// </summary>
+    // 小さい部分問題を QR 法で解く
     private static bool SolveLeaf(int lo, int n, int sqre, Span<double> d, Span<double> e, Span<double> u, int ldu, Span<double> v, int ldv)
     {
         int m = n + sqre;
@@ -320,9 +308,7 @@ internal static class BidiagonalDivideConquer
     }
 
     // LAPACK dlasd1–dlasd3
-    /// <summary>
-    /// 上下の部分問題の特異値分解と中央の行 <c>(α, β)</c> から、行 <c>[lo, lo+n)</c> の部分問題の分解を作る
-    /// </summary>
+    // 上下の部分問題の特異値分解と中央の行 (α, β) から、行 [lo, lo+n) の部分問題の分解を作る
     private static void Merge(int lo, int nl, int nr, int sqre, double alpha, double beta, Span<double> d, Span<double> u, int ldu, Span<double> v, int ldv)
     {
         int n = nl + 1 + nr;
@@ -377,7 +363,7 @@ internal static class BidiagonalDivideConquer
                 }
             }
 
-            // 減次
+            // デフレーション
             double dmax = 0;
             for (int t = 1; t < n; t++)
             {
@@ -410,7 +396,7 @@ internal static class BidiagonalDivideConquer
 
                 if (Math.Abs(sv[t] - sv[prev]) <= tol)
                 {
-                    // 近接した特異値の組: 回転で z[prev] を消して prev を減次する
+                    // 近接した特異値の組: 回転で z[prev] を消して prev をデフレーションする
                     double s = z[prev];
                     double c = z[t];
                     double tau = Householder.Hypot(c, s);
@@ -457,9 +443,7 @@ internal static class BidiagonalDivideConquer
     }
 
     // LAPACK dlasd3
-    /// <summary>
-    /// 永年方程式を解き、特異ベクトルを更新して昇順に並べ直す
-    /// </summary>
+    // 永年方程式を解き、特異ベクトルを更新して昇順に並べ直す
     private static void SolveSecular(
         int lo, int n, int m, int k, int nk, int nd, int vTopRows, int vBottomRows,
         ReadOnlySpan<int> cols, ReadOnlySpan<int> type, ReadOnlySpan<int> nondeflated, ReadOnlySpan<int> deflated,
@@ -480,7 +464,7 @@ internal static class BidiagonalDivideConquer
         }
 
         // delta[j, i] = dⱼ² - σᵢ²、σᵢ² は列 i の根
-        // 末尾の nk + nd 個は並べ替えの鍵に使う
+        // 末尾の nk + nd 個は並べ替えのキーに使う
         int bigSize = 2 * nk * nk + (n + m) * nk + (n + m) * nd + nk + nd;
         double[] bigBuffer = WorkArrayPool<double>.Rent(bigSize);
         int[] selection = WorkArrayPool<int>.Rent(checked(3 * nk + nd));
@@ -514,7 +498,7 @@ internal static class BidiagonalDivideConquer
             MultiplySelected(nk, rows: vTopRows, rowStart: lo, top[..topCount], cols, nondeflated, v, ldv, delta, newV, m, rowOffset: 0);
             MultiplySelected(nk, rows: vBottomRows, rowStart: k + 1, bottom[..bottomCount], cols, nondeflated, v, ldv, delta, newV, m, rowOffset: vTopRows);
 
-            // 減次した列を退避する
+            // デフレーションした列を退避する
             for (int i = 0; i < nd; i++)
             {
                 int c = cols[deflated[i]];
@@ -566,13 +550,9 @@ internal static class BidiagonalDivideConquer
         }
     }
 
-    // top は型1・2（上側の行が寄与する）、bottom は型2・3 の列を、first 番目以降の非減次の列から選ぶ。
-    /// <summary>
-    /// 統合で上側・下側の行に寄与する M の行番号を選ぶ
-    /// </summary>
-    /// <returns>
-    /// <paramref name="top"/> に選んだ個数。
-    /// </returns>
+    // top は型1・2（上側の行が寄与する）、bottom は型2・3 の列を、first 番目以降の非デフレーションの列から選ぶ。
+    // 統合で上側・下側の行に寄与する M の行番号を選ぶ
+    // top に選んだ個数。
     private static int Select(
         int first, int nk, ReadOnlySpan<int> type, ReadOnlySpan<int> nondeflated, Span<int> top, Span<int> bottom, out int bottomCount)
     {
@@ -596,13 +576,9 @@ internal static class BidiagonalDivideConquer
     }
 
     // 各根・各成分・各列の計算は独立なので、範囲ごとに別のスレッドで行う（作業領域は配列の位置で受け渡す）。
-    /// <summary>
-    /// 永年方程式の根（<c>sigma</c>）、Gu–Eisenstat の <c>ẑ</c>、M の特異ベクトル（<c>delta</c> に V_M、<c>um</c> に U_M）を求める
-    /// </summary>
-    /// <param name="nk">デフレーション後の次数。</param>
-    /// <param name="n">行列の次数。</param>
-    /// <param name="ws">作業配列（<c>roots, squares, zs, zhat, sigma, shifted</c> が長さ n ずつ並ぶ）。</param>
-    /// <param name="big">先頭に <c>delta</c>（<c>nk × nk</c>）、続けて <c>um</c>（<c>nk × nk</c>）。</param>
+    // 永年方程式の根（sigma）、Gu–Eisenstat の ẑ、M の特異ベクトル（delta に V_M、um に U_M）を求める
+    // nk はデフレーション後の次数。ws には roots, squares, zs, zhat, sigma, shifted が長さ n ずつ並び、
+    // big には先頭に delta（nk × nk）、続けて um（nk × nk）を置く。
     private static unsafe void SolveSecularParallel(int nk, int n, Span<double> ws, double[] big)
     {
         double[] w = WorkArrayPool<double>.Rent(checked(5 * nk));
@@ -621,7 +597,7 @@ internal static class BidiagonalDivideConquer
                 var roots = new SingularRootsWork(nk, chunk, pw, pb);
                 Parallelism.For(chunks, threads, ref roots);
 
-                // Gu–Eisenstat: 計算した根に対して厳密に成り立つ z を作り直す（成分 j の範囲ごと）
+                // Gu–Eisenstat: 計算した根に対して厳密に成り立つ z を再計算する（成分 j の範囲ごと）
                 var recompute = new RecomputeZWork(nk, chunk, pw, pb);
                 Parallelism.For(chunks, threads, ref recompute);
 
@@ -640,9 +616,7 @@ internal static class BidiagonalDivideConquer
     }
 
     // w = [roots, squares, zs, zhat, sigma]（長さ nk ずつ）、big の先頭に delta、続けて um（nk × nk ずつ）。
-    /// <summary>
-    /// 範囲 <c>c</c> の根 <c>σᵢ</c> と差 <c>dⱼ² - σᵢ²</c> を求める作業
-    /// </summary>
+    // 範囲 c の根 σᵢ と差 dⱼ² - σᵢ² を求めるタスク
     private readonly unsafe struct SingularRootsWork(int nk, int chunk, double* w, double* big) : IParallelWork
     {
         public void Invoke(int c)
@@ -663,9 +637,7 @@ internal static class BidiagonalDivideConquer
         }
     }
 
-    /// <summary>
-    /// 範囲 <c>c</c> の成分の ẑ を作り直す作業
-    /// </summary>
+    // 範囲 c の成分の ẑ を再計算するタスク
     private readonly unsafe struct RecomputeZWork(int nk, int chunk, double* w, double* big) : IParallelWork
     {
         public void Invoke(int c)
@@ -699,9 +671,7 @@ internal static class BidiagonalDivideConquer
         }
     }
 
-    /// <summary>
-    /// 範囲 <c>c</c> の列の M の特異ベクトルを求める作業（delta を V_M で上書きし、um に U_M を書く）
-    /// </summary>
+    // 範囲 c の列の M の特異ベクトルを求めるタスク（delta を V_M で上書きし、um に U_M を書き込む）
     private readonly unsafe struct SingularVectorsWork(int nk, int chunk, double* w, double* big) : IParallelWork
     {
         public void Invoke(int c)
@@ -730,9 +700,7 @@ internal static class BidiagonalDivideConquer
 
     // mvec、nk × nk。
     // selected は M の行番号。
-    /// <summary>
-    /// 行 <c>[rowStart, rowStart+rows)</c> について、選んだ基底の列と M の特異ベクトルの積を <paramref name="target"/> の行 <c>rowOffset..</c> に書く
-    /// </summary>
+    // 行 [rowStart, rowStart+rows) について、選んだ基底の列と M の特異ベクトルの積を target の行 rowOffset.. に書き込む
     private static void MultiplySelected(
         int nk, int rows, int rowStart, ReadOnlySpan<int> selected, ReadOnlySpan<int> cols, ReadOnlySpan<int> nondeflated,
         ReadOnlySpan<double> basis, int ldb, ReadOnlySpan<double> mvec, Span<double> target, int ldt, int rowOffset)

@@ -87,7 +87,7 @@ public sealed class Adam : StochasticGradientOptimizer
 
 /// <summary>
 /// Updates a parameter set with Adam, including optional AMSGrad or decoupled weight decay.
-/// <para>Adam でパラメーター一式を更新します。AMSGrad と切り離し重み減衰も使用できます。</para>
+/// <para>Adam でパラメーター一式を更新します。AMSGrad と、勾配更新から切り離した重み減衰（AdamW）も使用できます。</para>
 /// </summary>
 /// <typeparam name="T">The element type (<see langword="float"/> or <see langword="double"/>). / 要素型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
 public sealed class Adam<T> : StochasticGradientOptimizer<T> where T : unmanaged, IFloatingPointIeee754<T>

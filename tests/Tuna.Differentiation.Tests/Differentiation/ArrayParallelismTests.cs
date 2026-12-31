@@ -83,7 +83,7 @@ public class ArrayParallelismTests
     [Fact]
     public void LinearAlgebraValuesAndGradientsDoNotDependOnTheDegreeOfParallelism()
     {
-        // 1000 次の分解・求解と、その逆伝播（Cholesky のブロック版の逆伝播・逆行列・三角求解・Blas.Gemm）は並列の経路に入る。
+        // 1000 次の分解・求解と、その逆伝播（Cholesky のブロック実装の逆伝播・逆行列・三角求解・Blas.Gemm）は並列の経路に入る。
         int saved = TunaSettings.MaxDegreeOfParallelism;
         try
         {
@@ -155,8 +155,8 @@ public class ArrayParallelismTests
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
     }
 
-    // 測るスレッドの割り当て領域の残りを増分に入れないよう、数える直前に gen0 の GC を入れる（計画 3.7）。
-    // 並列数 2 以上の作業の中で借りる配列も、コアが作業を実行するスロットごとの置き場から出すので、どのスレッドがどの作業を受け持っても確保しない。
+    // 測るスレッドの割り当て領域の残りを増分に入れないよう、数える直前に gen0 の GC を入れる。
+    // 並列数 2 以上のタスクの中で借りる配列も、コアがタスクを実行するスロットごとのプールから出すので、どのスレッドがどのタスクを受け持っても確保しない。
     // 失敗したときは、モデル（呼び出しの式）と確保を出す。
     private static void AssertNoAllocation(IModel model, [CallerArgumentExpression(nameof(model))] string? expression = null)
     {
@@ -248,7 +248,7 @@ public class ArrayParallelismTests
         }
     }
 
-    // 要素演算のモデル: Softplus と内積で書いたロジスティック回帰に、記録つきのスカラーとの演算、1要素ずつ局所微分を求める冪、
+    // 要素演算のモデル: Softplus と内積で記述したロジスティック回帰に、記録つきのスカラーとの演算、1要素ずつ局所微分を求める冪、
     // 転置のビュー（一時領域に集めて勾配のビューへ書き戻す経路）と重みの要素演算を加える。
     private sealed class ElementwiseModel<T> : IModel where T : unmanaged, IFloatingPointIeee754<T>
     {
@@ -296,7 +296,7 @@ public class ArrayParallelismTests
         }
     }
     // ブロードキャストと活性化関数のモデル: 全結合層 W·X + b·1ᵀ に活性化関数を通し、列ごとの尺度（行として並べた葉）を掛ける。
-    // 行列積の左に並べたノードを置く経路（逆伝播で写す）と、ブロードキャストへの寄与の行・列ごとの和を含める。
+    // 行列積の左に並べたノードを置く経路（逆伝播でコピーする）と、ブロードキャストへの寄与の行・列ごとの和を含める。
     private sealed class BroadcastModel<T> : IModel where T : unmanaged, IFloatingPointIeee754<T>
     {
         private readonly Matrix<T> data;

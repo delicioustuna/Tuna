@@ -6,33 +6,19 @@ namespace Tuna.LinearAlgebra;
 // 分け方は次数だけで決まり、GEMM の各要素の積和の順序は C の列数にもスレッド数にもよらないので、
 // 右辺の各列の解は、一緒に解く列の数にもスレッド数にもよらずビット単位で同じになる。
 // 対角に 0 があっても検査しない（解は ±∞ や NaN を含む。BLAS の TRSM と同じ）。
-/// <summary>
-/// 三角行列を係数とする複数右辺の連立一次方程式 <c>op(A)·X = B</c>（BLAS dtrsm の左側版に相当、倍精度）
-/// </summary>
+// 三角行列を係数とする複数右辺の連立一次方程式 op(A)·X = B（BLAS dtrsm の左側適用に相当、倍精度）
 internal static class TriangularKernels
 {
-    /// <summary>
-    /// これ以下の次数は列ごとの前進・後退代入で解く
-    /// </summary>
+    // これ以下の次数は列ごとの前進・後退代入で解く
     private const int LeafSize = 16;
 
-    /// <summary>
-    /// 列の範囲で並列化するときの、1スレッドあたりの最小の列数（これより少なければ、GEMM の内部の並列化に任せる）
-    /// </summary>
+    // 列の範囲で並列化するときの、1スレッドあたりの最小の列数（これより少なければ、GEMM の内部の並列化に任せる）
     private const int ParallelColumns = 64;
 
-    /// <summary>
-    /// <c>op(A)·X = B</c> を解き、<c>B</c>（<c>n × nrhs</c>、列優先）を解で上書きする
-    /// </summary>
-    /// <param name="lower">真なら <c>op(A)</c> は下三角、偽なら上三角（反対側の三角部分は読まない）。</param>
-    /// <param name="transposeA">真なら <c>op(A)</c> は格納された行列 <c>S</c> の転置（<c>S</c> は反対側の三角）。</param>
-    /// <param name="unitDiagonal">真なら対角を 1 とみなし、格納された値を読まない。</param>
-    /// <param name="n">次数。</param>
-    /// <param name="nrhs">右辺の列数。</param>
-    /// <param name="a">係数 <c>S</c>（列優先、列の間隔 <paramref name="lda"/>）。</param>
-    /// <param name="lda">係数の列の間隔。</param>
-    /// <param name="b">右辺（解で上書きする）。</param>
-    /// <param name="ldb">右辺の列の間隔。</param>
+    // op(A)·X = B を解き、B（n × nrhs、列優先）を解で上書きする
+    // lower が true なら op(A) は下三角、false なら上三角（反対側の三角部分は読まない）。
+    // transposeA が true なら op(A) は格納された行列 S（列優先）の転置（S は反対側の三角）。
+    // unitDiagonal が true なら対角を 1 とみなし、格納された値を読まない。
     internal static unsafe void SolveLeft(
         bool lower, bool transposeA, bool unitDiagonal, int n, int nrhs, ReadOnlySpan<double> a, int lda, Span<double> b, int ldb)
     {
@@ -52,9 +38,7 @@ internal static class TriangularKernels
         Solve(lower, transposeA, unitDiagonal, n, nrhs, a, lda, b, ldb);
     }
 
-    /// <summary>
-    /// 右辺の列の範囲ごとに別のスレッドで解く（値型の作業で、呼び出しごとに捕捉やデリゲートを確保しない）
-    /// </summary>
+    // 右辺の列の範囲ごとに別のスレッドで解く（値型ワークで、呼び出しごとにキャプチャやデリゲートを確保しない）
     private static unsafe void SolveColumnsParallel(
         int threads, bool lower, bool transposeA, bool unitDiagonal, int n, int nrhs, ReadOnlySpan<double> a, int lda, Span<double> b, int ldb)
     {
@@ -68,9 +52,7 @@ internal static class TriangularKernels
         }
     }
 
-    /// <summary>
-    /// 右辺の列 <c>[t·columns, (t + 1)·columns)</c> を解く作業 <c>t</c>
-    /// </summary>
+    // 右辺の列 [t·columns, (t + 1)·columns) を解くタスク t
     private readonly struct SolveColumnsWork(
         bool lower, bool transposeA, bool unitDiagonal, int n, int nrhs, int columns, SharedSpan a, int lda, SharedSpan b, int ldb) : IParallelWork
     {
@@ -131,9 +113,7 @@ internal static class TriangularKernels
         }
     }
 
-    /// <summary>
-    /// 列ごとの前進・後退代入（<c>S</c> の列に沿った axpy か内積で解く）
-    /// </summary>
+    // 列ごとの前進・後退代入（S の列に沿った axpy か内積で解く）
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void SolveLeaf(
         bool lower, bool transposeA, bool unitDiagonal, int n, int nrhs, ReadOnlySpan<double> a, int lda, Span<double> b, int ldb)

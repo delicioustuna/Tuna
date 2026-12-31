@@ -1,15 +1,11 @@
 namespace Tuna.LinearAlgebra;
 
 // LAPACK dgebrd 相当、m ≥ n
-/// <summary>
-/// 上二重対角化 <c>A = QBPᵀ</c>
-/// </summary>
+// 上二重対角化 A = QBPᵀ
 internal static class BidiagonalReduction
 {
-    // d に対角（長さ n）、 e に優対角（長さ n-1）、対角より下に左の反射、A[i, i+2:n] に右の反射を格納する。
-    /// <summary>
-    /// <c>m × n</c>（<c>m ≥ n</c>）の <c>A</c> を上二重対角化する
-    /// </summary>
+    // d に対角（長さ n）、e に優対角（長さ n-1）、対角より下に左の反射、A[i, i+2:n] に右の反射を格納する。
+    // m × n（m ≥ n）の A を上二重対角化する
     internal static unsafe void Reduce(int m, int n, Span<double> a, int lda, Span<double> d, Span<double> e, Span<double> tauq, Span<double> taup)
     {
         int nb = BlockSize;
@@ -73,9 +69,7 @@ internal static class BidiagonalReduction
     }
 
     // x は ldx = mm、y は ldy = nn。
-    /// <summary>
-    /// 列区間 <c>t</c> の担当の列だけを <c>A ← A - VYᵀ - XUᵀ</c> で更新する作業（<c>a</c> はパネルの先頭）
-    /// </summary>
+    // 列区間 t の担当の列だけを A ← A - VYᵀ - XUᵀ で更新するタスク（a はパネルの先頭）
     private readonly unsafe struct TrailingWork(ColumnRanges ranges, int nb, int mm, int nn, double* a, int lda, double* x, double* y) : IParallelWork
     {
         public void Invoke(int t)
@@ -99,21 +93,15 @@ internal static class BidiagonalReduction
     }
 
     // LAPACK dgebrd の既定と同じ 32
-    /// <summary>
-    /// ブロック幅
-    /// </summary>
+    // ブロック幅
     internal const int BlockSize = 32;
 
     // LAPACK の既定と同じ 128
-    /// <summary>
-    /// 残りの列がこれ以下になったら非ブロック版で処理する
-    /// </summary>
+    // 残りの列数がこれ以下になったら非ブロック処理（dgebd2 相当）へ切り替える
     internal const int Crossover = 128;
 
     // LAPACK dgebd2、m ≥ n
-    /// <summary>
-    /// 非ブロック版
-    /// </summary>
+    // 非ブロック実装
     private static void ReduceUnblocked(
         int m, int n, Span<double> a, int lda, Span<double> d, Span<double> e, Span<double> tauq, Span<double> taup,
         Span<double> u, Span<double> work)
@@ -163,16 +151,12 @@ internal static class BidiagonalReduction
         }
     }
 
-    /// <summary>
-    /// 左の反射から <c>Q</c> の先頭 n 列（<c>m × n</c>）を作る
-    /// </summary>
+    // 左の反射から Q の先頭 n 列（m × n）を作る
     internal static void FormQ(int m, int n, ReadOnlySpan<double> a, int lda, ReadOnlySpan<double> tauq, Span<double> q, int ldq) =>
         QrKernels.FormQ(m, n, n, a, lda, tauq, q, ldq);
 
     // LAPACK dormbr 'P','L','N'
-    /// <summary>
-    /// 右の反射の積 <c>P</c>（<c>n × n</c>）を <c>C</c>（<c>n × columns</c>）に左から掛ける
-    /// </summary>
+    // 右の反射の積 P（n × n）を C（n × columns）に左から掛ける
     internal static void ApplyP(int n, int columns, ReadOnlySpan<double> a, int lda, ReadOnlySpan<double> taup, Span<double> c, int ldc)
     {
         if (n <= 1)
@@ -196,9 +180,7 @@ internal static class BidiagonalReduction
         WorkArrayPool<double>.Return(rented);
     }
 
-    /// <summary>
-    /// 右の反射から <c>P</c>（<c>n × n</c>）を作る
-    /// </summary>
+    // 右の反射から P（n × n）を作る
     internal static void FormP(int n, ReadOnlySpan<double> a, int lda, ReadOnlySpan<double> taup, Span<double> p, int ldp)
     {
         p[..n].Clear();

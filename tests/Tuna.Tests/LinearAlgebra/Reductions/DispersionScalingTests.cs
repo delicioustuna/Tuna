@@ -7,13 +7,13 @@ using DoubleVector = Tuna.LinearAlgebra.Vector<double>;
 namespace Tuna.Tests.LinearAlgebra;
 
 /// <summary>
-/// 分散・標準偏差が、値の大きさによらず正確なこと（偏差の平方和が溢れるときと、非正規化数の範囲に近いときは2の冪で縮尺して求め直す）。
+/// 分散・標準偏差が、値の大きさによらず正確なこと（偏差の平方和がオーバーフローするときと、非正規化数の範囲に近いときは2の冪でスケーリングして求め直す）。
 /// 参照は入力の値（丸めたあとの値）から分散を有理数として正確に求めたもの（BigInteger）で、ライブラリの実装には頼らない。
 /// </summary>
 [Trait("LinearAlgebra", "XMath")]
 public class DispersionScalingTests
 {
-    // 縮尺の指数。±490 あたりから平方和が溢れるか非正規化数の範囲に近づき、-1022 より下では入力そのものが非正規化数になる
+    // スケーリングの指数。±490 あたりから平方和がオーバーフローするか非正規化数の範囲に近づき、-1022 より下では入力そのものが非正規化数になる
     private static readonly int[] Scales = [-1068, -1060, -1040, -1000, -700, -600, -520, -500, -490, -400, -100, 0, 100, 400, 490, 500, 505, 510, 520, 600, 1000, 1015];
 
     private static readonly int[] Lengths = [1, 2, 3, 5, 17, 64, 65, 200, 1000];
@@ -108,7 +108,7 @@ public class DispersionScalingTests
             : Math.ScaleB((double)ratio, exponent - shift);
     }
 
-    // 相対誤差 relative 以内（非正規化数の範囲では最小の非正規化数の 2 倍まで）。溢れるはずなら +∞
+    // 相対誤差 relative 以内（非正規化数の範囲では最小の非正規化数の 2 倍まで）。オーバーフローするはずなら +∞
     private static void AssertAccurate(string label, double expected, double actual, double relative)
     {
         if (double.IsPositiveInfinity(expected))
@@ -162,16 +162,16 @@ public class DispersionScalingTests
     [Fact]
     public void StandardDeviationStaysFiniteAndPreciseWhereTheVarianceIsNotRepresentable()
     {
-        // 分散 4e400 は溢れるが、標準偏差 2e200 は表現できる（以前は √∞ = ∞ だった）
+        // 分散 4e400 はオーバーフローするが、標準偏差 2e200 は表現できる
         double[] large = [1e200, -1e200, 3e200];
         Assert.True(double.IsPositiveInfinity(Variance(new DoubleVector(large), 1)));
         AssertAccurate("large", Exact(large, 1, true), StandardDeviation(new DoubleVector(large), 1), 1e-15);
 
-        // 偏差そのもの（-4M/3）が溢れても、母標準偏差 √(8/9)·M は表現できる
+        // 偏差そのもの（-4M/3）がオーバーフローしても、母標準偏差 √(8/9)·M は表現できる
         double[] extreme = [double.MaxValue, -double.MaxValue, double.MaxValue];
         AssertAccurate("extreme", Math.Sqrt(8.0 / 9) * double.MaxValue, StandardDeviation(new DoubleVector(extreme), 0), 1e-15);
 
-        // 偏差の平方 1e-400 は 0 に丸まるが、標準偏差 1e-200 は表現できる（以前は 0 だった）
+        // 偏差の平方 1e-400 は 0 に丸まるが、標準偏差 1e-200 は表現できる
         double[] small = [1e-200, 2e-200, 3e-200];
         Assert.Equal(0.0, Variance(new DoubleVector(small), 1));
         AssertAccurate("small", Exact(small, 1, true), StandardDeviation(new DoubleVector(small), 1), 1e-15);
@@ -181,7 +181,7 @@ public class DispersionScalingTests
         Assert.Equal(0.0, Variance(new DoubleVector(subnormal), 1));
         Assert.Equal(double.Epsilon, StandardDeviation(new DoubleVector(subnormal), 1));
 
-        // 分散が非正規化数になる範囲でも、2^(2k) 倍の縮尺どおり（正規化数の範囲で求めた値を1回丸めたもの）
+        // 分散が非正規化数になる範囲でも、2^(2k) 倍のスケールどおり（正規化数の範囲で求めた値を1回丸めたもの）
         double[] values = Values(100, 7);
         foreach (int k in new[] { -530, -540, -560 })
         {
@@ -214,10 +214,10 @@ public class DispersionScalingTests
         static void AssertHalf(string label, Half expected, Half actual) =>
             Assert.True(BitConverter.HalfToInt16Bits(expected) == BitConverter.HalfToInt16Bits(actual), $"{label}: expected {(double)expected:R}, actual {(double)actual:R}");
 
-        // 平均はちょうど 0。[1, 2) にそろえた偏差の平方和を Half のまま足すと 4n > 65504 で溢れていた
+        // 平均はちょうど 0。[1, 2) にそろえた偏差の平方和を Half のまま足すと 4n > 65504 でオーバーフローしていた
         Half magnitude = (Half)0.00023;
         Half[] alternating = Enumerable.Range(0, 20000).Select(i => i % 2 == 0 ? magnitude : -magnitude).ToArray();
-        // .NET 10 の Half.ILogB は非正規化数で誤った指数を返す（Half.ILogB(Half.Epsilon) が -40）。縮尺がそれに頼ると NaN になっていた
+        // .NET 10 の Half.ILogB は非正規化数で誤った指数を返す（Half.ILogB(Half.Epsilon) が -40）。スケーリングがそれに頼ると NaN になっていた
         Half e = Half.Epsilon;
         Half[] subnormal = [e, (Half)((Half)2 * e), (Half)((Half)3 * e)];
         foreach (var (name, values, correction, variance, deviation) in new[]
@@ -242,7 +242,7 @@ public class DispersionScalingTests
         AssertHalf("Norm 3ε, 4ε", (Half)((Half)5 * e), Norm(pythagorean.ToVector()));
         AssertHalf("RowNorms 3ε, 4ε", (Half)((Half)5 * e), RowNorms(Matrix<Half>.FromColumnMajor(1, 2, pythagorean))[0]);
 
-        // float に広げて求め、最後に1回 Half に丸める（Half の丸めの幅の中で正確な値に一致する）
+        // float に拡大変換して求め、最後に1回 Half に丸める（Half の丸めの幅の中で正確な値に一致する）
         var random = new Random(3);
         foreach (int n in new[] { 2, 3, 65, 1000, 70000 })
         {
@@ -262,7 +262,7 @@ public class DispersionScalingTests
     [Fact]
     public void RescaledResultsFollowThePowerOfTwoExactly()
     {
-        // 縮尺して求め直す範囲では、入力を 2^k 倍すると標準偏差はちょうど 2^k 倍、分散はちょうど 2^(2k) 倍になる（正規化数で表現できる限り）
+        // スケーリングして求め直す範囲では、入力を 2^k 倍すると標準偏差はちょうど 2^k 倍、分散はちょうど 2^(2k) 倍になる（正規化数で表現できる限り）
         int checkedVariances = 0;
         foreach (int n in new[] { 2, 3, 64, 65, 1000 })
         {
@@ -273,7 +273,7 @@ public class DispersionScalingTests
                 Assert.Equal(Math.ScaleB(reference, k + 600), StandardDeviation(new DoubleVector(Scaled(x, k)), 1));
             }
 
-            // 分散が溢れず非正規化数にもならない範囲は、平方和が非正規化数に近い側の 2^-510〜2^-490 あたりだけ
+            // 分散がオーバーフローせず非正規化数にもならない範囲は、平方和が非正規化数に近い側の 2^-510〜2^-490 あたりだけ
             double referenceVariance = Variance(new DoubleVector(Scaled(x, -500)), 1);
             foreach (int k in new[] { -505, -500, -495, -490 })
             {
@@ -306,7 +306,7 @@ public class DispersionScalingTests
     [Fact]
     public void RowsAndColumnsMatchTheVectorFunctionsBitwise()
     {
-        // 行ごとに大きさの違う行列（溢れる行・非正規化数に近い行・ふつうの行・NaN と ∞ の行）
+        // 行ごとに大きさの違う行列（オーバーフローする行・非正規化数に近い行・ふつうの行・NaN と ∞ の行）
         int[] scales = [-1060, -700, -520, 0, 0, 505, 600, 1000];
         foreach (int columns in new[] { 1, 2, 3, 64, 65, 130 })
         {

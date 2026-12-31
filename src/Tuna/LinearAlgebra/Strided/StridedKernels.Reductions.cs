@@ -328,7 +328,7 @@ internal static partial class StridedKernels
         }
 
         // 途中の和だけがオーバーフローした場合（有限の入力なら平均は表現できる）: 要素を 2^-k 倍して足し直す。
-        // 2^k ≥ 2n なので縮尺した和はオーバーフローしない。入力に ∞・NaN があれば同じ ∞・NaN になる
+        // 2^k ≥ 2n なのでスケーリングした和はオーバーフローしない。入力に ∞・NaN があれば同じ ∞・NaN になる
         int k = 65 - BitOperations.LeadingZeroCount((ulong)x.Length);
         T down = T.CreateChecked(Math.ScaleB(1.0, -k));
         T up = T.CreateChecked(Math.ScaleB(1.0, k));
@@ -352,7 +352,7 @@ internal static partial class StridedKernels
         for (int i = 0; i < a.Rows; i++)
         {
             destination[i] /= count;
-            // 和がオーバーフローした行は Mean と同じく縮尺して求め直す（オーバーフローしない行は Mean と同じビット）
+            // 和がオーバーフローした行は Mean と同じくスケーリングして求め直す（オーバーフローしない行は Mean と同じビット）
             if (!T.IsFinite(destination[i]))
             {
                 destination[i] = Mean(a.Row(i));
@@ -473,7 +473,7 @@ internal static partial class StridedKernels
     }
 
     // 補正付き 2 パス法による分散・標準偏差。オーバーフローや非正規化数領域に近づく場合のみ 2 のべき乗でスケーリングして再計算し、
-    // 結果を v * 2^(2e) で保持することで標準偏差のオーバーフロー回避と精度維持を両立する（Half は float に拡張して計算）。
+    // 結果を v * 2^(2e) で保持することで標準偏差のオーバーフロー回避と精度維持を両立する（Half は float に拡大変換して計算）。
 
     internal static T Variance<T>(ReadOnlyVectorSpan<T> x, int correction) where T : unmanaged, IFloatingPointIeee754<T>
     {
@@ -497,7 +497,7 @@ internal static partial class StridedKernels
         return exponent == 0 ? T.Sqrt(variance) : T.ScaleB(T.Sqrt(variance), exponent);
     }
 
-    // Half は指数範囲が狭く大きな n で平方和が 65504 を超えるため、float に拡張して計算し最後に 1 回だけ Half へ丸める。
+    // Half は指数範囲が狭く大きな n で平方和が 65504 を超えるため、float に拡大変換して計算し最後に 1 回だけ Half へ丸める。
     private static T WidenedDispersion<T>(ReadOnlyVectorSpan<T> x, int correction, bool standardDeviation) where T : unmanaged, IFloatingPointIeee754<T>
     {
         ArgumentOutOfRangeException.ThrowIfNegative(correction);
@@ -625,10 +625,10 @@ internal static partial class StridedKernels
         return T.ILogB(x * T.ScaleB(T.One, shift)) - shift;
     }
 
-    // 縮尺して求め直すか。平均が有限でない（入力に ∞・NaN があるか、double・float 以外で和がオーバーフローした）か、偏差の平方和がオーバーフローしたか、
+    // スケーリングして求め直すか。平均が有限でない（入力に ∞・NaN があるか、double・float 以外で和がオーバーフローした）か、偏差の平方和がオーバーフローしたか、
     // 平方和が 2^(最小の指数 + p + ⌊log₂n⌋ + 1) 未満のとき。それ以上なら、非正規化数に落ちた項の丸め（合わせて n·2^(最小の指数 - p) 以下）は
     // 平方和の 2^-2p 倍以下で、分散 = 平方和 / (n - correction) も正規化数の範囲に p 桁以上の余裕がある。
-    // ただし平方和がちょうど 0 で |平均| ≥ 2^(p + 最小の指数/2) なら、偏差はすべて 0 なので縮尺しない
+    // ただし平方和がちょうど 0 で |平均| ≥ 2^(p + 最小の指数/2) なら、偏差はすべて 0 なのでスケーリングしない
     // （平均に近い数どうしの差は 0 か、ulp(平均/2) ≥ 2^(最小の指数/2 + 1) 以上で、平方が 0 に丸まらない）
     private static bool NeedsRescaling<T>(T squares, T mean, int n) where T : IFloatingPointIeee754<T>
     {
@@ -647,9 +647,9 @@ internal static partial class StridedKernels
     }
 
     // 入力を 2^-e₁ 倍して最大の絶対値を [1, 2) にそろえ、その平均からの偏差をさらに 2^-e₂ 倍して最大の絶対値を [1, 2) にそろえてから、
-    // 補正つき2パス法の平方和と偏差の和をとる（縮尺した偏差の平方和は 1 以上 16n 未満で、double・float ではオーバーフローも非正規化数への落ち込みもない。Half は float に広げて求める）。
-    // 2 の冪の縮尺は、拡大では丸めず、縮小では非正規化数に落ちる小さな値だけを丸める（最大の絶対値の 2^-p 倍未満の誤差で、分散には効かない）。
-    // 分散は 戻り値·2^(2(e₁ + e₂))。入力に ∞・NaN があれば縮尺しても変わらないので false を返す
+    // 補正つき2パス法の平方和と偏差の和をとる（スケーリングした偏差の平方和は 1 以上 16n 未満で、double・float ではオーバーフローも非正規化数への落ち込みもない。Half は float に拡大変換して求める）。
+    // 2 の冪によるスケーリングは、拡大では丸めず、縮小では非正規化数に落ちる小さな値だけを丸める（最大の絶対値の 2^-p 倍未満の誤差で、分散には効かない）。
+    // 分散は 戻り値·2^(2(e₁ + e₂))。入力に ∞・NaN があればスケーリングしても変わらないので false を返す
     private static bool TryRescaledVariance<T>(ReadOnlyVectorSpan<T> x, T count, T denominator, out T variance, out int exponent)
         where T : unmanaged, IFloatingPointIeee754<T>
     {
@@ -682,7 +682,7 @@ internal static partial class StridedKernels
                 spread = T.Max(spread, T.Abs(y[i]));
             }
 
-            // 縮尺した値がすべて平均に等しい（入力の値がすべて等しい）
+            // スケーリングした値がすべて平均に等しい（入力の値がすべて等しい）
             if (spread == T.Zero)
             {
                 return true;
@@ -766,7 +766,7 @@ internal static partial class StridedKernels
         where T : unmanaged, IFloatingPointIeee754<T> =>
         RowVariances(a, correction, destination, standardDeviation: true);
 
-    // 各行の分散（standardDeviation なら標準偏差）。縮尺が要る行は Variance・StandardDeviation で求め直す（縮尺しない行も同じビット）
+    // 各行の分散（standardDeviation なら標準偏差）。スケーリングが要る行は Variance・StandardDeviation で求め直す（スケーリングしない行も同じビット）
     private static void RowVariances<T>(ReadOnlyMatrixSpan<T> a, int correction, VectorSpan<T> destination, bool standardDeviation)
         where T : unmanaged, IFloatingPointIeee754<T>
     {
@@ -959,7 +959,7 @@ internal static partial class StridedKernels
         return count;
     }
 
-    // NaN を除く和を NaN でない要素の数で割る（すべて NaN か空なら NaN）。途中の和だけがオーバーフローした場合は Mean と同じく縮尺して足し直す
+    // NaN を除く和を NaN でない要素の数で割る（すべて NaN か空なら NaN）。途中の和だけがオーバーフローした場合は Mean と同じくスケーリングして足し直す
     internal static T MeanIgnoringNaN<T>(ReadOnlyVectorSpan<T> x) where T : unmanaged, INumberBase<T>
     {
         int n = x.Length - CountNaN(x);
@@ -976,8 +976,8 @@ internal static partial class StridedKernels
         return Rescale(SumOf<T, ScaledIgnoreNaNOperator<T>>(x, down), up, count);
     }
 
-    // 2^-k 倍した和 sum から平均を求める。縮尺を戻した和が有限なら割る前に戻し、
-    // 縮尺したままの商が非正規化数の範囲で丸められるのを避ける
+    // 2^-k 倍した和 sum から平均を求める。スケーリングを戻した和が有限なら割る前に戻し、
+    // スケーリングしたままの商が非正規化数の範囲で丸められるのを避ける
     private static T Rescale<T>(T sum, T up, T count) where T : INumberBase<T>
     {
         T restored = unchecked(sum * up);
@@ -1014,7 +1014,7 @@ internal static partial class StridedKernels
             for (int i = 0; i < rows; i++)
             {
                 destination[i] /= T.CreateChecked(counts[i]);
-                // 和がオーバーフローした行は MeanIgnoringNaN と同じく縮尺して求め直す（オーバーフローしない行は MeanIgnoringNaN と同じビット）
+                // 和がオーバーフローした行は MeanIgnoringNaN と同じくスケーリングして求め直す（オーバーフローしない行は MeanIgnoringNaN と同じビット）
                 if (!T.IsFinite(destination[i]))
                 {
                     destination[i] = MeanIgnoringNaN(a.Row(i));
@@ -1109,7 +1109,7 @@ internal static partial class StridedKernels
         }
     }
 
-    // 出力先が入力と重なっても（T が int のとき）よいよう、作業領域に求めてから書き写す
+    // 出力先が入力と重なっても（T が int のとき）よいよう、作業領域に求めてからコピーする
     private static void ColumnIndexOfExtrema<T, TOperator>(ReadOnlyMatrixSpan<T> a, Span<int> destination)
         where T : unmanaged, INumber<T>
         where TOperator : IBinaryOperator<T>
@@ -1233,7 +1233,7 @@ internal static partial class StridedKernels
         return T.IsNaN(magnitude) || magnitude > largest ? magnitude : largest;
     }
 
-    // ユークリッドノルム。最大絶対値で 2 のべき乗スケーリングしてオーバーフロー・アンダーフローを回避（Half は float 拡張経路）。
+    // ユークリッドノルム。最大絶対値で 2 のべき乗スケーリングしてオーバーフロー・アンダーフローを回避（Half は float 拡大変換経路）。
     internal static T Norm<T>(ReadOnlyVectorSpan<T> x) where T : unmanaged, IFloatingPointIeee754<T> =>
         typeof(T) == typeof(Half) ? WidenedReduction(x, logSumExp: false) : NormCore(x);
 
@@ -1394,7 +1394,7 @@ internal static partial class StridedKernels
         }
     }
 
-    // ln Σ exp(x[i])（空なら -∞、最大値が ±∞ または NaN ならその値。Half は float 拡張経路）。
+    // ln Σ exp(x[i])（空なら -∞、最大値が ±∞ または NaN ならその値。Half は float 拡大変換経路）。
     internal static T LogSumExp<T>(ReadOnlyVectorSpan<T> x) where T : unmanaged, IFloatingPointIeee754<T> =>
         typeof(T) == typeof(Half) ? WidenedReduction(x, logSumExp: true) : LogSumExpCore(x);
 
@@ -1494,7 +1494,7 @@ internal static partial class StridedKernels
             }
 
             T max = Max(x.Column(j));
-            // その場更新でも、読んだ要素を同じ位置へ書き戻すだけなので順序は崩れない。
+            // インプレース更新でも、読んだ要素を同じ位置へ書き戻すだけなので順序は崩れない。
             for (int i = 0; i < x.Rows; i++)
             {
                 Element(destination, i, j) = DenseElementwise.Exp(x.ElementAt(i, j) - max);
@@ -1665,7 +1665,7 @@ internal static partial class StridedKernels
         }
     }
 
-    // ---------- Half -> float 拡張経路 ----------
+    // ---------- Half -> float 拡大変換経路 ----------
     // Half は要素数が多いと和が 65504 を超えるため float で縮約し最後に 1 回だけ丸める（他型の IL 膨張を防ぐため本体と分離）。
     private static T WidenedReduction<T>(ReadOnlyVectorSpan<T> x, bool logSumExp) where T : unmanaged, INumberBase<T>
     {
@@ -1689,7 +1689,7 @@ internal static partial class StridedKernels
 
     private enum WidenedRowReduction { Norm, LogSumExp, Variance, StandardDeviation }
 
-    // 行を写す単位（RowBlock 行 × 列数の float を作業領域に置く）
+    // 行をコピーする単位（RowBlock 行 × 列数の float を作業領域に置く）
     private const int RowBlock = 64;
 
     // 行連続時は行単位、列優先時は RowBlock 行ブロック単位で Half->float 変換して縮約する（どちらも同一ビット結果）。

@@ -1,6 +1,6 @@
 # 線形代数と行列分解
 
-線形代数は、`XMath` で実行可能なワンショット関数、各種行列分解クラス、および低レベル BLAS ルーチン（`Blas`）が利用可能です。
+線形代数では、`XMath` のワンショット関数、各種行列分解クラス、および低レベル BLAS ルーチン（`Blas`）を利用できます。
 行列分解は `double` のみサポートしています。
 
 ```csharp
@@ -25,17 +25,19 @@ Matrix<double> Ainv = Inverse(A); // 解くだけなら Solve の方が高速か
 
 ## 行列分解クラス一覧
 
-同じ係数行列に対して複数回解いたり、行列式・固有値・特異値を取り出したりする場合は分解オブジェクトを作成します。拡張メソッド（`A.Lu()` 等）と静的メソッド（`LuDecomposition.Compute(A)` 等）の両方で呼び出せ、いずれも `Matrix<double>` に加えて部分行列や転置のビュー（`A[0..50, ..].Qr()` や `A.T.Svd()` など）もそのまま渡せます。
+同じ係数行列に対して複数回解いたり、行列式・固有値・特異値を取り出したりする場合は分解オブジェクトを作成します。単一の行列には拡張メソッド（`A.Lu()` 等）と静的メソッド（`LuDecomposition.Compute(A)` 等）の両方が使えます。`Matrix<double>` に加えて部分行列や転置のビュー（`A[0..50, ..].Qr()` や `A.T.Svd()` など）もそのまま渡せます。
 
-| 分解クラス | 拡張メソッド | 対象・主な用途 |
+| 分解クラス | 呼び出し例 | 対象・主な用途 |
 | --- | --- | --- |
 | `LuDecomposition` | `A.Lu()` | 一般正方行列の連立一次方程式、行列式（`LogAbsDeterminant`）、反復改良（`Refine`） |
-| `CholeskyDecomposition` | `A.Cholesky()` | 対称正定値行列（下三角部分のみ参照）、ガウス過程、対数行列式（`LogDeterminant`）、`TryCompute` |
-| `QrDecomposition` | `A.Qr()` | 縦長・正方行列の最小二乗法（`Solve`：`Vector<double>`・`Matrix<double>`・ビュー・`ReadOnlySpan<double>` 対応）、直交基底 |
+| `CholeskyDecomposition` | `A.Cholesky()` | 対称正定値行列（下三角部分のみ参照）、ガウス過程、対数行列式（`LogDeterminant`）、逆行列（`Inverse`）、`TryCompute` |
+| `QrDecomposition` | `A.Qr()` | 縦長・正方行列の最小二乗法（`Solve` は `Vector<double>`・`Matrix<double>`・ビュー・`ReadOnlySpan<double>` に対応）、直交基底 |
 | `SymmetricEigenDecomposition` | `A.SymmetricEigen()` | 対称行列の固有値（昇順）・直交固有ベクトル（下三角部分のみ参照） |
 | `EigenDecomposition` | `A.Eigen()` | 一般正方行列の複素固有値・固有ベクトル（`Complex` を使う際は `using Complex = System.Numerics.Complex;` を推奨） |
 | `SingularValueDecomposition` | `A.Svd()` | 一般行列の特異値（降順）・数値ランク・条件数・低ランク近似・最小ノルム最小二乗解（`Solve`）・疑似逆行列（`PseudoInverse`） |
 | `BatchCholeskyDecomposition` | `BatchCholeskyDecomposition.Compute(T)` | 3 階 `Tensor<double>` 内の複数行列に対する一括 Cholesky 分解 |
+
+> **最小二乗回帰での計画行列の向き**: データ点集合は「1 列 = 1 点（特徴量数 × 標本数）」を基本としますが、最小二乗回帰 `min ‖X β − y‖₂` の計画行列 `X`（標本数 × 特徴量数）は 1 行 = 1 標本になります。特徴量数 × 標本数のデータ行列 `D` からは転置ビュー `D.T` をコピーなしでそのまま `D.T.Qr().Solve(y)` へ渡せます。
 
 ### 使用例: Cholesky 分解と条件数
 
@@ -63,7 +65,7 @@ double[] singularValues = svd.Values; // 降順
 
 ## 分解オブジェクトの再利用（`Recompute`）
 
-最適化ループやサンプリングの反復などで同じサイズ（またはそれ以下）の行列を繰り返し分解する場合、`Recompute` を使うと内部バッファを再利用してヒープ割り当てを抑えられます。
+最適化ループやサンプリングの反復などで同じサイズ（同じ行数・列数）の行列を繰り返し分解する場合、`Recompute` を使うと内部バッファを再利用してヒープ割り当てを抑えられます。
 
 ```csharp
 var chol = K.Cholesky();

@@ -5,7 +5,6 @@ namespace Tuna.Tests;
 
 // mpmath 1.4.1による独立参照値。binary64入力を正確に変換し、
 // 90/160桁（正規分布は490/560桁）でbinary64への丸め一致を確認。
-// 生成式と選定理由: tools/SpecialFunctionReferences/generate_remaining_accuracy_references.py
 // 通常テストはC#の固定値と対象APIの直接呼び出しだけで完結する。
 [Trait("SpecialFunction", "MittagLeffler")]
 public class MittagLefflerTests
@@ -52,7 +51,7 @@ public class MittagLefflerTests
         Assert.True(double.IsNaN(actual));
     }
 
-    // 1パラメータ版の独立参照。
+    // 1 パラメータの Mittag-Leffler 関数 E_α の独立参照。
     [Trait("Category", "Accuracy")]
     [Theory]
     [InlineData(0.5, -2.0, 0.25539567631050575)]

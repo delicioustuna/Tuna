@@ -6,12 +6,12 @@ using static Tuna.XMath;
 namespace Tuna.Tests.LinearAlgebra;
 
 /// <summary>
-/// 結果が一意に決まる要素演算（四則演算・平方根・符号の操作・比較による選択）の SIMD 版が、スカラーの定義とビット単位で一致すること。
+/// 結果が一意に決まる要素演算（四則演算・平方根・符号の操作・比較による選択）の SIMD 実装が、スカラーの定義とビット単位で一致すること。
 /// float・double の連続領域と、列（行）が連続したビューで SIMD を通り、それ以外のビューは要素ごとの経路を通る。どの経路でも同じビットになる。
 /// ただし2つ以上の入力が NaN のときは、結果が NaN であることだけを確かめる。どの NaN の符号・内容が残るかは IEEE 754 が定めず、
 /// x86 では命令の第1オペランドの NaN が残るので、JIT が可換な演算の順序を入れ替えるとスカラーの経路でも変わりうる（SSE だけの環境で実際に変わる）。
-/// また、シグナリング NaN が最大・最小・Clamp を通ると、JIT の段（Tier0 か最適化済みか）と経路しだいで静かな NaN になることがある（スカラーの T.Max だけでも起きる）。
-/// そのため NaN どうしは静かな NaN のビットを立てたうえで比べ、符号と残りのペイロードは一致を求める。
+/// また、signaling NaN が最大・最小・Clamp を通ると、JIT の段（Tier0 か最適化済みか）と経路しだいで quiet NaN になることがある（スカラーの T.Max だけでも起きる）。
+/// そのため NaN どうしは quiet NaN のビットを立てたうえで比べ、符号と残りのペイロードは一致を求める。
 /// </summary>
 [Trait("LinearAlgebra", "XMath")]
 public class ElementwiseSimdTests
@@ -58,7 +58,7 @@ public class ElementwiseSimdTests
         return pool.ToArray();
     }
 
-    /// <summary>ビット単位で一致すること。<paramref name="manyNaNs"/> が真の位置（2つ以上の入力が NaN）は、どちらも NaN であることだけを確かめる</summary>
+    /// <summary>ビット単位で一致すること。<paramref name="manyNaNs"/> が true の位置（2つ以上の入力が NaN）は、どちらも NaN であることだけを確かめる</summary>
     private static void AssertBits<T>(string name, ReadOnlySpan<T> expected, ReadOnlySpan<T> actual, Func<int, bool> manyNaNs)
         where T : unmanaged, System.Numerics.INumberBase<T>
     {
@@ -70,7 +70,7 @@ public class ElementwiseSimdTests
         }
     }
 
-    /// <summary>ビット列。NaN なら静かな NaN のビットを立てる</summary>
+    /// <summary>ビット列。NaN なら quiet NaN のビットを立てる</summary>
     private static long QuietedBits<T>(T value) where T : unmanaged, System.Numerics.INumberBase<T>
     {
         long quiet = Unsafe.SizeOf<T>() == sizeof(double) ? 1L << 51 : 1L << 22;
@@ -225,7 +225,7 @@ public class ElementwiseSimdTests
             op.Into(original[1..12, 2..9], target[1..12, 2..9]);
             AssertBlock(target, 1, 12, 2, 9, "submatrix");
 
-            // 行が連続した転置ビュー（行ごとに SIMD）のその場更新
+            // 行が連続した転置ビュー（行ごとに SIMD）のインプレース更新
             target = original.Clone();
             op.InPlace(target.T[2..9, 1..12]);
             AssertBlock(target, 1, 12, 2, 9, "transposed submatrix");

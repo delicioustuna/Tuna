@@ -10,7 +10,7 @@ internal interface IQuadratureIntegrand
     void Evaluate(double x, double density, double mass, Span<double> values);
 }
 
-// tanh-sinh（有限区間）および exp-sinh（半無限区間）による二重指数変換求積。
+// tanh-sinh（有限区間）および exp-sinh（半無限区間）による二重指数関数型数値積分。
 // 発散しうる非ゼロ有限端点付近では丸めによる端点距離の相対誤差を抑えるため、局所的な冪則 f ∝ d^s で密度を補正・外挿する。
 internal static class DoubleExponentialQuadrature
 {
@@ -84,7 +84,7 @@ internal static class DoubleExponentialQuadrature
                 return false;
             }
 
-            // 近い方の台の端からの距離で密度を直す
+            // 近い方の台の端からの距離で密度を補正する
             double lowerDistance = (x - supportMinimum) + error, upperDistance = (supportMaximum - x) - error;
             density = lowerDistance <= upperDistance
                 ? _lowerEnd.Density(ref integrand, x, lowerDistance)

@@ -305,7 +305,7 @@ public static partial class XMath
         }
 
         // オイラー・マクローリンの和公式による ζ(s, a)（s > 0、s ≠ 1、a > 0）。
-        // scaled が真なら aˢ ζ(s, a) を返し、ζ(s, a) 自体のアンダーフローを避ける
+        // scaled が true なら aˢ ζ(s, a) を返し、ζ(s, a) 自体のアンダーフローを避ける
         private static double HurwitzZetaCore(double s, double a, bool scaled = false)
         {
             double Power(double k) => scaled ? Math.Exp(-s * Log1p(k / a)) : Math.Pow(a + k, -s);

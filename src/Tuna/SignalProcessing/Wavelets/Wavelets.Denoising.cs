@@ -34,12 +34,12 @@ public static partial class Wavelets
 
     /// <summary>
     /// Denoises a 1D signal by wavelet thresholding using the specified threshold rule and shrinkage function.
-    /// <para>指定したしきい値ルールと縮小方式を用いて、1 次元信号のノイズを除去します。</para>
+    /// <para>指定したしきい値ルールと収縮方式を用いて、1 次元信号のノイズを除去します。</para>
     /// </summary>
     /// <param name="x">The finite input signal to denoise. / ノイズ除去対象の有限な入力信号。</param>
     /// <param name="wavelet">The discrete wavelet to use. / 使用する離散ウェーブレット。</param>
     /// <param name="rule">The rule used to compute detail thresholds. / 詳細係数のしきい値を決定するルール。</param>
-    /// <param name="shrinkage">The shrinkage mode applied to detail coefficients. / 詳細係数に適用する縮小方式。</param>
+    /// <param name="shrinkage">The shrinkage mode applied to detail coefficients. / 詳細係数に適用する収縮方式。</param>
     /// <returns>A newly allocated vector containing the denoised signal with the same length as <paramref name="x"/>. / <paramref name="x"/> と同じ長さのノイズ除去済みベクトル。</returns>
     public static Vector<double> Denoise(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, WaveletThresholdRule rule, WaveletShrinkage shrinkage)
     {
@@ -49,12 +49,12 @@ public static partial class Wavelets
 
     /// <summary>
     /// Denoises a 1D signal by wavelet thresholding using the specified threshold rule, shrinkage function, and decomposition depth.
-    /// <para>指定したしきい値ルール、縮小方式、および分解段数を用いて、1 次元信号のノイズを除去します。</para>
+    /// <para>指定したしきい値ルール、収縮方式、および分解段数を用いて、1 次元信号のノイズを除去します。</para>
     /// </summary>
     /// <param name="x">The finite input signal to denoise. / ノイズ除去対象の有限な入力信号。</param>
     /// <param name="wavelet">The discrete wavelet to use. / 使用する離散ウェーブレット。</param>
     /// <param name="rule">The rule used to compute detail thresholds. / 詳細係数のしきい値を決定するルール。</param>
-    /// <param name="shrinkage">The shrinkage mode applied to detail coefficients. / 詳細係数に適用する縮小方式。</param>
+    /// <param name="shrinkage">The shrinkage mode applied to detail coefficients. / 詳細係数に適用する収縮方式。</param>
     /// <param name="levels">The number of decomposition levels, at least 1. / 1 以上の分解段数。</param>
     /// <returns>A newly allocated vector containing the denoised signal with the same length as <paramref name="x"/>. / <paramref name="x"/> と同じ長さのノイズ除去済みベクトル。</returns>
     public static Vector<double> Denoise(
@@ -72,7 +72,7 @@ public static partial class Wavelets
     /// <param name="x">The finite input signal to denoise. / ノイズ除去対象の有限な入力信号。</param>
     /// <param name="wavelet">The discrete wavelet to use. / 使用する離散ウェーブレット。</param>
     /// <param name="rule">The rule used to compute detail thresholds. / 詳細係数のしきい値を決定するルール。</param>
-    /// <param name="shrinkage">The shrinkage mode applied to detail coefficients. / 詳細係数に適用する縮小方式。</param>
+    /// <param name="shrinkage">The shrinkage mode applied to detail coefficients. / 詳細係数に適用する収縮方式。</param>
     /// <param name="levels">The number of decomposition levels, at least 1. / 1 以上の分解段数。</param>
     /// <param name="noiseLevel">The known non-negative finite noise standard deviation sigma. / 0 以上の有限なノイズ標準偏差 σ。</param>
     /// <returns>A newly allocated vector containing the denoised signal with the same length as <paramref name="x"/>. / <paramref name="x"/> と同じ長さのノイズ除去済みベクトル。</returns>
@@ -109,12 +109,12 @@ public static partial class Wavelets
 
     /// <summary>
     /// Denoises a 2D signal matrix by wavelet thresholding using the specified threshold rule and shrinkage function.
-    /// <para>指定したしきい値ルールと縮小方式を用いて、2 次元信号行列のノイズを除去します。</para>
+    /// <para>指定したしきい値ルールと収縮方式を用いて、2 次元信号行列のノイズを除去します。</para>
     /// </summary>
     /// <param name="x">The finite input matrix to denoise. / ノイズ除去対象の有限な入力行列。</param>
     /// <param name="wavelet">The discrete wavelet to use. / 使用する離散ウェーブレット。</param>
     /// <param name="rule">The rule used to compute subband thresholds. / サブバンドのしきい値を決定するルール。</param>
-    /// <param name="shrinkage">The shrinkage mode applied to detail coefficients. / 詳細係数に適用する縮小方式。</param>
+    /// <param name="shrinkage">The shrinkage mode applied to detail coefficients. / 詳細係数に適用する収縮方式。</param>
     /// <returns>A newly allocated matrix containing the denoised signal with the same shape as <paramref name="x"/>. / <paramref name="x"/> と同じ形状のノイズ除去済み行列。</returns>
     public static Matrix<double> Denoise2D(ReadOnlyMatrixSpan<double> x, DiscreteWavelet wavelet, WaveletThresholdRule rule, WaveletShrinkage shrinkage)
     {
@@ -124,12 +124,12 @@ public static partial class Wavelets
 
     /// <summary>
     /// Denoises a 2D signal matrix by wavelet thresholding using the specified threshold rule, shrinkage function, and decomposition depth.
-    /// <para>指定したしきい値ルール、縮小方式、および分解段数を用いて、2 次元信号行列のノイズを除去します。</para>
+    /// <para>指定したしきい値ルール、収縮方式、および分解段数を用いて、2 次元信号行列のノイズを除去します。</para>
     /// </summary>
     /// <param name="x">The finite input matrix to denoise. / ノイズ除去対象の有限な入力行列。</param>
     /// <param name="wavelet">The discrete wavelet to use. / 使用する離散ウェーブレット。</param>
     /// <param name="rule">The rule used to compute subband thresholds. / サブバンドのしきい値を決定するルール。</param>
-    /// <param name="shrinkage">The shrinkage mode applied to detail coefficients. / 詳細係数に適用する縮小方式。</param>
+    /// <param name="shrinkage">The shrinkage mode applied to detail coefficients. / 詳細係数に適用する収縮方式。</param>
     /// <param name="levels">The number of decomposition levels, at least 1. / 1 以上の分解段数。</param>
     /// <returns>A newly allocated matrix containing the denoised signal with the same shape as <paramref name="x"/>. / <paramref name="x"/> と同じ形状のノイズ除去済み行列。</returns>
     public static Matrix<double> Denoise2D(
@@ -147,7 +147,7 @@ public static partial class Wavelets
     /// <param name="x">The finite input matrix to denoise. / ノイズ除去対象の有限な入力行列。</param>
     /// <param name="wavelet">The discrete wavelet to use. / 使用する離散ウェーブレット。</param>
     /// <param name="rule">The rule used to compute subband thresholds. / サブバンドのしきい値を決定するルール。</param>
-    /// <param name="shrinkage">The shrinkage mode applied to detail coefficients. / 詳細係数に適用する縮小方式。</param>
+    /// <param name="shrinkage">The shrinkage mode applied to detail coefficients. / 詳細係数に適用する収縮方式。</param>
     /// <param name="levels">The number of decomposition levels, at least 1. / 1 以上の分解段数。</param>
     /// <param name="noiseLevel">The known non-negative finite noise standard deviation sigma. / 0 以上の有限なノイズ標準偏差 σ。</param>
     /// <returns>A newly allocated matrix containing the denoised signal with the same shape as <paramref name="x"/>. / <paramref name="x"/> と同じ形状のノイズ除去済み行列。</returns>
@@ -274,7 +274,7 @@ public static partial class Wavelets
     /// </summary>
     /// <param name="coefficients">The coefficients to shrink in place; <see cref="double.NaN"/> values are preserved. / インプレースで縮小する係数（<see cref="double.NaN"/> はそのまま保持されます）。</param>
     /// <param name="threshold">The non-negative, non-<see cref="double.NaN"/> threshold value. / 0 以上かつ <see cref="double.NaN"/> でないしきい値。</param>
-    /// <param name="shrinkage">The shrinkage mode to apply. / 適用する縮小方式。</param>
+    /// <param name="shrinkage">The shrinkage mode to apply. / 適用する収縮方式。</param>
     public static void Shrink(VectorSpan<double> coefficients, double threshold, WaveletShrinkage shrinkage)
     {
         RequireShrinkage(shrinkage);
@@ -300,7 +300,7 @@ public static partial class Wavelets
     /// </summary>
     /// <param name="coefficients">The coefficient matrix to shrink in place; <see cref="double.NaN"/> values are preserved. / インプレースで縮小する係数行列（<see cref="double.NaN"/> はそのまま保持されます）。</param>
     /// <param name="threshold">The non-negative, non-<see cref="double.NaN"/> threshold value. / 0 以上かつ <see cref="double.NaN"/> でないしきい値。</param>
-    /// <param name="shrinkage">The shrinkage mode to apply. / 適用する縮小方式。</param>
+    /// <param name="shrinkage">The shrinkage mode to apply. / 適用する収縮方式。</param>
     public static void Shrink(MatrixSpan<double> coefficients, double threshold, WaveletShrinkage shrinkage)
     {
         RequireShrinkage(shrinkage);

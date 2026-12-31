@@ -1,8 +1,8 @@
 # `XMath.Special` の使い方
 
-`Tuna.XMath.Special` は、スカラーの特殊関数（ガンマ関数・ベッセル関数・誤差関数など）です。
+`Tuna.XMath.Special` は、スカラーの特殊関数（ガンマ関数・ベッセル関数・誤差関数など）を提供する静的クラスです。
 
-例えば `XMath.Special.LogGamma(x)` のように呼び出したり、あるいは `using static Tuna.XMath.Special;` を宣言することで `LogGamma(x)` のように直接呼び出すこともできます。
+`XMath.Special.LogGamma(x)` のように呼び出すほか、`using static Tuna.XMath.Special;` を宣言して `LogGamma(x)` のように直接呼び出すこともできます。
 
 ## 仕様
 
@@ -40,9 +40,11 @@ double logI = LogBesselI(1, 800);
 
 ### 3. 複素数オーバーロード
 
-ガンマ関数や Faddeeva 関数など一部の関数には、`System.Numerics.Complex` を受け取るオーバーロードがあります。
+ガンマ関数や Faddeeva 関数など一部の関数には、`System.Numerics.Complex` を受け取るオーバーロードがあります。`Tuna.LinearAlgebra` と併用する場合は `System.Numerics.Vector<T>` との名前衝突（`CS0104`）を避けるため、`using Complex = System.Numerics.Complex;` を指定してください。
 
 ```csharp
+using Complex = System.Numerics.Complex;
+
 Complex g = Gamma(new Complex(0.5, 1.0));
 Complex w = Faddeeva(new Complex(1.0, 1.0));
 ```
@@ -55,8 +57,11 @@ Complex w = Faddeeva(new Complex(1.0, 1.0));
 
 `XMath.Special` の各メソッドはスカラー関数のため、ベクトルや行列にまとめて適用したい場合は、次のいずれかを使用してください。
 
-1. **演算子構造体を作って `XMath.Map` / `XMath.Zip` に渡す**（中間配列を作らず高速）
+1. **演算子構造体を定義して `XMath.Map` / `XMath.Zip` に渡す**（中間配列を割り当てず高速）
    ```csharp
+   Vector<double> lg = XMath.Map<LogGammaOp>(x);
+   Vector<double> j1 = XMath.Map(x, new BesselJOp(1.0));
+
    readonly struct LogGammaOp : IUnaryOperator<double>
    {
        public static double Invoke(double x) => XMath.Special.LogGamma(x);
@@ -66,8 +71,5 @@ Complex w = Faddeeva(new Complex(1.0, 1.0));
    {
        public double Invoke(double x) => XMath.Special.BesselJ(order, x);
    }
-
-   Vector<double> lg = XMath.Map<LogGammaOp>(x);
-   Vector<double> j1 = XMath.Map(x, new BesselJOp(1.0));
    ```
-2. **自分の `partial` クラスに `[ElementwiseOperation]` を付けてラッパーを自動生成する**（繰り返し使う場合。詳しくは [`XMath` の使い方](xmath.md#ユーザー定義演算子と-source-generator) を参照）
+2. **`partial` クラス内の `static` メソッドに `[ElementwiseOperation]` を付けてラッパーを自動生成する**（繰り返し使う場合。詳しくは [`XMath` の使い方](xmath.md#ユーザー定義演算子と-source-generator) を参照）

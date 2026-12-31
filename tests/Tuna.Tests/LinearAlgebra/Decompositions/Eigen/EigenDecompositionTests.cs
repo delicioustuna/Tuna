@@ -15,7 +15,7 @@ public class EigenDecompositionTests
     public void DecomposesRandomMatrix(int n) => Check(Random(n, n, 500 + n));
 
     /// <summary>
-    /// 積極的早期収縮と複数バルジの掃引が働く大きさ（n ≥ 75）で、密集した固有値、ほぼ欠陥のある行列、
+    /// 積極的早期デフレーション（AED）と複数バルジのスイープが働く大きさ（n ≥ 75）で、密集した固有値、ほぼ欠陥のある行列、
     /// 既にヘッセンベルグ形の行列でも <c>‖AV - VD‖</c> が小さい
     /// </summary>
     [Theory]
@@ -75,7 +75,7 @@ public class EigenDecompositionTests
         }
     }
 
-    /// <summary>上三角行列（平衡化の置換だけで分解される）の固有値は対角成分に厳密に一致する</summary>
+    /// <summary>上三角行列（バランシングの置換だけで分解される）の固有値は対角成分に厳密に一致する</summary>
     [Fact]
     public void TriangularMatrixGivesDiagonalExactly()
     {
@@ -130,7 +130,7 @@ public class EigenDecompositionTests
     }
 
     /// <summary>
-    /// 成分の大きさが極端に異なる行列（<c>DAD⁻¹</c>、<c>D = diag(2^{10i})</c>）でも平衡化により同じ固有値が求まる
+    /// 成分の大きさが極端に異なる行列（<c>DAD⁻¹</c>、<c>D = diag(2^{10i})</c>）でもバランシングにより同じ固有値が求まる
     /// </summary>
     [Fact]
     public void BalancingHandlesBadlyScaledMatrix()
@@ -207,7 +207,7 @@ public class EigenDecompositionTests
         }
     }
 
-    /// <summary>極端な縮尺でもオーバーフロー・アンダーフローしない</summary>
+    /// <summary>極端なスケールでもオーバーフロー・アンダーフローしない</summary>
     [Theory]
     [InlineData(1e300)]
     [InlineData(1e-300)]

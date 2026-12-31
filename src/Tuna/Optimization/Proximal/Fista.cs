@@ -21,8 +21,8 @@ public sealed class FistaOptions
     }
 
     /// <summary>
-    /// Gets the convergence tolerance on the infinity norm of the gradient mapping <c>(y − x⁺) / t</c>.
-    /// <para>勾配写像 <c>(y − x⁺) / t</c> の最大ノルムに対する収束許容誤差を取得します。</para>
+    /// Gets or sets the convergence tolerance on the infinity norm of the gradient mapping <c>(y − x⁺) / t</c>.
+    /// <para>勾配写像 <c>(y − x⁺) / t</c> の最大ノルムに対する収束許容誤差を取得または設定します。</para>
     /// </summary>
     /// <value>A non-negative finite number. The default is <c>1e-6</c>. / 0 以上の有限値。既定値は <c>1e-6</c>。</value>
     /// <remarks>
@@ -32,22 +32,22 @@ public sealed class FistaOptions
     public double GradientTolerance { get; init; } = 1e-6;
 
     /// <summary>
-    /// Gets the maximum number of iterations.
-    /// <para>反復回数の上限を取得します。</para>
+    /// Gets or sets the maximum number of iterations.
+    /// <para>反復回数の上限を取得または設定します。</para>
     /// </summary>
     /// <value>An integer greater than or equal to 1. The default is 10000. / 1 以上の整数。既定値は 10000。</value>
     public int MaxIterations { get; init; } = 10000;
 
     /// <summary>
-    /// Gets the optional maximum number of evaluations of the smooth term.
-    /// <para>滑らかな項の評価回数の上限を取得します。</para>
+    /// Gets or sets the optional maximum number of evaluations of the smooth term.
+    /// <para>滑らかな項の評価回数の上限を取得または設定します。</para>
     /// </summary>
     /// <value>An integer greater than or equal to 1, or <see langword="null"/> (the default) for no limit. / 1 以上の整数、または無制限を表す <see langword="null"/>（既定値）。</value>
     public long? MaxEvaluations { get; init; }
 
     /// <summary>
-    /// Gets the optional initial proximal gradient step size.
-    /// <para>近接勾配法の初期ステップ幅を取得します。</para>
+    /// Gets or sets the optional initial proximal gradient step size.
+    /// <para>近接勾配法の初期ステップ幅を取得または設定します。</para>
     /// </summary>
     /// <value>A positive finite number, or <see langword="null"/> (the default) to estimate the inverse Lipschitz constant near the initial point. / 正の有限値、または初期点近傍で推定したリプシッツ定数の逆数を使用する <see langword="null"/>（既定値）。</value>
     /// <remarks>
@@ -57,17 +57,17 @@ public sealed class FistaOptions
     public double? InitialStep { get; init; }
 
     /// <summary>
-    /// Gets the multiplicative step-size shrinkage factor used during backtracking.
-    /// <para>バックトラッキング時にステップ幅へ掛ける縮小倍率を取得します。</para>
+    /// Gets or sets the multiplicative step-size shrinkage factor used during backtracking.
+    /// <para>バックトラッキング時にステップ幅へ掛ける縮小倍率を取得または設定します。</para>
     /// </summary>
     /// <value>A value strictly between 0 and 1. The default is 0.5. / 0 より大きく 1 未満の値。既定値は 0.5。</value>
     public double BacktrackingFactor { get; init; } = 0.5;
 
     /// <summary>
-    /// Gets a value indicating whether gradient-based adaptive momentum restart (O'Donoghue &amp; Candès 2015) is enabled.
-    /// <para>勾配に基づく適応的再始動（O'Donoghue &amp; Candès 2015）を有効にするかどうかを取得します。</para>
+    /// Gets or sets a value indicating whether gradient-based adaptive momentum restart (O'Donoghue &amp; Candès 2015) is enabled.
+    /// <para>勾配に基づく適応的リスタート（O'Donoghue &amp; Candès 2015）を有効にするかどうかを取得または設定します。</para>
     /// </summary>
-    /// <value><see langword="true"/> (the default) to restart momentum when overshoot is detected; otherwise, <see langword="false"/>. / オーバーシュート検出時に運動量をリセットする場合は <see langword="true"/>（既定値）、無効にする場合は <see langword="false"/>。</value>
+    /// <value><see langword="true"/> (the default) to restart momentum when overshoot is detected; otherwise, <see langword="false"/>. / オーバーシュート検出時にモーメンタムをリセットする場合は <see langword="true"/>（既定値）、無効にする場合は <see langword="false"/>。</value>
     public bool AdaptiveRestart { get; init; } = true;
 }
 
@@ -97,9 +97,9 @@ public sealed class Fista
     public Fista(FistaOptions? options = null)
     {
         options ??= new FistaOptions();
-        if (!(options.GradientTolerance >= 0))
+        if (!(options.GradientTolerance >= 0 && double.IsFinite(options.GradientTolerance)))
         {
-            throw new ArgumentOutOfRangeException(nameof(options.GradientTolerance), "The gradient tolerance must be non-negative.");
+            throw new ArgumentOutOfRangeException(nameof(options.GradientTolerance), "The gradient tolerance must be non-negative and finite.");
         }
 
         ArgumentOutOfRangeException.ThrowIfLessThan(options.MaxIterations, 1, nameof(options.MaxIterations));
@@ -134,7 +134,7 @@ public sealed class Fista
 
     /// <summary>
     /// Gets the number of adaptive momentum restarts performed in the most recent call to <c>Minimize</c>.
-    /// <para>直近の <c>Minimize</c> 呼び出しで行われた適応的再始動の回数を取得します。</para>
+    /// <para>直近の <c>Minimize</c> 呼び出しで行われた適応的リスタートの回数を取得します。</para>
     /// </summary>
     public int Restarts { get; private set; }
 
@@ -194,7 +194,7 @@ public sealed class Fista
             return new MinimizationResult(new Vector<double>(x), fy + proximal.Evaluate(x), double.NaN, 0, evaluations, MinimizationTermination.NonFiniteValue);
         }
 
-        // 歩幅の見積もりも評価の上限に数える。残りがなければ見積もらない（1歩も進めずに上限で止まる）
+        // ステップ幅の見積もりも評価の上限に数える。残りがなければ見積もらない（1歩も進めずに上限で止まる）
         double step = initialStep ?? (evaluations < maxEvaluations ? ProximalSteps.EstimateStep(smooth, y, gy, work, trial, ref evaluations) : 1);
         double theta = 1;
         var subdifferential = proximal as ISeparableSubdifferential;
@@ -210,7 +210,7 @@ public sealed class Fista
                 break;
             }
 
-            // 後退判定つきの近接勾配の一歩。‖x⁺ − y‖² は変位を 2^scale で正規化した二乗和 squares を使って 2^(2·scale)·squares と表す
+            // バックトラッキングつきの近接勾配の一歩。‖x⁺ − y‖² は変位を 2^scale で正規化した二乗和 squares を使って 2^(2·scale)·squares と表す
             double ftrial, squares;
             int scale;
             while (true)
@@ -275,7 +275,7 @@ public sealed class Fista
 
             if (squares == 0 && !moved)
             {
-                // x⁺ = y = 直前の点で運動量も 0 になり、以降は同じ点を繰り返す（有限精度での停滞）
+                // x⁺ = y = 直前の点でモーメンタムも 0 になり、以降は同じ点を繰り返す（有限精度での停滞）
                 termination = MinimizationTermination.LineSearchFailed;
                 break;
             }

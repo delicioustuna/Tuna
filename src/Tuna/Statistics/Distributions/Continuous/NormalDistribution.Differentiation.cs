@@ -8,7 +8,7 @@ public readonly partial struct NormalDistribution
 {
     /// <summary>
     /// Records the sum of normal log densities with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、正規分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、正規分布の対数密度の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="mean">Mean. / 平均。</param>
     /// <param name="standardDeviation">Standard deviation. / 標準偏差。</param>
@@ -177,10 +177,10 @@ public readonly partial struct NormalDistribution
             mean, standardDeviation, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? mean, double? standardDeviation, double? unusedThird) =>
-        _ = new NormalDistribution(mean ?? 0, standardDeviation ?? 1, forDifferentiation: true);
+        _ = new NormalDistribution(mean ?? 0, standardDeviation ?? 1);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(double observation, double mean, double standardDeviation, double _, LikelihoodGradients gradients) =>
-        new NormalDistribution(mean, standardDeviation, forDifferentiation: true).DensityPoint(observation,
+        new NormalDistribution(mean, standardDeviation).DensityPoint(observation,
             (gradients & (LikelihoodGradients.First | LikelihoodGradients.X)) != 0, (gradients & LikelihoodGradients.Second) != 0);
 
     private static LikelihoodEvaluation EvaluateTailPoint(double observation, double mean, double standardDeviation, double third,
@@ -190,7 +190,7 @@ public readonly partial struct NormalDistribution
     private static LikelihoodEvaluation TailPoint(double observation, double mean, double standardDeviation, double _,
         LikelihoodGradients gradients, LogProbability kind)
     {
-        var distribution = new NormalDistribution(mean, standardDeviation, forDifferentiation: true);
+        var distribution = new NormalDistribution(mean, standardDeviation);
         bool upper = kind == LogProbability.UpperTail;
         double z = distribution.Standardize(observation);
         double value = upper ? XMath.Special.NormalLogSf(z) : XMath.Special.NormalLogCdf(z);
@@ -218,7 +218,7 @@ public readonly partial struct NormalDistribution
     /// <exception cref="InvalidOperationException">An input node is stale, the input nodes belong to different tapes, or the tape has already run backward. / 失効したノードがある場合、ノードのテープが異なる場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode mean, ScalarNode standardDeviation, ScalarNode x)
     {
-        var distribution = new NormalDistribution(mean.Value, standardDeviation.Value, forDifferentiation: true);
+        var distribution = new NormalDistribution(mean.Value, standardDeviation.Value);
         double observation = x.Value;
         bool requiresLocation = mean.RequiresGradient || x.RequiresGradient;
         bool requiresScale = standardDeviation.RequiresGradient;
@@ -253,7 +253,7 @@ public readonly partial struct NormalDistribution
     /// <exception cref="InvalidOperationException">An input node is stale, the input nodes belong to different tapes, or the tape has already run backward. / 失効したノードがある場合、ノードのテープが異なる場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode mean, ScalarNode standardDeviation, ReadOnlyVectorSpan<double> observations)
     {
-        var distribution = new NormalDistribution(mean.Value, standardDeviation.Value, forDifferentiation: true);
+        var distribution = new NormalDistribution(mean.Value, standardDeviation.Value);
         bool requiresMean = mean.RequiresGradient;
         bool requiresScale = standardDeviation.RequiresGradient;
         var (value, dMean, dScale) = distribution.LogPdfSum(observations, requiresMean, requiresScale);
@@ -275,12 +275,12 @@ public readonly partial struct NormalDistribution
 
     /// <summary>
     /// Records the normal log survival probability and its derivatives with respect to the mean, standard deviation, and variate.
-    /// <para>正規分布の対数上側確率と、平均・標準偏差・評価点に関する微分を記録します。</para>
+    /// <para>正規分布の対数生存確率と、平均・標準偏差・評価点に関する微分を記録します。</para>
     /// </summary>
     /// <param name="mean">The finite mean <c>μ</c>. / 有限の平均 <c>μ</c>。</param>
     /// <param name="standardDeviation">The positive finite standard deviation <c>σ</c>. / 正で有限の標準偏差 <c>σ</c>。</param>
     /// <param name="x">The threshold in <c>P(X &gt; x)</c>. / 上側確率 <c>P(X &gt; x)</c> のしきい値。</param>
-    /// <returns>The log survival probability node. / 対数上側確率を表すノード。</returns>
+    /// <returns>The log survival probability node. / 対数生存確率を表すノード。</returns>
     /// <exception cref="DistributionParameterOutOfRangeException">A distribution parameter is outside its domain. / 分布パラメータが範囲外の場合。</exception>
     /// <exception cref="InvalidOperationException">An input node is stale, the input nodes belong to different tapes, or the tape has already run backward. / 失効したノードがある場合、ノードのテープが異なる場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogSf(ScalarNode mean, ScalarNode standardDeviation, ScalarNode x) =>
@@ -288,7 +288,7 @@ public readonly partial struct NormalDistribution
 
     private static ScalarNode LogTail(ScalarNode mean, ScalarNode standardDeviation, ScalarNode x, bool upper)
     {
-        var distribution = new NormalDistribution(mean.Value, standardDeviation.Value, forDifferentiation: true);
+        var distribution = new NormalDistribution(mean.Value, standardDeviation.Value);
         double observation = x.Value;
         double z = distribution.Standardize(observation);
         double value = upper ? XMath.Special.NormalLogSf(z) : XMath.Special.NormalLogCdf(z);

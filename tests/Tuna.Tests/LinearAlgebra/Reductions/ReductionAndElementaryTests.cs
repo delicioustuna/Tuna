@@ -31,7 +31,7 @@ public class ReductionAndElementaryTests
         }
     }
 
-    // 総和の方式（D4）を別の書き方で定義した参照: 64 個ずつのブロックを先頭から順に足し、
+    // 総和の方式（固定構造のペアワイズ加算）を別の書き方で定義した参照: 64 個ずつのブロックを先頭から順に足し、
     // ブロックの和は「2 の冪の個数の先頭部分（完全二分木）」と「残り（再帰的に同じ規則）」を左右に置いて足す
     private static double ReferenceSum(IReadOnlyList<double> values)
     {
@@ -61,7 +61,7 @@ public class ReductionAndElementaryTests
         return Tree(blocks, start, left) + Tree(blocks, start + left, count - left);
     }
 
-    // ---------- 総和の方式（D4） ----------
+    // ---------- 総和の方式 ----------
 
     [Fact]
     public void SumIsSequentialWithinABlockAndATreeAcrossBlocks()
@@ -105,7 +105,7 @@ public class ReductionAndElementaryTests
     public void SumsEqualTheSequentialSumWhenNoAdditionRounds()
     {
         // 部分和がすべて正確に表せる入力（2⁻¹⁰ の倍数で、和の絶対値が 2⁴³ 未満）では、足す順番によらず結果は1つに決まる。
-        // 以前の実装（T.Zero から順に足す）とビットまで一致しなければ、和の取り方に誤りがある
+        // T.Zero から順に足した和とビットまで一致しなければ、和の取り方に誤りがある
         var random = new Random(23);
         foreach (int n in new[] { 65, 1000, 4097, 100_000 })
         {
@@ -254,7 +254,7 @@ public class ReductionAndElementaryTests
     [Fact]
     public void MeanAndVarianceStayFiniteWhenOnlyIntermediateSumsOverflow()
     {
-        // 和は溢れるが平均は表現できる。行・列の形も同じ値になる
+        // 和はオーバーフローするが平均は表現できる。行・列の形も同じ値になる
         var large = new DoubleVector(Enumerable.Repeat(1e308, 129).ToArray());
         AssertClose(1e308, Mean(large), 1e-15);
         AssertClose(-1e308, Mean(new DoubleVector(Enumerable.Repeat(-1e308, 129).ToArray())), 1e-15);
@@ -262,13 +262,13 @@ public class ReductionAndElementaryTests
         AssertClose(1e308, Mean(new DoubleVector([1e308, 1.5e308, 0.5e308])), 1e-15);
         AssertClose(1e38f, Mean(Enumerable.Repeat(1e38f, 70).ToArray().ToVector()), 1e-6);
 
-        // 偏差の平方和だけが溢れる（母分散 1e308）。非正規化数の分散も 0 にしない
+        // 偏差の平方和だけがオーバーフローする（母分散 1e308）。非正規化数の分散も 0 にしない
         AssertClose(1e308, Variance(new DoubleVector([-1e154, 1e154]), 0), 1e-14);
         AssertClose(1e308, Variance(new DoubleVector([-1e154, 1e154, 0]), 1), 1e-14);
         Assert.Equal(1e-320, Variance(new DoubleVector([-1e-160, 1e-160]), 0), 4 * double.Epsilon);
 
-        // 途中の和だけが溢れ、平均が非正規化数になる（要素を 2^-4 倍して足し直す）。縮尺を戻してから割るので 16ε / 5 は 3ε になる。
-        // 縮尺の時点で非正規化数付近の要素は丸められる仕様なので、12ε は 16ε として 3ε に、5ε は 0 として 0 になる
+        // 途中の和だけがオーバーフローし、平均が非正規化数になる（要素を 2^-4 倍して足し直す）。スケーリングを戻してから割るので 16ε / 5 は 3ε になる。
+        // スケーリングの時点で非正規化数付近の要素は丸められる仕様なので、12ε は 16ε として 3ε に、5ε は 0 として 0 になる
         foreach (var (multiple, scale) in new[] { (16, 3), (12, 3), (5, 0) })
         {
             double expected = scale * double.Epsilon;
@@ -304,7 +304,7 @@ public class ReductionAndElementaryTests
     [Fact]
     public void VarianceStaysFiniteWhenOnlyTheSquareOfTheDeviationSumOverflows()
     {
-        // 平均が 1e166 程度だと、平均の丸め誤差 δ による Σ(x - 平均) ≈ nδ の2乗だけが溢れる（偏差の平方和は有限）
+        // 平均が 1e166 程度だと、平均の丸め誤差 δ による Σ(x - 平均) ≈ nδ の2乗だけがオーバーフローする（偏差の平方和は有限）
         var random = new Random(5);
         double c = 1e166;
         var x = Enumerable.Range(0, 100_000).Select(_ => c + (random.NextDouble() - 0.5) * 1e152).ToArray();
@@ -385,7 +385,7 @@ public class ReductionAndElementaryTests
     {
         Assert.Equal(5.0, Norm(new DoubleVector([3, -4])));
         Assert.Equal(5f, Norm(new[] { 3f, 4f }.ToVector()));
-        AssertClose(Math.Sqrt(2) * 1e300, Norm(new DoubleVector([1e300, 1e300])));        // 2乗の和は溢れる
+        AssertClose(Math.Sqrt(2) * 1e300, Norm(new DoubleVector([1e300, 1e300])));        // 2乗の和はオーバーフローする
         AssertClose(Math.Sqrt(2) * 1e-200, Norm(new DoubleVector([1e-200, -1e-200])));    // 2乗の和は 0 になる
         Assert.Equal(5 * double.Epsilon, Norm(new DoubleVector([3 * double.Epsilon, 4 * double.Epsilon])));
         AssertClose(Math.Sqrt(2) * 1e30f, Norm(new[] { 1e30f, 1e30f }.ToVector()), 3e-7);
@@ -408,7 +408,7 @@ public class ReductionAndElementaryTests
         Assert.True(double.IsNaN(NormInfinity(new DoubleVector([double.NaN, 7]))));
         Assert.True(double.IsNaN(NormInfinity(new DoubleVector([7, double.NaN]))));
 
-        // 各行・各列のノルムはベクトル版とビットまで一致する（行は複数のブロックにまたがる）
+        // 各行・各列のノルムはベクトル向けオーバーロードとビットまで一致する（行は複数のブロックにまたがる）
         var values = RandomValues(6 * 70, 13);
         var a = Matrix<double>.FromColumnMajor(6, 70, values);
         for (int j = 0; j < 70; j++)
@@ -577,7 +577,7 @@ public class ReductionAndElementaryTests
     }
 
     // Half のノルム・LogSumExp・ソフトマックスでは要素数が多いと Half のままでは和が 65504 を超えてオーバーフローするため、
-    // float に拡幅して計算し最後に Half へ丸めることを検証する（double 参照値に対して 1 ulp 以内）。
+    // float に拡大変換して計算し最後に Half へ丸めることを検証する（double 参照値に対して 1 ulp 以内）。
     [Fact]
     public void HalfNormsAndNormalizationsKeepLongSumsInSingle()
     {
@@ -748,7 +748,7 @@ public class ReductionAndElementaryTests
     }
 
     // Half の縮約・ソフトマックス・分散は、要素ごとに (float) で広げて float の同じ API で求め、(Half) で丸めた値とビット単位で同じ。
-    // 広げる・丸めるのは SIMD 版（HalfConversion）なので、ベクトルの幅の前後の長さ、非連続のビュー、その場更新、特殊値で比べる。
+    // 広げたり丸めたりするのは SIMD 実装（HalfConversion）なので、ベクトルの幅の前後の長さ、非連続のビュー、インプレース更新、特殊値で比べる。
     // NaN の内容は保証しないので、NaN どうしは同じとみなす
     [Fact]
     public void HalfReductionsMatchTheSinglePrecisionPathBitwise()
@@ -808,7 +808,7 @@ public class ReductionAndElementaryTests
             Same($"{view} RowStandardDeviations", Each(rows, i => StandardDeviation(w.Row(i).ToVector(), 0)), RowStandardDeviations(a, 0).AsSpan());
             Same($"{view} ColumnVariances", Each(columns, j => Variance(w.Column(j), 1)), ColumnVariances(a, 1).AsSpan());
 
-            // ソフトマックス系は行列全体を列優先の float に写し、その場で求めてから丸める
+            // ソフトマックス系は行列全体を列優先の float にコピーし、インプレースで求めてから丸める
             foreach (string api in new[] { "RowSoftmax", "ColumnSoftmax", "RowLogSoftmax", "ColumnLogSoftmax" })
             {
                 var expected = w.Clone();
@@ -910,7 +910,7 @@ public class ReductionAndElementaryTests
         Assert.Throws<ArgumentException>(() => { Clamp(x, 1.0, 0.0); });
         Assert.Equal(0, Clamp(new DoubleVector(0), 1.0, 0.0).Length);
 
-        // 行列、転置ビュー、destination を受け取るオーバーロード、インプレース版
+        // 行列、転置ビュー、destination を受け取るオーバーロード、インプレース操作
         var a = Matrix<double>.FromColumnMajor(2, 2, [1, 4, 9, 16]);
         Assert.Equal(new double[,] { { 1, 3 }, { 2, 4 } }, Sqrt(a).ToArray());
         Assert.Equal(Log(a).T.ToArray(), Log(a.T).ToArray());

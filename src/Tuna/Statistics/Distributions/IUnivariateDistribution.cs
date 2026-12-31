@@ -14,7 +14,7 @@ namespace Tuna.Statistics.Distributions;
 /// For out-of-range inputs to inverse functions, see <see cref="IContinuousDistribution"/> and <see cref="IDiscreteDistribution"/>.
 /// </para>
 /// <para>
-/// 分布のパラメーターは構築時に検証されます。
+/// 分布のパラメータは構築時に検証されます。
 /// 連続分布の確率計算で評価点に <see cref="double.NaN"/> を指定した場合は <see cref="double.NaN"/> を返します。
 /// 逆関数に範囲外の確率を指定した場合の振る舞いは <see cref="IContinuousDistribution"/> および <see cref="IDiscreteDistribution"/> を参照してください。
 /// </para>

@@ -11,7 +11,7 @@ public sealed partial class OperationsGenerator
     private const string Differentiation = "global::Tuna.Differentiation";
 
     private static string? GenerateDifferentiation(
-        StringBuilder code, IMethodSymbol method, AttributeData attribute, UserSpec spec, Compilation compilation, string scalar, string access)
+        StringBuilder code, IMethodSymbol method, AttributeData attribute, UserSpec spec, Compilation compilation, string scalar, string access, bool emitXml)
     {
         string? derivative = NamedString(attribute, "Derivative");
         string[]? partials = NamedStrings(attribute, "PartialDerivatives");
@@ -65,8 +65,8 @@ public sealed partial class OperationsGenerator
             names[i] = name;
         }
 
-        EmitScalarDifferentiation(code, method, spec, names, scalar, access);
-        EmitArrayDifferentiation(code, method, spec, names, scalar, access);
+        EmitScalarDifferentiation(code, method, spec, names, scalar, access, emitXml);
+        EmitArrayDifferentiation(code, method, spec, names, scalar, access, emitXml);
         return null;
     }
 
@@ -91,7 +91,7 @@ public sealed partial class OperationsGenerator
             .Select(part => part.Kind == SymbolDisplayPartKind.TypeParameterName ? argument : part.ToString()));
 
     private static void EmitScalarDifferentiation(
-        StringBuilder code, IMethodSymbol method, UserSpec spec, string[] derivatives, string scalar, string access)
+        StringBuilder code, IMethodSymbol method, UserSpec spec, string[] derivatives, string scalar, string access, bool emitXml)
     {
         string node = Differentiation + ".ScalarNode";
         string container = Display(method.ContainingType);
@@ -113,7 +113,11 @@ public sealed partial class OperationsGenerator
             string type = specialize ? DisplayWithTypeArgument(p.Type, "double") : Display(p.Type);
             return $"{(inputOrdinals.Contains(p.Ordinal) ? node : type)} {p.Name}";
         }));
-        code.Append($"    /// <summary>Applies {scalar} to a reverse-mode scalar node. <para>{scalar} を逆モード自動微分のスカラーノードに適用します。</para></summary>\n");
+        if (emitXml)
+        {
+            code.Append("    /// ").Append(NodeSummary(scalar, inputOrdinals.Length, "scalar", "スカラー")).Append('\n');
+        }
+
         code.Append($"    {access} static {node} {method.Name}{typeParameters}({parameters})\n{constraints}    {{\n");
         foreach (var input in spec.Inputs)
         {
@@ -132,8 +136,14 @@ public sealed partial class OperationsGenerator
         code.Append($"        return {node}.Record({value},\n        [\n            {edges},\n        ]);\n    }}\n\n");
     }
 
+    private static string NodeSummary(string scalar, int inputCount, string kind, string kindJa)
+    {
+        string nodes = inputCount == 1 ? $"a reverse-mode {kind} node" : $"reverse-mode {kind} nodes";
+        return $"<summary>Applies {scalar} to {nodes}. <para>{scalar} を逆モード自動微分の{kindJa}ノードに適用します。</para></summary>";
+    }
+
     private static void EmitArrayDifferentiation(
-        StringBuilder code, IMethodSymbol method, UserSpec spec, string[] derivatives, string scalar, string access)
+        StringBuilder code, IMethodSymbol method, UserSpec spec, string[] derivatives, string scalar, string access, bool emitXml)
     {
         string e = Display(method.ReturnType);
         string typeArguments = method.Arity == 0 ? "" : $"<{method.TypeParameters[0].Name}>";
@@ -156,9 +166,9 @@ public sealed partial class OperationsGenerator
             string size = isMatrix ? $"{first}.Rows, {first}.Columns" : $"{first}.Length";
             string kind = isMatrix ? "matrix" : "vector";
             string kindJa = isMatrix ? "行列" : "ベクトル";
-            code.Append(Method($"<summary>Applies {scalar} to a reverse-mode {kind} node. <para>{scalar} を逆モード自動微分の{kindJa}ノードに適用します。</para></summary>",
+            code.Append(Method(NodeSummary(scalar, inputs.Length, kind, kindJa),
                 access, node, method.Name + typeArguments, parameters, constraints,
-                $"return {node}.Record(new {ruleType}({state}), [{nodes}], {size});"));
+                $"return {node}.Record(new {ruleType}({state}), [{nodes}], {size});", emitXml));
         }
 
         string constructor = extras.Length == 0 ? "" : "(" + string.Join(", ", extras.Select(p => $"{Display(p.Type)} arg{p.Ordinal}")) + ")";

@@ -121,7 +121,7 @@ public static partial class XMath
         // 打ち切りの段数を先に決めて末尾から評価する（各段の誤差は次の段でほとんど増幅されない）。
         // 段数は高精度計算との照合で求めた必要段数（相対 2⁻⁵⁸ まで収束）の上界: p ≥ 0 では s = x + p/16 として (2 + 10/√s)²、
         // p < 0 では s = x + p に 2.5√(-p) を加える（-p が大きいと必要段数は約 2√(-p) で増える）。
-        // 除算の待ち時間を減らすため、通常は 2 段ずつ縮約した t_(i-1) = a_(i-1) r/(b_(i-1) r - aᵢ)（r = bᵢ - t_(i+1)）で評価する
+        // 除算のレイテンシを減らすため、通常は 2 段ずつ縮約した t_(i-1) = a_(i-1) r/(b_(i-1) r - aᵢ)（r = bᵢ - t_(i+1)）で評価する
         private static double GeneralizedExpIntegralFraction(double p, double x)
         {
             double s = p >= 0 ? x + p / 16 : x + p;

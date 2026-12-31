@@ -95,7 +95,7 @@ public class TwoDimensionalTests
                 var inverse = Fourier.Inverse2D(x, normalization);
                 AssertBitwiseEqual(Fourier.InverseRows(Fourier.InverseColumns(x, normalization), normalization), inverse, $"{label} inverse");
 
-                // その場更新と、転置ビュー（行が連続でない配置）
+                // インプレース更新と、転置ビュー（行が連続でない配置）
                 var copy = x.AsMatrixSpan().ToMatrix();
                 Fourier.InPlace.Forward2D(copy, normalization);
                 AssertBitwiseEqual(forward, copy, $"{label} in place");
@@ -187,5 +187,27 @@ public class TwoDimensionalTests
         Assert.Equal(0, Fourier.Forward2D(new Matrix<Complex>(0, 3)).Rows);
         Assert.Equal(0, Fourier.ForwardReal2D(new Matrix<double>(3, 0)).Columns);
         Assert.Equal(0, Fourier.Shift2D(new Matrix<double>(0, 0)).Rows);
+    }
+
+    [Fact]
+    public void ForwardReal2DMatchesOneSidedShapeForZeroRowAndZeroColumnMatrices()
+    {
+        var zeroColumns = new Matrix<double>(3, 0);
+        var zeroColumnsResult = Fourier.ForwardReal2D(zeroColumns);
+        Assert.Equal(3, zeroColumnsResult.Rows);
+        Assert.Equal(0, zeroColumnsResult.Columns);
+
+        var zeroColumnsDest = new Matrix<Complex>(3, 0);
+        Fourier.ForwardReal2D(zeroColumns, zeroColumnsDest);
+        Assert.Throws<ArgumentException>(() => Fourier.ForwardReal2D(zeroColumns, new Matrix<Complex>(3, 1)));
+
+        var zeroRows = new Matrix<double>(0, 4);
+        var zeroRowsResult = Fourier.ForwardReal2D(zeroRows);
+        Assert.Equal(0, zeroRowsResult.Rows);
+        Assert.Equal(3, zeroRowsResult.Columns);
+
+        var zeroRowsDest = new Matrix<Complex>(0, 3);
+        Fourier.ForwardReal2D(zeroRows, zeroRowsDest);
+        Assert.Throws<ArgumentException>(() => Fourier.ForwardReal2D(zeroRows, new Matrix<Complex>(0, 0)));
     }
 }

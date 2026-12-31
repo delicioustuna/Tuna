@@ -7,9 +7,7 @@ public static partial class XMath
     public static partial class Special
     {
         // 三項漸化式と、cos(π(i + 3/4)/(n + 1/2)) を初期値とするニュートン法で求める。
-        /// <summary>
-        /// <c>n</c> 点ガウス・ルジャンドル則（区間 <c>[-1, 1]</c>、<c>n</c> は偶数）の正の節点と重み（負の節点は符号を反転したもので、重みは同じ）
-        /// </summary>
+        // n 点ガウス・ルジャンドル則（区間 [-1, 1]、n は偶数）の正の節点と重み（負の節点は符号を反転したもので、重みは同じ）
         private static (double[] Nodes, double[] Weights) CreateGaussLegendreRule(int n)
         {
             int half = n / 2;
@@ -38,9 +36,7 @@ public static partial class XMath
             return (nodes, weights);
         }
 
-        /// <summary>
-        /// ルジャンドル多項式 <c>Pₙ(x)</c> とその導関数 <c>Pₙ'(x) = n(x Pₙ - Pₙ₋₁)/(x² - 1)</c>（<c>|x| &lt; 1</c>）
-        /// </summary>
+        // ルジャンドル多項式 Pₙ(x) とその導関数 Pₙ'(x) = n(x Pₙ - Pₙ₋₁)/(x² - 1)（|x| < 1）
         private static void LegendreWithDerivative(int n, double x, out double p, out double derivative)
         {
             double previous = 1;

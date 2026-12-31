@@ -240,7 +240,7 @@ public class ZetaTests
         }
     }
 
-    // R15: etaの自明零点。因子のoverflowとzetaの0の積でNaNにしない。
+    // etaの自明零点。因子のオーバーフローとzetaの0の積でNaNにしない。
     // https://dlmf.nist.gov/25.2; https://dlmf.nist.gov/25.4
     [Trait("Category", "ReviewRegression")]
     [Theory]
@@ -276,7 +276,7 @@ public class ZetaTests
     [InlineData(-16.1165465146253, 32691.19296061963)]
     [InlineData(-47.10565624194395, -9.314785304799167e+35)]
     [InlineData(24.60475396534774, 0.9999999608067888)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(-81.85354779044653, 7.324727611771805e+80)]
     [InlineData(-83.45601079413424, -4.615301943081661e+83)]
     public void DirichletEta_ExploredRelativeValues(double s, double expected)

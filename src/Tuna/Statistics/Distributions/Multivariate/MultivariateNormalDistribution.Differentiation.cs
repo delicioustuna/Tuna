@@ -7,8 +7,8 @@ namespace Tuna.Statistics.Distributions;
 public sealed partial class MultivariateNormalDistribution
 {
     /// <summary>
-    /// Records a multivariate normal log density parameterized by the covariance Cholesky factor.
-    /// <para>共分散の Cholesky 因子を指定し、多変量正規分布の対数密度とその微分を記録します。</para>
+    /// Records the multivariate normal log density parameterized by the covariance Cholesky factor and its derivatives.
+    /// <para>共分散のコレスキー因子を指定し、多変量正規分布の対数密度とその微分を記録します。</para>
     /// </summary>
     /// <param name="mean">The finite mean vector. / 有限の平均ベクトル。</param>
     /// <param name="lowerFactor">The lower-triangular factor, packed by rows including its positive diagonal. / 正の対角を含む下三角成分を行の順に並べた因子。</param>

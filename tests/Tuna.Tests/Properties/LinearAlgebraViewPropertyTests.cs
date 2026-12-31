@@ -224,7 +224,7 @@ public class LinearAlgebraViewPropertyTests
                 }
             }
 
-            // 非連続な出力先 TensorSpan への CopyTo とビュー外センチネル非破壊を確認する
+            // 非連続な出力先 TensorSpan への CopyTo とビューの外のセンチネルが変わらないことを確認する
             int d0 = 2;
             int d1 = Math.Max(1, sc * d0) + 1;
             int d2 = Math.Max(1, sr * d1) + 2;
@@ -367,7 +367,7 @@ public class LinearAlgebraViewPropertyTests
             var ySpan = new VectorSpan<double>(yBuf, [length], [srcStride]);
             var dstSpan = new VectorSpan<double>(dstBuf, [length], [dstStride]);
 
-            // 新規確保版と destination 版（非連続ストライド）の一致、およびビュー外センチネル非破壊
+            // 新規確保するオーバーロードと destination を受け取るオーバーロード（非連続ストライド）の一致、およびビューの外のセンチネルが変わらないことを確認する
             var allocSum = XMath.Add<double>(xSpan, ySpan);
             XMath.Add<double>(xSpan, ySpan, dstSpan);
 

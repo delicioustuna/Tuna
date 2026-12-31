@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
-    <!-- LargeMemoryTests は int の上限に近い長さの領域をネイティブメモリに取る -->
+    <!-- LargeMemoryTests は int の上限に近い長さの領域をネイティブメモリに確保する -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 

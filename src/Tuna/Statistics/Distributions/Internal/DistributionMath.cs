@@ -598,7 +598,7 @@ internal static class DistributionMath
             }
         }
 
-        // 不変条件: predicate(lo) は偽、predicate(hi) は真
+        // 不変条件: predicate(lo) は false、predicate(hi) は true
         while (hi - lo > 1)
         {
             long middle = lo + (hi - lo) / 2;

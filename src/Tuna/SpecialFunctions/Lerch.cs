@@ -266,7 +266,7 @@ public static partial class XMath
         }
 
         // z = -y < -1、s > 0 での Φ = a⁻ˢ/Γ(s) ∫₀^∞ u^(s-1) e⁻ᵘ/(1 + y e^(-u/a)) du。
-        // u = exp((π/2) sinh τ) の二重指数型台形則で、刻み h を半減させながら新規格子点のみ加算して収束させる
+        // u = exp((π/2) sinh τ) の二重指数関数型の台形則で、刻み h を半減させながら新規格子点のみ加算して収束させる
         private static double LerchIntegral(double y, double s, double a)
         {
             double logGamma = LogGamma(s);
@@ -295,7 +295,7 @@ public static partial class XMath
                 total = level == 0 ? partial * h : 0.5 * total + partial * h;
                 if (level > 0 && Math.Abs(total - previous) <= 1e-10 * Math.Abs(total))
                 {
-                    // 二重指数型台形則は刻みを半分にすると誤差がおよそ 2 乗になるため、差が 1e-10 で十分収束している
+                    // 二重指数関数型の台形則は刻みを半分にすると誤差がおよそ 2 乗になるため、差が 1e-10 で十分収束している
                     break;
                 }
 
@@ -306,7 +306,7 @@ public static partial class XMath
             return Math.Pow(a, -s) * total;
         }
 
-        // 二重指数型台形則の被積分関数 uˢ e⁻ᵘ (π/2) cosh τ / (Γ(s)(1 + y e^(-u/a)))（u = exp((π/2) sinh τ)）。
+        // 二重指数関数型の台形則の被積分関数 uˢ e⁻ᵘ (π/2) cosh τ / (Γ(s)(1 + y e^(-u/a)))（u = exp((π/2) sinh τ)）。
         // uˢ e⁻ᵘ/Γ(s) はオーバーフローを避けて対数で組み立てる（s が小さいと左の裾 uˢ の減衰が遅く、τ ≈ -9 まで寄与する）
         private static double LerchIntegrand(double tau, double y, double s, double a, double logGamma)
         {

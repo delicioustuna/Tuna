@@ -30,7 +30,7 @@ internal static class Parallelism
     [ThreadStatic]
     private static int slot;
 
-    // このスレッドがワーカープールによる並列区間の作業を実行中かどうか（入れ子の逐次実行も含む）。
+    // このスレッドがワーカープールによる並列区間のタスクを実行中かどうか（入れ子の逐次実行も含む）。
     internal static bool InWork => inWork;
 
     // 現在の並列区間のスロット番号（InWork が true のときのみ有効）。
@@ -119,7 +119,7 @@ internal static class Parallelism
         }
     }
 
-    // 動的スケジュール（値型ワークによりクロージャ確保やボックス化を避ける）。
+    // 動的スケジュール（値型ワークによりクロージャー確保やボックス化を避ける）。
     internal static unsafe void For<TWork>(int count, int threads, ref TWork work)
         where TWork : unmanaged, IParallelWork
     {
@@ -138,7 +138,7 @@ internal static class Parallelism
         {
             pool ??= new WorkerPool(Workers);
             var context = WorkContext<TWork>.Instance;
-            // 呼び出し元の状態を全作業の終了まで固定する。状態が持つ領域も、呼び出し元がその間固定しておく。
+            // 呼び出し元の状態を全タスクの終了まで固定する。状態が持つ領域も、呼び出し元がその間固定しておく。
             fixed (TWork* state = &work)
             {
                 Debug.Assert(context.State == null);
@@ -220,7 +220,7 @@ internal static class Parallelism
         {
             pool ??= new WorkerPool(Workers);
             var context = WorkContext<TWork>.Instance;
-            // 呼び出し元の状態を全作業の終了まで固定する。状態が持つ領域も、呼び出し元がその間固定しておく。
+            // 呼び出し元の状態を全タスクの終了まで固定する。状態が持つ領域も、呼び出し元がその間固定しておく。
             fixed (TWork* state = &work)
             {
                 Debug.Assert(context.State == null);
@@ -326,7 +326,7 @@ internal static class Parallelism
                 }
                 catch (ThreadInterruptedException ex)
                 {
-                    // 作業が終わる前に戻ると、固定した領域や呼び出し元のスタックを作業スレッドが使い続けてしまう。
+                    // タスクが終わる前に戻ると、固定した領域や呼び出し元のスタックをワーカースレッドが使い続けてしまう。
                     interruption ??= ex;
                 }
             }
@@ -389,7 +389,7 @@ internal static class Parallelism
                 while (generation == seen)
                 {
                     // スピン中も定期的に CPU を譲る。スレッド数が使えるコアを超えたとき（SMT の相方や他の負荷）、
-                    // 譲らないと割り込まれた作業スレッドが CPU に戻れず、静的に分担した区間の全員がその復帰を待つ
+                    // 譲らないと割り込まれたワーカースレッドが CPU に戻れず、静的に分担した区間の全員がその復帰を待つ
                     if (Stopwatch.GetTimestamp() - start < spinTicks)
                     {
                         if ((++spins & 15) == 0)

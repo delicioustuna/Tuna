@@ -138,7 +138,7 @@ public class ArrayProductTests
         var (aStorage, aRange) = Storage<double>(random, m, k, ta, part);
         var (bStorage, bRange) = Storage<double>(random, k, n, tb, part);
         var g = RandomMatrix<double>(random, m, n);
-        // f = Σ_j g[:, j]ᵀ (AB)e_j。要素ごとの積はまだないので、AB の列を行列ベクトル積で取り出して内積をとる。
+        // f = Σ_j g[:, j]ᵀ (AB)e_j。AB の列を行列ベクトル積で取り出して内積をとる。
         var tape = new Tape();
         var aLeaf = tape.Leaf(aStorage);
         var bLeaf = tape.Leaf(bStorage);
@@ -292,7 +292,7 @@ public class ArrayProductTests
         }
     }
 
-    // 定数・葉にビュー（転置の部分行列と、列優先の部分行列）を渡して写しても、XMath に同じビューを渡した結果と同じビットになる。
+    // 定数・葉にビュー（転置の部分行列と、列優先の部分行列）を渡してコピーしても、XMath に同じビューを渡した結果と同じビットになる。
     // 行列ベクトル積は転置の有無で部分和の順序が変わるので、転置のビューを列優先に並べ直すと値が変わる。
     private static void CopiedViewValues<T>(int rows, int columns) where T : unmanaged, System.Numerics.IFloatingPointIeee754<T>
     {
@@ -362,7 +362,7 @@ public class ArrayProductTests
             DifferentiationAssert.Close(expected[i], gradient[i], 1e-12, 1e-12 * outputs, $"gradient[{i}]");
         }
 
-        // 重みの勾配は変えず、値は写さずに参照する。
+        // 重みの勾配は変えず、値はコピーせずに参照する。
         Assert.All(weight.Gradient.ToArray(), g => Assert.Equal(7, g));
         Assert.All(bias.Gradient.ToArray(), g => Assert.Equal(7, g));
         weight.Value[0] = 123;

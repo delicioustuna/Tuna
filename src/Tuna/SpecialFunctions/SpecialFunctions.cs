@@ -14,7 +14,7 @@ public static partial class XMath
     /// </summary>
     /// <remarks>
     /// <para>For out-of-domain inputs and poles, real-valued methods return <see cref="double.NaN"/> or signed infinity according to each function's convention rather than throwing exceptions.</para>
-    /// <para>実数向けメソッドでは、定義域外の入力や極に対して例外を投げず、各関数の仕様に応じて <see cref="double.NaN"/> または符号付き無限大を返します。</para>
+    /// <para>実数向けメソッドでは、定義域外の入力や極に対して例外をスローせず、各関数の仕様に応じて <see cref="double.NaN"/> または符号付き無限大を返します。</para>
     /// </remarks>
     public static partial class Special
     {

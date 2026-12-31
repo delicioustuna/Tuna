@@ -177,7 +177,7 @@ public static partial class XMath
             return t;
         }
 
-        // w + ln(±w) = lnX をハレー法で解く（negative が真なら w < 0）
+        // w + ln(±w) = lnX をハレー法で解く（negative が true なら w < 0）
         private static double SolveLogForm(double w, double lnX, bool negative)
         {
             for (int i = 0; i < 50; i++)

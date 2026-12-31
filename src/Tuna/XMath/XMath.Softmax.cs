@@ -39,6 +39,7 @@ public static partial class XMath
     public static VectorSpan<T> Softmax<T>(ReadOnlyVectorSpan<T> x, VectorSpan<T> destination)
         where T : unmanaged, INumber<T>, IExponentialFunctions<T>
     {
+        StridedKernels.RequireDestinationLength(destination, x.Length);
         StridedKernels.ColumnSoftmax(x.AsMatrix(), destination.AsMatrix());
         return destination;
     }
@@ -137,6 +138,7 @@ public static partial class XMath
     public static VectorSpan<T> LogSoftmax<T>(ReadOnlyVectorSpan<T> x, VectorSpan<T> destination)
         where T : unmanaged, IFloatingPointIeee754<T>
     {
+        StridedKernels.RequireDestinationLength(destination, x.Length);
         StridedKernels.ColumnLogSoftmax(x.AsMatrix(), destination.AsMatrix());
         return destination;
     }

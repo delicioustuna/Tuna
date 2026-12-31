@@ -4,22 +4,12 @@ using System.Runtime.Intrinsics;
 namespace Tuna.LinearAlgebra;
 
 // LAPACK dgebal / dgehrd / dorghr / dgebak 相当
-/// <summary>
-/// 一般の正方行列の平衡化とヘッセンベルグ化
-/// </summary>
+// 一般の正方行列のバランシングとヘッセンベルグ化
 internal static class HessenbergReduction
 {
-    // LAPACK dgebal 'B'
+    // 置換と 2 のべき乗の対角相似変換で行列をバランシングする（LAPACK dgebal 'B' 相当）。
     // 孤立した固有値を左上と右下へ移し、残りの [ilo, ihi] の行と列のノルムを揃える。
-    /// <summary>
-    /// 置換と2の冪の対角相似変換で行列を平衡化する
-    /// </summary>
-    /// <param name="n">行列の次数。</param>
-    /// <param name="a">係数行列。</param>
-    /// <param name="lda">係数行列の列の間隔。</param>
-    /// <param name="scale">長さ n。置換の相手（<c>i &lt; ilo</c> または <c>i &gt; ihi</c>）または倍率（<c>ilo ≤ i ≤ ihi</c>）。</param>
-    /// <param name="ilo">平衡化後の処理範囲の先頭。</param>
-    /// <param name="ihi">平衡化後の処理範囲の末尾。</param>
+    // scale（長さ n）には、i < ilo または i > ihi で置換先、ilo ≤ i ≤ ihi で倍率を格納する。
     internal static void Balance(int n, Span<double> a, int lda, Span<double> scale, out int ilo, out int ihi)
     {
         int k = 0;
@@ -117,14 +107,12 @@ internal static class HessenbergReduction
         }
     }
 
-    // dgebal は行と列を1つずつその場で拡大縮小し、そのたびに行のノルム（列優先の配置では飛び飛びの読み出し）を計算し直す。
+    // dgebal は行と列を1つずつインプレースで拡大縮小し、そのたびに行のノルム（列優先の配置では飛び飛びの読み出し）を計算し直す。
     // ここでは元の A と、その行を連続に並べた転置 Aᵀ を保ち、現在の倍率 d で重み付けたノルム
     // （‖A[:, i] ⊘ d‖·dᵢ、‖A[i, :] ⊙ d‖ / dᵢ）を連続した読み出しだけで求め、最後に1回だけ A を拡大縮小する。
     // 倍率は2の冪なので、ノルムも最終結果も逐次に拡大縮小した場合と同じ値になる
     // scale[k..l] に D の対角を掛け込む。
-    /// <summary>
-    /// 2の冪の対角相似変換 <c>D⁻¹AD</c> で <c>[k, l]</c> の行と列のノルムを揃える（dgebal の後半）
-    /// </summary>
+    // 2の冪の対角相似変換 D⁻¹AD で [k, l] の行と列のノルムを揃える（dgebal の後半）
     private static void Scale(int n, Span<double> a, int lda, Span<double> scale, int k, int l)
     {
         const double radix = 2.0;
@@ -231,9 +219,7 @@ internal static class HessenbergReduction
     }
 
     // dgebal と同じ範囲: 行 i（k ≤ i ≤ l）は列 [k, n)、列 j（k ≤ j ≤ l）は行 [0, l]。
-    /// <summary>
-    /// <c>A ← D⁻¹AD</c>
-    /// </summary>
+    // A ← D⁻¹AD
     private static void Apply(int n, Span<double> a, int lda, ReadOnlySpan<double> d, ReadOnlySpan<double> inv, int k, int l)
     {
         for (int j = k; j < n; j++)
@@ -247,9 +233,7 @@ internal static class HessenbergReduction
         }
     }
 
-    /// <summary>
-    /// <c>x ⊙ w</c> の2ノルムと最大絶対値
-    /// </summary>
+    // x ⊙ w の2ノルムと最大絶対値
     private static void WeightedNormMax(ReadOnlySpan<double> x, ReadOnlySpan<double> w, out double norm, out double max)
     {
         double ss = 0;
@@ -301,9 +285,7 @@ internal static class HessenbergReduction
         norm = mx * Math.Sqrt(sum);
     }
 
-    /// <summary>
-    /// <c>x ⊙ w</c> の最大絶対値
-    /// </summary>
+    // x ⊙ w の最大絶対値
     private static double WeightedMax(ReadOnlySpan<double> x, ReadOnlySpan<double> w)
     {
         double mx = 0;
@@ -324,9 +306,7 @@ internal static class HessenbergReduction
     }
 
     // LAPACK dgebak 'B','R'
-    /// <summary>
-    /// 平衡化の逆変換を固有ベクトル（<c>V</c> の行）に作用させる
-    /// </summary>
+    // バランシングの逆変換を固有ベクトル（V の行）に作用させる
     internal static void BackTransform(int n, int columns, ReadOnlySpan<double> scale, int ilo, int ihi, Span<double> v, int ldv)
     {
         for (int i = ilo; i <= ihi; i++)
@@ -365,24 +345,18 @@ internal static class HessenbergReduction
     }
 
     // LAPACK dgehrd の既定と同じ 32
-    /// <summary>
-    /// ブロック幅
-    /// </summary>
+    // ブロック幅
     internal const int BlockSize = 32;
 
     // LAPACK の既定と同じ 128
-    /// <summary>
-    /// 残りがこれ以下になったら非ブロック版で処理する
-    /// </summary>
+    // 残りの列数がこれ以下になったら非ブロック処理（dgehd2 相当）へ切り替える
     internal const int Crossover = 128;
 
     // 先頭から BlockSize 列ずつ反射を作り（dlahr2）、右からの更新は A ← A - YVᵀ、
-    // 左からの更新はブロック反射 (I - VTVᵀ)ᵀ の行列積で行う。最後の Crossover 列は非ブロック版（dgehd2）
+    // 左からの更新はブロック反射 (I - VTVᵀ)ᵀ の行列積で行う。最後の Crossover 列以下は非ブロック処理（dgehd2 相当）で行う
     // LAPACK dgehrd
     // 反射は A[i+2:ihi+1, i] に、係数は tau に格納。
-    /// <summary>
-    /// <c>[ilo, ihi]</c> の部分をヘッセンベルグ化する
-    /// </summary>
+    // [ilo, ihi] の部分をヘッセンベルグ化する
     internal static unsafe void Reduce(int n, int ilo, int ihi, Span<double> a, int lda, Span<double> tau)
     {
         int nb = BlockSize;
@@ -496,9 +470,7 @@ internal static class HessenbergReduction
     // 各列は作る直前にそれまでの反射で更新する。
     // H = I - VTVᵀ の T（nb × nb、上三角）と Y = AVT（(ihi+1) × nb）を返す。
     // A[p+nb, p+nb-1] 以外の副対角は確定した値で、反射ベクトルは副対角より下に格納する。
-    /// <summary>
-    /// 列 <c>[p, p+nb)</c> の反射を作る
-    /// </summary>
+    // 列 [p, p+nb) の反射を作る
     private static unsafe void ReducePanel(
         int ihi, int p, int nb, Span<double> a, int lda, Span<double> tau, Span<double> t, int ldt, Span<double> y, int ldy, ColumnTeam team, double* pa)
     {
@@ -645,9 +617,7 @@ internal static class HessenbergReduction
     }
 
     // LAPACK dorghr
-    /// <summary>
-    /// <see cref="Reduce"/> の反射から直交行列 <c>Q</c>（<c>n × n</c>）を作る
-    /// </summary>
+    // Reduce の反射から直交行列 Q（n × n）を作る
     internal static void FormQ(int n, int ilo, int ihi, ReadOnlySpan<double> a, int lda, ReadOnlySpan<double> tau, Span<double> q, int ldq)
     {
         for (int j = 0; j < n; j++)

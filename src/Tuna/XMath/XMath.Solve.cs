@@ -45,6 +45,7 @@ public static partial class XMath
     public static VectorSpan<T> SolveLowerTriangular<T>(ReadOnlyMatrixSpan<T> a, ReadOnlyVectorSpan<T> b, VectorSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
+        StridedKernels.RequireSystemShape(a, b, destination);
         StridedKernels.SolveTriangular(a, b.AsMatrix(), destination.AsMatrix(), lower: true, vector: true);
         return destination;
     }
@@ -126,6 +127,7 @@ public static partial class XMath
     public static VectorSpan<T> SolveUpperTriangular<T>(ReadOnlyMatrixSpan<T> a, ReadOnlyVectorSpan<T> b, VectorSpan<T> destination)
         where T : unmanaged, INumberBase<T>
     {
+        StridedKernels.RequireSystemShape(a, b, destination);
         StridedKernels.SolveTriangular(a, b.AsMatrix(), destination.AsMatrix(), lower: false, vector: true);
         return destination;
     }
@@ -205,6 +207,7 @@ public static partial class XMath
     /// <exception cref="OverflowException">The workspace size <c>n²</c> exceeds <see cref="int.MaxValue"/>. / 作業領域の要素数 <c>n²</c> が <see cref="int.MaxValue"/> を超える場合。</exception>
     public static VectorSpan<double> Solve(ReadOnlyMatrixSpan<double> a, ReadOnlyVectorSpan<double> b, VectorSpan<double> destination)
     {
+        StridedKernels.RequireSystemShape(a, b, destination);
         StridedKernels.Solve(a, b.AsMatrix(), destination.AsMatrix(), vector: true);
         return destination;
     }
@@ -283,10 +286,7 @@ public static partial class XMath
             throw new ArgumentException("The matrix must be square.", nameof(a));
         }
 
-        if (destination.Rows != a.Rows || destination.Columns != a.Columns)
-        {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
-        }
+        StridedKernels.RequireDestinationShape(destination, a.Rows, a.Columns);
 
         StridedKernels.Inverse(a, destination);
         return destination;

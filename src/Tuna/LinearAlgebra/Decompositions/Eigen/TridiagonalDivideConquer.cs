@@ -4,28 +4,20 @@ using System.Runtime.Intrinsics;
 
 namespace Tuna.LinearAlgebra;
 
-// 三重対角行列を半分に分けて再帰的に解き、階数1の修正 D + ρzzᵀ の固有値問題（永年方程式）で統合する。
-// 統合では LAPACK dlaed2 と同じ減次（小さい zᵢ と近接した固有値の組）を行い、
+// 三重対角行列を半分に分けて再帰的に解き、ランク 1 更新 D + ρzzᵀ の固有値問題（永年方程式）で統合する。
+// 統合では LAPACK dlaed2 と同じデフレーション（小さい zᵢ と近接した固有値の組）を行い、
 // Gu–Eisenstat の方法で z を再計算して固有ベクトルの直交性を保つ。
 // 固有ベクトルの更新は上半分・下半分の非零構造を使い分けた2つの行列積で行う。
 // Cuppen 法、LAPACK dstedc / dlaed0–dlaed4 相当
-/// <summary>
-/// 対称三重対角行列の固有値分解の分割統治法
-/// </summary>
+// 対称三重対角行列の固有値分解の分割統治法
 internal static class TridiagonalDivideConquer
 {
     // LAPACK の SMLSIZ と同じ 25
-    /// <summary>
-    /// これ以下の大きさの部分問題は QL 法で解く
-    /// </summary>
+    // これ以下の大きさの部分問題は QL 法で解く
     internal const int LeafSize = 25;
 
-    /// <summary>
-    /// 三重対角行列（対角 <paramref name="d"/>、副対角 <paramref name="e"/>（長さ n-1 以上））の固有値を昇順に <paramref name="d"/> へ、固有ベクトルを <paramref name="q"/>（<c>n × n</c>）へ求める
-    /// </summary>
-    /// <returns>
-    /// 収束したら真。
-    /// </returns>
+    // 三重対角行列（対角 d、副対角 e（長さ n-1 以上））の固有値を昇順に d へ、固有ベクトルを q（n × n）へ求める。
+    // 収束した場合は true を返す。
     internal static bool Solve(int n, Span<double> d, Span<double> e, Span<double> q, int ldq)
     {
         for (int j = 0; j < n; j++)
@@ -40,7 +32,7 @@ internal static class TridiagonalDivideConquer
             return true;
         }
 
-        // 減次の閾値を行列の尺度によらないものにするため、最大絶対値を [1, 2) に正規化して解く（e は終了時に戻す）
+        // デフレーション閾値を行列のスケールに依存しないようにするため、最大絶対値を [1, 2) に正規化して解く（e は終了時に戻す）
         double scale = Scaling.UnitFactor(d[..n], e[..(n - 1)]);
         if (scale != 1)
         {
@@ -70,9 +62,7 @@ internal static class TridiagonalDivideConquer
     }
 
     // 最上段の統合だけは単独で実行し、その中の永年方程式と行列積を並列化する。
-    /// <summary>
-    /// 再帰の上の数段を幅優先に展開し、同じ深さの部分問題（とその統合）を別々のスレッドで解く
-    /// </summary>
+    // 再帰の上の数段を幅優先に展開し、同じ深さの部分問題（とその統合）を別々のスレッドで解く
     private static unsafe bool SolveParallel(int n, Span<double> d, Span<double> e, Span<double> q, int ldq, double[] work, int[] iwork, int threads)
     {
         // スレッド数の2倍以上の部分問題に分ける（大きさの偏りを動的な割り当てでならす）
@@ -177,10 +167,8 @@ internal static class TridiagonalDivideConquer
         static int* Level(int* nodes, int t) => nodes + 2 * ((1 << t) - 1);
     }
 
-    // 統合の結果は（Merge が常に真を返すので）失敗を伝えない。
-    /// <summary>
-    /// <paramref name="nodes"/> の i 番目の部分問題を解く（<paramref name="merge"/> なら2つの半分を統合する）作業
-    /// </summary>
+    // 統合の結果は（Merge が常に true を返すので）失敗を伝えない。
+    // nodes の i 番目の部分問題を解く（merge なら2つの半分を統合する）タスク
     private readonly unsafe struct RangeWork(
         double* d, int dLength, double* e, int eLength, double* q, int qLength, int ldq, int* nodes, bool merge, int* failed) : IParallelWork
     {
@@ -210,10 +198,8 @@ internal static class TridiagonalDivideConquer
         }
     }
 
-    // q の対応する対角ブロックに固有ベクトルを書く。
-    /// <summary>
-    /// 添字 <c>[lo, lo+size)</c> の部分問題を解く
-    /// </summary>
+    // q の対応する対角ブロックに固有ベクトルを書き込む。
+    // 添字 [lo, lo+size) の部分問題を解く
     private static bool SolveRange(int lo, int size, Span<double> d, Span<double> e, Span<double> q, int ldq, double[] work, int[] iwork)
     {
         var qb = q[(lo + lo * ldq)..];
@@ -241,9 +227,7 @@ internal static class TridiagonalDivideConquer
     }
 
     // LAPACK dlaed1–dlaed3
-    /// <summary>
-    /// 固有値・固有ベクトルが求まった2つの部分問題（各半分で昇順）を、階数1の修正で統合する
-    /// </summary>
+    // 固有値・固有ベクトルが求まった2つの部分問題（各半分で昇順）を、ランク 1 更新で統合する
     private static unsafe bool Merge(int n, int n1, Span<double> d, Span<double> q, int ldq, double rho, double[] work, int[] iwork)
     {
         int n2 = n - n1;
@@ -297,7 +281,7 @@ internal static class TridiagonalDivideConquer
             coltype[j] = j < n1 ? 1 : 3;
         }
 
-        // 減次の閾値
+        // デフレーション閾値
         double zmax = 0;
         double dmax = 0;
         for (int j = 0; j < n; j++)
@@ -311,7 +295,7 @@ internal static class TridiagonalDivideConquer
         int nd = 0;
         if (rho * zmax <= tol)
         {
-            // すべて減次（統合は並べ替えだけ）
+            // すべてデフレーション（統合は並べ替えだけ）
             for (int t = 0; t < n; t++)
             {
                 deflated[nd++] = perm[t];
@@ -335,7 +319,7 @@ internal static class TridiagonalDivideConquer
                     continue;
                 }
 
-                // 近接した固有値の組: 回転で z[pj] を消せるなら pj を減次する
+                // 近接した固有値の組: 回転で z[pj] を消せるなら pj をデフレーションする
                 double s = z[pj];
                 double c = z[nj];
                 double tau = Householder.Hypot(c, s);
@@ -392,7 +376,7 @@ internal static class TridiagonalDivideConquer
                 var roots = new SecularRootsWork(layout, pw, rho);
                 Parallelism.For(chunks, threads, ref roots);
 
-                // Gu–Eisenstat: 計算した根に対して厳密に成り立つ z を作り直す（行 i の範囲ごと）
+                // Gu–Eisenstat: 計算した根に対して厳密に成り立つ z を再計算する（行 i の範囲ごと）
                 var recompute = new RecomputeZWork(layout, pw);
                 Parallelism.For(chunks, threads, ref recompute);
             }
@@ -436,13 +420,13 @@ internal static class TridiagonalDivideConquer
                 Parallelism.For(chunks, threads, ref vectors);
             }
 
-            // 新しい固有ベクトル = Q（非減次の列、型の順）× U
+            // 新しい固有ベクトル = Q（非デフレーションの列、型の順）× U
             var newQ = big.Slice(k * k, n * k);
             MultiplyGrouped(n1, 0, 0, c12, k, rowOrder, nondeflated, q, ldq, delta, newQ, n);
             MultiplyGrouped(n2, n1, c1, k, k, rowOrder, nondeflated, q, ldq, delta, newQ, n);
             WorkArrayPool<int>.Return(rowOrder);
 
-            // 減次した列を後ろへ、非減次の新しい列を前へ（固有値の昇順に並べ直す）
+            // デフレーションした列を後ろへ、非デフレーションの新しい列を前へ（固有値の昇順に並べ直す）
             for (int i = 0; i < k; i++)
             {
                 newValues[i] = lambda[i];
@@ -453,7 +437,7 @@ internal static class TridiagonalDivideConquer
                 newValues[k + i] = d[deflated[i]];
             }
 
-            // 減次した列の内容を退避してから書き戻す
+            // デフレーションした列の内容を退避してから書き戻す
             var deflatedCols = big.Slice(k * k + n * k, Math.Max(nd, 0) * n);
             if (deflatedCols.Length < nd * n)
             {
@@ -485,7 +469,7 @@ internal static class TridiagonalDivideConquer
         }
         else
         {
-            // すべて減次: 固有値と列を昇順に並べ替えるだけ
+            // すべてデフレーション: 固有値と列を昇順に並べ替えるだけ
             var tmp = big[..(n * n)];
             for (int t = 0; t < n; t++)
             {
@@ -506,14 +490,10 @@ internal static class TridiagonalDivideConquer
     }
 
     // 作業領域（Merge の work）の位置
-    /// <summary>
-    /// 統合の並列区間に渡す、非減次の個数 <c>k</c>・範囲の幅と作業領域の各部分の位置
-    /// </summary>
+    // 統合の並列区間に渡す、非デフレーションの個数 k・範囲の幅と作業領域の各部分の位置
     private readonly record struct MergeLayout(int K, int Chunk, int Dsort, int Zsort, int Delta, int W, int Lambda);
 
-    /// <summary>
-    /// 範囲 <c>c</c> の根 <c>λᵢ</c> と差 <c>δⱼ - λᵢ</c> を求める作業
-    /// </summary>
+    // 範囲 c の根 λᵢ と差 δⱼ - λᵢ を求めるタスク
     private readonly unsafe struct SecularRootsWork(MergeLayout layout, double* work, double rho) : IParallelWork
     {
         public void Invoke(int c)
@@ -533,9 +513,7 @@ internal static class TridiagonalDivideConquer
         }
     }
 
-    /// <summary>
-    /// 範囲 <c>c</c> の行の ẑ を作り直す作業
-    /// </summary>
+    // 範囲 c の行の ẑ を再計算するタスク
     private readonly unsafe struct RecomputeZWork(MergeLayout layout, double* work) : IParallelWork
     {
         public void Invoke(int c)
@@ -575,9 +553,7 @@ internal static class TridiagonalDivideConquer
         }
     }
 
-    /// <summary>
-    /// 範囲 <c>c</c> の列の固有ベクトルを求め、行を型の順に並べて差の列を上書きする作業
-    /// </summary>
+    // 範囲 c の列の固有ベクトルを求め、行を型の順に並べて差の列を上書きするタスク
     private readonly unsafe struct VectorsWork(MergeLayout layout, double* work, int* rowOrder) : IParallelWork
     {
         public void Invoke(int c)
@@ -605,9 +581,7 @@ internal static class TridiagonalDivideConquer
     }
 
     // r は型の順の行番号で、列は nondeflated[rowOrder[r]]。
-    /// <summary>
-    /// 行 <c>[rowOffset, rowOffset+rows)</c> について <c>newQ ← Q[:, 非減次の列 r ∈ [r0, r1)]·U[r0:r1, :]</c>
-    /// </summary>
+    // 行 [rowOffset, rowOffset+rows) について newQ ← Q[:, 非デフレーションの列 r ∈ [r0, r1)]·U[r0:r1, :]
     private static void MultiplyGrouped(
         int rows, int rowOffset, int r0, int r1, int k, int[] rowOrder, ReadOnlySpan<int> nondeflated,
         ReadOnlySpan<double> q, int ldq, ReadOnlySpan<double> u, Span<double> newQ, int ldNew)
@@ -640,9 +614,7 @@ internal static class TridiagonalDivideConquer
         }
     }
 
-    /// <summary>
-    /// 値の昇順に並べた添字（挿入ソートではなく配列のソートを使う）
-    /// </summary>
+    // 値の昇順に並べた添字（挿入ソートではなく配列のソートを使う）
     private static void SortIndices(ReadOnlySpan<double> values, Span<int> order)
     {
         int n = values.Length;
@@ -665,9 +637,7 @@ internal static class TridiagonalDivideConquer
 
     // 根に近い極を原点にとって τ = λ - δ_org を求め、delta[j] = δⱼ - λ を高い相対精度で返す
     // 両隣の極による有理近似（middle way 法）の反復を、挟み込みの二分法で保護する。
-    /// <summary>
-    /// 永年方程式 <c>f(λ) = 1/ρ + Σⱼ zⱼ²/(δⱼ - λ) = 0</c> の i 番目の根（<c>δ</c> は狭義単調増加、<c>ρ &gt; 0</c>）
-    /// </summary>
+    // 永年方程式 f(λ) = 1/ρ + Σⱼ zⱼ²/(δⱼ - λ) = 0 の i 番目の根（δ は狭義単調増加、ρ > 0）
     internal static double SecularRoot(
         int k, int i, ReadOnlySpan<double> dd, ReadOnlySpan<double> z, double rho, Span<double> delta, Span<double> shifted,
         ReadOnlySpan<double> roots = default)
@@ -799,9 +769,7 @@ internal static class TridiagonalDivideConquer
     }
 
     // roots を与えた場合は Difference と同じく積の形。
-    /// <summary>
-    /// <c>shifted[j] = dd[j] - dd[org]</c>
-    /// </summary>
+    // shifted[j] = dd[j] - dd[org]
     private static void Shift(int k, ReadOnlySpan<double> dd, ReadOnlySpan<double> roots, int org, Span<double> shifted)
     {
         ref double pd = ref MemoryMarshal.GetReference(dd);
@@ -846,9 +814,7 @@ internal static class TridiagonalDivideConquer
         }
     }
 
-    /// <summary>
-    /// <c>w[i] *= num[i] / (den[i] - d)</c>
-    /// </summary>
+    // w[i] *= num[i] / (den[i] - d)
     private static void ScaleByRatio(Span<double> w, ReadOnlySpan<double> num, ReadOnlySpan<double> den, double d)
     {
         int n = w.Length;
@@ -872,9 +838,7 @@ internal static class TridiagonalDivideConquer
         }
     }
 
-    /// <summary>
-    /// <c>dest[i] = num[i] / den[i]</c>
-    /// </summary>
+    // dest[i] = num[i] / den[i]
     private static void Divide(ReadOnlySpan<double> num, ReadOnlySpan<double> den, Span<double> dest)
     {
         int n = dest.Length;
@@ -896,9 +860,7 @@ internal static class TridiagonalDivideConquer
         }
     }
 
-    /// <summary>
-    /// <c>dest[j] = src[j] - t</c>
-    /// </summary>
+    // dest[j] = src[j] - t
     private static void Offset(int k, ReadOnlySpan<double> src, double t, Span<double> dest)
     {
         ref double ps = ref MemoryMarshal.GetReference(src);
@@ -920,18 +882,12 @@ internal static class TridiagonalDivideConquer
     }
 
     // roots を与えた場合は dd = roots² とみなして (rₐ - r_b)(rₐ + r_b) で桁落ちなく計算する（特異値の永年方程式用）
-    /// <summary>
-    /// <c>dd[a] - dd[b]</c>
-    /// </summary>
+    // dd[a] - dd[b]
     private static double Difference(ReadOnlySpan<double> dd, ReadOnlySpan<double> roots, int a, int b) =>
         roots.IsEmpty ? dd[a] - dd[b] : (roots[a] - roots[b]) * (roots[a] + roots[b]);
 
-    /// <summary>
-    /// <c>qa·η² + qb·η + qc = 0</c> の根のうち (lo, hi) に入るもの
-    /// </summary>
-    /// <returns>
-    /// なければ NaN。
-    /// </returns>
+    // qa·η² + qb·η + qc = 0 の根のうち (lo, hi) に入るもの
+    // なければ NaN。
     private static double SolveQuadraticInBracket(double qa, double qb, double qc, double lo, double hi)
     {
         if (qa == 0)
@@ -959,9 +915,7 @@ internal static class TridiagonalDivideConquer
         return in1 ? r1 : in2 ? r2 : double.NaN;
     }
 
-    /// <summary>
-    /// <c>Σⱼ zⱼ²/(Δⱼ - τ)</c> を左側（<c>j ≤ i</c>）の ψ と右側の φ に分けて、導関数とともに求める
-    /// </summary>
+    // Σⱼ zⱼ²/(Δⱼ - τ) を左側（j ≤ i）の ψ と右側の φ に分けて、導関数とともに求める
     private static double Evaluate(int k, int i, ReadOnlySpan<double> shifted, ReadOnlySpan<double> z, double tau, out double psi, out double dpsi, out double phi, out double dphi)
     {
         SumTerms(shifted[..(i + 1)], z[..(i + 1)], tau, out psi, out dpsi);
@@ -969,9 +923,7 @@ internal static class TridiagonalDivideConquer
         return psi + phi;
     }
 
-    /// <summary>
-    /// <c>Σ zⱼ²/(Δⱼ - τ)</c> と <c>Σ zⱼ²/(Δⱼ - τ)²</c>
-    /// </summary>
+    // Σ zⱼ²/(Δⱼ - τ) と Σ zⱼ²/(Δⱼ - τ)²
     private static void SumTerms(ReadOnlySpan<double> shifted, ReadOnlySpan<double> z, double tau, out double sum, out double dsum)
     {
         int n = shifted.Length;

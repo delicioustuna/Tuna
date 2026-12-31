@@ -81,7 +81,7 @@ public class JacobiEllipticTests
     [InlineData(0.5, 2.0, 0.8955380408190653)]
     // 双曲線関数への退化で極小cn/dn。
     [InlineData(10.0, 1.0, 9.079985933781725e-05)]
-    // sechはsubnormalでも非零。coshの中間overflowを検出。
+    // sechは非正規化数でも非零。coshの中間オーバーフローを検出。
     [InlineData(711.0, 1.0, 3.293467350449585e-309)]
     public void JacobiCN_MatchesReference(double u, double m, double expected)
     {
@@ -133,7 +133,7 @@ public class JacobiEllipticTests
     [InlineData(5.562224031904115, 0.5, 0.7071067811865476)]
     // 双曲線関数への退化で極小cn/dn。
     [InlineData(10.0, 1.0, 9.079985933781725e-05)]
-    // sechはsubnormalでも非零。coshの中間overflowを検出。
+    // sechは非正規化数でも非零。coshの中間オーバーフローを検出。
     [InlineData(711.0, 1.0, 3.293467350449585e-309)]
     public void JacobiDN_MatchesReference(double u, double m, double expected)
     {
@@ -273,7 +273,7 @@ public class JacobiEllipticTests
     }
 
     // 3Kの丸め値と両隣。零点近傍では絶対誤差で比較する。
-    // 他のCN参照値、特に非零subnormalにはこの許容誤差を適用しない。
+    // 他のCN参照値、特に非零の非正規化数にはこの許容誤差を適用しない。
     // https://dlmf.nist.gov/22.4
     [Theory]
     [InlineData(5.5622240319041145, -8.745831439620406e-16)]
@@ -311,7 +311,7 @@ public class JacobiEllipticTests
         }
     }
 
-    // m=1のsech。通常数/非正規数とcoshが溢れる入力の両隣を検証する。
+    // m=1のsech。通常数/非正規化数とcoshがオーバーフローする入力の両隣を検証する。
     // 参照値は1/cosh(u)を160桁・220桁で独立計算し、丸めの一致を確認。
     // https://dlmf.nist.gov/22.5
     [Theory]
@@ -353,7 +353,7 @@ public class JacobiEllipticTests
         Assert.Equal(Math.CopySign(Math.PI / 2, u), XMath.Special.JacobiAmplitude(u, 1));
     }
 
-    // R13: 位相の参照値なしでも、実引数のsn,cnは[-1,1]内の有限値。
+    // 位相の参照値なしでも、実引数のsn,cnは[-1,1]内の有限値。
     // https://dlmf.nist.gov/22.16; https://dlmf.nist.gov/22.17
     [Trait("Category", "ReviewRegression")]
     [Theory]
@@ -413,7 +413,7 @@ public class JacobiEllipticTests
         SpecialFunctionAssert.Close(expectedDn, XMath.Special.JacobiDN(u, m), relativeTolerance: 5e-13);
     }
 
-    // A4: 変換引数u*sqrt(...)の中間overflow。巨大uの高精度な位相還元は要求しない。
+    // 変換引数u*sqrt(...)の中間オーバーフロー。巨大uの高精度な位相還元は要求しない。
     [Trait("Category", "AuditRegression")]
     [Theory]
     [InlineData(-1e20)]
@@ -457,7 +457,7 @@ public class JacobiEllipticTests
     [InlineData(-48.20172547861424, 0.08144629840782525, -0.9974304488411851)]
     [InlineData(47.70320105833642, -2.1601289624403623, -0.6008249828441041)]
     [InlineData(15.023061289780074, -4.860783720184287, 0.9143612652509919)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(41.913296763222064, -3.8206510906080613, -0.15794445875167554)]
     public void JacobiCN_ExploredRelativeValues(double u, double m, double expected)
     {

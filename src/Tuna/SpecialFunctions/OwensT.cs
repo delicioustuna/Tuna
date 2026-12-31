@@ -92,7 +92,7 @@ public static partial class XMath
                 sum += weights[i] * Math.Exp(-c * s2) / (1 + a2 * s2);
             }
 
-            // e^(-h²/2) は h² の丸め誤差を補正して掛け、値が非正規数になる裾でも丸めを最後の1回にする
+            // e^(-h²/2) は h² の丸め誤差を補正して掛け、値が非正規化数になる裾でも丸めを最後の1回にする
             return ScaledExpMinusHalfSquare(h, a * sum * OneOverTwoPi);
         }
     }

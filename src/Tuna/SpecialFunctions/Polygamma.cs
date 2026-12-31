@@ -194,7 +194,7 @@ public static partial class XMath
             {
                 if (n <= CotDerivativeMaxOrder)
                 {
-                    // 相反公式 ψ(1 - x) - ψ(x) = π cot(πx) を n 回微分すると
+                    // 反射公式 ψ(1 - x) - ψ(x) = π cot(πx) を n 回微分すると
                     // ψ⁽ⁿ⁾(x) = (-1)ⁿ ψ⁽ⁿ⁾(1 - x) - πⁿ⁺¹ cot⁽ⁿ⁾(πx)
                     double reflected = PolygammaPositive(n, 1 - x);
                     double cotDerivative = CotDerivative(n, 1 / double.TanPi(x));
@@ -222,7 +222,7 @@ public static partial class XMath
             return n % 2 == 1 ? value : -value;
         }
 
-        // 負の x で相反公式を使う最大の階数（cot の高階導関数は O(n²) となるため、これ以上は PolygammaNegative の方が速い）
+        // 負の x で反射公式を使う最大の階数（cot の高階導関数は O(n²) となるため、これ以上は PolygammaNegative の方が速い）
         private const int CotDerivativeMaxOrder = 8;
 
         // cot の n 階導関数を c = cot t の多項式 Pₙ(c)（P₀ = c, Pₙ₊₁ = -(1 + c²) Pₙ'）として評価する

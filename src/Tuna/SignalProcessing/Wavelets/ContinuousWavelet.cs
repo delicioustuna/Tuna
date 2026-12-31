@@ -6,7 +6,7 @@ namespace Tuna.SignalProcessing;
 
 /// <summary>
 /// Represents a mother wavelet basis (<c>ψ₀</c> and its Fourier transform <c>ψ̂₀</c>) for continuous wavelet transforms.
-/// <para>連続ウェーブレット変換の基底（母ウェーブレット <c>ψ₀</c> とそのフーリエ変換 <c>ψ̂₀</c>）を表します。</para>
+/// <para>連続ウェーブレット変換の基底（マザーウェーブレット <c>ψ₀</c> とそのフーリエ変換 <c>ψ̂₀</c>）を表します。</para>
 /// </summary>
 /// <remarks>
 /// <para>Follows the unit-energy normalization of Torrence–Compo (1998, Table 1): <c>∫|ψ₀(η)|² dη = 1</c> and <c>ψ̂₀(ω) = (2π)^(-1/2) ∫ψ₀(η) e^(-iωη) dη</c>. At scale <c>s</c> and sample spacing <c>δt</c>, <see cref="Wavelets"/> multiplies <c>ψ̂₀(sω)</c> by <c>(2πs / δt)^(1/2)</c>. Custom wavelets can be defined by subclassing; continuous transforms and reconstructions invoke <see cref="FourierTransform"/>, while cone-of-influence calculations use <see cref="EFoldingTime"/>.</para>
@@ -45,7 +45,7 @@ public abstract class ContinuousWavelet
 
     /// <summary>
     /// Evaluates the mother wavelet <c>ψ₀(η)</c> at the dimensionless time <paramref name="time"/>.
-    /// <para>無次元時刻 <paramref name="time"/> における母ウェーブレット <c>ψ₀(η)</c> を評価します。</para>
+    /// <para>無次元時刻 <paramref name="time"/> におけるマザーウェーブレット <c>ψ₀(η)</c> を評価します。</para>
     /// </summary>
     /// <param name="time">The dimensionless time <c>η = t / s</c>. / 無次元時刻 <c>η = t / s</c>。</param>
     /// <returns>The value <c>ψ₀(time)</c>. / <c>ψ₀(time)</c> の値。</returns>
@@ -125,7 +125,7 @@ public abstract class ContinuousWavelet
 
     /// <summary>
     /// Gets the Mexican hat (Ricker) wavelet, equivalent to <see cref="DerivativeOfGaussian"/> of order 2.
-    /// <para>Mexican hat（Ricker）ウェーブレット（2 次 <see cref="DerivativeOfGaussian"/> と同一）を取得します。</para>
+    /// <para>Mexican hat（Ricker）ウェーブレット（2 階 <see cref="DerivativeOfGaussian"/> と同一）を取得します。</para>
     /// </summary>
     public static ContinuousWavelet MexicanHat { get; } = new DerivativeOfGaussianWavelet(2);
 

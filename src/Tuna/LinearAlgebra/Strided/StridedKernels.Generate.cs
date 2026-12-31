@@ -4,7 +4,7 @@ using System.Runtime.ExceptionServices;
 
 namespace Tuna.LinearAlgebra;
 
-// 複数のスレッドから順不同に呼ぶ。作業の範囲ごとにコピーし、範囲の中では同じ値を参照で使い続ける（演算の状態は読むだけにする契約。
+// 複数のスレッドから順不同に呼ぶ。タスクの範囲ごとにコピーし、範囲の中では同じ値を参照で使い続ける（演算の状態は読むだけにする契約。
 // 行 (i, j) の要素を生成するソース（並列実行時は外部状態の書き換え不可）。
 internal interface IEntrySource<T> where T : unmanaged, INumberBase<T>
 {
@@ -150,10 +150,7 @@ internal static partial class StridedKernels
             throw new ArgumentException("Both inputs must have the same number of rows (the dimension of each point).");
         }
 
-        if (destination.Rows != x.Columns || destination.Columns != y.Columns)
-        {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
-        }
+        RequireDestinationShape(destination, x.Columns, y.Columns);
 
         RequireDisjoint(x, destination);
         RequireDisjoint(y, destination);
@@ -203,7 +200,7 @@ internal static partial class StridedKernels
         var view = destination.AsReadOnly();
         int rowStride = view.RowStride, columnStride = view.ColumnStride;
         int chunks = Math.Min(columns, 8 * threads);
-        // 演算が投げた例外は、逐次の場合と同じく包まずに伝える（最初に捕まえた1つ。残りの範囲は求めない）
+        // 演算がスローした例外は、逐次の場合と同じくラップせずに伝える（最初にキャッチした 1 つ。残りの範囲は求めない）
         ExceptionDispatchInfo? failure = null;
         fixed (T* p = &Unsafe.AsRef(in view.Reference))
         {
@@ -238,7 +235,7 @@ internal static partial class StridedKernels
         int rows = d.Rows;
         for (int j = c0; j < c1; j++)
         {
-            // 帯の上の外 [0, top)、（対称なら写しで埋まる [top, j)）、求める範囲 [first, last]、帯の下の外 (last, rows)
+            // 帯の上の外 [0, top)、（対称ならコピーで埋まる [top, j)）、求める範囲 [first, last]、帯の下の外 (last, rows)
             int top = Math.Min(rows, Math.Max(0, j - (symmetric ? lower : upper)));
             int first = symmetric ? j : top;
             int last = Math.Min(rows - 1, j + lower);

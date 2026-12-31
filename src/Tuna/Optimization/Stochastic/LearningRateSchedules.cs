@@ -109,7 +109,7 @@ public sealed class InverseTimeDecaySchedule : ILearningRateSchedule
 {
     /// <summary>
     /// Initializes an inverse-time decay schedule.
-    /// <para>逆時間減衰スケジュールを初期化します。</para>
+    /// <para>時間に反比例して減衰する学習率スケジュールを初期化します。</para>
     /// </summary>
     /// <param name="decay">The decay coefficient λ (non-negative and finite). / 減衰係数 λ（0 以上の有限値）。</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="decay"/> is negative or non-finite. / <paramref name="decay"/> が負または有限値でない場合。</exception>
@@ -193,7 +193,7 @@ public sealed class CosineAnnealingSchedule : ILearningRateSchedule
 
 /// <summary>
 /// Implements linear warmup <c>(t + 1) / W</c> over the first <c>W</c> steps, followed by an optional schedule.
-/// <para>最初の <c>W</c> ステップで倍率を <c>(t + 1) / W</c> と線形に 1 まで立ち上げ、その後は指定したスケジュールに従うウォームアップスケジュールを表します。</para>
+/// <para>最初の <c>W</c> ステップで倍率を <c>(t + 1) / W</c> と線形に 1 まで立ち上げ、その後は任意のスケジュール（未指定時は倍率 1 を維持）に従うウォームアップスケジュールを表します。</para>
 /// </summary>
 public sealed class LinearWarmupSchedule : ILearningRateSchedule
 {
@@ -219,7 +219,7 @@ public sealed class LinearWarmupSchedule : ILearningRateSchedule
 
     /// <summary>
     /// Gets the schedule applied after warmup completes, or <see langword="null"/> for constant multiplier 1.
-    /// <para>ウォームアップ完了後に適用されるスケジュール（未指定時は <see langword="null"/>）を取得します。</para>
+    /// <para>ウォームアップ完了後に適用されるスケジュールを取得します（倍率 1 を維持する場合は <see langword="null"/>）。</para>
     /// </summary>
     public ILearningRateSchedule? After { get; }
 

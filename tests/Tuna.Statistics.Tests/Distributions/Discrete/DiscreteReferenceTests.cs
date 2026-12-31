@@ -3,9 +3,9 @@ using Tuna.Statistics.Distributions;
 
 namespace Tuna.Tests.Statistics;
 
-// mpmath の参照値との比較。参照値と許容誤差は tools/DistributionReferences/generate_distribution_references.py が
-// DiscreteReferences.Generated.cs に書き出す。確率と性質の許容誤差は条件数 κ から 64ε(1 + κ)、
-// 逆関数と中央値は整数なので完全一致（確率は F(k-1) と F(k) の中点で、どちらにも相対 1e-9 以上離れている）。
+// 参照値と許容誤差は DiscreteReferences.Generated.cs を参照のこと。
+// 参照値にはmpmath の出力を用いる。
+// 許容誤差は、条件数 κ から 64ε(1 + κ)としつつ、逆関数と中央値は整数のため完全一致とする。
 public class DiscreteReferenceTests
 {
     public static TheoryData<int, string> Cases()

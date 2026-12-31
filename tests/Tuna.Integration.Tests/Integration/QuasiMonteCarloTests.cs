@@ -21,7 +21,7 @@ public class QuasiMonteCarloTests
         Assert.Equal(IntegrationTermination.Tolerance, r.Termination);
         Assert.True(r.StandardError <= tolerance * Math.Abs(r.Value));
         Assert.Equal(r.Replicates * r.PointsPerReplicate, r.Evaluations);
-        // 推定値は不偏で、標準誤差は誤差の目安になる（複製 16 の標準誤差の推定のばらつきを見込んで 5 倍）
+        // 推定値は不偏で、標準誤差は誤差の目安になる（レプリカ数 16 の標準誤差の推定のばらつきを見込んで 5 倍）
         double error = Math.Abs(r.Value - c.Value);
         Assert.True(error <= 5 * r.StandardError, $"error {error:E3}, standard error {r.StandardError:E3}");
     }
@@ -152,7 +152,7 @@ public class QuasiMonteCarloTests
         Assert.True(double.IsNaN(r.Value));
         Assert.Equal(1, r.Evaluations);
 
-        // 値は有限でも、複製の和（値 × 点の数）が溢れたら止める（上限で止まる設定でも同じ）
+        // 値は有限でも、レプリカの和（値 × 点の数）がオーバーフローしたら止める（上限で止まる設定でも同じ）
         foreach (long limit in new long[] { 1L << 24, 16 * 1024 })
         {
             var overflow = QuasiMonteCarlo.Integrate(_ => 1e306, 2, new Philox4x32Random(1), new QuasiMonteCarloOptions { MaxEvaluations = limit });

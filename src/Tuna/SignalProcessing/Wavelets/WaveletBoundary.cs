@@ -2,7 +2,7 @@ namespace Tuna.SignalProcessing;
 
 /// <summary>
 /// Specifies the signal boundary extension mode used by discrete wavelet transforms.
-/// <para>離散ウェーブレット変換における信号境界の拡張方式を指定します。</para>
+/// <para>離散ウェーブレット変換における信号の境界拡張モードを指定します。</para>
 /// </summary>
 /// <remarks>
 /// <para>For all modes except <see cref="Periodization"/>, a single-level decomposition of length <c>n</c> with filter length <c>F</c> produces coefficient length <c>⌊(n + F - 1) / 2⌋</c> and allows exact reconstruction.</para>

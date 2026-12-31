@@ -382,7 +382,7 @@ public class SamplingTests
         }
     }
 
-    /// <summary>決まった64ビット語の列を返す乱数源</summary>
+    /// <summary>決まった64ビットワードの列を返す乱数源</summary>
     private sealed class ScriptedSource(params ulong[] words) : IRandomSource
     {
         private int _index;
@@ -414,12 +414,12 @@ public class SamplingTests
     // p = 1/3 の倍精度値は 0.0101…01（53ビット）で、先頭64ビット 0x5555_5555_5555_5400 で展開が終わる
     [InlineData(1.0 / 3, new ulong[] { 0x5555_5555_5555_53FF }, 1)]
     [InlineData(1.0 / 3, new ulong[] { 0x5555_5555_5555_5400 }, 0)]
-    // p = 2⁻²⁰/3 の展開は64ビットを超える（0x0000_0555_5555_5555, 0x5540_0000_0000_0000）。先頭が等しければ次の語で決める
+    // p = 2⁻²⁰/3 の展開は64ビットを超える（0x0000_0555_5555_5555, 0x5540_0000_0000_0000）。先頭が等しければ次のワードで決める
     [InlineData(3.178914388020833e-07, new ulong[] { 0x0000_0555_5555_5555, 0x553F_FFFF_FFFF_FFFF }, 1)]
     [InlineData(3.178914388020833e-07, new ulong[] { 0x0000_0555_5555_5555, 0x5540_0000_0000_0000 }, 0)]
     [InlineData(3.178914388020833e-07, new ulong[] { 0x0000_0555_5555_5554 }, 1)]
     [InlineData(3.178914388020833e-07, new ulong[] { 0x0000_0555_5555_5556 }, 0)]
-    // p = 2⁻¹⁰⁰: 先頭64ビットが0でなければ偽
+    // p = 2⁻¹⁰⁰: 先頭64ビットが0でなければ false
     [InlineData(7.8886090522101181e-31, new ulong[] { 1 }, 0)]
     public void BernoulliComparesBinaryExpansionsExactly(double p, ulong[] words, long expected)
     {

@@ -115,16 +115,16 @@ public static partial class Fourier
     }
 
     /// <summary>
-    /// Computes the two-dimensional forward real discrete Fourier transform using <see cref="FourierNormalization.Backward"/>, returning the one-sided spectrum along the column axis.
-    /// <para>実数行列の 2 次元順方向実数 FFT を <see cref="FourierNormalization.Backward"/> で計算し、列方向に片側スペクトルを返します。</para>
+    /// Computes the two-dimensional forward real discrete Fourier transform using <see cref="FourierNormalization.Backward"/>, returning a <c>Rows × (Columns == 0 ? 0 : Columns / 2 + 1)</c> one-sided spectrum along the column axis.
+    /// <para>実数行列の 2 次元順方向実数 FFT を <see cref="FourierNormalization.Backward"/> で計算し、列方向の片側スペクトル（形状 <c>Rows × (Columns == 0 ? 0 : Columns / 2 + 1)</c>）を返します。</para>
     /// </summary>
     /// <param name="x">The input real matrix. / 入力の実数行列。</param>
     /// <returns>A new matrix of shape <c>x.Rows × (x.Columns == 0 ? 0 : x.Columns / 2 + 1)</c>. / 列方向に片側スペクトルを格納した新しい行列。</returns>
     public static Matrix<Complex> ForwardReal2D(ReadOnlyMatrixSpan<double> x) => ForwardReal2D(x, FourierNormalization.Backward);
 
     /// <summary>
-    /// Computes the two-dimensional forward real discrete Fourier transform with the specified normalization, returning the one-sided spectrum along the column axis.
-    /// <para>指定した正規化方式で実数行列の 2 次元順方向実数 FFT を計算し、列方向に片側スペクトルを返します。</para>
+    /// Computes the two-dimensional forward real discrete Fourier transform with the specified normalization, returning a <c>Rows × (Columns == 0 ? 0 : Columns / 2 + 1)</c> one-sided spectrum along the column axis.
+    /// <para>指定した正規化方式で実数行列の 2 次元順方向実数 FFT を計算し、列方向の片側スペクトル（形状 <c>Rows × (Columns == 0 ? 0 : Columns / 2 + 1)</c>）を返します。</para>
     /// </summary>
     /// <param name="x">The input real matrix. / 入力の実数行列。</param>
     /// <param name="normalization">The scaling convention applied to each axis. / 各軸に適用する正規化方式。</param>
@@ -138,8 +138,8 @@ public static partial class Fourier
     }
 
     /// <summary>
-    /// Computes the two-dimensional forward real discrete Fourier transform using <see cref="FourierNormalization.Backward"/> and writes the result to <paramref name="destination"/>.
-    /// <para>実数行列の 2 次元順方向実数 FFT を <see cref="FourierNormalization.Backward"/> で計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// Computes the two-dimensional forward real discrete Fourier transform using <see cref="FourierNormalization.Backward"/> and writes the <c>Rows × (Columns == 0 ? 0 : Columns / 2 + 1)</c> one-sided spectrum to <paramref name="destination"/>.
+    /// <para>実数行列の 2 次元順方向実数 FFT を <see cref="FourierNormalization.Backward"/> で計算し、列方向の片側スペクトル（形状 <c>Rows × (Columns == 0 ? 0 : Columns / 2 + 1)</c>）を <paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input real matrix. / 入力の実数行列。</param>
     /// <param name="destination">The non-overlapping destination matrix with the same row count and one-sided spectrum column count. / 入力と重ならない片側スペクトル形状の出力先。</param>
@@ -149,8 +149,8 @@ public static partial class Fourier
         ForwardReal2D(x, FourierNormalization.Backward, destination);
 
     /// <summary>
-    /// Computes the two-dimensional forward real discrete Fourier transform with the specified normalization and writes the result to <paramref name="destination"/>.
-    /// <para>指定した正規化方式で実数行列の 2 次元順方向実数 FFT を計算し、<paramref name="destination"/> に書き込みます。</para>
+    /// Computes the two-dimensional forward real discrete Fourier transform with the specified normalization and writes the <c>Rows × (Columns == 0 ? 0 : Columns / 2 + 1)</c> one-sided spectrum to <paramref name="destination"/>.
+    /// <para>指定した正規化方式で実数行列の 2 次元順方向実数 FFT を計算し、列方向の片側スペクトル（形状 <c>Rows × (Columns == 0 ? 0 : Columns / 2 + 1)</c>）を <paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input real matrix. / 入力の実数行列。</param>
     /// <param name="normalization">The scaling convention applied to each axis. / 各軸に適用する正規化方式。</param>
@@ -218,7 +218,7 @@ public static partial class Fourier
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="normalization"/> is not a valid <see cref="FourierNormalization"/> value. / <paramref name="normalization"/> が無効な値の場合。</exception>
     public static MatrixSpan<double> InverseReal2D(ReadOnlyMatrixSpan<Complex> x, FourierNormalization normalization, MatrixSpan<double> destination)
     {
-        // 列逆変換を中間バッファへ書くことで、入力を変更せず destination の重なりも安全に許容する。
+        // 列逆変換を中間バッファへ書き込むことで、入力を変更せず destination の重なりも安全に許容する。
         int rows = x.Rows, spectrum = x.Columns;
         if (destination.Rows != rows)
         {
@@ -304,7 +304,7 @@ public static partial class Fourier
     {
         if (x.Rows != destination.Rows || x.Columns != destination.Columns)
         {
-            throw new ArgumentException("Matrix dimensions must agree.", nameof(destination));
+            throw new ArgumentException($"Matrix dimensions must agree ({x.Rows}x{x.Columns} vs {destination.Rows}x{destination.Columns}).", nameof(destination));
         }
 
         var output = destination.AsReadOnly();

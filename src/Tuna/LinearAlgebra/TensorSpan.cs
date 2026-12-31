@@ -189,7 +189,7 @@ public readonly ref struct ReadOnlyTensorSpan<TElement> where TElement : unmanag
 
     /// <summary>
     /// Gets an indexed, allocation-free enumerable view over all matrix slices.
-    /// <para>すべての行列スライスにインデックスアクセスおよび列挙できる読み取り専用ビューを取得します。</para>
+    /// <para>すべての行列スライスに対するインデックスアクセスと、アロケーションなしの列挙を提供する読み取り専用ビューを取得します。</para>
     /// </summary>
     public ReadOnlyTensorMatrices<TElement> Matrices => new(this);
 
@@ -572,7 +572,7 @@ public readonly ref struct TensorSpan<TElement> where TElement : unmanaged, INum
 
     /// <summary>
     /// Gets an indexed, allocation-free enumerable view over all matrix slices.
-    /// <para>すべての行列スライスにインデックスアクセスおよび列挙できる書き込み可能なビューを取得します。</para>
+    /// <para>すべての行列スライスに対するインデックスアクセスと、アロケーションなしの列挙を提供する書き込み可能なビューを取得します。</para>
     /// </summary>
     public TensorMatrices<TElement> Matrices => new(this);
 

@@ -1,56 +1,38 @@
 namespace Tuna.LinearAlgebra;
 
 // LAPACK dgeqrf / dorgqr 相当、ブロック化
-/// <summary>
-/// ハウスホルダーQR分解の計算本体
-/// </summary>
+// ハウスホルダーQR分解の計算本体
 internal static class QrKernels
 {
-    /// <summary>
-    /// ブロック幅
-    /// </summary>
+    // ブロック幅
     internal const int BlockSize = 32;
 
     // パネルごとに残りの行列全体を2回読み書きするので、ブロック幅が狭いと行列がキャッシュに収まらない大きさでメモリ帯域に律速される。
     // 幅を広げるとパネルの分解が重くなるので、パネルは再帰的に分解して行列積にする（FactorRecursive）
-    /// <summary>
-    /// 大きな行列でのブロック幅（<see cref="LargeThreshold"/> 以上で 64、その2倍以上で 128）
-    /// </summary>
+    // 大きな行列でのブロック幅（LargeThreshold 以上で 64、その2倍以上で 128）
     internal const int LargeBlockSize = 64;
 
-    /// <summary>
-    /// 反射の数がこれ以上なら <see cref="LargeBlockSize"/> を使う（未満の結果はブロック幅 32 のときと変わらない）
-    /// </summary>
+    // 反射の数がこれ以上なら LargeBlockSize を使う（未満の結果はブロック幅 32 のときと変わらない）
     internal const int LargeThreshold = 2048;
 
     // 分解と違って逐次のパネル分解がないので、広いほど Q の読み書きが減る。
-    /// <summary>
-    /// <see cref="FormQ"/> の大きな行列でのブロック幅
-    /// </summary>
+    // FormQ の大きな行列でのブロック幅
     private const int FormQLargeBlockSize = 128;
 
-    /// <summary>
-    /// 再帰的なパネル分解で、これ以下の幅は非ブロック版で分解する
-    /// </summary>
+    // 再帰的なパネル分解で、これ以下の幅は非ブロック処理で分解する
     private const int RecursiveLeaf = 16;
 
-    // 並列版では呼び出し元のスレッドが次のパネルを分解する間に他のスレッドが残りを更新するので、
+    // 並列実装では呼び出し元のスレッドが次のパネルを分解する間に他のスレッドが残りを更新するので、
     // 幅を広げすぎると 2048 程度ではパネルの分解を待つ時間が増える
-    /// <summary>
-    /// 反射 <paramref name="k"/> 個の分解のブロック幅
-    /// </summary>
+    // 反射 k 個の分解のブロック幅
     internal static int FactorBlockSize(int k) => k >= 2 * LargeThreshold ? 2 * LargeBlockSize : k >= LargeThreshold ? LargeBlockSize : BlockSize;
 
     // LAPACK の既定の切り替え点 nx と同じ 128
-    /// <summary>
-    /// 反射の数がこれ以下なら非ブロック版を使う
-    /// </summary>
+    // 反射の数がこれ以下なら非ブロック処理を使う
     internal const int Crossover = 128;
 
-    // 上三角に R、対角より下に反射ベクトル（先頭の1は省略）、 tau に係数 τ を格納する。
-    /// <summary>
-    /// <c>m × n</c> 行列 <c>A</c> をその場で分解する
-    /// </summary>
+    // 上三角に R、対角より下に反射ベクトル（先頭の1は省略）、tau に係数 τ を格納する。
+    // m × n 行列 A をインプレースで分解する
     internal static void Factor(int m, int n, Span<double> a, int lda, Span<double> tau)
     {
         int k = Math.Min(m, n);
@@ -93,10 +75,8 @@ internal static class QrKernels
     // パネルの分解（列ごとの反射で、行列積にならない）は逐次にしか進められないので、前のパネルによる残りの更新と重ねる。
     // 列の分担はパネルごとに区切り直すが、境界は少しずつしか動かないので、各列はほぼ同じスレッドのキャッシュに残る。
     // 各列の計算は1スレッドの場合と同じなので、結果も一致する
-    // 各スレッドが担当の列にブロック反射を掛け、 0 番（呼び出し元）は次のパネルの列を先に更新して分解しておく（先読み）。
-    /// <summary>
-    /// <see cref="Factor"/> の並列版
-    /// </summary>
+    // 各スレッドが担当の列にブロック反射を掛け、0 番（呼び出し元）は次のパネルの列を先に更新して分解しておく（先読み）。
+    // Factor の並列実装
     private static unsafe void FactorParallel(int threads, int m, int n, Span<double> a, int lda, Span<double> tau)
     {
         int k = Math.Min(m, n);
@@ -147,9 +127,7 @@ internal static class QrKernels
         }
     }
 
-    /// <summary>
-    /// パネル <c>j</c> のブロック反射を担当の列に掛け、0 番は次のパネルを先に更新して分解する作業
-    /// </summary>
+    // パネル j のブロック反射を担当の列に掛け、0 番は次のパネルを先に更新して分解するタスク
     private readonly unsafe struct FactorStepWork(
         ColumnRanges ranges, int m, int nb, int j, int rows, int jb, int next, int nextWidth, double* a, int lda, double* tau, double* v, double* t, double* vNext)
         : IParallelWork
@@ -171,12 +149,10 @@ internal static class QrKernels
         }
     }
 
-    // 幅が BlockSize 以下なら非ブロック版、それより広ければ再帰版で分解する
+    // 幅が BlockSize 以下なら非ブロック処理、それより広ければ再帰実装で分解する
     // t、jb × jb。
     // v、rows × jb。
-    /// <summary>
-    /// パネル（<c>rows × jb</c>）を分解し、<paramref name="formBlock"/> なら Vと Tも作る
-    /// </summary>
+    // パネル（rows × jb）を分解し、formBlock なら V と T も作る
     internal static unsafe void FactorPanel(int rows, int jb, Span<double> panel, int lda, Span<double> tau, Span<double> v, Span<double> t, bool formBlock)
     {
         fixed (double* pp = panel)
@@ -188,12 +164,12 @@ internal static class QrKernels
         }
     }
 
-    /// <inheritdoc cref="FactorPanel(int, int, Span{double}, int, Span{double}, Span{double}, Span{double}, bool)"/>
+    // パネル（rows × jb）を分解し、formBlock なら V と T も作る（ポインタ引数オーバーロード）
     private static unsafe void FactorPanel(int rows, int jb, double* panel, int lda, double* tau, double* v, double* t, bool formBlock = true)
     {
         if (jb > BlockSize)
         {
-            // 再帰版は V と T を分解と同時に作る
+            // 再帰実装は V と T を分解と同時に作る
             FactorRecursive(rows, jb, panel, lda, tau, v, rows, t, jb);
             return;
         }
@@ -207,12 +183,10 @@ internal static class QrKernels
 
     // 列を半分に分け、左半分を分解して右半分にブロック反射を掛けてから、右半分の下の部分を分解する。
     // T は T = [T₁, -T₁(V₁ᵀV₂)T₂; 0, T₂] で組み立てる。演算のほとんどが行列積になるので、
-    // パネルの列ごとに残りのパネル全体を読み直す非ブロック版より速い
+    // パネルの列ごとに残りのパネル全体を読み直す非ブロック実装より速い
     // Elmroth–Gustavson、LAPACK dgeqrt3
-    // m × n の A をその場で分解し（m ≥ n）、 単位下台形の V（m × n）と H₀⋯Hₙ₋₁ = I - VTVᵀ となる上三角の T（n × n、下三角は0）も作る。
-    /// <summary>
-    /// 再帰的なパネル分解
-    /// </summary>
+    // m × n の A をインプレースで分解し（m ≥ n）、単位下台形の V（m × n）と H₀⋯Hₙ₋₁ = I - VTVᵀ となる上三角の T（n × n、下三角は0）も作る。
+    // 再帰的なパネル分解
     private static unsafe void FactorRecursive(int m, int n, double* a, int lda, double* tau, double* v, int ldv, double* t, int ldt)
     {
         if (n <= RecursiveLeaf)
@@ -269,9 +243,7 @@ internal static class QrKernels
 
     // t、jb × jb。
     // v。
-    /// <summary>
-    /// 分解済みのパネル（<c>rows × jb</c>）から Vと Tを作る
-    /// </summary>
+    // 分解済みのパネル（rows × jb）から V と T を作る
     private static unsafe void FormBlock(int rows, int jb, double* panel, int lda, double* tau, double* v, double* t)
     {
         var vs = new Span<double>(v, rows * jb);
@@ -280,18 +252,14 @@ internal static class QrKernels
     }
 
     // C は rows × cols。
-    /// <summary>
-    /// <c>C ← (I - VTᵀVᵀ)C</c>
-    /// </summary>
+    // C ← (I - VTᵀVᵀ)C
     private static unsafe void ApplyBlock(int rows, int jb, double* v, double* t, double* c, int ldc, int cols) =>
         Householder.ApplyBlockLeft(
             true, rows, cols, jb, new ReadOnlySpan<double>(v, rows * jb), rows, new ReadOnlySpan<double>(t, jb * jb), jb,
             new Span<double>(c, (cols - 1) * ldc + rows), ldc);
 
     // LAPACK dgeqr2
-    /// <summary>
-    /// 非ブロック版
-    /// </summary>
+    // 非ブロック実装
     internal static void FactorUnblocked(int m, int n, Span<double> a, int lda, Span<double> tau)
     {
         int k = Math.Min(m, n);
@@ -312,9 +280,7 @@ internal static class QrKernels
     }
 
     // k は反射の個数（k ≤ qColumns ≤ m）。
-    /// <summary>
-    /// <see cref="Factor"/> の結果から直交行列 <c>Q</c> の先頭 <paramref name="qColumns"/> 列（<c>m × qColumns</c>）を作る
-    /// </summary>
+    // Factor の結果から直交行列 Q の先頭 qColumns 列（m × qColumns）を作る
     internal static void FormQ(int m, int qColumns, int k, ReadOnlySpan<double> a, int lda, ReadOnlySpan<double> tau, Span<double> q, int ldq)
     {
         for (int j = 0; j < qColumns; j++)
@@ -340,9 +306,7 @@ internal static class QrKernels
     }
 
     // LAPACK dormqr 'L','N'
-    /// <summary>
-    /// <see cref="Factor"/> の反射の積 <c>Q = H₀H₁⋯Hₖ₋₁</c>（<c>m × m</c>）を <c>C</c>（<c>m × n</c>）に左から掛ける
-    /// </summary>
+    // Factor の反射の積 Q = H₀H₁⋯Hₖ₋₁（m × m）を C（m × n）に左から掛ける
     internal static void ApplyQ(int m, int n, int k, ReadOnlySpan<double> a, int lda, ReadOnlySpan<double> tau, Span<double> c, int ldc)
     {
         if (k == 0 || n == 0)
@@ -374,9 +338,7 @@ internal static class QrKernels
     // 次に C の列を各スレッドに割り当てて、各スレッドが自分の列に全ブロックを掛ける（同期は2回だけで、
     // C の担当部分は各コアのキャッシュに残る）。列ごとの計算は1スレッドと同じなので、結果も一致する
     // formQ なら C は単位行列から始めた Q で、ブロック j は列 j 以降にだけ掛ける。
-    /// <summary>
-    /// 反射を <paramref name="nb"/> 本ずつのブロック <c>I - VTVᵀ</c> にまとめ、後ろのブロックから順に <c>C</c> に左から掛ける
-    /// </summary>
+    // 反射を nb 本ずつのブロック I - VTVᵀ にまとめ、後ろのブロックから順に C に左から掛ける
     private static unsafe void ApplyBlocks(
         int m, int n, int k, int nb, ReadOnlySpan<double> a, int lda, ReadOnlySpan<double> tau, Span<double> c, int ldc, bool formQ)
     {
@@ -490,9 +452,7 @@ internal static class QrKernels
             formQ ? vOffset[Math.Min(blocks, col / nb + 1)] : vOffset[blocks];
     }
 
-    /// <summary>
-    /// ブロック <c>b</c> の V・T を作る作業
-    /// </summary>
+    // ブロック b の V・T を作るタスク
     private readonly unsafe struct FormBlocksWork(int m, int k, int nb, double* a, int aLength, int lda, double* tau, double* v, double* t, long* vOffset)
         : IParallelWork
     {
@@ -507,9 +467,7 @@ internal static class QrKernels
         }
     }
 
-    /// <summary>
-    /// 担当の列 <c>[bounds[t], bounds[t + 1])</c> に全ブロックを後ろから掛ける作業 <c>t</c>
-    /// </summary>
+    // 担当の列 [bounds[t], bounds[t + 1]) に全ブロックを後ろから掛けるタスク t
     private readonly unsafe struct ApplyBlocksWork(int m, int k, int nb, int blocks, bool formQ, int* bounds, long* vOffset, double* v, double* t, double* c, int ldc)
         : IParallelWork
     {
@@ -538,9 +496,7 @@ internal static class QrKernels
 
     // LAPACK dorg2r に相当
     // Q は単位行列で初期化済み
-    /// <summary>
-    /// 非ブロック版
-    /// </summary>
+    // 非ブロック実装
     private static void FormQUnblocked(int m, int qColumns, int k, ReadOnlySpan<double> a, int lda, ReadOnlySpan<double> tau, Span<double> q, int ldq)
     {
         double[] rented = WorkArrayPool<double>.Rent(m);

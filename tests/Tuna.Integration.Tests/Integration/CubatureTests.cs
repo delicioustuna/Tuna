@@ -188,7 +188,7 @@ public class CubatureTests
     [Fact]
     public void BoxesWhoseVolumeProductLeavesTheRangeAreRejected()
     {
-        // 則は幅を前の軸から順に掛ける。1e-200·1e-200 は 0 に丸まり、1e200·1e200 は溢れるので、評価する前に例外にする
+        // 則は幅を前の軸から順に掛ける。1e-200·1e-200 は 0 に丸まり、1e200·1e200 はオーバーフローするので、評価する前に例外にする
         int evaluations = 0;
         double One(ReadOnlyVectorSpan<double> _)
         {

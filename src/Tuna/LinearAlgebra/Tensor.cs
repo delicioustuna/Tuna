@@ -157,7 +157,7 @@ public sealed class Tensor<TElement> where TElement : unmanaged, INumberBase<TEl
 
     /// <summary>
     /// Gets an indexed, allocation-free enumerable view over all matrix slices in this tensor.
-    /// <para>このテンソル内のすべての行列スライスにインデックスアクセスおよび列挙できるビューを取得します。</para>
+    /// <para>このテンソル内のすべての行列スライスに対するインデックスアクセスと、アロケーションなしの列挙を提供するビューを取得します。</para>
     /// </summary>
     public TensorMatrices<TElement> Matrices => AsTensorSpan().Matrices;
 

@@ -257,7 +257,7 @@ public sealed class BoundedCompositionSampler
     }
 
     // 長さ width + 1 のブロックごとに前方・後方の累積和を補償付きで計算する（van Herk–Gil–Werman 法）。
-    // 任意の窓和 result[t] = Σ_(s = max(0, t - width))^(min(t, values.Length - 1)) values[s] が高々 2 ブロックの加算で表せるため、減算による桁落ちを避けられる。
+    // 任意のウィンドウ和 result[t] = Σ_(s = max(0, t - width))^(min(t, values.Length - 1)) values[s] が高々 2 ブロックの加算で表せるため、減算による桁落ちを避けられる。
     private static void WindowSums(ReadOnlySpan<double> values, int width, Span<double> result, Span<double> prefix, Span<double> suffix)
     {
         int last = values.Length - 1;
@@ -285,7 +285,7 @@ public sealed class BoundedCompositionSampler
         {
             int low = Math.Max(0, t - width), high = Math.Min(t, last);
 
-            // 窓はブロック先頭開始（prefix のみ）、ブロック末尾終了（suffix のみ）、または 2 ブロック跨ぎ（suffix + prefix）のいずれかになる。
+            // ウィンドウはブロック先頭開始（prefix のみ）、ブロック末尾終了（suffix のみ）、または 2 ブロック跨ぎ（suffix + prefix）のいずれかになる。
             if (low % block == 0)
             {
                 result[t] = prefix[high];

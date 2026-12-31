@@ -30,33 +30,28 @@ public readonly partial struct GumbelDistribution : IContinuousDistribution
 
     /// <summary>
     /// Initializes a new instance of <see cref="GumbelDistribution"/> with the specified location and scale.
-    /// <para>位置および尺度パラメーターを指定して <see cref="GumbelDistribution"/> を初期化します。</para>
+    /// <para>位置および尺度パラメータを指定して <see cref="GumbelDistribution"/> を初期化します。</para>
     /// </summary>
-    /// <param name="location">The location parameter <c>μ</c> (finite; also the mode). / 位置パラメーター <c>μ</c>（有限、最頻値）。</param>
-    /// <param name="scale">The scale parameter <c>β</c> (positive and finite). / 尺度パラメーター <c>β</c>（正かつ有限）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="location"/> is not finite, or <paramref name="scale"/> is not positive and finite. / <paramref name="location"/> が有限でない、または <paramref name="scale"/> が正の有限値でない場合。</exception>
+    /// <param name="location">The location parameter <c>μ</c> (finite; also the mode). / 位置パラメータ <c>μ</c>（有限、最頻値）。</param>
+    /// <param name="scale">The scale parameter <c>β</c> (positive and finite). / 尺度パラメータ <c>β</c>（正かつ有限）。</param>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="location"/> is not finite, or <paramref name="scale"/> is not positive and finite. / <paramref name="location"/> が有限でない、または <paramref name="scale"/> が正の有限値でない場合。</exception>
     public GumbelDistribution(double location, double scale)
-        : this(location, scale, forDifferentiation: false)
     {
-    }
-
-    private GumbelDistribution(double location, double scale, bool forDifferentiation)
-    {
-        DistributionArgument.Finite(location, nameof(location), forDifferentiation);
-        DistributionArgument.PositiveFinite(scale, nameof(scale), forDifferentiation);
+        DistributionArgument.Finite(location, nameof(location));
+        DistributionArgument.PositiveFinite(scale, nameof(scale));
         _location = location;
         _scale = scale;
     }
 
     /// <summary>
     /// Gets the location parameter <c>μ</c>.
-    /// <para>位置パラメーター <c>μ</c> を取得します。</para>
+    /// <para>位置パラメータ <c>μ</c> を取得します。</para>
     /// </summary>
     public double Location => _location;
 
     /// <summary>
     /// Gets the scale parameter <c>β</c>.
-    /// <para>尺度パラメーター <c>β</c> を取得します。</para>
+    /// <para>尺度パラメータ <c>β</c> を取得します。</para>
     /// </summary>
     public double Scale => _scale;
 

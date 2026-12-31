@@ -229,7 +229,7 @@ public class ArrayElementwiseGradientTests
             DifferentiationAssert.SameNumber(expected.Du, tape.GetGradient(u), "du");
         }
 
-        // 同じ式をスカラーの記録で書いた勾配。
+        // 同じ式をスカラーの記録で記述した勾配。
         static (double[] Dx, double[] Dy, double Ds, double Du) ScalarModel(double[] xs, double[] ys, double[] weights)
         {
             var tape = new Tape();

@@ -2,29 +2,11 @@ namespace Tuna.LinearAlgebra;
 
 internal static partial class HessenbergQr
 {
-    // LAPACK dlaqr3
-    // 未収束部分 [l, n] の右下 nw × nw の窓をシューア分解し、 窓の外との結合（スパイク）が無視できる固有値を収縮させる。
-    // 収縮できない固有値は窓の上側へ並べ替える。
-    /// <summary>
-    /// 積極的早期収縮
-    /// </summary>
-    /// <param name="nn">行列全体の次数。</param>
-    /// <param name="low">固有ベクトルを更新する行の先頭。</param>
-    /// <param name="high">固有ベクトルを更新する行の末尾。</param>
-    /// <param name="l">処理範囲の先頭。</param>
-    /// <param name="n">行列の次数。</param>
-    /// <param name="nw">デフレーション窓の大きさ。</param>
-    /// <param name="h">ヘッセンベルグ行列。</param>
-    /// <param name="wr">固有値の実部の出力先。</param>
-    /// <param name="wi">固有値の虚部の出力先。</param>
-    /// <param name="z">固有ベクトルの出力先。</param>
-    /// <param name="vectors">固有ベクトルも更新する場合は true。</param>
-    /// <param name="exshift">累積したシフト。</param>
-    /// <param name="shifts">収縮しなかった窓の固有値（前半に実部、後半に虚部。それぞれ先頭 <paramref name="undeflated"/> 個）。</param>
-    /// <param name="undeflated">デフレーションされずに残った固有値の数。</param>
-    /// <returns>
-    /// 収縮した固有値の数（窓の下端から）。
-    /// </returns>
+    // 積極的早期デフレーション（AED、LAPACK dlaqr3 相当）
+    // 未収束部分 [l, n] の右下 nw × nw のデフレーションウィンドウをシューア分解し、
+    // ウィンドウ外との結合（スパイク）が無視できる固有値をデフレーションする。
+    // デフレーションできない固有値はウィンドウの上側へ並べ替え、次のスイープ用のシフト候補として shifts（前半に実部、後半に虚部、各先頭 undeflated 個）に格納する。
+    // 戻り値はウィンドウ下端からデフレーションされた固有値の個数。
     private static int AggressiveEarlyDeflation(
         int nn, int low, int high, int l, int n, int nw, Span<double> h, Span<double> wr, Span<double> wi, Span<double> z, bool vectors,
         double exshift, Span<double> shifts, out int undeflated)
@@ -53,7 +35,7 @@ internal static partial class HessenbergQr
                 u[j + j * nw] = 1;
             }
 
-            // 窓のシューア分解 T = UᵀWU（窓は高々数百次なので逐次に実行する。並列区間の起動の方が高くつく）
+            // ウィンドウのシューア分解 T = UᵀWU（ウィンドウは高々数百次なので逐次に実行する。並列区間の起動の方が高くつく）
             bool converged;
             using (Parallelism.Sequential())
             {
@@ -70,7 +52,7 @@ internal static partial class HessenbergQr
                 t.Slice(j * nw + j + 2, nw - j - 2).Clear();
             }
 
-            // 下端から収縮を判定する。収縮できないブロックは窓の上側（ilst）へ移す
+            // 下端からデフレーションを判定する。デフレーションできないブロックはウィンドウの上側（ilst）へ移す
             double smlnum = NumericConstants.MinNormal * ((high - low + 1) / NumericConstants.MachineEpsilon);
             int ns = nw;
             int ilst = 0;
@@ -129,7 +111,7 @@ internal static partial class HessenbergQr
                 s = 0;
             }
 
-            // 収縮しなかった固有値（次の掃引のシフト候補）
+            // デフレーションしなかった固有値（次のスイープのシフト候補）
             for (int i = 0; i < ns;)
             {
                 if (i + 1 < ns && t[i + 1 + i * nw] != 0)
@@ -173,7 +155,7 @@ internal static partial class HessenbergQr
 
             if (ns > 1 && s != 0)
             {
-                // スパイク s·U[0, 0:ns] を反射で第1成分に集め、窓の未収縮部分をヘッセンベルグ形に戻す
+                // スパイク s·U[0, 0:ns] を反射で第1成分に集め、ウィンドウの未デフレーション部分をヘッセンベルグ形に戻す
                 var v = work[..ns];
                 for (int j = 0; j < ns; j++)
                 {
@@ -205,7 +187,7 @@ internal static partial class HessenbergQr
                 }
             }
 
-            // 窓を書き戻し、窓の外の部分と Z を U で更新する
+            // ウィンドウを書き戻し、ウィンドウ外の部分と Z を U で更新する
             if (kwtop > l)
             {
                 h[kwtop + (kwtop - 1) * ld] = s * u[0];
@@ -223,7 +205,7 @@ internal static partial class HessenbergQr
             int zRows = vectors ? high - low + 1 : 0;
             ApplyWindow(h, ld, z, u, nw, kwtop, n, rowTop, above, right, low, zRows);
 
-            // 収縮した固有値を確定する（2×2 ブロックは標準形にする）
+            // デフレーションした固有値を確定する（2×2 ブロックは標準形にする）
             int rowEnd = vectors ? nn : n + 1;
             for (int i = kwtop + ns; i <= n;)
             {
@@ -256,19 +238,13 @@ internal static partial class HessenbergQr
         }
     }
 
-    /// <summary>
-    /// AED の窓の外の更新で、1つの作業に割り当てる行（列）の数
-    /// </summary>
+    // AED のウィンドウ外更新で、1つのタスクに割り当てる行（列）の数
     private const int WindowUpdateChunk = 96;
 
-    // 3つの行列積は互いに独立なので、行（右の列は列）を区切った作業にまとめて1つの並列区間で実行する （行列積ごとに並列化すると、窓のシューア分解の間に休止した作業スレッドを3回起こすことになる）。
-    // 窓の直交行列 U を窓の外へ適用する: 窓の上の行 H[rowTop:kwtop, kwtop:n] ← H·U、
-    // 右の列 H[kwtop:n, n+1:] ← Uᵀ·H、Z[low:high, kwtop:n] ← Z·U。
-    // 3つの行列積は互いに独立なので、行（右の列は列）を区切った作業にまとめて1つの並列区間で実行する
-    // （行列積ごとに並列化すると、窓のシューア分解の間に休止した作業スレッドを3回起こすことになる）
-    /// <summary>
-    /// 窓の直交変換を、窓の外の行列と固有ベクトルに適用する
-    /// </summary>
+    // ウィンドウの直交行列 U をウィンドウ外と固有ベクトルへ適用する:
+    // 上の行 H[rowTop:kwtop, kwtop:n] ← H·U、右の列 H[kwtop:n, n+1:] ← Uᵀ·H、Z[low:high, kwtop:n] ← Z·U。
+    // 3つの行列積は互いに独立なので、行（右の列は列）を区切ったタスクにまとめて1つの並列区間で実行する
+    // （行列積ごとに並列化すると、ウィンドウのシューア分解の間に休止したワーカースレッドを3回起こすことになる）
     private static unsafe void ApplyWindow(
         Span<double> h, int ld, Span<double> z, ReadOnlySpan<double> u, int nw, int kwtop, int n, int rowTop, int above, int right, int low, int zRows)
     {
@@ -332,7 +308,7 @@ internal static partial class HessenbergQr
             }
             else
             {
-                // 作業 t をスレッド t mod threads が順に受け持つ（一時領域はスレッドごと）
+                // タスク t をスレッド t mod threads が順に受け持つ（一時領域はスレッドごと）
                 Parallelism.ForStatic(threads, t =>
                 {
                     using (Parallelism.Sequential())

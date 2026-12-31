@@ -28,33 +28,28 @@ public readonly partial struct InverseGammaDistribution : IContinuousDistributio
 
     /// <summary>
     /// Initializes a new instance of <see cref="InverseGammaDistribution"/> with the specified shape and scale.
-    /// <para>形状および尺度パラメーターを指定して <see cref="InverseGammaDistribution"/> を初期化します。</para>
+    /// <para>形状および尺度パラメータを指定して <see cref="InverseGammaDistribution"/> を初期化します。</para>
     /// </summary>
-    /// <param name="shape">The shape parameter <c>α</c> (positive and finite). / 形状パラメーター <c>α</c>（正かつ有限）。</param>
-    /// <param name="scale">The scale parameter <c>β</c> (positive and finite). / 尺度パラメーター <c>β</c>（正かつ有限）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="shape"/> or <paramref name="scale"/> is not positive and finite. / <paramref name="shape"/> または <paramref name="scale"/> が正の有限値でない場合。</exception>
+    /// <param name="shape">The shape parameter <c>α</c> (positive and finite). / 形状パラメータ <c>α</c>（正かつ有限）。</param>
+    /// <param name="scale">The scale parameter <c>β</c> (positive and finite). / 尺度パラメータ <c>β</c>（正かつ有限）。</param>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="shape"/> or <paramref name="scale"/> is not positive and finite. / <paramref name="shape"/> または <paramref name="scale"/> が正の有限値でない場合。</exception>
     public InverseGammaDistribution(double shape, double scale)
-        : this(shape, scale, forDifferentiation: false)
     {
-    }
-
-    private InverseGammaDistribution(double shape, double scale, bool forDifferentiation)
-    {
-        DistributionArgument.PositiveFinite(shape, nameof(shape), forDifferentiation);
-        DistributionArgument.PositiveFinite(scale, nameof(scale), forDifferentiation);
+        DistributionArgument.PositiveFinite(shape, nameof(shape));
+        DistributionArgument.PositiveFinite(scale, nameof(scale));
         _shape = shape;
         _scale = scale;
     }
 
     /// <summary>
     /// Gets the shape parameter <c>α</c>.
-    /// <para>形状パラメーター <c>α</c> を取得します。</para>
+    /// <para>形状パラメータ <c>α</c> を取得します。</para>
     /// </summary>
     public double Shape => _shape;
 
     /// <summary>
     /// Gets the scale parameter <c>β</c>.
-    /// <para>尺度パラメーター <c>β</c> を取得します。</para>
+    /// <para>尺度パラメータ <c>β</c> を取得します。</para>
     /// </summary>
     public double Scale => _scale;
 

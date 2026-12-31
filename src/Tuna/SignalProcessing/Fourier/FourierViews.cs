@@ -401,7 +401,7 @@ internal static class FourierViews
 
     private static Complex[] Rent(int length) => ArrayPool<Complex>.Shared.Rent(Math.Max(length, 1));
 
-    private static void RequireShape(int rows, int columns, int destinationRows, int destinationColumns)
+    internal static void RequireShape(int rows, int columns, int destinationRows, int destinationColumns)
     {
         if (rows != destinationRows || columns != destinationColumns)
         {

@@ -140,7 +140,7 @@ public class CollectionInteropTests
 
         Assert.Equal(3, i);
 
-        // 書き込み可能なビューの列挙は元の領域に書く
+        // 書き込み可能なビューの列挙は元の領域に書き込む
         foreach (var column in a.ColumnVectors)
         {
             column[0] = -1;

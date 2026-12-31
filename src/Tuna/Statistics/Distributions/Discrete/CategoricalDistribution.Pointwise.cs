@@ -86,7 +86,7 @@ public sealed partial class CategoricalDistribution
     /// <para>各要素は、対応する列の重みから構築した分布の <see cref="LogPmf(long)"/> と一致します。全観測で共通の重みにはインスタンスの <see cref="LogPmf(ReadOnlyVectorSpan{long})"/> を使います。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">The column count differs from the observation count, or observations are supplied with no category rows. / 列数が観測数と一致しない場合、または観測値があるのにカテゴリの行がない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A weight is negative or non-finite, or the sum of a weight column is zero or non-finite. / 負または非有限の重みがある場合、または列ごとの重みの総和が 0 または非有限の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A weight is negative or non-finite, or the sum of a weight column is zero or non-finite. / 負または非有限の重みがある場合、または列ごとの重みの総和が 0 または非有限の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogPmfPointwise(ReadOnlyMatrixSpan<double> weights, ReadOnlyVectorSpan<long> observations) =>
         EvaluateColumns(weights, observations, LogProbability.Density);
@@ -103,7 +103,7 @@ public sealed partial class CategoricalDistribution
     /// <para>各要素は、対応する列の重みから構築した分布の <see cref="LogPmf(long)"/> と一致します。全観測で共通の重みにはインスタンスの <see cref="LogPmf(ReadOnlyVectorSpan{long}, VectorSpan{double})"/> を使います。書き込みの前にすべての重みを検証します。<paramref name="destination"/> は入力と重なってはいけません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">The column count or the length of <paramref name="destination"/> differs from the observation count, observations are supplied with no category rows, or <paramref name="destination"/> overlaps an input. / 列数または <paramref name="destination"/> の長さが観測数と一致しない場合、観測値があるのにカテゴリの行がない場合、または <paramref name="destination"/> が入力と重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A weight is negative or non-finite, or the sum of a weight column is zero or non-finite. / 負または非有限の重みがある場合、または列ごとの重みの総和が 0 または非有限の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A weight is negative or non-finite, or the sum of a weight column is zero or non-finite. / 負または非有限の重みがある場合、または列ごとの重みの総和が 0 または非有限の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogPmfPointwise(ReadOnlyMatrixSpan<double> weights, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination) =>
         EvaluateColumns(weights, observations, destination, LogProbability.Density);
@@ -120,7 +120,7 @@ public sealed partial class CategoricalDistribution
     /// <para>各要素は、対応する列の重みから構築した分布の <see cref="LogCdf(long)"/> と一致します。全観測で共通の重みにはインスタンスの <see cref="LogCdf(ReadOnlyVectorSpan{long})"/> を使います。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">The column count differs from the observation count, or observations are supplied with no category rows. / 列数が観測数と一致しない場合、または観測値があるのにカテゴリの行がない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A weight is negative or non-finite, or the sum of a weight column is zero or non-finite. / 負または非有限の重みがある場合、または列ごとの重みの総和が 0 または非有限の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A weight is negative or non-finite, or the sum of a weight column is zero or non-finite. / 負または非有限の重みがある場合、または列ごとの重みの総和が 0 または非有限の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogCdfPointwise(ReadOnlyMatrixSpan<double> weights, ReadOnlyVectorSpan<long> observations) =>
         EvaluateColumns(weights, observations, LogProbability.LowerTail);
@@ -137,7 +137,7 @@ public sealed partial class CategoricalDistribution
     /// <para>各要素は、対応する列の重みから構築した分布の <see cref="LogCdf(long)"/> と一致します。全観測で共通の重みにはインスタンスの <see cref="LogCdf(ReadOnlyVectorSpan{long}, VectorSpan{double})"/> を使います。書き込みの前にすべての重みを検証します。<paramref name="destination"/> は入力と重なってはいけません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">The column count or the length of <paramref name="destination"/> differs from the observation count, observations are supplied with no category rows, or <paramref name="destination"/> overlaps an input. / 列数または <paramref name="destination"/> の長さが観測数と一致しない場合、観測値があるのにカテゴリの行がない場合、または <paramref name="destination"/> が入力と重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A weight is negative or non-finite, or the sum of a weight column is zero or non-finite. / 負または非有限の重みがある場合、または列ごとの重みの総和が 0 または非有限の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A weight is negative or non-finite, or the sum of a weight column is zero or non-finite. / 負または非有限の重みがある場合、または列ごとの重みの総和が 0 または非有限の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogCdfPointwise(ReadOnlyMatrixSpan<double> weights, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination) =>
         EvaluateColumns(weights, observations, destination, LogProbability.LowerTail);
@@ -154,7 +154,7 @@ public sealed partial class CategoricalDistribution
     /// <para>各要素は、対応する列の重みから構築した分布の <see cref="LogSf(long)"/> と一致します。全観測で共通の重みにはインスタンスの <see cref="LogSf(ReadOnlyVectorSpan{long})"/> を使います。ノードを受け取るオーバーロードと異なり、勾配を記録しません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">The column count differs from the observation count, or observations are supplied with no category rows. / 列数が観測数と一致しない場合、または観測値があるのにカテゴリの行がない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A weight is negative or non-finite, or the sum of a weight column is zero or non-finite. / 負または非有限の重みがある場合、または列ごとの重みの総和が 0 または非有限の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A weight is negative or non-finite, or the sum of a weight column is zero or non-finite. / 負または非有限の重みがある場合、または列ごとの重みの総和が 0 または非有限の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static Vector<double> LogSfPointwise(ReadOnlyMatrixSpan<double> weights, ReadOnlyVectorSpan<long> observations) =>
         EvaluateColumns(weights, observations, LogProbability.UpperTail);
@@ -171,7 +171,7 @@ public sealed partial class CategoricalDistribution
     /// <para>各要素は、対応する列の重みから構築した分布の <see cref="LogSf(long)"/> と一致します。全観測で共通の重みにはインスタンスの <see cref="LogSf(ReadOnlyVectorSpan{long}, VectorSpan{double})"/> を使います。書き込みの前にすべての重みを検証します。<paramref name="destination"/> は入力と重なってはいけません。</para>
     /// </remarks>
     /// <exception cref="ArgumentException">The column count or the length of <paramref name="destination"/> differs from the observation count, observations are supplied with no category rows, or <paramref name="destination"/> overlaps an input. / 列数または <paramref name="destination"/> の長さが観測数と一致しない場合、観測値があるのにカテゴリの行がない場合、または <paramref name="destination"/> が入力と重なる場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException">A weight is negative or non-finite, or the sum of a weight column is zero or non-finite. / 負または非有限の重みがある場合、または列ごとの重みの総和が 0 または非有限の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException">A weight is negative or non-finite, or the sum of a weight column is zero or non-finite. / 負または非有限の重みがある場合、または列ごとの重みの総和が 0 または非有限の場合。</exception>
     [OverloadResolutionPriority(1)]
     public static void LogSfPointwise(ReadOnlyMatrixSpan<double> weights, ReadOnlyVectorSpan<long> observations, VectorSpan<double> destination) =>
         EvaluateColumns(weights, observations, destination, LogProbability.UpperTail);
@@ -243,7 +243,7 @@ public sealed partial class CategoricalDistribution
             double weight = weights[i];
             if (!(weight >= 0 && weight < double.PositiveInfinity))
             {
-                throw new ArgumentOutOfRangeException(nameof(weights), weight, "Each weight must be non-negative and finite.");
+                throw new DistributionParameterOutOfRangeException(nameof(weights), weight, "Each weight must be non-negative and finite.");
             }
 
             total += weight;
@@ -251,7 +251,7 @@ public sealed partial class CategoricalDistribution
 
         if (!(total > 0 && total < double.PositiveInfinity))
         {
-            throw new ArgumentOutOfRangeException(nameof(weights), total, "The total weight must be positive and finite.");
+            throw new DistributionParameterOutOfRangeException(nameof(weights), total, "The total weight must be positive and finite.");
         }
 
         return total;

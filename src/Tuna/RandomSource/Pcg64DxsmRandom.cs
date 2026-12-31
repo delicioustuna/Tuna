@@ -71,7 +71,7 @@ public sealed class Pcg64DxsmRandom : RandomGenerator
     /// </summary>
     /// <param name="state">The saved generator state to restore. / 復元する乱数生成器の保存状態。</param>
     /// <exception cref="ArgumentException"><paramref name="state"/> has an unsupported <see cref="Pcg64DxsmState.Version"/> or an even <see cref="Pcg64DxsmState.Increment"/>. / <paramref name="state"/> の <see cref="Pcg64DxsmState.Version"/> が未対応であるか、<see cref="Pcg64DxsmState.Increment"/> が偶数の場合。</exception>
-    public Pcg64DxsmRandom(Pcg64DxsmState state) => RestoreState(state);
+    public Pcg64DxsmRandom(Pcg64DxsmState state) => RestoreStateCore(state, nameof(state));
 
     /// <summary>
     /// Captures a consistent snapshot of the current generator state.
@@ -92,16 +92,18 @@ public sealed class Pcg64DxsmRandom : RandomGenerator
     /// </summary>
     /// <param name="saved">The saved generator state to restore. / 復元する乱数生成器の保存状態。</param>
     /// <exception cref="ArgumentException"><paramref name="saved"/> has a <see cref="Pcg64DxsmState.Version"/> other than <c>1</c> or an even <see cref="Pcg64DxsmState.Increment"/>. / <paramref name="saved"/> の <see cref="Pcg64DxsmState.Version"/> が <c>1</c> 以外であるか、<see cref="Pcg64DxsmState.Increment"/> が偶数の場合。</exception>
-    public void RestoreState(Pcg64DxsmState saved)
+    public void RestoreState(Pcg64DxsmState saved) => RestoreStateCore(saved, nameof(saved));
+
+    private void RestoreStateCore(Pcg64DxsmState saved, string paramName)
     {
         if (saved.Version != 1)
         {
-            throw new ArgumentException("Unsupported state version.", nameof(saved));
+            throw new ArgumentException($"Unsupported state version ({saved.Version}).", paramName);
         }
 
         if ((saved.Increment & 1) == 0)
         {
-            throw new ArgumentException("The increment must be odd.", nameof(saved));
+            throw new ArgumentException("The increment must be odd.", paramName);
         }
 
         lock (Sync)
@@ -117,8 +119,8 @@ public sealed class Pcg64DxsmRandom : RandomGenerator
     /// </summary>
     /// <param name="count">The number of raw 64-bit outputs to advance. / 進める生の 64 ビット出力の個数。</param>
     /// <remarks>
-    /// <para>This advances the underlying 64-bit LCG step counter, which does not necessarily match the number of calls to bounded or rejection-based methods such as <see cref="RandomGenerator.NextInt32(int)"/>.</para>
-    /// <para>移動量は内部の 64 ビット LCG ステップ数であり、<see cref="RandomGenerator.NextInt32(int)"/> のような棄却を伴うメソッドの呼び出し回数とは必ずしも一致しません。</para>
+    /// <para>This advances the underlying 128-bit LCG step counter (one step per raw 64-bit output), which does not necessarily match the number of calls to bounded or rejection-based methods such as <see cref="RandomGenerator.NextInt32(int)"/>.</para>
+    /// <para>移動量は内部の 128 ビット LCG のステップ数（生の 64 ビット出力 1 個あたり 1 ステップ）であり、<see cref="RandomGenerator.NextInt32(int)"/> のような棄却を伴うメソッドの呼び出し回数とは必ずしも一致しません。</para>
     /// </remarks>
     public void Advance(UInt128 count)
     {
@@ -158,7 +160,7 @@ public sealed class Pcg64DxsmRandom : RandomGenerator
         }
     }
 
-    // 32 ビット要求には 64 ビット出力 1 個の上位 32 ビットを使い、下位半語のキャッシュは持たない。
+    // 32 ビット要求には 64 ビット出力 1 個の上位 32 ビットを使い、下位 32 ビットのキャッシュは持たない。
     private protected override uint ReadUInt32() => (uint)(TakeUInt64() >> 32);
     private protected override ulong ReadUInt64() => TakeUInt64();
 

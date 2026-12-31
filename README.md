@@ -63,7 +63,7 @@ double logDet = chol.LogDeterminant;
 // Zero-copy transpose, slicing, and broadcasting
 Matrix<double> C = A.T * A[0..3, 0..2];
 Vector<double> rowMeans = XMath.RowMeans(A);
-XMath.Subtract(A, rowMeans.Broadcast(A.Columns), A); // center columns in-place
+XMath.Subtract(A, rowMeans.Broadcast(A.Columns), A); // subtract each row mean from every column (row means become ~0)
 ```
 
 ### Allocation Control (`XMath`)

@@ -2,9 +2,9 @@ using System.Globalization;
 
 namespace Tuna.Tests.Statistics;
 
-// mpmath の参照値との比較。参照値と許容誤差は tools/DistributionReferences/generate_multivariate_references.py が
-// MultivariateReferences.Generated.cs に書き出す。許容誤差は C# の出力を見る前に、評価点と各パラメータの成分についての
-// 条件数 κ から 64ε(1 + κ) と決めた（対称行列の成分は √|aᵢᵢ aⱼⱼ| の幅で動かす。離散分布は実装の式の項の大きさの和も κ に足す）。
+// 参照値と許容誤差は MultivariateReferences.Generated.cs を参照のこと。
+// 参照値にはmpmath の出力を用いる。
+// 許容誤差は、条件数 κ から 64ε(1 + κ) を基本とする。
 public class MultivariateReferenceTests
 {
     public static TheoryData<int, string> Cases()

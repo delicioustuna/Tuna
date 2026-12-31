@@ -8,7 +8,7 @@ public readonly partial struct WeibullDistribution
 {
     /// <summary>
     /// Records the sum of Weibull log densities with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、ワイブル分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、ワイブル分布の対数密度の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="shape">Shape. / 形状パラメータ。</param>
     /// <param name="scale">Scale. / 尺度パラメータ。</param>
@@ -177,14 +177,14 @@ public readonly partial struct WeibullDistribution
             shape, scale, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? shape, double? scale, double? unusedThird) =>
-        _ = new WeibullDistribution(shape ?? 1, scale ?? 1, forDifferentiation: true);
+        _ = new WeibullDistribution(shape ?? 1, scale ?? 1);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(double observation, double shape, double scale, double _, LikelihoodGradients gradients) =>
-        PointwiseLogLikelihood.Density(new WeibullDistribution(shape, scale, forDifferentiation: true), observation, gradients, Gradient);
+        PointwiseLogLikelihood.Density(new WeibullDistribution(shape, scale), observation, gradients, Gradient);
 
     private static LikelihoodEvaluation EvaluateTailPoint(double observation, double shape, double scale, double _, LikelihoodGradients gradients,
         LogProbability kind) =>
-        PointwiseLogLikelihood.Tail(new WeibullDistribution(shape, scale, forDifferentiation: true), observation, gradients, kind, Gradient);
+        PointwiseLogLikelihood.Tail(new WeibullDistribution(shape, scale), observation, gradients, kind, Gradient);
 
     /// <summary>
     /// Records the Weibull log density and its derivatives.
@@ -197,7 +197,7 @@ public readonly partial struct WeibullDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode shape, ScalarNode scale, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new WeibullDistribution(shape.Value, scale.Value, forDifferentiation: true), shape, scale, x, LogProbability.Density, Gradient);
+        ScalarDistributionLogProbability.Record(new WeibullDistribution(shape.Value, scale.Value), shape, scale, x, LogProbability.Density, Gradient);
 
     /// <summary>
     /// Records the Weibull log cumulative probability and its derivatives.
@@ -210,7 +210,7 @@ public readonly partial struct WeibullDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogCdf(ScalarNode shape, ScalarNode scale, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new WeibullDistribution(shape.Value, scale.Value, forDifferentiation: true), shape, scale, x, LogProbability.LowerTail, Gradient);
+        ScalarDistributionLogProbability.Record(new WeibullDistribution(shape.Value, scale.Value), shape, scale, x, LogProbability.LowerTail, Gradient);
 
     /// <summary>
     /// Records the Weibull log survival probability and its derivatives.
@@ -223,11 +223,11 @@ public readonly partial struct WeibullDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogSf(ScalarNode shape, ScalarNode scale, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new WeibullDistribution(shape.Value, scale.Value, forDifferentiation: true), shape, scale, x, LogProbability.UpperTail, Gradient);
+        ScalarDistributionLogProbability.Record(new WeibullDistribution(shape.Value, scale.Value), shape, scale, x, LogProbability.UpperTail, Gradient);
 
     /// <summary>
     /// Records the Weibull log likelihood of independent observations as a single operation.
-    /// <para>ワイブル分布の対数尤度を 1 回の演算として記録します。</para>
+    /// <para>ワイブル分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="shape">The positive finite shape. / 正で有限の形状。</param>
     /// <param name="scale">The positive finite scale. / 正で有限の尺度。</param>
@@ -236,7 +236,7 @@ public readonly partial struct WeibullDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode shape, ScalarNode scale, ReadOnlyVectorSpan<double> observations) =>
-        ScalarDistributionLogProbability.RecordSum(new WeibullDistribution(shape.Value, scale.Value, forDifferentiation: true), shape, scale, observations, Gradient);
+        ScalarDistributionLogProbability.RecordSum(new WeibullDistribution(shape.Value, scale.Value), shape, scale, observations, Gradient);
 
     private static (double, double, double) Gradient(WeibullDistribution d, double x, double value, LogProbability kind)
     {

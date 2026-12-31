@@ -8,7 +8,7 @@ namespace Tuna.Tests.LinearAlgebra;
 [Collection(nameof(ParallelismCollection))]
 public class OrthogonalRecomputeTests
 {
-    // 非ブロック版（k ≤ 128）、ブロック版、並列パネル分解（300 次）、縦長・横長
+    // 非ブロック実装（k ≤ 128）、ブロック実装、並列パネル分解（300 次）、縦長・横長
     public static TheoryData<int, int> QrShapes => new() { { 0, 0 }, { 0, 3 }, { 3, 0 }, { 1, 1 }, { 5, 3 }, { 3, 5 }, { 40, 40 }, { 200, 130 }, { 130, 200 }, { 300, 300 } };
 
     // QL 法（n ≤ 25）、分割統治法、ブロック三重対角化（n > 128）、並列分割統治法（300 次）
@@ -105,7 +105,7 @@ public class OrthogonalRecomputeTests
         Assert.Equal(fresh.R.ToArray(), qr.R.ToArray());
     }
 
-    /// <summary>入力はビュー（部分行列・転置）でもよく、overwriteInput で渡した領域そのものはその場で分解する。作ってある Q・R も入力にできる。形状が違う、一部だけ重なる入力は例外</summary>
+    /// <summary>入力はビュー（部分行列・転置）でもよく、overwriteInput で渡した領域そのものはインプレースで分解する。作ってある Q・R も入力にできる。形状が違う、一部だけ重なる入力は例外</summary>
     [Fact]
     public void QrRecomputeAcceptsViewsAndItsOwnStorage()
     {
@@ -135,7 +135,7 @@ public class OrthogonalRecomputeTests
         Assert.Throws<ArgumentException>(() => qr.Recompute(Random(m, n - 1, 36)));
         Assert.Equal(before, qr.R.ToArray());
 
-        // 作ってある Q・R を入力にしてもよい（先に分解の領域へ写すので、新しく分解した結果と同じ。その行列には新しい値が書かれる）
+        // 作ってある Q・R を入力にしてもよい（先に分解の領域へコピーするので、新しく分解した結果と同じ。その行列には新しい値が書き込まれる）
         var own = Random(20, 20, 38).Qr();
         var ownQ = own.Q;
         var fromQ = ownQ.AsMatrixSpan().ToMatrix().Qr();
@@ -156,7 +156,7 @@ public class OrthogonalRecomputeTests
         Assert.Equal(factors, square.ToArray());
     }
 
-    /// <summary>対称行列の固有値分解を分解し直した結果は新しく分解した結果とビット単位で同じで、固有値の配列と固有ベクトルの行列は同じまま</summary>
+    /// <summary>対称行列の固有値分解を再計算（Recompute）した結果は新しく分解した結果とビット単位で同じで、固有値の配列と固有ベクトルの行列は同じまま</summary>
     [Theory]
     [MemberData(nameof(EigenSizes))]
     public void SymmetricEigenRecomputeMatchesFreshDecomposition(int n, bool vectors)
@@ -180,7 +180,7 @@ public class OrthogonalRecomputeTests
         Assert.Equal(RandomSymmetric(n, 4000 + n).ToArray(), second.ToArray());
     }
 
-    /// <summary>入力はビューでもよく、下三角だけを読む。固有ベクトルの行列そのものを入力にしても、先に写してから分解する</summary>
+    /// <summary>入力はビューでもよく、下三角だけを読む。固有ベクトルの行列そのものを入力にしても、先にコピーしてから分解する</summary>
     [Fact]
     public void SymmetricEigenRecomputeAcceptsViewsAndItsOwnResult()
     {
@@ -211,7 +211,7 @@ public class OrthogonalRecomputeTests
         Assert.Equal(expected.Values, eig.Values);
     }
 
-    /// <summary>特異値分解を分解し直した結果は新しく分解した結果とビット単位で同じで、特異値の配列と U・V は同じまま</summary>
+    /// <summary>特異値分解を再計算（Recompute）した結果は新しく分解した結果とビット単位で同じで、特異値の配列と U・V は同じまま</summary>
     [Theory]
     [MemberData(nameof(SvdShapes))]
     public void SvdRecomputeMatchesFreshDecomposition(int m, int n, bool vectors)
@@ -239,7 +239,7 @@ public class OrthogonalRecomputeTests
         Assert.Equal(Random(m, n, 6000 + m + n).ToArray(), second.ToArray());
     }
 
-    /// <summary>入力はビューでもよい。U そのものを入力にしても、先に写してから分解する。形状が違えば例外</summary>
+    /// <summary>入力はビューでもよい。U そのものを入力にしても、先にコピーしてから分解する。形状が違えば例外</summary>
     [Theory]
     [InlineData(40, 40)]
     [InlineData(70, 30)]
@@ -275,7 +275,7 @@ public class OrthogonalRecomputeTests
         Assert.Equal(before, svd.Values);
     }
 
-    /// <summary>二段階の縮約を使う設定でも、分解し直した結果は新しく分解した結果とビット単位で同じ</summary>
+    /// <summary>二段階の縮約を使う設定でも、再計算（Recompute）した結果は新しく分解した結果とビット単位で同じ</summary>
     [Theory]
     [InlineData(130, true)]
     [InlineData(130, false)]

@@ -19,22 +19,22 @@ public sealed class IntegrationOptions
     }
 
     /// <summary>
-    /// Gets the absolute error tolerance.
-    /// <para>絶対許容誤差を取得します。</para>
+    /// Gets or sets the absolute error tolerance.
+    /// <para>絶対許容誤差を取得または設定します。</para>
     /// </summary>
     /// <value>A finite, non-negative value. The default is 0. / 0 以上の有限値。既定値は 0 です。</value>
     public double AbsoluteTolerance { get; init; }
 
     /// <summary>
-    /// Gets the relative error tolerance.
-    /// <para>相対許容誤差を取得します。</para>
+    /// Gets or sets the relative error tolerance.
+    /// <para>相対許容誤差を取得または設定します。</para>
     /// </summary>
     /// <value>A finite, non-negative value. The default is 1e-8. / 0 以上の有限値。既定値は 1e-8 です。</value>
     public double RelativeTolerance { get; init; } = 1e-8;
 
     /// <summary>
-    /// Gets the maximum number of integrand evaluations.
-    /// <para>被積分関数の評価回数の上限を取得します。</para>
+    /// Gets or sets the maximum number of integrand evaluations.
+    /// <para>被積分関数の評価回数の上限を取得または設定します。</para>
     /// </summary>
     /// <value>A count large enough to evaluate all initial intervals or regions at least once. The default is 1,000,000. / すべての初期区間または初期領域を 1 回以上評価できる回数。既定値は 1,000,000 です。</value>
     public long MaxEvaluations { get; init; } = 1_000_000;

@@ -210,7 +210,7 @@ public static partial class XMath
 
             if (x < 0.5)
             {
-                // 0 < x < 1/2 では反転公式だと実軸近傍で虚部が O(1) 項の桁落ちになるため、漸化式 ln Γ(z) = ln Γ(z + 1) - ln z を用いる
+                // 0 < x < 1/2 では反射公式だと実軸近傍で虚部が O(1) 項の桁落ちになるため、漸化式 ln Γ(z) = ln Γ(z + 1) - ln z を用いる
                 return ComplexLogGammaUpper(x + 1, y) - Complex.Log(z);
             }
 
@@ -252,7 +252,7 @@ public static partial class XMath
             return new Complex(stirling.Real - Math.Log(Complex.Abs(product)), stirling.Imaginary - argumentSum);
         }
 
-        // 反転公式 ln Γ(z) = ln(2π) - iπ/2 + iπz - ln(1 - e^(2πiz)) - ln Γ(1 - z) (x < 1/2, y ≥ 0)
+        // 反射公式 ln Γ(z) = ln(2π) - iπ/2 + iπz - ln(1 - e^(2πiz)) - ln Γ(1 - z) (x < 1/2, y ≥ 0)
         private static Complex ComplexLogGammaReflection(double x, double y)
         {
             // 1 - q (q = e^(2πiz) = g e^(2πix), g = e^(-2πy)) の実部・虚部。1 - g は expm1、1 - cos(2πx) は 2 sin²(πx) で極近傍の桁落ちを防ぐ

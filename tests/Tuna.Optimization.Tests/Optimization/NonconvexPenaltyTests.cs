@@ -326,7 +326,7 @@ public class NonconvexPenaltyTests
     [Fact]
     public void ThresholdDecisionsMatchExactRationalArithmetic()
     {
-        // 0 にする・軟しきい値・恒等写像の判定を、近似したしきい値の前後 ±4 ulp の入力について、BigInteger による厳密な不等式と照合する。
+        // 0 にするか、軟しきい値か、恒等写像かの判定を、近似したしきい値の前後 ±4 ulp の入力について、BigInteger による厳密な不等式と照合する。
         // パラメータは小さな 2 進有理数（しきい値がちょうど double になりタイが起きる）と、広い範囲の乱数の両方から選ぶ
         var random = new Random(41);
         for (int trial = 0; trial < 2000; trial++)

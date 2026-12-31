@@ -1,5 +1,5 @@
 {
-  "Comment": "tools/SobolDirectionNumbers/reference_points.py で生成。値は座標の上位52桁 k（座標は (k + 1/2)·2^-52）。SHA-256 は点の順、次元の順に k を little-endian の8バイトで連結したもの",
+  "Comment": "値は座標の上位52桁 k（座標は (k + 1/2)·2^-52）。SHA-256 は点の順、次元の順に k を little-endian の8バイトで連結したもの",
   "Dimension": 1111,
   "PrefixCount": 1024,
   "PrefixSha256": "1947cd880268468774507e0f56a6360c9d323ec1acfc5e55053608b6adf289fe",

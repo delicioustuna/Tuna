@@ -152,7 +152,7 @@ public class TapeTests
         var tape = new Tape();
         var borrowed = tape.Leaves(new ReadOnlyVectorSpan<double>(new double[] { 2, 3 }));
         tape.Reset();
-        // span 自体はラムダに閉じ込めず、そこから読んだノードが失効していることを確かめる。
+        // span 自体はラムダでキャプチャせず、そこから読んだノードが失効していることを確かめる。
         ScalarNode old = borrowed[0];
         Assert.Throws<InvalidOperationException>(() => old.Value);
         Assert.Throws<InvalidOperationException>(() => old.RequiresGradient);

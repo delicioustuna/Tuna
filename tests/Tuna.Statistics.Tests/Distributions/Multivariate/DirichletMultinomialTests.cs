@@ -171,11 +171,11 @@ public class DirichletMultinomialTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new DirichletMultinomialDistribution(-1, 1.0, 1.0));
         Assert.Throws<ArgumentOutOfRangeException>(() => new DirichletMultinomialDistribution(DirichletMultinomialDistribution.MaxTrials + 1, 1.0, 1.0));
         Assert.Throws<ArgumentException>(() => new DirichletMultinomialDistribution(3));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new DirichletMultinomialDistribution(3, 1.0, 0.0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new DirichletMultinomialDistribution(3, 1.0, -1.0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new DirichletMultinomialDistribution(3, 1.0, double.NaN));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new DirichletMultinomialDistribution(3, 1.0, double.PositiveInfinity));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new DirichletMultinomialDistribution(3, 1e308, 1e308));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new DirichletMultinomialDistribution(3, 1.0, 0.0));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new DirichletMultinomialDistribution(3, 1.0, -1.0));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new DirichletMultinomialDistribution(3, 1.0, double.NaN));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new DirichletMultinomialDistribution(3, 1.0, double.PositiveInfinity));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new DirichletMultinomialDistribution(3, 1e308, 1e308));
         _ = new DirichletMultinomialDistribution(DirichletMultinomialDistribution.MaxTrials, 1.0, 1.0);
     }
 }

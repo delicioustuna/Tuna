@@ -57,7 +57,7 @@ internal static class Scaling
         return factor;
     }
 
-    // LAPACK dstedc / dbdsdc 相当。分割統治法の減次閾値のため、最大絶対値を [1, 2) に移す 2 のべき乗倍率を返す（0 や非有限時は 1）。
+    // LAPACK dstedc / dbdsdc 相当。分割統治法のデフレーション閾値のため、最大絶対値を [1, 2) に移す 2 のべき乗倍率を返す（0 や非有限時は 1）。
     internal static double UnitFactor(ReadOnlySpan<double> d, ReadOnlySpan<double> e)
     {
         double max = 0;

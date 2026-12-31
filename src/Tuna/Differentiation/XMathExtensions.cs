@@ -112,7 +112,7 @@ public static partial class XMathExtensions
 
         /// <summary>
         /// Computes the cross product <c>u × v</c> of two three-dimensional vector nodes.
-        /// <para>2 つの 3 次元ベクトルノードの外積 <c>u × v</c> を計算します。</para>
+        /// <para>2 つの 3 次元ベクトルノードのクロス積 <c>u × v</c> を計算します。</para>
         /// </summary>
         /// <typeparam name="T">The element type (<see langword="float"/> or <see langword="double"/>). / 要素型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
         /// <param name="u">The first vector node, of length 3. / 長さ 3 の第 1 ベクトルノード。</param>
@@ -156,7 +156,7 @@ public static partial class XMathExtensions
         /// </summary>
         /// <typeparam name="T">The floating-point element type (<see langword="float"/> or <see langword="double"/>). / 要素の浮動小数点数型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
         /// <param name="x">The input vector node. / 入力ベクトルノード。</param>
-        /// <returns>A scalar node holding the sum widened to <see langword="double"/>. / 総和を <see langword="double"/> に拡幅したスカラーノード。</returns>
+        /// <returns>A scalar node holding the sum widened to <see langword="double"/>. / 総和を <see langword="double"/> に拡大変換したスカラーノード。</returns>
         /// <remarks>
         /// <para>The local derivative is 1 for every element (<c>dx += ds</c>).</para>
         /// <para>各要素に対する局所微分は 1 とします（逆伝播は <c>dx += ds</c>）。</para>
@@ -177,7 +177,7 @@ public static partial class XMathExtensions
         /// <typeparam name="T">The floating-point element type (<see langword="float"/> or <see langword="double"/>). / 要素の浮動小数点数型（<see langword="float"/> または <see langword="double"/>）。</typeparam>
         /// <param name="x">The first vector node. / 第 1 ベクトルノード。</param>
         /// <param name="y">The second vector node. / 第 2 ベクトルノード。</param>
-        /// <returns>A scalar node holding the dot product widened to <see langword="double"/>. / 内積を <see langword="double"/> に拡幅したスカラーノード。</returns>
+        /// <returns>A scalar node holding the dot product widened to <see langword="double"/>. / 内積を <see langword="double"/> に拡大変換したスカラーノード。</returns>
         /// <remarks>
         /// <para>The local derivatives are <c>y</c> and <c>x</c> respectively (<c>dx += ds·y</c>, <c>dy += ds·x</c>).</para>
         /// <para>局所微分は順に <c>y</c>、<c>x</c> とします（逆伝播は <c>dx += ds·y</c>、<c>dy += ds·x</c>）。</para>

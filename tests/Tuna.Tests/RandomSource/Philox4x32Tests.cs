@@ -79,7 +79,7 @@ public class Philox4x32Tests
         Assert.Equal(0x6627E8D5U, restored.NextUInt32());
     }
 
-    /// <summary>ブロック単位でまとめて書く一括生成は、どの語の位置から始めても1個ずつ生成した値と状態に一致する</summary>
+    /// <summary>ブロック単位でまとめて書き込む一括生成は、どのワードの位置から始めても1個ずつ生成した値と状態に一致する</summary>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
@@ -88,7 +88,7 @@ public class Philox4x32Tests
     [InlineData(4)]
     public void BulkFillMatchesOneAtATimeFromEveryWordPosition(int wordIndex)
     {
-        // ブロック番号の下位 32 ビットの桁上がりをまたぐ位置も含める。60 語と 125 語は 8 ブロック単位・4 ブロック単位・1 ブロックずつの生成をすべて通る
+        // ブロック番号の下位 32 ビットの桁上がりをまたぐ位置も含める。60 ワードと 125 ワードは 8 ブロック単位・4 ブロック単位・1 ブロックずつの生成をすべて通る
         foreach (ulong blockIndex in new[] { 1000UL, (1UL << 32) - 3 })
         {
             foreach (int length in new[] { 0, 1, 2, 3, 4, 5, 7, 8, 9, 33, 60, 125, 1000 })
@@ -117,7 +117,7 @@ public class Philox4x32Tests
 
     /// <summary>
     /// ストリームの末尾では、一括生成も1個ずつと同じ位置で例外を出し、それまでの出力と状態の進行を残す。
-    /// 生成できなかった位置から先の要素は書き換えない（語3から始まる対の持ち越しの語も残さない）
+    /// 生成できなかった位置から先の要素は書き換えない（ワード 3から始まる対の持ち越しのワードも残さない）
     /// </summary>
     [Theory]
     [InlineData(0)]
@@ -174,10 +174,18 @@ public class Philox4x32Tests
         var source = new Philox4x32Random(123);
         var before = source.GetState();
         Assert.Throws<ArgumentException>(() => source.RestoreState(before with { Version = 2 }));
-        Assert.Throws<ArgumentOutOfRangeException>(() => source.RestoreState(before with { WordIndex = -1 }));
-        Assert.Throws<ArgumentOutOfRangeException>(() => source.RestoreState(before with { WordIndex = 5 }));
-        Assert.Throws<ArgumentOutOfRangeException>(() => source.Seek(0, -1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => source.Seek(0, 4));
+        var restoreNeg = Assert.Throws<ArgumentOutOfRangeException>(() => source.RestoreState(before with { WordIndex = -1 }));
+        Assert.Contains("0 and 4", restoreNeg.Message);
+        Assert.Equal(-1, restoreNeg.ActualValue);
+        var restoreHigh = Assert.Throws<ArgumentOutOfRangeException>(() => source.RestoreState(before with { WordIndex = 5 }));
+        Assert.Contains("0 and 4", restoreHigh.Message);
+        Assert.Equal(5, restoreHigh.ActualValue);
+        var seekNeg = Assert.Throws<ArgumentOutOfRangeException>(() => source.Seek(0, -1));
+        Assert.Contains("0 and 3", seekNeg.Message);
+        Assert.Equal(-1, seekNeg.ActualValue);
+        var seekHigh = Assert.Throws<ArgumentOutOfRangeException>(() => source.Seek(0, 4));
+        Assert.Contains("0 and 3", seekHigh.Message);
+        Assert.Equal(4, seekHigh.ActualValue);
         Assert.Equal(before, source.GetState());
     }
 

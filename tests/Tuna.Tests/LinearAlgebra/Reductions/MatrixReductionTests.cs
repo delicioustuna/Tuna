@@ -66,7 +66,7 @@ public class MatrixReductionTests
         }
     }
 
-    // 決定点 D4 の和の木（64 要素ずつ順に加算し、ブロックの和を二分木状に結合する）をライブラリを使わずに再実装したもの
+    // 固定構造のペアワイズ加算の木（64 要素ずつ順に加算し、ブロックの和を二分木状に結合する）をライブラリを使わずに再実装したもの
     private static T ReferenceSum<T>(int length, Func<int, T> term) where T : INumberBase<T>
     {
         var partial = new T[32];

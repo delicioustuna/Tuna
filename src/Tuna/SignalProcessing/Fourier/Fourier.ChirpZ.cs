@@ -142,7 +142,7 @@ public static partial class Fourier
     /// <param name="sampleSpacing">The sample spacing <c>d</c> (positive and finite). / 標本間隔 <c>d</c>（正の有限値）。</param>
     /// <param name="destination">The destination span whose length determines the number of evaluated frequencies. May overlap <paramref name="x"/>. / 出力先（その長さが評価点数になります。<paramref name="x"/> と重なっても構いません）。</param>
     /// <returns><paramref name="destination"/>. / <paramref name="destination"/>。</returns>
-    /// <exception cref="ArgumentOutOfRangeException">Any frequency parameter is non-finite, <paramref name="sampleSpacing"/> is not positive and finite, or <c>frequency · sampleSpacing</c> overflows. / 引数が非有限・範囲外の場合、または周波数と標本間隔の積がオーバーフローする場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Any frequency parameter is non-finite, <paramref name="sampleSpacing"/> is not positive and finite, or <c>frequency · sampleSpacing</c> overflows. / 引数が非有限または範囲外の場合、あるいは周波数と標本間隔の積がオーバーフローする場合。</exception>
     public static VectorSpan<Complex> Zoom(
         ReadOnlyVectorSpan<Complex> x, double firstFrequency, double frequencyStep, double sampleSpacing, VectorSpan<Complex> destination)
     {
@@ -175,7 +175,7 @@ public static partial class Fourier
     /// <param name="sampleSpacing">The sample spacing <c>d</c> (positive and finite). / 標本間隔 <c>d</c>（正の有限値）。</param>
     /// <param name="destination">The destination span whose length determines the number of evaluated frequencies. May overlap <paramref name="x"/>. / 出力先（その長さが評価点数になります。<paramref name="x"/> と重なっても構いません）。</param>
     /// <returns><paramref name="destination"/>. / <paramref name="destination"/>。</returns>
-    /// <exception cref="ArgumentOutOfRangeException">Any frequency parameter is non-finite, <paramref name="sampleSpacing"/> is not positive and finite, or <c>frequency · sampleSpacing</c> overflows. / 引数が非有限・範囲外の場合、または周波数と標本間隔の積がオーバーフローする場合。</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Any frequency parameter is non-finite, <paramref name="sampleSpacing"/> is not positive and finite, or <c>frequency · sampleSpacing</c> overflows. / 引数が非有限または範囲外の場合、あるいは周波数と標本間隔の積がオーバーフローする場合。</exception>
     public static VectorSpan<Complex> Zoom(
         ReadOnlyVectorSpan<double> x, double firstFrequency, double frequencyStep, double sampleSpacing, VectorSpan<Complex> destination)
     {

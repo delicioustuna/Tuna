@@ -4,27 +4,15 @@ namespace Tuna.LinearAlgebra;
 // 行列積による更新を行い、右下を再帰的に分解する。更新の大部分が行列積になる。
 // ピボットは各列で絶対値が最大の要素（同じ値なら上の行）。分け方は形状だけで決まるので、結果はスレッド数によらない。
 // LAPACK dgetrf2 と同じ再帰的な列の分割
-/// <summary>
-/// 部分ピボット付き LU 分解 <c>PA = LU</c> の計算本体
-/// </summary>
+// 部分ピボット付き LU 分解 PA = LU の計算本体
 internal static class LuKernels
 {
-    /// <summary>
-    /// これ以下の列数は右視的な非ブロック版で分解する
-    /// </summary>
+    // これ以下の列数は right-looking の非ブロック実装で分解する
     private const int LeafSize = 16;
 
-    /// <summary>
-    /// <c>m × n</c>（<c>m ≥ n</c>）の行列を分解し、<c>L</c>（単位下三角、対角は格納しない）と <c>U</c> で上書きする
-    /// </summary>
-    /// <param name="m">行数。</param>
-    /// <param name="n">行列の次数。</param>
-    /// <param name="a">係数行列。</param>
-    /// <param name="lda">係数行列の列の間隔。</param>
-    /// <param name="pivots">長さ <c>n</c>。第 <c>i</c> 段で行 <c>i</c> と行 <c>pivots[i]</c> を交換した（先頭からの添字）。</param>
-    /// <returns>
-    /// 0 なら正則、正なら最初に 0 になったピボットの段の番号 + 1（分解は最後まで続ける）。
-    /// </returns>
+    // m × n（m ≥ n）の行列を分解し、L（単位下三角、対角は格納しない）と U で上書きする
+    // pivots（長さ n）には、第 i 段で行 i と交換した行の番号 pivots[i]（先頭からの添字）を格納する。
+    // 戻り値は、正則なら 0、そうでなければ最初に 0 になったピボットの段の番号 + 1（分解は最後まで続ける）。
     internal static int Factor(int m, int n, Span<double> a, int lda, Span<int> pivots)
     {
         if (n <= LeafSize)
@@ -58,9 +46,7 @@ internal static class LuKernels
         return info;
     }
 
-    /// <summary>
-    /// 右視的な非ブロック版（列ごとにピボットを選び、残りの列を axpy で更新する）
-    /// </summary>
+    // right-looking の非ブロック実装（列ごとにピボットを選び、残りの列を axpy で更新する）
     private static int FactorUnblocked(int m, int n, Span<double> a, int lda, Span<int> pivots)
     {
         int info = 0;
@@ -106,17 +92,13 @@ internal static class LuKernels
         return info;
     }
 
-    // 行の交換は列どうしが独立なので、 列の範囲に分けて並列に行っても結果は変わらない。
-    /// <summary>
-    /// 1スレッドあたりの最小の交換の回数（1回は数ns なので約 10µs 分）
-    /// </summary>
+    // 行の交換は列どうしが独立なので、列の範囲に分けて並列に行っても結果は変わらない。
+    // 1スレッドあたりの最小の交換の回数（1回は数ns なので約 10µs 分）
     private const double SwapGrain = 4 * 1024;
 
     // LAPACK dlaswp
-    // backward が真なら段を逆の順（end - 1 から start）にたどり、置換の逆を施す。
-    /// <summary>
-    /// 列 <c>0 ≤ c &lt; columns</c> の行を、段 <c>start ≤ i &lt; end</c> の順に <c>i ↔ pivots[i]</c> と交換する
-    /// </summary>
+    // backward が true なら段を逆の順（end - 1 から start）にたどり、置換の逆を施す。
+    // 列 0 ≤ c < columns の行を、段 start ≤ i < end の順に i ↔ pivots[i] と交換する
     internal static unsafe void SwapRows(Span<double> a, int lda, int columns, ReadOnlySpan<int> pivots, int start, int end, bool backward = false)
     {
         int threads = columns > 1 && end > start ? Parallelism.Degree((double)columns * (end - start), SwapGrain) : 1;
@@ -134,9 +116,7 @@ internal static class LuKernels
         }
     }
 
-    /// <summary>
-    /// 列を <c>threads</c> 個の範囲に分けて行を交換する作業（閉包を作らない値型）
-    /// </summary>
+    // 列を threads 個の範囲に分けて行を交換するタスク（クロージャーを作らない値型）
     private readonly unsafe struct SwapRowsWork(
         SharedSpan a, int lda, int columns, int* pivots, int count, int start, int end, bool backward, int threads) : IParallelWork
     {
@@ -148,9 +128,7 @@ internal static class LuKernels
         }
     }
 
-    /// <summary>
-    /// 列 <c>[c0, c1)</c> について <see cref="SwapRows"/> を行う
-    /// </summary>
+    // 列 [c0, c1) について SwapRows を行う
     private static void SwapColumns(Span<double> a, int lda, int c0, int c1, ReadOnlySpan<int> pivots, int start, int end, bool backward)
     {
         for (int c = c0; c < c1; c++)
@@ -182,19 +160,9 @@ internal static class LuKernels
     }
 
     // 転置は LAPACK dgetrs の 'T' と同じ順（Uᵀ、Lᵀ の順に解いてから、行の交換を逆の順に施す。Aᵀ = UᵀLᵀP）。
-    // transpose が真なら AᵀX = B。
-    /// <summary>
-    /// 分解済みの <c>n × n</c> の係数で <c>AX = B</c>を解き、 <c>B</c>（<c>n × nrhs</c>、列優先）を解で上書きする
-    /// </summary>
-    /// <param name="n">行列の次数。</param>
-    /// <param name="lu">LU 分解の因子。</param>
-    /// <param name="ldlu">LU 分解の因子の列の間隔。</param>
-    /// <param name="pivots">行の交換を表すピボット。</param>
-    /// <param name="nrhs">右辺の列数。</param>
-    /// <param name="b">右辺の値。</param>
-    /// <param name="ldb">右辺の列の間隔。</param>
-    /// <param name="vector">真なら各列を TRSV（ベクトルの右辺の経路）で、偽なら TRSM（行列の右辺の経路）で解く。</param>
-    /// <param name="transpose">転置した係数行列について解く場合は true。</param>
+    // transpose が true なら AᵀX = B。
+    // 分解済みの n × n の係数で AX = B を解き、B（n × nrhs、列優先）を解で上書きする
+    // vector が true なら各列を TRSV（ベクトルの右辺の経路）で、false なら TRSM（行列の右辺の経路）で解く。
     internal static void Solve(
         int n, ReadOnlySpan<double> lu, int ldlu, ReadOnlySpan<int> pivots, int nrhs, Span<double> b, int ldb, bool vector, bool transpose = false)
     {

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using Tuna.LinearAlgebra;
@@ -56,10 +57,10 @@ public readonly struct VectorNode<T> where T : unmanaged, IFloatingPointIeee754<
 
     /// <summary>
     /// Records a user operation on the tape shared by its vector inputs.
-    /// <para>ベクトル入力が共有するテープに利用者定義演算を記録します。</para>
+    /// <para>ベクトル入力が共有するテープにユーザー定義演算を記録します。</para>
     /// </summary>
     /// <typeparam name="TOperation">The differentiable operation type. / 微分可能な演算の型。</typeparam>
-    /// <param name="operation">The user operation. / 利用者定義演算。</param>
+    /// <param name="operation">The user operation. / ユーザー定義演算。</param>
     /// <param name="inputs">One or more input nodes on the same tape. / 同じテープに属する 1 個以上の入力ノード。</param>
     /// <param name="length">The output vector length. / 出力ベクトルの長さ。</param>
     /// <returns>The output vector node. / 出力ベクトルノード。</returns>
@@ -80,10 +81,10 @@ public readonly struct VectorNode<T> where T : unmanaged, IFloatingPointIeee754<
 
     /// <summary>
     /// Records a user operation that takes matrix inputs and returns a vector.
-    /// <para>行列を入力とし、ベクトルを返す利用者定義演算を記録します。</para>
+    /// <para>行列を入力とし、ベクトルを返すユーザー定義演算を記録します。</para>
     /// </summary>
     /// <typeparam name="TOperation">The differentiable operation type. / 微分可能な演算の型。</typeparam>
-    /// <param name="operation">The user operation. / 利用者定義演算。</param>
+    /// <param name="operation">The user operation. / ユーザー定義演算。</param>
     /// <param name="inputs">One or more matrix input nodes on the same tape. / 同じテープに属する 1 個以上の行列入力ノード。</param>
     /// <param name="length">The output vector length. / 出力ベクトルの長さ。</param>
     /// <returns>The output vector node. / 出力ベクトルノード。</returns>
@@ -321,6 +322,26 @@ public readonly struct VectorNode<T> where T : unmanaged, IFloatingPointIeee754<
     /// <returns>The scaled vector <c>x / s</c>. / スカラーで割ったベクトル <c>x / s</c>。</returns>
     /// <exception cref="InvalidOperationException">Thrown if any node is stale, belongs to a different tape, or backpropagation has already completed. / 世代が古い、テープが異なる、または逆伝播完了後のテープへ記録しようとした場合。</exception>
     public static VectorNode<T> operator /(VectorNode<T> x, ScalarNode s) => XMathExtensions.ScalarCore(x, s, ArrayOperation.DivideScalar);
+
+    /// <summary>
+    /// Returns a string representation containing the vector length and up to the leading 8 elements, or indicates when the node is uninitialized or stale.
+    /// <para>ベクトルの長さと先頭 8 個までの要素を含む文字列表現を返します。未初期化または古い世代のノードではその状態を示します。</para>
+    /// </summary>
+    /// <returns>A formatted summary string of the vector node. / ベクトルノードの長さと要素（または状態）を表す文字列。</returns>
+    public override string ToString()
+    {
+        if (Tape is null)
+        {
+            return $"VectorNode<{typeof(T).Name}> (uninitialized)";
+        }
+
+        if (Generation != Tape.Generation)
+        {
+            return string.Create(CultureInfo.InvariantCulture, $"VectorNode<{typeof(T).Name}> [{Length}] (stale)");
+        }
+
+        return DenseFormatting.Format<T>("VectorNode", Tape.Store<T>().VectorView(View));
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal Tape Owner()

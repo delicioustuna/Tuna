@@ -103,7 +103,7 @@ internal sealed class GenzMalik : ICubatureRule
             x[i] = ci;
         }
 
-        // 2^d 個の頂点方向の点を、1軸ずつ符号を変える順（Gray code）で回る
+        // 2^d 個の頂点方向の点を、1軸ずつ符号を変える順（グレイコード）で回る
         Span<double> centers = stackalloc double[d];
         Span<double> offsets = stackalloc double[d];
         for (int i = 0; i < d; i++)
@@ -119,7 +119,7 @@ internal sealed class GenzMalik : ICubatureRule
         {
             if (m > 0)
             {
-                // Gray code g = m ⊕ (m >> 1) の第 k ビットが立っている軸は負の側
+                // グレイコード g = m ⊕ (m >> 1) の第 k ビットが立っている軸は負の側
                 int k = BitOperations.TrailingZeroCount(m);
                 long gray = m ^ (m >> 1);
                 x[k] = ((gray >> k) & 1) != 0 ? centers[k] - offsets[k] : centers[k] + offsets[k];

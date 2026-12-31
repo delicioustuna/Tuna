@@ -222,7 +222,7 @@ public class BesselTests
     [InlineData(1.0, -1.0, -0.565159103992485)]
     // 負のxで偶数次。
     [InlineData(2.0, -1.0, 0.13574766976703828)]
-    // exp(x)自体は溢れるがIは有限。
+    // exp(x)自体はオーバーフローするがIは有限。
     [InlineData(0.0, 710.0, 3.345334558619656e+306)]
     public void BesselI_MatchesReference(double nu, double x, double expected)
     {
@@ -300,7 +300,7 @@ public class BesselTests
     [InlineData(-0.25, 1.0, 0.4307397744485855)]
     // 負の次数の符号。
     [InlineData(-1.25, 0.25, 5.859189736638019)]
-    // subnormalの減衰値。
+    // 非正規化数になる減衰値。
     [InlineData(0.0, 730.0, 4.2791e-319)]
     // 次数0の単独経路の切替点。mpmath 1.3.0 の100桁と180桁の参照値が binary64 で一致。
     [InlineData(0.0, 1.4901161193847653e-08, 18.13775821021699)]
@@ -387,7 +387,7 @@ public class BesselTests
     [InlineData(1.0, -1.0, -0.20791041534970844)]
     // 負のxで偶数次。
     [InlineData(2.0, -1.0, 0.04993877689422354)]
-    // 非スケール版がオーバーフローまたはアンダーフローする領域。
+    // スケーリングしない BesselI がオーバーフローまたはアンダーフローする領域。
     [InlineData(0.0, 1000.0, 0.012617240455891257)]
     // 大きい負の次数の反射で、e⁻ˣ を掛ける前の K の項がオーバーフローする領域（期待値は BesselIK_LargeOrder_MatchesIntegralReference と同じ積分表示）。
     [InlineData(-1000.5, 500.0, 8.93017160403059e-78)]
@@ -469,7 +469,7 @@ public class BesselTests
     [InlineData(-1.25, 0.25, 7.52334854303917)]
     // 大引数で位相還元を保持。
     [InlineData(0.5, 10000000000.0, 1.2533141373155002e-05)]
-    // 非スケール版が溢れる/underflowする領域。
+    // スケーリングしない BesselK がオーバーフローまたはアンダーフローする領域。
     [InlineData(0.0, 1000.0, 0.03962832160075422)]
     // 次数0の単独経路の切替点。mpmath 1.3.0 の100桁と180桁の参照値が binary64 で一致。
     [InlineData(0.0, 1.4901161193847653e-08, 18.137758480490653)]
@@ -541,8 +541,7 @@ public class BesselTests
     }
 
     // J_ν、Y_ν の誤差を振幅 √(J² + Y²) に対する比で検証する。零点付近では相対誤差が入力の条件数に応じて増えるため、
-    // 振幅に対する絶対誤差で比べる。参照値は mpmath 1.4.1（120 桁・160 桁で binary64 丸め一致、
-    // tools/SpecialFunctionReferences/generate_tight_tolerance_references.py）。
+    // 振幅に対する絶対誤差で比べる。参照値は mpmath 1.4.1（120 桁・160 桁で binary64 丸め一致）。
     // 次数 0、1 の区分多項式（2 ≤ x < 20）とハンケル漸近展開の区間境界・零点付近・正確な π の還元を含み、
     // 許容誤差は振幅の 3ε（Math.Sin・Math.Cos の実装差を考慮）。
     [Trait("Category", "AuditRegression")]
@@ -785,7 +784,7 @@ public class BesselTests
         SpecialFunctionAssert.Close(expected, actual, RelativeTolerance);
     }
 
-    // A5: 入力xの条件数は約ν。μ<0側の内部の打ち消しを入力の条件数で許容しない。
+    // 入力xの条件数は約ν。μ<0側の内部の打ち消しを入力の条件数で許容しない。
     [Trait("Category", "AuditRegression")]
     [Theory]
     [InlineData(0.49, 0.0002985990874670831)]
@@ -812,7 +811,7 @@ public class BesselTests
     [InlineData(170.5, 3, 1.0987506058052299e-278)]
     [InlineData(1000.5, 10005, 0.007367167626236061)]
     // 振動域で誤差の大きかった点
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(100.7, 1007, 0.003319830617310794)]
     public void BesselJ_ExploredRelativeValues(double nu, double x, double expected)
     {

@@ -23,7 +23,7 @@ using static Tuna.XMath;
 | **出力先を指定** | `Exp(x, buffer);` | 末尾引数の `destination` に結果を書き込み、`destination` をそのまま返します。 |
 | **インプレース更新** | `InPlace.Exp(x);` | 戻り値を持たず（`void`）、入力 `x` 自身の要素を直接書き換えます。 |
 
-> **注意**: 行列積のように入力と出力を直接重ねられない演算には `InPlace` オーバーロードはありません。
+> **注意**: 行列積のように入力と出力を直接重ねられない演算には `InPlace` オーバーロードはありません。また、2 引数演算の `InPlace`（`InPlace.Add(x, scalar)` や `InPlace.Atan2(y, scalar)` など）は、もう一方の引数がスカラーの演算のみを提供します。2 つのベクトル・行列の演算で入力を上書きしたい場合は、`Add(x, y, x)` や `Atan2(dy, dx, dy)` のように `destination` へ入力自身を渡すか、コンテナの複合代入（`x += y`）を使ってください。
 
 ```csharp
 var x = new Vector<double>([0.0, 1.0, 2.0]);
@@ -35,9 +35,10 @@ Vector<double> y = Exp(x);
 var buffer = new Vector<double>(x.Length);
 Add(x, 1.0, buffer);
 
-// 3. インプレース更新
+// 3. インプレース更新（2 つのベクトル・行列の演算で上書きする場合は destination に入力自身を渡す）
 InPlace.Exp(x);
 InPlace.Multiply(x, 2.0);
+Add(x, buffer, x);
 ```
 
 ## コンテナとビューの混在
@@ -84,14 +85,32 @@ Matrix<double> scaled = Hadamard(X, scale.BroadcastRows(X.Rows));
 
 - **初等関数・数値安定関数**: `Exp`, `Log`, `Sqrt`, `Pow`, `Sin`, `Cos`, `Tan`, `Atan`, `Atan2`, `Log1p`, `Expm1`, `Log1mExp`, `LogAddExp`, `Hypot` など
 - **活性化関数・Softmax**: `Relu`, `LeakyRelu`, `Elu`, `Selu`, `Silu`, `Gelu`, `Logistic`, `Tanh`, `Softplus`, `Softmax`, `LogSoftmax`, `ColumnSoftmax`, `ColumnLogSoftmax`
-- **縮約・統計量**: `Sum`, `Mean`, `Variance`, `StandardDeviation`, `Min`, `Max`, `Norm`, `Norm1`, `NormInfinity`, `LogSumExp`, `Trace`, `ColumnSums`, `RowMeans` など（`ignoreNaN: true` オプション付きオーバーロードあり）
-- **ソート・順序統計量・要素収集**: `Sort`, `ArgSort`, `Gather`, `Median`, `Quantile`, `IndexOfMax`, `IndexOfMin`
+- **縮約・統計量**: `Sum`, `Mean`, `Min`, `Max`, `ColumnSums`, `ColumnMeans`, `RowSums`, `RowMeans` など（`ignoreNaN: true` を指定可能）、および `Variance`, `StandardDeviation`, `RowVariances`, `RowStandardDeviations`, `Norm`, `Norm1`, `NormInfinity`, `LogSumExp`, `Trace` など
+- **ソート・順序統計量・要素収集**: `Sort`, `ArgSort`, `Gather`, `Median`, `Quantile`（`Median`・`Quantile` は各列・各行のメソッドも含め `ignoreNaN: true` を指定可能）、`IndexOfMax`, `IndexOfMin`
 - **積・距離**: `Dot`, `Cross`, `Wedge`, `Multiply`, `Hadamard`, `Outer`, `Transpose`, `Distance`, `SquaredDistance`
 - **複素数**: `Real`, `Imaginary`, `Magnitude`, `Phase`
 - **連立一次方程式・対数行列式**: `Solve`, `Inverse`, `SolveLowerTriangular`, `SolveUpperTriangular`, `CholeskyLogDeterminant`
 - **埋め込み・損失関数**: `Embedding`, `SoftmaxCrossEntropy`, `LogisticCrossEntropy`
 
 `Sum`・`Mean`・`SumOfSquares` は行列全体にも使え、列優先に並べたベクトルの縮約と同じ値を返します。`Embedding` と損失関数は、自動微分の同じ名前の演算と同じ値を返します。
+
+`SoftmaxCrossEntropy`・`LogisticCrossEntropy` は行列入力を **1 列 = 1 標本** として扱い、戻り値は平均ではなく**総和**です（平均損失の勾配が必要な場合は、逆伝播前に標本数で割ってください）。0 始まりの整数クラス番号を受け取るオーバーロードは `SoftmaxCrossEntropy` のみで、`LogisticCrossEntropy` はロジットと同形状の目標値を受け取ります。
+
+```csharp
+using Tuna;
+using Tuna.Differentiation;
+using Tuna.LinearAlgebra;
+
+// 3 クラス × 4 標本のロジット（1 列 = 1 標本）に対する平均交差エントロピー損失と勾配
+var logits = new Matrix<double>(3, 4);
+int[] labels = [0, 2, 1, 0];
+double totalLoss = XMath.SoftmaxCrossEntropy(logits, labels); // Tape なし（総和）
+var tape = new Tape();
+var z = tape.Leaf(logits);
+ScalarNode meanLoss = XMath.SoftmaxCrossEntropy(z, labels) / labels.Length;
+tape.Backward(meanLoss);
+var grad = tape.GetGradient(z);
+```
 
 すべてのメソッドの一覧は [Tuna API リファレンス](api/Tuna.md#static-class-xmath) を参照してください。
 
@@ -114,9 +133,14 @@ float radians = degrees * XMath.Constants<float>.DegreesToRadians;
 
 ### 方法 A: `[ElementwiseOperation]` / `[PairwiseOperation]` 属性（推奨）
 
-`partial` クラスの `static` メソッドに属性を付けると、`Tuna.Generators`（ビルド時 Source Generator）がベクトル・行列オーバーロード、`destination` オーバーロード、`InPlace`、および演算子構造体を自動生成します。
+`partial` クラスの `static` メソッドに属性を付けると、`Tuna.Generators` が新規割り当てと `destination` 指定のオーバーロード、および演算子構造体を生成します。`[ElementwiseOperation]` はベクトルと行列、`[PairwiseOperation]` は行列が対象です。
 
 ```csharp
+// 生成されたオーバーロードの呼び出し
+Vector<double> loss = CustomMath.Huber(x, delta: 1.0);
+CustomMath.InPlace.Huber(x, delta: 1.0);
+Matrix<double> K = CustomMath.Gaussian(X, X, lengthScale: 1.0);
+
 internal static partial class CustomMath
 {
     // 要素別演算（第 1 引数 x をベクトル/行列化、delta は全要素で共有）
@@ -142,18 +166,20 @@ internal static partial class CustomMath
         return Math.Exp(-sq / (2 * lengthScale * lengthScale));
     }
 }
-
-// 生成されたオーバーロードの呼び出し
-Vector<double> loss = CustomMath.Huber(x, delta: 1.0);
-CustomMath.InPlace.Huber(x, delta: 1.0);
-Matrix<double> K = CustomMath.Gaussian(X, X, lengthScale: 1.0);
 ```
+
+- ジェネリックメソッドに付与する場合は、要素型に `where T : unmanaged, INumberBase<T>` 制約（または `IFloatingPoint<T>` など `INumberBase<T>` を継承する制約）が必要です。具体型でも `string` や `double?` などの非対応型には付与できません。
+- 既定で生成される演算子構造体名は `{MethodName}Operator` です（`OperatorName` で変更可）。`[ElementwiseOperation]` で `InPlace` が生成されるのは単一入力の演算のみで、2〜3 入力の要素別演算で入力を上書きしたい場合は `destination` にその入力自身を渡します（`[PairwiseOperation]` の列ペア演算では、入力と重ならない出力先が必要です）。
+- `[ElementwiseOperation]` で生成されたオーバーロードは元のスカラーメソッドを要素ごとに呼び出すため、`Math.Sin` などの超越関数を含む大量データの処理では、SIMD 最適化済みの `XMath` 演算を組み合わせた方が高速な場合があります。
 
 ### 方法 B: 演算子構造体を `XMath.Map` / `Zip` / `Pairwise` に渡す
 
 ステートレスな演算は `IUnaryOperator<T>`（静的抽象メンバー）を型引数で、ステートフルな演算は `IStatefulUnaryOperator<T>` を値で渡します。
 
 ```csharp
+Vector<double> cubed = XMath.Map<Cube>(x);
+Vector<double> shifted = XMath.Map(x, new Shift(0.5));
+
 readonly struct Cube : IUnaryOperator<double>
 {
     public static double Invoke(double x) => x * x * x;
@@ -163,9 +189,6 @@ readonly struct Shift(double offset) : IStatefulUnaryOperator<double>
 {
     public double Invoke(double x) => x + offset;
 }
-
-Vector<double> cubed = XMath.Map<Cube>(x);
-Vector<double> shifted = XMath.Map(x, new Shift(0.5));
 ```
 
 ## ユーザー定義演算の自動微分
@@ -269,4 +292,4 @@ readonly struct Sine : IDifferentiableOperation<double>
 ## 入力と出力先の重なり（エイリアシング）
 
 - 要素別演算では、出力先が入力と完全に同一の位置を指す場合（例: `Exp(x, x)`）はインプレース更新として許容されます。部分的に重なるスライス（例: `Negate(x[0..3], x[1..4])`）は暗黙の一時コピーを行わず `ArgumentException` をスローします。
-- 積・転置・縮約・要素収集（`Gather`）では、出力先と入力が一部でも重なる場合は `ArgumentException` になります（`Gather` では `indices` スパンとのバイト単位の重なりも含みます）。ただし、外積 `Cross` は出力先と入力が重なっていても構いません。
+- 積・転置・縮約・要素収集（`Gather`）では、出力先と入力が一部でも重なる場合は `ArgumentException` になります（`Gather` では `indices` スパンとのバイト単位の重なりも含みます）。ただし、クロス積 `Cross` は出力先と入力が重なっていても構いません。

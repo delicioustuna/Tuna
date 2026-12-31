@@ -336,6 +336,17 @@ public sealed class QrDecomposition
     /// <exception cref="ArgumentException">The lengths do not match <see cref="Rows"/> and <see cref="Columns"/>, or <paramref name="destination"/> overlaps the factor storage. / 長さが一致しない、または <paramref name="destination"/> が因子領域と重なっている場合。</exception>
     public VectorSpan<double> Solve(ReadOnlyVectorSpan<double> b, VectorSpan<double> destination)
     {
+        if (Rows < Columns)
+        {
+            throw new InvalidOperationException("Least-squares solve requires rows >= columns.");
+        }
+
+        if (b.Length != Rows)
+        {
+            throw new ArgumentException("The number of rows must equal the number of rows of the decomposition.", nameof(b));
+        }
+
+        StridedKernels.RequireDestinationLength(destination, Columns);
         Solve(b.AsMatrix(), destination.AsMatrix());
         return destination;
     }
@@ -378,10 +389,7 @@ public sealed class QrDecomposition
             throw new ArgumentException("The number of rows must equal the number of rows of the decomposition.", nameof(b));
         }
 
-        if (destination.Rows != n || destination.Columns != b.Columns)
-        {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
-        }
+        StridedKernels.RequireDestinationShape(destination, n, b.Columns);
 
         StridedKernels.RequireDisjoint(new ReadOnlyMatrixSpan<double>(factors.AsSpan(0, m * n), m, n), destination);
         int nrhs = b.Columns;

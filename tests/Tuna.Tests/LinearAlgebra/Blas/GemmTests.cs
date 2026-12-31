@@ -155,7 +155,7 @@ public class GemmTests
         var original = (double[])data.Clone();
         var other = new double[100];
 
-        // その場での積（C が A そのもの、C が B そのもの）
+        // インプレースでの積（C が A そのもの、C が B そのもの）
         AssertOverlap(() => Blas.Gemm(BlasTranspose.None, BlasTranspose.None, 10, 10, 10, 1.0, data, 10, other, 10, 0.0, data, 10));
         AssertOverlap(() => Blas.Gemm(BlasTranspose.None, BlasTranspose.Transpose, 10, 10, 10, 1.0, other, 10, data, 10, 0.0, data, 10));
 

@@ -216,10 +216,7 @@ public sealed class CholeskyDecomposition
             throw new ArgumentException("The matrix must be square.", nameof(a));
         }
 
-        if (destination.Rows != a.Rows || destination.Columns != a.Columns)
-        {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
-        }
+        StridedKernels.RequireDestinationShape(destination.AsMatrixSpan(), a.Rows, a.Columns);
 
         var l = destination.Data;
         if (!ReferenceEquals(l, a.Data))
@@ -255,10 +252,7 @@ public sealed class CholeskyDecomposition
             throw new ArgumentException("The matrix must be square.", nameof(a));
         }
 
-        if (destination.Rows != a.Rows || destination.Columns != a.Columns)
-        {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
-        }
+        StridedKernels.RequireDestinationShape(destination.AsMatrixSpan(), a.Rows, a.Columns);
 
         var l = destination.Data;
         StridedKernels.CopyIntoFactorStorage(a, l);
@@ -484,6 +478,14 @@ public sealed class CholeskyDecomposition
     /// <exception cref="ArgumentException">The length does not match the matrix order, or <paramref name="destination"/> overlaps invalidly. / 長さが次数と一致しない、または出力先が不正に重なる場合。</exception>
     public VectorSpan<double> Solve(ReadOnlyVectorSpan<double> b, VectorSpan<double> destination)
     {
+        RequirePositiveDefinite();
+        int n = L.Rows;
+        if (b.Length != n)
+        {
+            throw new ArgumentException("The right-hand side must have as many rows as the order of the matrix.", nameof(b));
+        }
+
+        StridedKernels.RequireDestinationLength(destination, n);
         Solve(b.AsMatrix(), destination.AsMatrix(), vector: true);
         return destination;
     }
@@ -619,10 +621,7 @@ public sealed class CholeskyDecomposition
     {
         RequirePositiveDefinite();
         int n = L.Rows;
-        if (destination.Rows != n || destination.Columns != n)
-        {
-            throw new ArgumentException("Destination shape must agree.", nameof(destination));
-        }
+        StridedKernels.RequireDestinationShape(destination, n, n);
 
         StridedKernels.RequireDisjoint(L, destination);
         StridedKernels.InverseCholesky(n, L.Data, destination);
@@ -674,7 +673,7 @@ public sealed class CholeskyDecomposition
 
     /// <summary>
     /// Performs an in-place rank-1 Cholesky update for <c>A ← A + xxᵀ</c> in <c>O(n²)</c> time.
-    /// <para>ランク 1 更新 <c>A ← A + xxᵀ</c> に対応する因子へ <see cref="L"/> を <c>O(n²)</c> でインプレース更新します。</para>
+    /// <para>ランク 1 更新 <c>A ← A + xxᵀ</c> に合わせて <see cref="L"/> を <c>O(n²)</c> でインプレース更新します。</para>
     /// </summary>
     /// <param name="x">The update vector of length <c>n</c> (copied before updating, so it may overlap <see cref="L"/>). For a weighted update <c>A + wxxᵀ</c> (<c>w &gt; 0</c>), pass <c>√w·x</c>. / 長さ <c>n</c> の更新ベクトル（更新前にコピーするため <see cref="L"/> と重なっても構いません）。重み付き更新 <c>A + wxxᵀ</c>（<c>w &gt; 0</c>）には <c>√w·x</c> を渡します。</param>
     /// <exception cref="ArgumentException">The length of <paramref name="x"/> does not equal the matrix order, or <paramref name="x"/> contains non-finite values. / <paramref name="x"/> の長さが次数と一致しない、または有限でない値を含む場合。</exception>
@@ -700,7 +699,7 @@ public sealed class CholeskyDecomposition
 
     /// <summary>
     /// Attempts an in-place rank-1 Cholesky downdate for <c>A ← A − xxᵀ</c> in <c>O(n²)</c> time.
-    /// <para>ランク 1 ダウンデート <c>A ← A − xxᵀ</c> に対応する因子へ <see cref="L"/> のインプレース更新を <c>O(n²)</c> で試みます。</para>
+    /// <para>ランク 1 ダウンデート <c>A ← A − xxᵀ</c> に合わせて <see cref="L"/> を <c>O(n²)</c> でインプレース更新することを試みます。</para>
     /// </summary>
     /// <param name="x">The downdate vector of length <c>n</c> (copied before updating, so it may overlap <see cref="L"/>). / 長さ <c>n</c> のベクトル（更新前にコピーするため <see cref="L"/> と重なっても構いません）。</param>
     /// <returns><see langword="true"/> if <c>A − xxᵀ</c> remains numerically positive definite and <see cref="L"/> was updated; otherwise, <see langword="false"/> (leaving <see cref="L"/> unchanged). / <c>A − xxᵀ</c> が数値的に正定値を保ち <see cref="L"/> が更新された場合は <see langword="true"/>、それ以外は <see langword="false"/>（<see cref="L"/> は変更されません）。</returns>
@@ -848,10 +847,7 @@ public sealed class CholeskyDecomposition
             throw new ArgumentException("The right-hand side must have as many rows as the order of the matrix.", nameof(b));
         }
 
-        if (x.Rows != n || x.Columns != b.Columns)
-        {
-            throw new ArgumentException("Destination shape must agree.", "destination");
-        }
+        StridedKernels.RequireDestinationShape(x, n, b.Columns);
 
         StridedKernels.RequireDisjoint(L, x);
         StridedKernels.CopyRightHandSide(b, x);

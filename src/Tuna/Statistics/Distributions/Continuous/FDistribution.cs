@@ -37,16 +37,11 @@ public readonly partial struct FDistribution : IContinuousDistribution
     /// </summary>
     /// <param name="numeratorDegreesOfFreedom">The numerator degrees of freedom <c>d₁</c> (positive and finite; need not be an integer). / 分子の自由度 <c>d₁</c>（正かつ有限。整数でなくてもよい）。</param>
     /// <param name="denominatorDegreesOfFreedom">The denominator degrees of freedom <c>d₂</c> (positive and finite; need not be an integer). / 分母の自由度 <c>d₂</c>（正かつ有限。整数でなくてもよい）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="numeratorDegreesOfFreedom"/> or <paramref name="denominatorDegreesOfFreedom"/> is not positive and finite. / <paramref name="numeratorDegreesOfFreedom"/> または <paramref name="denominatorDegreesOfFreedom"/> が正の有限値でない場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="numeratorDegreesOfFreedom"/> or <paramref name="denominatorDegreesOfFreedom"/> is not positive and finite. / <paramref name="numeratorDegreesOfFreedom"/> または <paramref name="denominatorDegreesOfFreedom"/> が正の有限値でない場合。</exception>
     public FDistribution(double numeratorDegreesOfFreedom, double denominatorDegreesOfFreedom)
-        : this(numeratorDegreesOfFreedom, denominatorDegreesOfFreedom, forDifferentiation: false)
     {
-    }
-
-    private FDistribution(double numeratorDegreesOfFreedom, double denominatorDegreesOfFreedom, bool forDifferentiation)
-    {
-        DistributionArgument.PositiveFinite(numeratorDegreesOfFreedom, nameof(numeratorDegreesOfFreedom), forDifferentiation);
-        DistributionArgument.PositiveFinite(denominatorDegreesOfFreedom, nameof(denominatorDegreesOfFreedom), forDifferentiation);
+        DistributionArgument.PositiveFinite(numeratorDegreesOfFreedom, nameof(numeratorDegreesOfFreedom));
+        DistributionArgument.PositiveFinite(denominatorDegreesOfFreedom, nameof(denominatorDegreesOfFreedom));
         _numerator = numeratorDegreesOfFreedom;
         _denominator = denominatorDegreesOfFreedom;
         _ratio = numeratorDegreesOfFreedom / denominatorDegreesOfFreedom;
@@ -471,7 +466,7 @@ public readonly partial struct FDistribution : IContinuousDistribution
             return FromLogCoordinate(isV, logS);
         }
 
-        // s > 1/2（もう一方の形状が非常に大きい場合）では 1 - s を ln s から作ると桁落ちするので、補座標の対数を直接求め直す
+        // s > 1/2（もう一方の形状が非常に大きい場合）では 1 - s を ln s から計算すると桁落ちするので、補座標の対数を直接求め直す
         return FromLogCoordinate(!isV, BetaDistribution.UpperLogQuantileFromLog(second, first, logProbability, -DistributionMath.Expm1(logS)));
     }
 

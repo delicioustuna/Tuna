@@ -100,9 +100,11 @@ internal static class StridedLayout
             return true;
         }
 
-        for (int j = 0; j < columns; j++)
+        int effectiveRows = rowStride == 0 ? 1 : rows;
+        int effectiveColumns = columnStride == 0 ? 1 : columns;
+        for (int j = 0; j < effectiveColumns; j++)
         {
-            for (int i = 0; i < rows; i++)
+            for (int i = 0; i < effectiveRows; i++)
             {
                 long position = offset + (long)i * rowStride + (long)j * columnStride;
                 if (Contains(position, destinationRows, destinationColumns, destinationRowStride, destinationColumnStride))
@@ -139,9 +141,11 @@ internal static class StridedLayout
 
         // 出力先の基点からのバイト位置 β は出力先の要素サイズ単位の区画 ⌊β / destinationSize⌋ に属するため、
         // 入力の各要素が占めるバイト範囲にかかる区画のどれかが出力先の要素なら重なる（要素サイズや整列によらない）。
-        for (int j = 0; j < columns; j++)
+        int effectiveRows = rowStride == 0 ? 1 : rows;
+        int effectiveColumns = columnStride == 0 ? 1 : columns;
+        for (int j = 0; j < effectiveColumns; j++)
         {
-            for (int i = 0; i < rows; i++)
+            for (int i = 0; i < effectiveRows; i++)
             {
                 long first = byteOffset + ((long)i * rowStride + (long)j * columnStride) * sourceSize;
                 long last = first + sourceSize - 1;
@@ -216,7 +220,7 @@ internal static class StridedBatchLayout
 
     internal const int SupportedRank = 3;
 
-    // 未対応階数は ArgumentException と区別して NotSupportedException を送出する。
+    // 未対応階数は ArgumentException と区別して NotSupportedException をスローする。
     internal static void RequireSupportedRank(int rank)
     {
         if (rank != SupportedRank)
@@ -351,11 +355,14 @@ internal static class StridedBatchLayout
         Span<(long Stride, long Length)> dims = stackalloc (long, long)[3];
         int used = Sort(destinationRows, destinationColumns, destinationCount,
             destinationRowStride, destinationColumnStride, destinationMatrixStride, dims);
-        for (int k = 0; k < count; k++)
+        int effectiveRows = rowStride == 0 ? 1 : rows;
+        int effectiveColumns = columnStride == 0 ? 1 : columns;
+        int effectiveCount = matrixStride == 0 ? 1 : count;
+        for (int k = 0; k < effectiveCount; k++)
         {
-            for (int j = 0; j < columns; j++)
+            for (int j = 0; j < effectiveColumns; j++)
             {
-                for (int i = 0; i < rows; i++)
+                for (int i = 0; i < effectiveRows; i++)
                 {
                     long position = (long)i * rowStride + (long)j * columnStride + (long)k * matrixStride;
                     if (aligned ? Contains(offset + position, dims[..used]) : Straddles(byteOffset + position * size, size, dims[..used]))

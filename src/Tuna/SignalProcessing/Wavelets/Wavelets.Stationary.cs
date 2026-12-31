@@ -9,8 +9,8 @@ using Tuna.LinearAlgebra;
 public static partial class Wavelets
 {
     /// <summary>
-    /// Computes the undecimated stationary wavelet transform (SWT) of a signal.
-    /// <para>入力信号の定常ウェーブレット変換（SWT）を計算します。</para>
+    /// Computes the undecimated stationary wavelet transform (SWT) of a signal, returning a <c>(levels + 1) × x.Length</c> matrix (row 0 = coarsest approximation, remaining rows = coarsest-to-finest details).
+    /// <para>入力信号の定常ウェーブレット変換（SWT）を計算し、形状 <c>(levels + 1) × x.Length</c>（行 0 = 最も粗い近似係数、後続行 = 粗い段から細かい段への詳細係数）の行列を返します。</para>
     /// </summary>
     /// <param name="x">The input signal of length n &gt;= 1. / 長さ n &gt;= 1 の入力信号。</param>
     /// <param name="wavelet">The discrete wavelet to use (orthogonal or biorthogonal). / 使用する離散ウェーブレット（直交・双直交のいずれも可）。</param>
@@ -50,8 +50,8 @@ public static partial class Wavelets
     }
 
     /// <summary>
-    /// Computes the undecimated stationary wavelet transform (SWT) and writes the coefficients into <paramref name="destination"/>.
-    /// <para>定常ウェーブレット変換（SWT）を計算し、係数を <paramref name="destination"/> へ書き込みます。</para>
+    /// Computes the undecimated stationary wavelet transform (SWT) and writes the <c>(levels + 1) × x.Length</c> coefficients (row 0 = coarsest approximation, remaining rows = coarsest-to-finest details) into <paramref name="destination"/>.
+    /// <para>定常ウェーブレット変換（SWT）を計算し、形状 <c>(levels + 1) × x.Length</c>（行 0 = 最も粗い近似係数、後続行 = 粗い段から細かい段への詳細係数）の係数を <paramref name="destination"/> へ書き込みます。</para>
     /// </summary>
     /// <param name="x">The input signal of length n &gt;= 1. / 長さ n &gt;= 1 の入力信号。</param>
     /// <param name="wavelet">The discrete wavelet to use (orthogonal or biorthogonal). / 使用する離散ウェーブレット（直交・双直交のいずれも可）。</param>
@@ -108,8 +108,8 @@ public static partial class Wavelets
     }
 
     /// <summary>
-    /// Computes the maximal overlap discrete wavelet transform (MODWT) of a signal.
-    /// <para>入力信号の最大重複離散ウェーブレット変換（MODWT）を計算します。</para>
+    /// Computes the maximal overlap discrete wavelet transform (MODWT) of a signal, returning a <c>(levels + 1) × x.Length</c> matrix (row 0 = coarsest scaling coefficients, remaining rows = coarsest-to-finest wavelet coefficients).
+    /// <para>入力信号の最大重複離散ウェーブレット変換（MODWT）を計算し、形状 <c>(levels + 1) × x.Length</c>（行 0 = 最も粗いスケーリング係数、後続行 = 粗い段から細かい段へのウェーブレット係数）の行列を返します。</para>
     /// </summary>
     /// <param name="x">The input signal of length n &gt;= 1. / 長さ n &gt;= 1 の入力信号。</param>
     /// <param name="wavelet">The orthogonal discrete wavelet to use. / 使用する直交離散ウェーブレット。</param>
@@ -145,13 +145,13 @@ public static partial class Wavelets
     }
 
     /// <summary>
-    /// Computes the maximal overlap discrete wavelet transform (MODWT) and writes the coefficients into <paramref name="destination"/>.
-    /// <para>最大重複離散ウェーブレット変換（MODWT）を計算し、係数を <paramref name="destination"/> へ書き込みます。</para>
+    /// Computes the maximal overlap discrete wavelet transform (MODWT) and writes the <c>(levels + 1) × x.Length</c> coefficients (row 0 = coarsest scaling coefficients, remaining rows = coarsest-to-finest wavelet coefficients) into <paramref name="destination"/>.
+    /// <para>最大重複離散ウェーブレット変換（MODWT）を計算し、形状 <c>(levels + 1) × x.Length</c>（行 0 = 最も粗いスケーリング係数、後続行 = 粗い段から細かい段へのウェーブレット係数）の係数を <paramref name="destination"/> へ書き込みます。</para>
     /// </summary>
     /// <param name="x">The input signal of length n &gt;= 1. / 長さ n &gt;= 1 の入力信号。</param>
     /// <param name="wavelet">The orthogonal discrete wavelet to use. / 使用する直交離散ウェーブレット。</param>
     /// <param name="destination">The destination matrix with n columns and <c>levels + 1</c> rows. May alias <paramref name="x"/>. / 列数 n、行数 <c>levels + 1</c> の出力先行列。<paramref name="x"/> と重なっても構いません。</param>
-    /// <returns><paramref name="destination"/> containing the coarsest approximation in row 0 and details ordered from coarsest to finest level in subsequent rows. / 行 0 に最も粗い近似係数、後続の行に粗い段から細かい段への詳細係数を書き込んだ <paramref name="destination"/>。</returns>
+    /// <returns><paramref name="destination"/> containing the coarsest scaling coefficients in row 0 and wavelet coefficients ordered from coarsest to finest level in subsequent rows. / 行 0 に最も粗いスケーリング係数、後続の行に粗い段から細かい段へのウェーブレット係数を書き込んだ <paramref name="destination"/>。</returns>
     public static MatrixSpan<double> MaximalOverlap(ReadOnlyVectorSpan<double> x, DiscreteWavelet wavelet, MatrixSpan<double> destination)
     {
         RequireStationaryDestination(x.Length, destination);

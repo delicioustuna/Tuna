@@ -76,7 +76,7 @@ public class NegativeMultinomialTests
     [Fact]
     public void MomentsStayFiniteWhenTheOddsOverflow()
     {
-        // p₀ = 10⁻³¹⁰ では pᵢ/p₀ が溢れるが、r = 10⁻³²⁰ を掛けた平均・分散は表せる（期待値は入力の double の値から mpmath で求めた値）
+        // p₀ = 10⁻³¹⁰ では pᵢ/p₀ がオーバーフローするが、r = 10⁻³²⁰ を掛けた平均・分散は表せる（期待値は入力の double の値から mpmath で求めた値）
         var d = new NegativeMultinomialDistribution(1e-320, 1e-310, 1.0);
         DistributionAssert.Close(9.99988867182686e-11, d.GetMean()[0], 1e-14, "Mean");
         DistributionAssert.Close(9.99988867182689e299, d.GetCovariance()[0, 0], 1e-14, "Variance");
@@ -120,7 +120,7 @@ public class NegativeMultinomialTests
     [Fact]
     public void SamplesSaturateWhenTheMixingRateOverflows()
     {
-        // ポアソン乱数の平均 G pᵢ/p₀ が倍精度で溢れる成分は long.MaxValue になる（負の二項分布と同じ）
+        // ポアソン乱数の平均 G pᵢ/p₀ が倍精度でオーバーフローする成分は long.MaxValue になる（負の二項分布と同じ）
         var d = new NegativeMultinomialDistribution(1e15, 1e-320, 0.5, 0.5);
         var samples = d.Sample(new Pcg64DxsmRandom(9, 9), 64);
         for (int j = 0; j < samples.Columns; j++)
@@ -132,19 +132,19 @@ public class NegativeMultinomialTests
     [Fact]
     public void InvalidParametersThrow()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NegativeMultinomialDistribution(0, 0.5, 0.5));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NegativeMultinomialDistribution(-1, 0.5, 0.5));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NegativeMultinomialDistribution(double.NaN, 0.5, 0.5));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NegativeMultinomialDistribution(double.PositiveInfinity, 0.5, 0.5));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NegativeMultinomialDistribution(Math.BitIncrement(NegativeMultinomialDistribution.MaxSuccesses), 0.5, 0.5));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NegativeMultinomialDistribution(1, 0.0, 1.0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NegativeMultinomialDistribution(1, 1.5, -0.5));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NegativeMultinomialDistribution(1, double.NaN, 0.5));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeMultinomialDistribution(0, 0.5, 0.5));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeMultinomialDistribution(-1, 0.5, 0.5));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeMultinomialDistribution(double.NaN, 0.5, 0.5));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeMultinomialDistribution(double.PositiveInfinity, 0.5, 0.5));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeMultinomialDistribution(Math.BitIncrement(NegativeMultinomialDistribution.MaxSuccesses), 0.5, 0.5));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeMultinomialDistribution(1, 0.0, 1.0));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeMultinomialDistribution(1, 1.5, -0.5));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeMultinomialDistribution(1, double.NaN, 0.5));
         Assert.Throws<ArgumentException>(() => new NegativeMultinomialDistribution(1, 1.0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NegativeMultinomialDistribution(1, 0.5, 0.75, -0.25));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new NegativeMultinomialDistribution(1, 0.5, double.PositiveInfinity));
-        Assert.Throws<ArgumentException>(() => new NegativeMultinomialDistribution(1, 0.5, 0.4));
-        Assert.Throws<ArgumentException>(() => new NegativeMultinomialDistribution(1, 0.5, 0.5, 0.5));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeMultinomialDistribution(1, 0.5, 0.75, -0.25));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeMultinomialDistribution(1, 0.5, double.PositiveInfinity));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeMultinomialDistribution(1, 0.5, 0.4));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => new NegativeMultinomialDistribution(1, 0.5, 0.5, 0.5));
         _ = new NegativeMultinomialDistribution(NegativeMultinomialDistribution.MaxSuccesses, 0.5, 0.5);
     }
 

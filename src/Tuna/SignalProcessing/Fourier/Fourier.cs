@@ -513,7 +513,7 @@ public static partial class Fourier
 
     /// <summary>
     /// Reconstructs real rows of length <paramref name="length"/> from their one-sided spectra using <see cref="FourierNormalization.Backward"/>.
-    /// <para>行列の各行の片側スペクトルから長さ <paramref name="length"/> の実数列を <see cref="FourierNormalization.Backward"/> で逆変換します。</para>
+    /// <para>行列の各行の片側スペクトルから長さ <paramref name="length"/> の実数行を <see cref="FourierNormalization.Backward"/> で逆変換します。</para>
     /// </summary>
     /// <param name="x">The input row-wise one-sided spectra. / 行ごとの片側スペクトル。</param>
     /// <param name="length">The target row length (non-negative). / 復元する各行の長さ（0 以上）。</param>
@@ -529,7 +529,7 @@ public static partial class Fourier
 
     /// <summary>
     /// Reconstructs real rows of length <paramref name="length"/> from their one-sided spectra with the specified normalization.
-    /// <para>指定した正規化方式で行列の各行の片側スペクトルから長さ <paramref name="length"/> の実数列を逆変換します。</para>
+    /// <para>指定した正規化方式で行列の各行の片側スペクトルから長さ <paramref name="length"/> の実数行を逆変換します。</para>
     /// </summary>
     /// <param name="x">The input row-wise one-sided spectra. / 行ごとの片側スペクトル。</param>
     /// <param name="length">The target row length (non-negative). / 復元する各行の長さ（0 以上）。</param>
@@ -551,7 +551,7 @@ public static partial class Fourier
 
     /// <summary>
     /// Reconstructs real rows from their one-sided spectra using <see cref="FourierNormalization.Backward"/> and writes the result to <paramref name="destination"/>.
-    /// <para>行列の各行の片側スペクトルから実数列を <see cref="FourierNormalization.Backward"/> で逆変換し、<paramref name="destination"/> に書き込みます。</para>
+    /// <para>行列の各行の片側スペクトルから実数行を <see cref="FourierNormalization.Backward"/> で逆変換し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input row-wise one-sided spectra. / 行ごとの片側スペクトル。</param>
     /// <param name="destination">The non-overlapping destination matrix whose column count determines the reconstructed row length. / 入力と重ならない出力先（列数が復元長になります）。</param>
@@ -566,7 +566,7 @@ public static partial class Fourier
 
     /// <summary>
     /// Reconstructs real rows from their one-sided spectra with the specified normalization and writes the result to <paramref name="destination"/>.
-    /// <para>指定した正規化方式で行列の各行の片側スペクトルから実数列を逆変換し、<paramref name="destination"/> に書き込みます。</para>
+    /// <para>指定した正規化方式で行列の各行の片側スペクトルから実数行を逆変換し、<paramref name="destination"/> に書き込みます。</para>
     /// </summary>
     /// <param name="x">The input row-wise one-sided spectra. / 行ごとの片側スペクトル。</param>
     /// <param name="normalization">The scaling convention to apply. / 適用する正規化方式。</param>
@@ -652,8 +652,8 @@ public static partial class Fourier
         RealFourierPlan.Create(destination.Rows).InverseColumns(x, normalization, destination);
 
     /// <summary>
-    /// Provides in-place Fourier and trigonometric transforms that overwrite the input buffer (<c>x ← F(x)</c>).
-    /// <para>入力バッファを直接書き換えるインプレースのフーリエ変換および三角変換を提供します（<c>x ← F(x)</c>）。</para>
+    /// Provides in-place complex Fourier transforms that overwrite the input buffer (<c>x ← F(x)</c>).
+    /// <para>入力バッファを直接書き換えるインプレースの複素フーリエ変換を提供します（<c>x ← F(x)</c>）。</para>
     /// </summary>
     public static partial class InPlace
     {

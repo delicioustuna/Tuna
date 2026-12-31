@@ -13,7 +13,7 @@ namespace Tuna.Statistics.Distributions;
 /// When <c>p = 1</c>, <see cref="Skewness"/> and <see cref="ExcessKurtosis"/> return <see cref="double.NaN"/>.
 /// </para>
 /// <para>
-/// 成功回数パラメーター <c>r</c> は <see cref="MaxSuccesses"/> 以下の任意の正の実数を指定できます（ガンマ・ポアソン混合として過分散な計数データをモデル化できます）。
+/// 成功回数パラメータ <c>r</c> は <see cref="MaxSuccesses"/> 以下の任意の正の実数を指定できます（ガンマ・ポアソン混合として過分散な計数データをモデル化できます）。
 /// 確率質量関数は <c>k ≥ 0</c> に対して <c>Γ(k + r) / (Γ(r) k!) · pʳ (1 - p)ᵏ</c> です。
 /// <c>p = 1</c> のとき、<see cref="Skewness"/> および <see cref="ExcessKurtosis"/> は <see cref="double.NaN"/> を返します。
 /// </para>
@@ -36,25 +36,18 @@ public readonly partial struct NegativeBinomialDistribution : IDiscreteDistribut
     /// </summary>
     /// <param name="successes">The number of successes <c>r</c> (<c>0 &lt; r ≤ 2⁵²</c>; need not be an integer). / 成功回数 <c>r</c>（<c>0 &lt; r ≤ 2⁵²</c>、非整数も可）。</param>
     /// <param name="probability">The per-trial success probability <c>p</c> in <c>(0, 1]</c>. / 各試行の成功確率 <c>p</c>（<c>0 &lt; p ≤ 1</c>）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="successes"/> is outside <c>(0, MaxSuccesses]</c>, or <paramref name="probability"/> is <see cref="double.NaN"/> or outside <c>(0, 1]</c>. / <paramref name="successes"/> が <c>(0, MaxSuccesses]</c> の範囲外、または <paramref name="probability"/> が <see cref="double.NaN"/> もしくは <c>(0, 1]</c> の範囲外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="successes"/> is outside <c>(0, MaxSuccesses]</c>, or <paramref name="probability"/> is <see cref="double.NaN"/> or outside <c>(0, 1]</c>. / <paramref name="successes"/> が <c>(0, MaxSuccesses]</c> の範囲外、または <paramref name="probability"/> が <see cref="double.NaN"/> もしくは <c>(0, 1]</c> の範囲外の場合。</exception>
     public NegativeBinomialDistribution(double successes, double probability)
-        : this(successes, probability, forDifferentiation: false)
     {
-    }
-
-    private NegativeBinomialDistribution(double successes, double probability, bool forDifferentiation)
-    {
-        DistributionArgument.PositiveFinite(successes, nameof(successes), forDifferentiation);
-        if (forDifferentiation && successes > MaxSuccesses)
+        DistributionArgument.PositiveFinite(successes, nameof(successes));
+        if (successes > MaxSuccesses)
         {
             throw new DistributionParameterOutOfRangeException(nameof(successes), successes, "The success count must not exceed MaxSuccesses.");
         }
 
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(successes, MaxSuccesses);
-
         if (!(probability > 0 && probability <= 1))
         {
-            throw DistributionArgument.ParameterOutOfRange(forDifferentiation, nameof(probability), probability, "The probability must be in (0, 1].");
+            throw new DistributionParameterOutOfRangeException(nameof(probability), probability, "The probability must be in (0, 1].");
         }
 
         _r = successes;
@@ -64,22 +57,37 @@ public readonly partial struct NegativeBinomialDistribution : IDiscreteDistribut
 
     /// <summary>
     /// Creates a <see cref="NegativeBinomialDistribution"/> from mean <c>μ</c> and dispersion shape <c>r</c> (variance <c>μ + μ²/r</c>).
-    /// <para>平均 <c>μ</c> と形状パラメーター <c>r</c>（分散 <c>μ + μ²/r</c>）から <see cref="NegativeBinomialDistribution"/> を生成します。</para>
+    /// <para>平均 <c>μ</c> と形状パラメータ <c>r</c>（分散 <c>μ + μ²/r</c>）から <see cref="NegativeBinomialDistribution"/> を生成します。</para>
     /// </summary>
-    /// <param name="mean">The mean <c>μ</c> (non-negative and finite). / 平均 <c>μ</c>（非負かつ有限）。</param>
-    /// <param name="successes">The shape parameter <c>r</c> (<c>0 &lt; r ≤ 2⁵²</c>). / 形状パラメーター <c>r</c>（<c>0 &lt; r ≤ 2⁵²</c>）。</param>
+    /// <param name="mean">The mean <c>μ</c> (non-negative and finite, such that <c>r / (r + μ)</c> is representable as a positive value). / 平均 <c>μ</c>（非負かつ有限で、<c>r / (r + μ)</c> が正の値として表現できること）。</param>
+    /// <param name="successes">The shape parameter <c>r</c> (<c>0 &lt; r ≤ 2⁵²</c>). / 形状パラメータ <c>r</c>（<c>0 &lt; r ≤ 2⁵²</c>）。</param>
     /// <returns>A negative binomial distribution with the specified mean and shape. / 指定した平均と形状を持つ負の二項分布。</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="mean"/> is negative or non-finite, or <paramref name="successes"/> is outside <c>(0, MaxSuccesses]</c>. / <paramref name="mean"/> が負または非有限、あるいは <paramref name="successes"/> が <c>(0, MaxSuccesses]</c> の範囲外の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="mean"/> is negative or non-finite, <paramref name="successes"/> is outside <c>(0, MaxSuccesses]</c>, or the implied probability <c>r / (r + μ)</c> underflows to zero. / <paramref name="mean"/> が負または非有限、<paramref name="successes"/> が <c>(0, MaxSuccesses]</c> の範囲外、あるいは変換後の確率 <c>r / (r + μ)</c> が 0 にアンダーフローする場合。</exception>
     public static NegativeBinomialDistribution FromMean(double mean, double successes)
     {
         DistributionArgument.NonNegativeFinite(mean, nameof(mean));
         DistributionArgument.PositiveFinite(successes, nameof(successes));
-        return new NegativeBinomialDistribution(successes, successes / (successes + mean));
+        if (successes > MaxSuccesses)
+        {
+            throw new DistributionParameterOutOfRangeException(nameof(successes), successes, "The success count must not exceed MaxSuccesses.");
+        }
+
+        // mean < successes では successes + mean が successes に丸められても 1 - mean / (successes + mean) で精度を保てる。
+        double probability = mean < successes
+            ? 1 - mean / (successes + mean)
+            : successes / (successes + mean);
+        if (!(probability > 0 && probability <= 1))
+        {
+            throw new DistributionParameterOutOfRangeException(
+                nameof(mean), mean, "The implied success probability successes / (successes + mean) must be representable in (0, 1].");
+        }
+
+        return new NegativeBinomialDistribution(successes, probability);
     }
 
     /// <summary>
     /// Gets the success count (shape) parameter <c>r</c>.
-    /// <para>成功回数（形状）パラメーター <c>r</c> を取得します。</para>
+    /// <para>成功回数（形状）パラメータ <c>r</c> を取得します。</para>
     /// </summary>
     public double Successes => _r;
 

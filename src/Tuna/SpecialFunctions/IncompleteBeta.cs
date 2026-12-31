@@ -62,7 +62,7 @@ public static partial class XMath
         {
             if (b < TinyIncompleteBetaParameter && b > 0 && x < 1)
             {
-                // 極小の b では Iₓ(a, b) は b に比例して非正規化数や 0 になり、B(a, b) ≈ 1/b はオーバーフローするため正則化経由では精度を失う。
+                // 極小の b では Iₓ(a, b) は b に比例して非正規化数や 0 になり、B(a, b) ≈ 1/b はオーバーフローするため正則化経由では精度が落ちる。
                 // 一方 x < 1 では |∂ ln Bₓ(a, b)/∂b| ≤ |ln(1 - x)| ≤ 53 ln 2 なので、b を 2⁻⁷⁰ に置き換えても Bₓ は相対 3e-20 未満しか変わらない
                 b = TinyIncompleteBetaParameter;
             }
@@ -94,7 +94,7 @@ public static partial class XMath
                 return value;
             }
 
-            // 最後の手段として対数から戻す（正則化値が非正規化数や 0 なら対数版で再計算する）
+            // 最後の手段として対数から戻す（正則化値が非正規化数や 0 なら LogRegularizedIncompleteBeta で再計算する）
             double logRegularized = regularized >= MinNormal ? Log(regularized) : LogRegularizedIncompleteBeta(a, b, x);
             return Exp(logRegularized + LogBeta(a, b));
         }
@@ -574,7 +574,7 @@ public static partial class XMath
             return true;
         }
 
-        // 一様漸近展開の小さい方の裾を e^exponent · factor（exponent = -μη²/2）に分離して計算する（対数版でも再利用）。
+        // 一様漸近展開の小さい方の裾を e^exponent · factor（exponent = -μη²/2）に分離して計算する（対数を返す関数でも再利用）。
         // lower = true なら小さい方の裾が Iₓ、false なら補関数。適用条件外なら false を返す
         private static bool TryIncompleteBetaAsymptoticTailFactor(double a, double b, double x, out double factor, out double exponent,
             out bool lower)
@@ -707,7 +707,7 @@ public static partial class XMath
             double beta = Beta(a, b);
             double product = xa * yb;
             double direct = product / beta;
-            // 積 xᵃ yᵇ が非正規化数だと、小さな B(a, b) で割って正規化数に戻っても失った桁は戻らない
+            // 積 xᵃ yᵇ が非正規化数だと、小さな B(a, b) で割って正規化数に戻っても落ちた精度は戻らない
             if (xa > 1e-290 && yb > 1e-290 && product >= MinNormal && beta > 1e-290 && double.IsFinite(beta)
                 && double.IsFinite(direct) && direct > 1e-290)
             {

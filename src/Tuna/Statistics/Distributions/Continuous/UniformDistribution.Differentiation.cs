@@ -8,7 +8,7 @@ public readonly partial struct UniformDistribution
 {
     /// <summary>
     /// Records the sum of uniform log densities with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、一様分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、一様分布の対数密度の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="lower">Lower bound. / 下端。</param>
     /// <param name="upper">Upper bound. / 上端。</param>
@@ -180,20 +180,20 @@ public readonly partial struct UniformDistribution
     {
         if (lower.HasValue && upper.HasValue)
         {
-            _ = new UniformDistribution(lower.Value, upper.Value, forDifferentiation: true);
+            _ = new UniformDistribution(lower.Value, upper.Value);
             return;
         }
 
-        DistributionArgument.Finite(lower.GetValueOrDefault(), nameof(lower), forDifferentiation: true);
-        DistributionArgument.Finite(upper.GetValueOrDefault(), nameof(upper), forDifferentiation: true);
+        DistributionArgument.Finite(lower.GetValueOrDefault(), nameof(lower));
+        DistributionArgument.Finite(upper.GetValueOrDefault(), nameof(upper));
     }
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(double observation, double lower, double upper, double _, LikelihoodGradients gradients) =>
-        PointwiseLogLikelihood.Density(new UniformDistribution(lower, upper, forDifferentiation: true), observation, gradients, Gradient);
+        PointwiseLogLikelihood.Density(new UniformDistribution(lower, upper), observation, gradients, Gradient);
 
     private static LikelihoodEvaluation EvaluateTailPoint(double observation, double lower, double upper, double _, LikelihoodGradients gradients,
         LogProbability kind) =>
-        PointwiseLogLikelihood.Tail(new UniformDistribution(lower, upper, forDifferentiation: true), observation, gradients, kind, Gradient);
+        PointwiseLogLikelihood.Tail(new UniformDistribution(lower, upper), observation, gradients, kind, Gradient);
 
     /// <summary>
     /// Records the uniform log density and its derivatives.
@@ -206,7 +206,7 @@ public readonly partial struct UniformDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode lower, ScalarNode upper, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new UniformDistribution(lower.Value, upper.Value, forDifferentiation: true), lower, upper, x, LogProbability.Density, Gradient);
+        ScalarDistributionLogProbability.Record(new UniformDistribution(lower.Value, upper.Value), lower, upper, x, LogProbability.Density, Gradient);
 
     /// <summary>
     /// Records the uniform log cumulative probability and its derivatives.
@@ -219,7 +219,7 @@ public readonly partial struct UniformDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogCdf(ScalarNode lower, ScalarNode upper, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new UniformDistribution(lower.Value, upper.Value, forDifferentiation: true), lower, upper, x, LogProbability.LowerTail, Gradient);
+        ScalarDistributionLogProbability.Record(new UniformDistribution(lower.Value, upper.Value), lower, upper, x, LogProbability.LowerTail, Gradient);
 
     /// <summary>
     /// Records the uniform log survival probability and its derivatives.
@@ -232,11 +232,11 @@ public readonly partial struct UniformDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogSf(ScalarNode lower, ScalarNode upper, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new UniformDistribution(lower.Value, upper.Value, forDifferentiation: true), lower, upper, x, LogProbability.UpperTail, Gradient);
+        ScalarDistributionLogProbability.Record(new UniformDistribution(lower.Value, upper.Value), lower, upper, x, LogProbability.UpperTail, Gradient);
 
     /// <summary>
     /// Records the uniform log likelihood of independent observations as a single operation.
-    /// <para>一様分布の対数尤度を 1 回の演算として記録します。</para>
+    /// <para>一様分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="lower">The finite lower bound. / 有限の下端。</param>
     /// <param name="upper">The finite upper bound. / 有限の上端。</param>
@@ -245,7 +245,7 @@ public readonly partial struct UniformDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode lower, ScalarNode upper, ReadOnlyVectorSpan<double> observations) =>
-        ScalarDistributionLogProbability.RecordSum(new UniformDistribution(lower.Value, upper.Value, forDifferentiation: true), lower, upper, observations, Gradient);
+        ScalarDistributionLogProbability.RecordSum(new UniformDistribution(lower.Value, upper.Value), lower, upper, observations, Gradient);
 
     private static (double, double, double) Gradient(UniformDistribution d, double x, double value, LogProbability kind)
     {

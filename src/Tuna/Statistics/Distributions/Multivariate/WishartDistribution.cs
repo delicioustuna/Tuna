@@ -33,8 +33,8 @@ public sealed partial class WishartDistribution : IMatrixContinuousDistribution
     /// </summary>
     /// <param name="degreesOfFreedom">The degrees of freedom <c>ν</c> (finite and greater than <c>p - 1</c>). / 自由度 <c>ν</c>（<c>p - 1</c> より大きい有限値）。</param>
     /// <param name="scale">The <c>p × p</c> (<c>p ≥ 1</c>) finite symmetric positive definite scale matrix <c>Σ</c> (lower triangle used). / <c>p × p</c>（<c>p ≥ 1</c>）の有限な対称正定値尺度行列 <c>Σ</c>（下三角を使用）。</param>
-    /// <exception cref="ArgumentException"><paramref name="scale"/> is empty, non-square, asymmetric, or not numerically positive definite. / <paramref name="scale"/> が空、非正方、非対称、または数値的に正定値でない場合。</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="degreesOfFreedom"/> is not finite or not greater than <c>p - 1</c>, or <paramref name="scale"/> contains non-finite entries. / <paramref name="degreesOfFreedom"/> が <c>p - 1</c> より大きい有限値でない場合、または <paramref name="scale"/> に非有限の要素が含まれる場合。</exception>
+    /// <exception cref="ArgumentException"><paramref name="scale"/> is empty or non-square. / <paramref name="scale"/> が空または非正方の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="degreesOfFreedom"/> is not finite or not greater than <c>p - 1</c>, or <paramref name="scale"/> contains non-finite entries, is asymmetric, or is not numerically positive definite. / <paramref name="degreesOfFreedom"/> が <c>p - 1</c> より大きい有限値でない場合、または <paramref name="scale"/> に非有限の要素が含まれる、非対称である、あるいは数値的に正定値でない場合。</exception>
     public WishartDistribution(double degreesOfFreedom, ReadOnlyMatrixSpan<double> scale)
     {
         int p = scale.Rows;
@@ -46,7 +46,7 @@ public sealed partial class WishartDistribution : IMatrixContinuousDistribution
         _scale = MultivariateMath.SymmetricMatrix(scale, p, nameof(scale));
         if (!(degreesOfFreedom > p - 1 && degreesOfFreedom < double.PositiveInfinity))
         {
-            throw new ArgumentOutOfRangeException(nameof(degreesOfFreedom), degreesOfFreedom, "The degrees of freedom must be finite and greater than the dimension minus one.");
+            throw new DistributionParameterOutOfRangeException(nameof(degreesOfFreedom), degreesOfFreedom, "The degrees of freedom must be finite and greater than the dimension minus one.");
         }
 
         _factor = MultivariateMath.PositiveDefiniteFactor(_scale, p, nameof(scale));

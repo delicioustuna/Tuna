@@ -8,7 +8,7 @@ public readonly partial struct ExponentialDistribution
 {
     /// <summary>
     /// Records the sum of exponential log densities with shared or per-observation parameters as a single operation.
-    /// <para>共通または観測ごとのパラメータを用いて、指数分布の対数尤度の合計を 1 回の演算として記録します。</para>
+    /// <para>共通または観測ごとのパラメータを用いて、指数分布の対数密度の合計を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="rate">Rate. / 率。</param>
     /// <param name="observations">The observations. / 観測値のベクトル。</param>
@@ -167,14 +167,14 @@ public readonly partial struct ExponentialDistribution
             rate, tape: tape);
 
     private static void ValidateSharedLikelihoodParameters(double? rate, double? unusedSecond, double? unusedThird) =>
-        _ = new ExponentialDistribution(rate ?? 1, forDifferentiation: true);
+        _ = new ExponentialDistribution(rate ?? 1);
 
     private static LikelihoodEvaluation EvaluateLikelihoodPoint(double observation, double rate, double _, double __, LikelihoodGradients gradients) =>
-        PointwiseLogLikelihood.Density(new ExponentialDistribution(rate, forDifferentiation: true), observation, gradients, Gradient);
+        PointwiseLogLikelihood.Density(new ExponentialDistribution(rate), observation, gradients, Gradient);
 
     private static LikelihoodEvaluation EvaluateTailPoint(double observation, double rate, double _, double __, LikelihoodGradients gradients,
         LogProbability kind) =>
-        PointwiseLogLikelihood.Tail(new ExponentialDistribution(rate, forDifferentiation: true), observation, gradients, kind, Gradient);
+        PointwiseLogLikelihood.Tail(new ExponentialDistribution(rate), observation, gradients, kind, Gradient);
 
     /// <summary>
     /// Records the exponential log density and its derivatives.
@@ -186,7 +186,7 @@ public readonly partial struct ExponentialDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode rate, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new ExponentialDistribution(rate.Value, forDifferentiation: true), rate, default, x, LogProbability.Density, Gradient);
+        ScalarDistributionLogProbability.Record(new ExponentialDistribution(rate.Value), rate, default, x, LogProbability.Density, Gradient);
 
     /// <summary>
     /// Records the exponential log cumulative probability and its derivatives.
@@ -198,7 +198,7 @@ public readonly partial struct ExponentialDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogCdf(ScalarNode rate, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new ExponentialDistribution(rate.Value, forDifferentiation: true), rate, default, x, LogProbability.LowerTail, Gradient);
+        ScalarDistributionLogProbability.Record(new ExponentialDistribution(rate.Value), rate, default, x, LogProbability.LowerTail, Gradient);
 
     /// <summary>
     /// Records the exponential log survival probability and its derivatives.
@@ -210,11 +210,11 @@ public readonly partial struct ExponentialDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogSf(ScalarNode rate, ScalarNode x) =>
-        ScalarDistributionLogProbability.Record(new ExponentialDistribution(rate.Value, forDifferentiation: true), rate, default, x, LogProbability.UpperTail, Gradient);
+        ScalarDistributionLogProbability.Record(new ExponentialDistribution(rate.Value), rate, default, x, LogProbability.UpperTail, Gradient);
 
     /// <summary>
     /// Records the exponential log likelihood of independent observations as a single operation.
-    /// <para>指数分布の対数尤度を 1 回の演算として記録します。</para>
+    /// <para>指数分布に従う独立な観測値の対数尤度を 1 回の演算として記録します。</para>
     /// </summary>
     /// <param name="rate">The positive finite rate. / 正で有限の率。</param>
     /// <param name="observations">The observations, summed in input order. / 入力順に集計する観測値。</param>
@@ -222,7 +222,7 @@ public readonly partial struct ExponentialDistribution
     /// <exception cref="DistributionParameterOutOfRangeException">A parameter is outside its distribution domain. / パラメータが分布の定義域外の場合。</exception>
     /// <exception cref="InvalidOperationException">A node is stale, belongs to a different tape, or its tape has run backward. / ノードが失効している場合、別のテープに属する場合、またはテープが逆伝播済みの場合。</exception>
     public static ScalarNode LogPdf(ScalarNode rate, ReadOnlyVectorSpan<double> observations) =>
-        ScalarDistributionLogProbability.RecordSum(new ExponentialDistribution(rate.Value, forDifferentiation: true), rate, default, observations, Gradient);
+        ScalarDistributionLogProbability.RecordSum(new ExponentialDistribution(rate.Value), rate, default, observations, Gradient);
 
     private static (double, double, double) Gradient(ExponentialDistribution d, double x, double value, LogProbability kind)
     {

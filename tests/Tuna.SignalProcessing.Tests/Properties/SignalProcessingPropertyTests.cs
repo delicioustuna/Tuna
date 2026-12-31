@@ -74,7 +74,7 @@ public class SignalProcessingPropertyTests
                 Assert.True((freqDst[i] - freq[i]).Magnitude <= 1e-13);
             }
 
-            // 3. Parseval の等式（Orthonormal 正規化ではエネルギーが厳密保存される）
+            // 3. Parseval の等式（Orthonormal 正規化ではエネルギーが厳密に保存される）
             if (norm == FourierNormalization.Orthonormal)
             {
                 double energyTime = 0.0;

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using Tuna.LinearAlgebra;
@@ -65,10 +66,10 @@ public readonly struct MatrixNode<TElement> where TElement : unmanaged, IFloatin
 
     /// <summary>
     /// Records a user operation on the tape shared by its matrix inputs.
-    /// <para>行列入力が共有するテープに利用者定義演算を記録します。</para>
+    /// <para>行列入力が共有するテープにユーザー定義演算を記録します。</para>
     /// </summary>
     /// <typeparam name="TOperation">The differentiable operation type. / 微分可能な演算の型。</typeparam>
-    /// <param name="operation">The user operation. / 利用者定義演算。</param>
+    /// <param name="operation">The user operation. / ユーザー定義演算。</param>
     /// <param name="inputs">One or more input nodes on the same tape. / 同じテープに属する 1 個以上の入力ノード。</param>
     /// <param name="rows">The output row count. / 出力の行数。</param>
     /// <param name="columns">The output column count. / 出力の列数。</param>
@@ -135,7 +136,7 @@ public readonly struct MatrixNode<TElement> where TElement : unmanaged, IFloatin
     /// </summary>
     /// <param name="row">The zero-based row index. / 0 始まりの行インデックス。</param>
     /// <param name="column">The zero-based column index. / 0 始まりの列インデックス。</param>
-    /// <returns>The selected scalar node, widened to <see langword="double"/>. / 指定した要素を <see langword="double"/> に拡幅したスカラーノード。</returns>
+    /// <returns>The selected scalar node, widened to <see langword="double"/>. / 指定した要素を <see langword="double"/> に拡大変換したスカラーノード。</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="row"/> or <paramref name="column"/> is outside the matrix. / 行または列のインデックスが範囲外の場合。</exception>
     /// <exception cref="InvalidOperationException">The node is uninitialized or stale, or its tape has run backward. / ノードが未初期化または古い世代の場合、またはテープが逆伝播済みの場合。</exception>
     public ScalarNode this[int row, int column]
@@ -328,6 +329,26 @@ public readonly struct MatrixNode<TElement> where TElement : unmanaged, IFloatin
     /// <returns>The scaled matrix <c>x / s</c>. / スカラーで割った行列 <c>x / s</c>。</returns>
     /// <exception cref="InvalidOperationException">Thrown if any node is stale, belongs to a different tape, or backpropagation has already completed. / 世代が古い、テープが異なる、または逆伝播完了後のテープへ記録しようとした場合。</exception>
     public static MatrixNode<TElement> operator /(MatrixNode<TElement> x, ScalarNode s) => XMathExtensions.ScalarCore(x, s, ArrayOperation.DivideScalar);
+
+    /// <summary>
+    /// Returns a string representation containing the matrix dimensions and up to the leading 8 × 8 elements, or indicates when the node is uninitialized or stale.
+    /// <para>行列の形状と先頭 8 × 8 までの要素を含む文字列表現を返します。未初期化または古い世代のノードではその状態を示します。</para>
+    /// </summary>
+    /// <returns>A formatted summary string of the matrix node. / 行列ノードの形状と要素（または状態）を表す文字列。</returns>
+    public override string ToString()
+    {
+        if (Tape is null)
+        {
+            return $"MatrixNode<{typeof(TElement).Name}> (uninitialized)";
+        }
+
+        if (Generation != Tape.Generation)
+        {
+            return string.Create(CultureInfo.InvariantCulture, $"MatrixNode<{typeof(TElement).Name}> {Rows}x{Columns} (stale)");
+        }
+
+        return DenseFormatting.Format<TElement>("MatrixNode", Tape.Store<TElement>().MatrixView(View));
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal Tape Owner()

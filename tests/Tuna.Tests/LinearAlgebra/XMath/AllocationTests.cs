@@ -74,7 +74,7 @@ public class AllocationTests
     {
         WithThreads(1, () =>
         {
-            // 返す CholeskyDecomposition のオブジェクトだけで、再帰の各段で行列積の状態やクロージャを確保しない
+            // 返す CholeskyDecomposition のオブジェクトだけで、再帰の各段で行列積の状態やクロージャーを確保しない
             const int n = 96;
             var a = PositiveDefinite(n);
             var destination = new Matrix<double>(n, n);
@@ -102,7 +102,7 @@ public class AllocationTests
     {
         WithThreads(1, () =>
         {
-            // LU 分解の写しとピボットだけで、単位行列は別に作らない
+            // LU 分解のコピーとピボットだけで、単位行列は別に作らない
             const int n = 200;
             var a = General(n, 5);
             var destination = new Matrix<double>(n, n);
@@ -112,7 +112,7 @@ public class AllocationTests
     }
 
     /// <summary>
-    /// 呼び出しを何回か繰り返したときの割り当ての最小値。段階的 JIT の切り替えの途中で、実行時が一度だけ数 KB を割り当てることがあるので、
+    /// 呼び出しを何回か繰り返したときの割り当ての最小値。段階的 JIT の切り替えの途中で、ランタイムが一度だけ数 KB を割り当てることがあるので、
     /// 何回か測って最小の回を使う（呼び出しごとの割り当てならどの回にも現れる）
     /// </summary>
     private static long MinimumAllocation(Action call, int calls = 64)

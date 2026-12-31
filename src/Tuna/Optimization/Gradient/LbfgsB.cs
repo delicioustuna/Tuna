@@ -4,7 +4,7 @@ namespace Tuna.Optimization.Gradient;
 
 /// <summary>
 /// Minimizes a differentiable objective function subject to simple box bounds using the L-BFGS-B method.
-/// <para>L-BFGS-B 法を用いて上下限のボックス制約付き微分可能な目的関数を最小化します。</para>
+/// <para>L-BFGS-B 法を用いて上下限のボックス制約を持つ微分可能な目的関数を最小化します。</para>
 /// </summary>
 /// <remarks>
 /// <para>Bounds may include <see cref="double.NegativeInfinity"/> or <see cref="double.PositiveInfinity"/>; variables with equal lower and upper bounds are held fixed. The initial point is projected onto the box, and convergence is measured using the infinity norm of the projected gradient <c>x − P(x − ∇f)</c>. See <see cref="LineSearchMinimizer"/> for the evaluation workflow and termination criteria.</para>
@@ -201,7 +201,7 @@ public sealed class LbfgsB : LineSearchMinimizer
 
         if (alpha == limitingStep && limitingIndex >= 0)
         {
-            // 範囲に収まる最大の歩幅では、その歩幅を決めた変数をちょうど境界に置く
+            // 範囲に収まる最大のステップ幅では、そのステップ幅を決めた変数をちょうど境界に置く
             destination[limitingIndex] = limitingBound;
         }
     }
@@ -583,7 +583,7 @@ public sealed class LbfgsB : LineSearchMinimizer
         }
     }
 
-    // B̂⁻¹ = (1/θ)I + (1/θ²)U(K − UᵀU/θ)⁻¹Uᵀ（U = ZᵀW）で d̂ = −B̂⁻¹r̂。解けなければ偽（一般化コーシー点のまま）
+    // B̂⁻¹ = (1/θ)I + (1/θ²)U(K − UᵀU/θ)⁻¹Uᵀ（U = ZᵀW）で d̂ = −B̂⁻¹r̂。解けなければ false を返す（一般化コーシー点のまま）
     private bool SubspaceStep(int m, int freeCount)
     {
         int size = 2 * m;

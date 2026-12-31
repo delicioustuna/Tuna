@@ -5,7 +5,7 @@ namespace Tuna.Statistics.Distributions;
 
 /// <summary>
 /// Represents the gamma distribution parameterized by shape <c>k</c> and scale <c>θ</c> on <c>[0, ∞)</c>.
-/// <para>形状 <c>k</c> と尺度 <c>θ</c> でパラメーター化された <c>[0, ∞)</c> 上のガンマ分布を表します。</para>
+/// <para>形状 <c>k</c> と尺度 <c>θ</c> でパラメータ化された <c>[0, ∞)</c> 上のガンマ分布を表します。</para>
 /// </summary>
 public readonly partial struct GammaDistribution : IContinuousDistribution
 {
@@ -14,20 +14,15 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
 
     /// <summary>
     /// Initializes a new instance of <see cref="GammaDistribution"/> with the specified shape and scale.
-    /// <para>形状および尺度パラメーターを指定して <see cref="GammaDistribution"/> を初期化します。</para>
+    /// <para>形状および尺度パラメータを指定して <see cref="GammaDistribution"/> を初期化します。</para>
     /// </summary>
-    /// <param name="shape">The shape parameter <c>k</c> (positive and finite). / 形状パラメーター <c>k</c>（正かつ有限）。</param>
-    /// <param name="scale">The scale parameter <c>θ</c> (positive and finite). / 尺度パラメーター <c>θ</c>（正かつ有限）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="shape"/> or <paramref name="scale"/> is not positive and finite. / <paramref name="shape"/> または <paramref name="scale"/> が正の有限値でない場合。</exception>
+    /// <param name="shape">The shape parameter <c>k</c> (positive and finite). / 形状パラメータ <c>k</c>（正かつ有限）。</param>
+    /// <param name="scale">The scale parameter <c>θ</c> (positive and finite). / 尺度パラメータ <c>θ</c>（正かつ有限）。</param>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="shape"/> or <paramref name="scale"/> is not positive and finite. / <paramref name="shape"/> または <paramref name="scale"/> が正の有限値でない場合。</exception>
     public GammaDistribution(double shape, double scale)
-        : this(shape, scale, forDifferentiation: false)
     {
-    }
-
-    internal GammaDistribution(double shape, double scale, bool forDifferentiation)
-    {
-        DistributionArgument.PositiveFinite(shape, nameof(shape), forDifferentiation);
-        DistributionArgument.PositiveFinite(scale, nameof(scale), forDifferentiation);
+        DistributionArgument.PositiveFinite(shape, nameof(shape));
+        DistributionArgument.PositiveFinite(scale, nameof(scale));
         _shape = shape;
         _scale = scale;
     }
@@ -36,31 +31,38 @@ public readonly partial struct GammaDistribution : IContinuousDistribution
     /// Creates a <see cref="GammaDistribution"/> from shape <c>k</c> and rate <c>β = 1/θ</c>.
     /// <para>形状 <c>k</c> と率 <c>β = 1/θ</c> を指定して <see cref="GammaDistribution"/> を生成します。</para>
     /// </summary>
-    /// <param name="shape">The shape parameter <c>k</c> (positive and finite). / 形状パラメーター <c>k</c>（正かつ有限）。</param>
-    /// <param name="rate">The rate parameter <c>β = 1/θ</c> (positive, with finite reciprocal). / 率パラメーター <c>β = 1/θ</c>（正で、逆数が有限）。</param>
+    /// <param name="shape">The shape parameter <c>k</c> (positive and finite). / 形状パラメータ <c>k</c>（正かつ有限）。</param>
+    /// <param name="rate">The rate parameter <c>β = 1/θ</c> (positive, with finite reciprocal). / 率パラメータ <c>β = 1/θ</c>（正で、逆数が有限）。</param>
     /// <returns>A gamma distribution with shape <paramref name="shape"/> and scale <c>1 / rate</c>. / 形状 <paramref name="shape"/>、尺度 <c>1 / rate</c> のガンマ分布。</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="shape"/> or <paramref name="rate"/> is not positive and finite, or <c>1 / rate</c> overflows. / <paramref name="shape"/> または <paramref name="rate"/> が正の有限値でない、または <c>1 / rate</c> がオーバーフローする場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="shape"/> or <paramref name="rate"/> is not positive and finite, or <c>1 / rate</c> overflows. / <paramref name="shape"/> または <paramref name="rate"/> が正の有限値でない、または <c>1 / rate</c> がオーバーフローする場合。</exception>
     public static GammaDistribution FromShapeRate(double shape, double rate)
     {
+        DistributionArgument.PositiveFinite(shape, nameof(shape));
         DistributionArgument.PositiveFinite(rate, nameof(rate));
-        return new GammaDistribution(shape, 1 / rate);
+        double scale = 1 / rate;
+        if (!(scale > 0) || !double.IsFinite(scale))
+        {
+            throw new DistributionParameterOutOfRangeException(nameof(rate), rate, "The reciprocal of the rate must be positive and finite.");
+        }
+
+        return new GammaDistribution(shape, scale);
     }
 
     /// <summary>
     /// Gets the shape parameter <c>k</c>.
-    /// <para>形状パラメーター <c>k</c> を取得します。</para>
+    /// <para>形状パラメータ <c>k</c> を取得します。</para>
     /// </summary>
     public double Shape => _shape;
 
     /// <summary>
     /// Gets the scale parameter <c>θ</c>.
-    /// <para>尺度パラメーター <c>θ</c> を取得します。</para>
+    /// <para>尺度パラメータ <c>θ</c> を取得します。</para>
     /// </summary>
     public double Scale => _scale;
 
     /// <summary>
     /// Gets the rate parameter <c>1/θ</c>.
-    /// <para>率パラメーター <c>1/θ</c> を取得します。</para>
+    /// <para>率パラメータ <c>1/θ</c> を取得します。</para>
     /// </summary>
     public double Rate => 1 / _scale;
 

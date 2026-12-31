@@ -285,7 +285,7 @@ public static partial class XMath
             return logMax - logAbsX <= 1.4;
         }
 
-        // 冪級数 Σₖ xᵏ/kˢ を直接加算する（PolylogDirectIsCheap が真のとき）
+        // 冪級数 Σₖ xᵏ/kˢ を直接加算する（PolylogDirectIsCheap が true のとき）
         private static double PolylogDirect(double s, double x)
         {
             double sum = x;
@@ -434,7 +434,7 @@ public static partial class XMath
         }
 
         // 極の和 Li_s(eʷ) = Γ(1-s) Σⱼ (2πij - w)ˢ⁻¹（s < 0）。
-        // x > 0（negative が偽）は w = -L（L = -ln x > 0）で括弧は Lˢ⁻¹ + 2 Σ_(m≥1) Re zₘˢ⁻¹、
+        // x > 0（negative が false）は w = -L（L = -ln x > 0）で括弧は Lˢ⁻¹ + 2 Σ_(m≥1) Re zₘˢ⁻¹、
         // x < 0 は w = -L + πi（L = -ln(-x)）で 2 Σ_(m≥0) Re zₘˢ⁻¹（zₘ = L + (2m + c)πi、c は 0 または 1）。
         // |zₘ| ≥ 40 + 2|s| 以降はオイラー・マクローリンの和公式で裾を加算する（項の比は |s-2k|²/|z_N|² 程度、最小項は e^(-|z_N|) 程度）。
         private static double PolylogPoleSum(double s, double l, bool negative)
@@ -611,7 +611,7 @@ public static partial class XMath
         }
 
         // 完全 Fermi–Dirac 積分 -Li_s(-eˡ) = (1/Γ(s)) ∫₀^∞ tˢ⁻¹/(eᵗ⁻ˡ + 1) dt（s > 0、0 < ℓ < 38）を台形則で計算する。
-        // t = exp(v - e⁻ᵛ) により被積分関数 f(v) = tˢ(1 + e⁻ᵛ)/(1 + eᵗ⁻ˡ) は両側で二重指数的に減衰し、実軸近傍の特異点は t = ℓ ± (2k+1)πi の単純極（留数 ∓tₖˢ⁻¹）のみとなる。
+        // t = exp(v - e⁻ᵛ) により被積分関数 f(v) = tˢ(1 + e⁻ᵛ)/(1 + eᵗ⁻ˡ) は両側で二重指数関数的に減衰し、実軸近傍の特異点は t = ℓ ± (2k+1)πi の単純極（留数 ∓tₖˢ⁻¹）のみとなる。
         // 刻み h（s が大きいと山の幅が 1/√s 程度になるため h ∝ 1/√s）、節点 v₀ + nh の台形則の極誤差 2πi Res q/(1 - q)（q = e^(2πi(vₖ - v₀)/h)）を共役対の実部として引く（最小項で打ち切り）。
         private static double PolylogFermiDiracTrapezoid(double s, double ell)
         {
@@ -698,7 +698,7 @@ public static partial class XMath
             double e = Math.Exp(-(v0 + u));
             if (e > 1e300)
             {
-                // tˢ が二重指数的に小さい左の裾
+                // tˢ が二重指数関数的に小さい左の裾
                 t = 0;
                 return double.NegativeInfinity;
             }

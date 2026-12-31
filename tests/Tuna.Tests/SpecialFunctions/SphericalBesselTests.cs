@@ -126,7 +126,7 @@ public class SphericalBesselTests
         SpecialFunctionAssert.Close(expected, XMath.Special.SphericalBesselJ(n, x), 5e-13, 1e-15);
     }
 
-    // R09: j1(x)=x/3+O(x^3)、j2(x)=x^2/15+O(x^4)。補正は半ulpより小さい。
+    // j1(x)=x/3+O(x^3)、j2(x)=x^2/15+O(x^4)。補正は半ulpより小さい。
     // https://dlmf.nist.gov/10.52
     [Trait("Category", "ReviewRegression")]
     [Theory]
@@ -159,7 +159,7 @@ public class SphericalBesselTests
     // 固定seed探索: 入力と出力の大小を代表する点
     [InlineData(40, 0.0000028653869664235593, -1.4367073120477485e+286)]
     [InlineData(54, 0.0001047912577339817, -2.428190547371842e+305)]
-    // 前回の探索で最大相対誤差となった入力。
+    // 探索で最大相対誤差となった入力。
     [InlineData(61, 1.5892023784710243, -2.8683135328912466e+88)]
     [InlineData(12, 64.02394504535825, 0.011779131698337119)]
     [InlineData(47, 46.19196072907965, -0.053691984975340584)]

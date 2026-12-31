@@ -6,7 +6,7 @@ public sealed partial class Tape
 {
     /// <summary>
     /// Applies a user operation and returns a vector node of the specified length.
-    /// <para>利用者定義演算を適用し、指定した長さのベクトルノードを返します。</para>
+    /// <para>ユーザー定義演算を適用し、指定した長さのベクトルノードを返します。</para>
     /// </summary>
     /// <remarks>
     /// <para>Inputs and outputs are passed as single-column matrices. When all inputs are constant, only forward evaluation runs.</para>
@@ -14,7 +14,7 @@ public sealed partial class Tape
     /// </remarks>
     /// <typeparam name="T">The element type, either float or double. / 要素型。float または double。</typeparam>
     /// <typeparam name="TOperation">The differentiable operation type. / 微分可能な演算の型。</typeparam>
-    /// <param name="operation">The user operation. / 利用者定義演算。</param>
+    /// <param name="operation">The user operation. / ユーザー定義演算。</param>
     /// <param name="inputs">The input nodes owned by this tape. / このテープが所有する入力ノード。</param>
     /// <param name="length">The output length. / 出力の長さ。</param>
     /// <returns>The output vector node. / 出力ベクトルノード。</returns>
@@ -40,7 +40,7 @@ public sealed partial class Tape
 
     /// <summary>
     /// Applies a user operation and returns a matrix node of the specified shape.
-    /// <para>利用者定義演算を適用し、指定した形状の行列ノードを返します。</para>
+    /// <para>ユーザー定義演算を適用し、指定した形状の行列ノードを返します。</para>
     /// </summary>
     /// <remarks>
     /// <para>Use <see cref="VectorNode{T}.AsColumnMatrix"/> to pass a vector input. When all inputs are constant, only forward evaluation runs.</para>
@@ -48,7 +48,7 @@ public sealed partial class Tape
     /// </remarks>
     /// <typeparam name="T">The element type, either float or double. / 要素型。float または double。</typeparam>
     /// <typeparam name="TOperation">The differentiable operation type. / 微分可能な演算の型。</typeparam>
-    /// <param name="operation">The user operation. / 利用者定義演算。</param>
+    /// <param name="operation">The user operation. / ユーザー定義演算。</param>
     /// <param name="inputs">The input nodes owned by this tape. / このテープが所有する入力ノード。</param>
     /// <param name="rows">The output row count. / 出力の行数。</param>
     /// <param name="columns">The output column count. / 出力の列数。</param>

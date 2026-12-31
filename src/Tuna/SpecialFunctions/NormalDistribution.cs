@@ -443,7 +443,7 @@ public static partial class XMath
             return e + e * lo;
         }
 
-        // factor · e^(-x²/2)（factor は正規化数を想定）。x² の丸め誤差を補正し、非正規数域でも丸めを最後の 1 回にする
+        // factor · e^(-x²/2)（factor は正規化数を想定）。x² の丸め誤差を補正し、非正規化数域でも丸めを最後の 1 回にする
         private static double ScaledExpMinusHalfSquare(double x, double factor)
         {
             double ax = Math.Abs(x);
@@ -458,7 +458,7 @@ public static partial class XMath
             return ScaleByExpMinusHalf(factor - factor * (0.5 * lo), hi);
         }
 
-        // factor · e^(-hi/2)（非正規数域では e^(-hi/4) を 2 回に分けて掛ける）
+        // factor · e^(-hi/2)（非正規化数域では e^(-hi/4) を 2 回に分けて掛ける）
         private static double ScaleByExpMinusHalf(double factor, double hi)
         {
             if (hi < 1400)

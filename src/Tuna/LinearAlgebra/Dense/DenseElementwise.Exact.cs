@@ -55,7 +55,7 @@ internal static partial class DenseElementwise
         return false;
     }
 
-    // 2 入力版の TryMapLines。
+    // TryMapLines の 2 入力向け実装。
     internal static bool TryZipLines<T, TOperator>(ref readonly T x, int xStride, ref readonly T y, int yStride,
         ref T destination, int destinationStride, int length, int count)
         where T : unmanaged
@@ -156,7 +156,7 @@ internal static partial class DenseElementwise
         else if (typeof(TOperator) == typeof(XMath.Operators.Clamp<T>))
         {
             ref var clamp = ref Unsafe.As<TOperator, XMath.Operators.Clamp<T>>(ref op);
-            // min > max はスカラー経路で最初の要素評価時に例外を送出させる
+            // min > max はスカラー経路で最初の要素評価時に例外をスローさせる
             if (clamp.Min > clamp.Max)
             {
                 return false;

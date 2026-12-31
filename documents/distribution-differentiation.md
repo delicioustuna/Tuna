@@ -6,13 +6,13 @@
 
 | 分布 | 単一の観測 | 微分の対象 | 一括評価（対数尤度・対数密度） |
 |---|---|---|---|
-| 正規 | `LogPdf(μ, σ, x)`、`LogCdf(μ, σ, x)`、`LogSf(μ, σ, x)` | 平均 `μ`、標準偏差 `σ`、評価点 `x` | `LogPdf(μ, σ, x)`。評価点は `ReadOnlyVectorSpan<double>` または `VectorNode<double>` |
-| ベルヌーイ | `LogPmf(p, k)`、`LogCdf(p, k)`、`LogSf(p, k)` | 成功確率 `p`。評価点 `k` は `long` | `LogPmf(p, observations)`。観測値は `ReadOnlyVectorSpan<long>` |
-| スチューデントの t | `LogPdf(ν, μ, σ, x)`、`LogCdf(ν, μ, σ, x)`、`LogSf(ν, μ, σ, x)` | 自由度 `ν`、位置 `μ`、尺度 `σ`、評価点 `x` | `LogPdf(ν, μ, σ, x)`。評価点は `ReadOnlyVectorSpan<double>` または `VectorNode<double>` |
-| コーシー | `LogPdf(x₀, γ, x)`、`LogCdf(x₀, γ, x)`、`LogSf(x₀, γ, x)` | 位置 `x₀`、尺度 `γ`、評価点 `x` | `LogPdf(x₀, γ, x)`。評価点は `ReadOnlyVectorSpan<double>` または `VectorNode<double>` |
-| ガンマ・逆ガンマ | `LogPdf(a, s, x)`、`LogCdf(a, s, x)`、`LogSf(a, s, x)` | 形状 `a`、尺度 `s`、評価点 `x` | `LogPdf(a, s, x)` |
-| カイ二乗 | `LogPdf(ν, x)`、`LogCdf(ν, x)`、`LogSf(ν, x)` | 自由度 `ν`、評価点 `x` | `LogPdf(ν, x)` |
-| ベータ | `LogPdf(a, b, x)`、`LogCdf(a, b, x)`、`LogSf(a, b, x)` | 形状 `a`、`b`、評価点 `x` | `LogPdf(a, b, x)` |
+| 正規 | `LogPdf`、`LogCdf`、`LogSf` | 平均 `μ`、標準偏差 `σ`、評価点 `x` | `LogPdf` |
+| ベルヌーイ | `LogPmf`、`LogCdf`、`LogSf` | 成功確率 `p`。観測値 `k` は `long` | `LogPmf` |
+| スチューデントの t | `LogPdf`、`LogCdf`、`LogSf` | 自由度 `ν`、位置 `μ`、尺度 `σ`、評価点 `x` | `LogPdf` |
+| コーシー | `LogPdf`、`LogCdf`、`LogSf` | 位置 `x₀`、尺度 `γ`、評価点 `x` | `LogPdf` |
+| ガンマ・逆ガンマ | `LogPdf`、`LogCdf`、`LogSf` | 形状 `a`、尺度 `s`、評価点 `x` | `LogPdf` |
+| カイ二乗 | `LogPdf`、`LogCdf`、`LogSf` | 自由度 `ν`、評価点 `x` | `LogPdf` |
+| ベータ | `LogPdf`、`LogCdf`、`LogSf` | 形状 `a`、`b`、評価点 `x` | `LogPdf` |
 | 指数 | `LogPdf`、`LogCdf`、`LogSf` | 率、評価点 | `LogPdf` |
 | ロジスティック・ラプラス・ガンベル | `LogPdf`、`LogCdf`、`LogSf` | 位置、尺度、評価点 | `LogPdf` |
 | ワイブル | `LogPdf`、`LogCdf`、`LogSf` | 形状、尺度、評価点 | `LogPdf` |
@@ -30,11 +30,13 @@
 
 連続分布 15 種の一括対数密度 API（`LogPdf` / `LogPdfPointwise`）では、評価点の用途に応じてオーバーロードを使い分けます。定数の観測値には `ReadOnlyVectorSpan<double>` を、階層モデルの群ごとの効果やランダムウォークの増分など評価点そのものを推定対象とする場合には `VectorNode<double>` を渡してください。`VectorNode<double>` を渡すオーバーロードでは、テープが評価点ノードから決まるため `LogPdfPointwise` に `tape` 引数はありません。評価点に `Tape.Constant` のノードを渡した場合は観測値を受け取るオーバーロードと同じ値・勾配になり、同じビューを評価点とパラメータの両方に渡した場合もそれぞれの勾配が同じ領域に加算されます。
 
+離散分布 6 種の `LogPmf` / `LogPmfPointwise` には、観測値を `ReadOnlyVectorSpan<long>` で渡します。
+
 ノードは同じテープから作成します。観測値を受け取る点ごとの API（`LogPdfPointwise`・`LogPmfPointwise`・`LogCdfPointwise`・`LogSfPointwise`・`LogIntervalProbabilityPointwise`）でパラメータがすべてスカラー定数のときは `tape` を指定します。`tape` を指定しない場合は、勾配を記録しない同名の静的メソッドが選ばれ、`Vector<double>` を返します（[勾配を記録しない一括評価](#勾配を記録しない一括評価)）。二項分布の試行回数は共通の `long` または観測数と同じ長さの `ReadOnlyVectorSpan<long>` で指定できます。カテゴリカル分布の `VectorSetNode<double>` には、共通の重みを `VectorNode<double>` で、観測ごとの重みを `MatrixNode<double>` で渡せます。重み行列の行はカテゴリ、列は観測に対応します。
 
 観測値や評価点が空の場合も、共通のスカラーパラメータやカテゴリの重みが有効範囲にあるかどうかを確認し、範囲外なら例外をスローします。一様分布の上下限がともに共通の場合は、上限が下限より大きく、その差が有限であることも確認します。いずれも有効範囲にあれば、合計と勾配は 0、点ごとの結果は空ベクトルになります。
 
-パラメータの有効範囲はコンストラクタと同じです。パラメータの値や重みの総和が定義域外になると、`ArgumentOutOfRangeException` の派生型 `DistributionParameterOutOfRangeException` をスローします。添字や次元・テープ状態の誤りによる例外とは型で区別できるため、定義域外の試行点を密度ゼロとして扱う処理などに使えます。境界や特殊な入力では次のように振る舞います。
+パラメータの有効範囲はコンストラクタと同じです。パラメータの値や重みの総和が定義域外になると、`ArgumentOutOfRangeException` の派生型 `DistributionParameterOutOfRangeException` をスローします。インデックスや次元・テープ状態の誤りによる例外とは型で区別できるため、定義域外の試行点を密度ゼロとして扱う処理などに使えます。ただし、二項分布の試行回数が 0 未満または `BinomialDistribution.MaxTrials` を超える場合は `ArgumentOutOfRangeException` をスローします。境界や特殊な入力では次のように振る舞います。
 
 - ベルヌーイ分布: `p = 0, 1` では片側極限を微分値として用います。0 と 1 以外の観測値では対数尤度が `−∞` となり、その観測値から勾配への寄与は 0 になります。
 - 正規分布: `x = ±∞` では対応する裾の極限を用います。`x = NaN` では値と偏微分がいずれも `NaN` です。
@@ -98,8 +100,10 @@ double value = tape.Gradient(likelihood, new VectorSpan<double>(gradient));
 | 分布 | メソッド | 微分の対象 |
 |---|---|---|
 | 多変量正規 | `MultivariateNormalDistribution.LogPdfCholesky(mean, lowerFactor, x)` | 平均、共分散の Cholesky 因子の下三角成分、観測値 |
-| ディリクレ | `DirichletDistribution.LogPdf(alpha, x)` | 集中度、観測値。観測値の座標の総和による正規化も微分 |
+| ディリクレ | `DirichletDistribution.LogPdf(alpha, x)` | 集中度、観測値（単体上の許容誤差の範囲内で座標の総和による正規化も含めて微分） |
 | LKJ | `LkjCorrelationDistribution.LogPdf(dimension, shape, correlations)` | 形状と相関行列の対角を除く下三角成分 |
 | ウィシャート | `WishartDistribution.LogPdf(order, degreesOfFreedom, scale, x)` | 自由度と、尺度・観測値の対称行列の下三角成分 |
+
+`DirichletDistribution.LogPdf` は観測値 `x` の各成分が非負で、総和が許容誤差の範囲内で 1 であることを前提としており、単体の外では `−∞` になります（0 を含む境界での対数密度は集中度に依存します）。有限差分による勾配検証（`GradientCheck`）を行う場合は、直接の摂動で単体から外れたり境界へ触れたりするのを避けるため、`XMath.Softmax` などで確率単体の内部へ写像した上で検証してください。
 
 相関行列の LKJ 密度には、対角を除く下三角成分 `[r₂₁, r₃₁, r₃₂, …]` を渡します。相関行列の Cholesky 因子をパラメータとする場合は、`LkjCorrelationDistribution.LogPdfCholesky` に対角を含む因子を渡してください。このメソッドは因子から相関行列への対数ヤコビアン Σᵢ₌₂ᵈ (d − i) log Lᵢᵢ を含みます。

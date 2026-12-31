@@ -184,7 +184,7 @@ public class WishartTests
     [Fact]
     public void FarPointsHaveZeroDensityWithoutNaN()
     {
-        // tr(Σ⁻¹X)・tr(ΨX⁻¹) が溢れる点
+        // tr(Σ⁻¹X)・tr(ΨX⁻¹) がオーバーフローする点
         var wishart = new WishartDistribution(3.5, Square(1e-300, 0, 0, 1e-300));
         Assert.Equal(double.NegativeInfinity, wishart.LogPdf(Square(1e300, 0, 0, 1e300)));
         var inverse = new InverseWishartDistribution(3.5, Square(1e300, 0, 0, 1e300));
@@ -199,16 +199,16 @@ public class WishartTests
             ? (nu, s) => new WishartDistribution(nu, Square(s))
             : (nu, s) => new InverseWishartDistribution(nu, Square(s));
         double[] scale = [2, 0.5, 0.5, 1];
-        Assert.Throws<ArgumentOutOfRangeException>(() => create(1, scale));
-        Assert.Throws<ArgumentOutOfRangeException>(() => create(0.5, scale));
-        Assert.Throws<ArgumentOutOfRangeException>(() => create(double.PositiveInfinity, scale));
-        Assert.Throws<ArgumentOutOfRangeException>(() => create(double.NaN, scale));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => create(1, scale));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => create(0.5, scale));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => create(double.PositiveInfinity, scale));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => create(double.NaN, scale));
         Assert.Throws<ArgumentException>(() => create(3, []));
-        Assert.Throws<ArgumentException>(() => create(3, [2, 0.5, 0.4, 1]));
-        Assert.Throws<ArgumentException>(() => create(3, [1, 2, 2, 1]));
-        Assert.Throws<ArgumentException>(() => create(3, [1, 1, 1, 1]));
-        Assert.Throws<ArgumentOutOfRangeException>(() => create(3, [1, double.NaN, double.NaN, 1]));
-        Assert.Throws<ArgumentOutOfRangeException>(() => create(3, [1, 0, 0, double.PositiveInfinity]));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => create(3, [2, 0.5, 0.4, 1]));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => create(3, [1, 2, 2, 1]));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => create(3, [1, 1, 1, 1]));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => create(3, [1, double.NaN, double.NaN, 1]));
+        Assert.Throws<DistributionParameterOutOfRangeException>(() => create(3, [1, 0, 0, double.PositiveInfinity]));
         Assert.Throws<ArgumentException>(() => name == "Wishart"
             ? new WishartDistribution(3, new ReadOnlyMatrixSpan<double>(new double[6], 2, 3))
             : new InverseWishartDistribution(3, new ReadOnlyMatrixSpan<double>(new double[6], 2, 3)));

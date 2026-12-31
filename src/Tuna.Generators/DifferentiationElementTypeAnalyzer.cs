@@ -19,6 +19,9 @@ public sealed class DifferentiationElementTypeAnalyzer : DiagnosticAnalyzer
 {
     private static readonly SymbolDisplayFormat MessageFormat = SymbolDisplayFormat.CSharpShortErrorMessageFormat;
 
+    private static readonly SymbolDisplayFormat UnqualifiedMemberFormat = MessageFormat.WithMemberOptions(
+        MessageFormat.MemberOptions & ~SymbolDisplayMemberOptions.IncludeContainingType);
+
     /// <inheritdoc/>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
         ImmutableArray.Create(DiagnosticDescriptors.UnsupportedDifferentiationElementType);
@@ -63,8 +66,18 @@ public sealed class DifferentiationElementTypeAnalyzer : DiagnosticAnalyzer
         if (member is not null && FindUnsupported(member, tuna) is { } type)
         {
             context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.UnsupportedDifferentiationElementType, context.Operation.Syntax.GetLocation(),
-                member.ToDisplayString(MessageFormat), type.ToDisplayString(MessageFormat), type.TypeArguments[0].ToDisplayString(MessageFormat)));
+                FormatMember(member), type.ToDisplayString(MessageFormat), type.TypeArguments[0].ToDisplayString(MessageFormat)));
         }
+    }
+
+    private static string FormatMember(ISymbol member)
+    {
+        if (member.ContainingType is { IsExtension: true, ExtensionParameter.Type: { } receiver })
+        {
+            return $"{receiver.ToDisplayString(MessageFormat)}.{member.ToDisplayString(UnqualifiedMemberFormat)}";
+        }
+
+        return member.ToDisplayString(MessageFormat);
     }
 
     // 置換後のシグネチャ（属する型・戻り値・引数・型引数）に現れる自動微分の型を探す。

@@ -27,11 +27,12 @@ public sealed partial class LkjCorrelationDistribution : IMatrixContinuousDistri
 
     /// <summary>
     /// Initializes a new instance of <see cref="LkjCorrelationDistribution"/> with the specified dimension and shape parameter.
-    /// <para>次元と形状パラメーターを指定して <see cref="LkjCorrelationDistribution"/> を初期化します。</para>
+    /// <para>次元と形状パラメータを指定して <see cref="LkjCorrelationDistribution"/> を初期化します。</para>
     /// </summary>
     /// <param name="dimension">The dimension <c>d</c> of the correlation matrix (<c>d ≥ 2</c>). / 相関行列の次元 <c>d</c>（2 以上）。</param>
-    /// <param name="shape">The shape parameter <c>η</c> (positive and finite). / 形状パラメーター <c>η</c>（正かつ有限）。</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="dimension"/> is less than 2, or <paramref name="shape"/> is not positive and finite. / <paramref name="dimension"/> が 2 未満、または <paramref name="shape"/> が正の有限値でない場合。</exception>
+    /// <param name="shape">The shape parameter <c>η</c> (positive and finite). / 形状パラメータ <c>η</c>（正かつ有限）。</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="dimension"/> is less than 2. / <paramref name="dimension"/> が 2 未満の場合。</exception>
+    /// <exception cref="DistributionParameterOutOfRangeException"><paramref name="shape"/> is not positive and finite. / <paramref name="shape"/> が正の有限値でない場合。</exception>
     public LkjCorrelationDistribution(int dimension, double shape)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(dimension, 2);
@@ -65,7 +66,7 @@ public sealed partial class LkjCorrelationDistribution : IMatrixContinuousDistri
 
     /// <summary>
     /// Gets the shape parameter <c>η</c>.
-    /// <para>形状パラメーター <c>η</c> を取得します。</para>
+    /// <para>形状パラメータ <c>η</c> を取得します。</para>
     /// </summary>
     public double Shape => _shape;
 
